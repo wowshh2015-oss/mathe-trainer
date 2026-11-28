@@ -63,6 +63,17 @@
   .neuP.bald .ic{font-size:40px;width:48px;animation:pokalWipp 2.4s ease-in-out infinite}
   .neuP.bald .tx b{font-size:18px;color:#fde68a}
   .neuBox button{width:100%;margin-top:10px;font-family:inherit;font-size:18px;font-weight:700;border:none;border-radius:12px;padding:14px;cursor:pointer;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#042433}
+  /* 28.11.2026: Farben der Flex-und-Flo-Themenhefte 2021 (Umschläge): blau = Addieren/Subtrahieren, gelb = Multiplizieren/Dividieren, lachs = Geometrie, lila = Sachrechnen und Größen */
+  .fb{--hf:#9cc4e5}.fg{--hf:#f1cf23}.fr{--hf:#e8997a}.fs{--hf:#adb0e3}.fn{--hf:#94a3b8}
+  .blockKopf{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:16px 4px -2px;font-weight:800;font-size:16px;color:var(--text)}
+  .blockKopf::before{content:"";flex:0 0 auto;width:18px;height:18px;border-radius:6px;background:var(--hf);box-shadow:0 0 0 2px rgba(0,0,0,.08)}
+  .blockKopf::after{content:"";flex:1;height:3px;border-radius:2px;background:var(--hf);opacity:.55}
+  a.tile.fb,a.tile.fg,a.tile.fr,a.tile.fs{--ac:var(--hf);border-top:7px solid var(--hf)}
+  a.tile.fb{background-image:linear-gradient(rgba(156,196,229,.42),rgba(156,196,229,.42));--soft:rgba(156,196,229,.32)}
+  a.tile.fg{background-image:linear-gradient(rgba(241,207,35,.34),rgba(241,207,35,.34));--soft:rgba(241,207,35,.30)}
+  a.tile.fr{background-image:linear-gradient(rgba(232,153,122,.40),rgba(232,153,122,.40));--soft:rgba(232,153,122,.32)}
+  a.tile.fs{background-image:linear-gradient(rgba(173,176,227,.46),rgba(173,176,227,.46));--soft:rgba(173,176,227,.36)}
+  a.tile.fn{--ac:#94a3b8;--soft:rgba(148,163,184,.14)}
   .tile .ic{font-size:48px;line-height:1}
   .tile .t{font-size:22px;font-weight:800;margin-top:10px}
   .tile .d{color:var(--muted);font-size:13px;margin-top:4px}
@@ -195,31 +206,35 @@
     <!-- immer zwei Kacheln nebeneinander, paarweise nach Thema -->
     <!-- Lernstandstest über die ganze Breite (22.11.2026) -->
     <a class="tile lsBand" data-page="standort-trainer.html"><span class="ic">🧪</span><span class="lsTx"><span class="t">Wo stehe ich?</span><span class="d">Der Mathe-Test für deine Klasse: Was sitzt schon, was übe ich noch? · Klasse 1–4 · Anfang · Halbjahr · Ende</span></span><span class="lsPf">›</span></a>
-    <!-- Rechnen -->
-    <a class="tile t3" data-page="plus-trainer.html"><div class="ic">➕</div><div class="t">Plus</div><div class="d">bis 20 · 100 · 1000</div></a>
-    <a class="tile t4" data-page="minus-trainer.html"><div class="ic">➖</div><div class="t">Minus</div><div class="d">bis 20 · 100 · 1000</div></a>
-    <a class="tile t1" data-page="einmaleins-trainer.html"><div class="ic">✖️</div><div class="t">Ein&shy;mal&shy;eins</div><div class="d">Malnehmen 1×1 bis 10×10</div></a>
-    <a class="tile t2" data-page="einsdurcheins-trainer.html"><div class="ic">➗</div><div class="t">Eins&shy;durch&shy;eins</div><div class="d">Teilen bis 100</div></a>
-    <a class="tile t5" data-page="zerlegen-trainer.html"><div class="ic">🧩</div><div class="t">Zerlegen</div><div class="d">zerlegen und ergänzen · bis 10 · 20 · 100</div></a>
-    <a class="tile t8" data-page="halbschriftlich-trainer.html"><div class="ic">🪜</div><div class="t">Rechen&shy;wege</div><div class="d">Schritt für Schritt · plus · minus · mal</div></a>
-    <a class="tile t5" data-page="platz-trainer.html"><div class="ic">🔍</div><div class="t">Fehlende Zahl</div><div class="d">Fachwörter lernen · die verlorene Zahl finden: ☐ + 5 = 13</div></a>
-    <a class="tile t3" data-page="schrift-trainer.html"><div class="ic">✍️</div><div class="t">Schrift&shy;lich rechnen</div><div class="d">untereinander · plus · minus · mal</div></a>
-    <a class="tile t7 breit" data-page="paeckchen-trainer.html"><div class="ic">🕵️</div><div class="t">Entdecker-Päckchen</div><div class="d">Muster entdecken · Was fällt dir auf? · Fehler-Detektiv · Zahlenmauern</div></a>
-    <!-- Zahlen und Sachaufgaben -->
-    <a class="tile t3 breit" data-page="stellen-trainer.html"><div class="ic">🧱</div><div class="t">Stellenwerte</div><div class="d">mit Hundertern, Zehnern und Einern legen · bündeln · 45 oder 54?</div></a>
-    <a class="tile t8" data-page="zahlen-trainer.html"><div class="ic">🔢</div><div class="t">Zahlen bis 1000</div><div class="d">Stellenwerte · Zahlenstrahl · runden</div></a>
-    <a class="tile t6" data-page="strahl-trainer.html"><div class="ic">📍</div><div class="t">Zahlen&shy;strahl</div><div class="d">erst den Schritt finden · dann die Zahl</div></a>
-    <a class="tile t3" data-page="sach-trainer.html"><div class="ic">📖</div><div class="t">Sach&shy;auf&shy;gaben</div><div class="d">Geschichten lesen · Rechenart finden</div></a>
-    <a class="tile t5" data-page="sach2-trainer.html"><div class="ic">📚</div><div class="t">Sach&shy;auf&shy;gaben in zwei Schritten</div><div class="d">Was war am Anfang? · zweimal rechnen</div></a>
-    <!-- Größen, Zeit, Formen und Daten -->
-    <a class="tile t2 gesperrt" id="uhrKachel" data-page="uhr-trainer.html"><div class="ic">🕒</div><div class="t">Uhr-Trainer <span id="uhrBald" class="baldTag">🚧 öffnet bald</span></div><div class="d" id="uhrText">Bald lernst du hier die Uhr mit Zeigern – sei gespannt!</div></a>
-    <a class="tile t5" data-page="kalender-trainer.html"><div class="ic">📅</div><div class="t">Kalender und Zeit</div><div class="d">Wochentage · Monate · Stunden und Minuten</div></a>
-    <a class="tile t6" data-page="geld-trainer.html"><div class="ic">💶</div><div class="t">Geld</div><div class="d">Euro und Cent · bezahlen · Rückgeld</div></a>
-    <a class="tile t1" data-page="laengen-trainer.html"><div class="ic">📏</div><div class="t">Längen</div><div class="d">messen · mm · cm · m</div></a>
-    <a class="tile t4" data-page="gewichte-trainer.html"><div class="ic">⚖️</div><div class="t">Gewichte und Liter</div><div class="d">wiegen · Gramm · Kilogramm · Liter und Milliliter</div></a>
-    <a class="tile t2" data-page="geo-trainer.html"><div class="ic">📐</div><div class="t">Formen und Körper</div><div class="d">Flächen · Körper · Symmetrie</div></a>
-    <a class="tile t7" data-page="daten-trainer.html"><div class="ic">📊</div><div class="t">Daten und Zufall</div><div class="d">Strichlisten · Diagramme · sicher, möglich, unmöglich</div></a>
-    <a class="tile t8" data-page="mix-trainer.html"><div class="ic">🎲</div><div class="t">Bunte Mischung</div><div class="d">alle Themen gemischt · nach Klasse</div></a>
+    <!-- 28.11.2026: Kacheln in den Farben der Flex-und-Flo-Themenhefte (Ausgabe 2021), je Heft eine Überschrift -->
+    <div class="blockKopf fb">Addieren und Subtrahieren</div>
+    <a class="tile fb" data-page="plus-trainer.html"><div class="ic">➕</div><div class="t">Plus</div><div class="d">bis 20 · 100 · 1000</div></a>
+    <a class="tile fb" data-page="minus-trainer.html"><div class="ic">➖</div><div class="t">Minus</div><div class="d">bis 20 · 100 · 1000</div></a>
+    <a class="tile fb" data-page="zerlegen-trainer.html"><div class="ic">🧩</div><div class="t">Zerlegen</div><div class="d">zerlegen und ergänzen · bis 10 · 20 · 100</div></a>
+    <a class="tile fb" data-page="halbschriftlich-trainer.html"><div class="ic">🪜</div><div class="t">Rechen&shy;wege</div><div class="d">Schritt für Schritt · plus · minus · mal</div></a>
+    <a class="tile fb" data-page="stellen-trainer.html"><div class="ic">🧱</div><div class="t">Stellenwerte</div><div class="d">mit Hundertern, Zehnern und Einern legen · bündeln · 45 oder 54?</div></a>
+    <a class="tile fb" data-page="zahlen-trainer.html"><div class="ic">🔢</div><div class="t">Zahlen bis 1000</div><div class="d">Stellenwerte · Zahlenstrahl · runden</div></a>
+    <a class="tile fb" data-page="strahl-trainer.html"><div class="ic">📍</div><div class="t">Zahlen&shy;strahl</div><div class="d">erst den Schritt finden · dann die Zahl</div></a>
+    <a class="tile fb" data-page="schrift-trainer.html"><div class="ic">✍️</div><div class="t">Schrift&shy;lich rechnen</div><div class="d">untereinander · plus · minus · mal</div></a>
+    <a class="tile fb" data-page="platz-trainer.html"><div class="ic">🔍</div><div class="t">Fehlende Zahl</div><div class="d">Fachwörter lernen · die verlorene Zahl finden: ☐ + 5 = 13</div></a>
+    <a class="tile fb" data-page="paeckchen-trainer.html"><div class="ic">🕵️</div><div class="t">Entdecker-Päckchen</div><div class="d">Muster entdecken · Was fällt dir auf? · Fehler-Detektiv · Zahlenmauern</div></a>
+    <div class="blockKopf fg">Multiplizieren und Dividieren</div>
+    <a class="tile fg" data-page="einmaleins-trainer.html"><div class="ic">✖️</div><div class="t">Ein&shy;mal&shy;eins</div><div class="d">Malnehmen 1×1 bis 10×10</div></a>
+    <a class="tile fg" data-page="einsdurcheins-trainer.html"><div class="ic">➗</div><div class="t">Eins&shy;durch&shy;eins</div><div class="d">Teilen bis 100</div></a>
+    <div class="blockKopf fr">Geometrie</div>
+    <a class="tile fr breit" data-page="geo-trainer.html"><div class="ic">📐</div><div class="t">Formen und Körper</div><div class="d">Flächen · Körper · Symmetrie</div></a>
+    <div class="blockKopf fs">Sachrechnen und Größen</div>
+    <a class="tile fs" data-page="sach-trainer.html"><div class="ic">📖</div><div class="t">Sach&shy;auf&shy;gaben</div><div class="d">Geschichten lesen · Rechenart finden</div></a>
+    <a class="tile fs" data-page="sach2-trainer.html"><div class="ic">📚</div><div class="t">Sach&shy;auf&shy;gaben in zwei Schritten</div><div class="d">Was war am Anfang? · zweimal rechnen</div></a>
+    <a class="tile fs gesperrt" id="uhrKachel" data-page="uhr-trainer.html"><div class="ic">🕒</div><div class="t">Uhr-Trainer <span id="uhrBald" class="baldTag">🚧 öffnet bald</span></div><div class="d" id="uhrText">Bald lernst du hier die Uhr mit Zeigern – sei gespannt!</div></a>
+    <a class="tile fs" data-page="kalender-trainer.html"><div class="ic">📅</div><div class="t">Kalender und Zeit</div><div class="d">Wochentage · Monate · Stunden und Minuten</div></a>
+    <a class="tile fs" data-page="geld-trainer.html"><div class="ic">💶</div><div class="t">Geld</div><div class="d">Euro und Cent · bezahlen · Rückgeld</div></a>
+    <a class="tile fs" data-page="laengen-trainer.html"><div class="ic">📏</div><div class="t">Längen</div><div class="d">messen · mm · cm · m</div></a>
+    <a class="tile fs" data-page="gewichte-trainer.html"><div class="ic">⚖️</div><div class="t">Gewichte und Liter</div><div class="d">wiegen · Gramm · Kilogramm · Liter und Milliliter</div></a>
+    <a class="tile fs" data-page="daten-trainer.html"><div class="ic">📊</div><div class="t">Daten und Zufall</div><div class="d">Strichlisten · Diagramme · sicher, möglich, unmöglich</div></a>
+    <div class="blockKopf fn">Alles gemischt</div>
+    <a class="tile fn breit" data-page="mix-trainer.html"><div class="ic">🎲</div><div class="t">Bunte Mischung</div><div class="d">alle Themen gemischt · nach Klasse</div></a>
+    <div class="blockKopf fn">Spiele und Blitzrechnen</div>
     <!-- Spiele und Blitzrechnen: immer zum Schluss; Zoo und Blitz jeweils über die ganze Breite -->
     <a class="tile t7" data-page="rallye-trainer.html"><div class="ic">🏎️</div><div class="t">Rechen-Rallye</div><div class="d">Runde für Runde · 5 Strecken</div></a>
     <a class="tile t6" data-page="turm-trainer.html"><div class="ic">🏙️</div><div class="t">Mein Wolken&shy;kratzer</div><div class="d">bauen · Zimmer sammeln · um die Welt reisen</div></a>
