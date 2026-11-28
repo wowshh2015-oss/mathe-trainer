@@ -74,6 +74,13 @@
   a.tile.fr{background-image:linear-gradient(rgba(232,153,122,.40),rgba(232,153,122,.40));--soft:rgba(232,153,122,.32)}
   a.tile.fs{background-image:linear-gradient(rgba(173,176,227,.46),rgba(173,176,227,.46));--soft:rgba(173,176,227,.36)}
   a.tile.fn{--ac:#94a3b8;--soft:rgba(148,163,184,.14)}
+  .suche{margin:14px 0 4px} #suchFeld{width:100%;box-sizing:border-box;font-size:17px;padding:13px 16px;border-radius:16px;border:2px solid var(--card2);background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+  #suchFeld:focus{outline:none;border-color:#9cc4e5}
+  #suchTreffer{display:grid;gap:8px;margin-top:8px} #suchTreffer:empty{display:none}
+  .stTr{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:2px solid var(--card2);border-left:8px solid var(--hf,#94a3b8);border-radius:14px;background:var(--card);color:var(--text);padding:10px 12px;font:inherit;cursor:pointer}
+  .stTr .i{font-size:26px;flex:0 0 auto} .stTr b{display:block;font-size:16px} .stTr small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+  .stTr .klT{font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;background:rgba(148,163,184,.25);margin-left:6px;white-space:nowrap}
+  .stTr.zu{opacity:.6} .suchLeer{color:var(--muted);font-size:14px;padding:4px 6px}
   .tile .ic{font-size:48px;line-height:1}
   .tile .t{font-size:22px;font-weight:800;margin-top:10px}
   .tile .d{color:var(--muted);font-size:13px;margin-top:4px}
@@ -202,6 +209,8 @@
     <button type="button" data-kl="0">Alle</button><button type="button" data-kl="1">Klasse 1</button><button type="button" data-kl="2">Klasse 2</button><button type="button" data-kl="3">Klasse 3</button><button type="button" data-kl="4">Klasse 4</button>
     <button type="button" class="anl" id="anlBtn">❓ Anleitung für Eltern</button>
   </div>
+  <!-- 28.11.2026: Suche über alle Übungen (Index: suchindex.js, gebaut von tools/suchindex.py) -->
+  <div class="suche" id="suche"><input type="search" id="suchFeld" placeholder="🔎 Übung suchen: z. B. Komma, Spiegeln, Zahlenstrahl …" autocomplete="off" enterkeyhint="search" aria-label="Übung suchen"><div id="suchTreffer"></div></div>
   <div class="grid dis" id="grid">
     <!-- immer zwei Kacheln nebeneinander, paarweise nach Thema -->
     <!-- Lernstandstest über die ganze Breite (22.11.2026) -->
@@ -255,7 +264,7 @@
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
 <script src="sterne.js?v=20261127b"></script>
-<script src="hausaufgabe.js?v=20261124e"></script>
+<script src="hausaufgabe.js?v=20261128a"></script>
 <script>
 const $=id=>document.getElementById(id);
 const KEYS=["einmaleins_log_v1","einsdurcheins_log_v1","plus_log_v1","minus_log_v1","zerlegen_log_v1"];
@@ -952,6 +961,30 @@ function starteHallo(){
   });
   // Name vom letzten Besuch: gleich nach dem Geheimtier fragen
   if(capName($("name").value) && !Anmeldung.ok($("name").value)) setTimeout(anmelden, 300);
+})();
+</script>
+<script src="suchindex.js?v=20261128a"></script>
+<script>
+// 28.11.2026: Suche über alle Übungen – Treffer führen direkt zur Stufe im Trainer (#stufe=N)
+(function(){
+  const F=document.getElementById("suchFeld"), T=document.getElementById("suchTreffer"); if(!F || !window.SUCHINDEX) return;
+  const norm=t=>String(t||"").toLowerCase().replace(/­/g,"").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9 ]+/g," ");
+  const kachel=a=>document.querySelector('.tile[data-page="'+a+'-trainer.html"]');
+  const daten=window.SUCHINDEX.map(e=>Object.assign({h:norm(e.n+" "+e.k+" "+e.e), hn:norm(e.n)}, e));
+  function zeige(){
+    const q=norm(F.value).trim(); if(q.length<2){ T.innerHTML=""; return; }
+    const w=q.split(/\s+/);
+    const l=daten.map(e=>{ const k=kachel(e.a); if(!k) return null; const appN=norm(k.querySelector(".t")?k.querySelector(".t").textContent:"");
+        if(!w.every(x=>e.h.includes(x) || appN.includes(x))) return null;
+        return {e, k, p:(w.every(x=>e.hn.includes(x))?0:2)+(w.every(x=>appN.includes(x))?1:0)}; }).filter(Boolean).sort((a,b)=>a.p-b.p).slice(0,25);
+    if(!l.length){ T.innerHTML='<div class="suchLeer">Nichts gefunden. Versuch ein anderes Wort – z. B. „Uhr", „Komma" oder „Tabelle".</div>'; return; }
+    T.innerHTML=l.map(({e,k},i)=>{ const fb=["fb","fg","fr","fs"].find(c=>k.classList.contains(c)), farbe=fb?getComputedStyle(k).getPropertyValue("--hf"):"", zu=k.classList.contains("gesperrt");
+      return `<button type="button" class="stTr${zu?" zu":""}" data-i="${i}" style="${farbe?"--hf:"+farbe:""}"><span class="i">${k.querySelector(".ic")?k.querySelector(".ic").textContent:"•"}</span><span><b>${e.n}${e.kl?`<span class="klT">Kl. ${e.kl}</span>`:""}</b><small>${(k.querySelector(".t")?k.querySelector(".t").textContent.replace(/🚧.*$/,"").trim():"")}${e.k?" · "+e.k:""}${zu?" · 🚧 noch gesperrt":""}</small></span></button>`; }).join("");
+    T.querySelectorAll(".stTr").forEach(b=>b.addEventListener("click",()=>{ const {e,k}=l[+b.dataset.i];
+      if(k.classList.contains("gesperrt") || !k.getAttribute("href")){ k.click(); return; }
+      const h=k.getAttribute("href"); location.href = e.s ? h+(h.includes("#")?"&":"#")+"stufe="+e.s : h; }));
+  }
+  F.addEventListener("input", zeige);
 })();
 </script>
 </body>

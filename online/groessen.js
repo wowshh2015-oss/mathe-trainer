@@ -2746,13 +2746,14 @@
     };
     mal();
   }
+  let ZIEL_GEZEIGT=0;
   function zeigeMenue(){
     const dran=STUFEN.find(s=>!stufenStand(s.id).bestanden);
     $("stufen").innerHTML=STUFEN.map(s=>{ const z=stufenStand(s.id);
       const lv = WAS==="blitz" ? stufeWahl(s.id) : 0, rk = WAS==="blitz" ? rekord(s.id, lv) : 0;
       const info = WAS==="blitz" ? `${s.kurz} · ${rk ? `Rekord ⚡ ${rk} · ` : ""}Ziel ${zielFuer(s,lv)}` : z.bestanden ? `✓ Test bestanden · ${z.geuebt}× geübt` : z.tests ? `${z.geuebt}× geübt · bester Test ${z.besterTest} %` : z.geuebt ? `${z.geuebt}× geübt · noch kein Test` : s.kurz;
       if(WAS==="blitz" && BLITZ_KL && s.kl!==BLITZ_KL) return "";
-      return `<div class="stufe${z.bestanden?" fertig":""}${dran&&dran.id===s.id?" dran":""}"><span class="nr">${z.bestanden?"✓":(s.nr||s.id)}</span><span class="tx"><b>${s.name}</b><span>${info}</span>${WAS==="blitz"?lvKnoepfe(s):""}</span>
+      return `<div class="stufe${z.bestanden?" fertig":""}${dran&&dran.id===s.id?" dran":""}" data-sid="${s.id}"><span class="nr">${z.bestanden?"✓":(s.nr||s.id)}</span><span class="tx"><b>${s.name}</b><span>${info}</span>${WAS==="blitz"?lvKnoepfe(s):""}</span>
         <span class="kn"><button class="klein" data-ueben="${s.id}">Üben</button><button class="ghost klein" data-test="${s.id}"${WAS==="mix"?' style="border-color:#f59e0b;color:#fde68a"':""}>${WAS==="mix"?"Check ⭐×2":WAS==="blitz"?"⚡ Blitz":"Test"}</button></span></div>`; }).join("")+
 
       (WAS==="mix" ? `<div class="info" style="margin-bottom:8px;border:1px solid rgba(245,158,11,.5)">📝 <b>Der Check</b> zeigt dir, was du schon sicher kannst und was du vergessen hast. Der <b>erste Check am Tag</b> bringt <b>doppelte Sterne und doppelt Sprit</b> – auch wenn nicht alles richtig ist (ab der Hälfte richtiger Aufgaben).</div>` : "");
@@ -2762,6 +2763,11 @@
     $("stufen").querySelectorAll("[data-lvst]").forEach(b=>b.addEventListener("click",()=>{ BL_WAHL[+b.dataset.lvst]=+b.dataset.lv; zeigeMenue(); }));
     $("stufen").querySelectorAll("[data-ueben]").forEach(b=>b.addEventListener("click",()=>starte(stufe(+b.dataset.ueben),"Training")));
     $("stufen").querySelectorAll("[data-test]").forEach(b=>b.addEventListener("click",()=>starte(stufe(+b.dataset.test),"Test")));
+    // 28.11.2026: Sprung aus der Suche der Startseite (#stufe=N) – die Stufe einmal hervorheben und hinscrollen
+    try{ const m=location.hash.match(/stufe=(\d+)/); const el=m && $("stufen").querySelector('[data-sid="'+m[1]+'"]');
+      if(el && (!ZIEL_GEZEIGT || Date.now()<ZIEL_GEZEIGT)){ el.style.boxShadow="0 0 0 4px #f59e0b";            // auch nach dem Neuzeichnen (Daten geladen) noch 8 s sichtbar
+        if(!ZIEL_GEZEIGT){ ZIEL_GEZEIGT=Date.now()+8000; setTimeout(()=>{ try{ el.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} },350); }
+        setTimeout(()=>{ try{ const x=$("stufen").querySelector('[data-sid="'+m[1]+'"]'); if(x) x.style.boxShadow=""; }catch(e){} }, Math.max(0,ZIEL_GEZEIGT-Date.now())); } }catch(e){}
     if(WAS==="zoo" && window.Zoo){
       $("stufen").querySelectorAll("[data-test]").forEach(b=>b.remove());
       $("stufen").querySelectorAll("[data-ueben]").forEach(b=>{ b.textContent="Runde spielen ▶"; });
