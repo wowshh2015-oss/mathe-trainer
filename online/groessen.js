@@ -7,7 +7,7 @@
 (function(){
   // Nur der Aufgaben-Motor (27.11.2026): der Wolkenkratzer holt sich ab Etage 51 Rechenaufgaben wie im Zoo – ohne Seite, ohne Datenbank
   const NUR = window.GROESSE_NUR===true;
-  const WAS=NUR ? "zoo" : ["laengen","gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen"].includes(window.GROESSE) ? window.GROESSE : "geld";
+  const WAS=NUR ? "zoo" : ["laengen","gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch"].includes(window.GROESSE) ? window.GROESSE : "geld";
   const KEY="HL-GH7G-3T7W-N5S5-BV3C";
   const CONF={ apiKey:"AIzaSyC8EzUrPYV3j6tsgFIR3LQBlF5YLLZgkQI", authDomain:"mathe-trainer-5ad4f.firebaseapp.com",
                projectId:"mathe-trainer-5ad4f", appId:"1:322708616948:web:cafd973192eb25a459d0a1" };
@@ -23,8 +23,9 @@
     zoo:["🦁","Mein Zoo","Löse Aufgaben aus allen Themen – wer gut rechnet, bekommt neue Tiere."],
     blitz:["⚡","Blitzrechnen","Kopfrechnen, bis es blitzschnell geht – jeden Tag ein, zwei Minuten."],
     stellen:["🧱","Stellenwerte","Mit Hundertern, Zehnern und Einern legen – und sehen, wie die Zahl entsteht."],
-    paeckchen:["🕵️","Entdecker-Päckchen","Päckchen fortsetzen, Muster entdecken, begründen – und Zahlenmauern erforschen."] }[WAS];
-  const FARBE = { geld:["#facc15","#4a3a0c"], gewichte:["#2dd4bf","#0f3d3a"], laengen:["#60a5fa","#172554"], zahlen:["#a78bfa","#2e1065"], geo:["#38bdf8","#0c4a6e"], daten:["#fb923c","#431407"], schrift:["#f472b6","#500724"], kalender:["#4ade80","#14532d"], mix:["#f87171","#450a0a"], sach2:["#34d399","#064e3b"], strahl:["#22d3ee","#083344"], zoo:["#a3e635","#1a2e05"], blitz:["#fbbf24","#422006"], stellen:["#4ade80","#14532d"], paeckchen:["#c084fc","#3b0764"] }[WAS];
+    paeckchen:["🕵️","Entdecker-Päckchen","Päckchen fortsetzen, Muster entdecken, begründen – und Zahlenmauern erforschen."],
+    maldurch:["✖️","Mal und Geteilt bis 1000","Mit Zehnern und Hundertern, Kettenaufgaben, Vielfache und Teiler, halbschriftlich teilen."] }[WAS];
+  const FARBE = { maldurch:["#f1cf23","#3f3400"], geld:["#facc15","#4a3a0c"], gewichte:["#2dd4bf","#0f3d3a"], laengen:["#60a5fa","#172554"], zahlen:["#a78bfa","#2e1065"], geo:["#38bdf8","#0c4a6e"], daten:["#fb923c","#431407"], schrift:["#f472b6","#500724"], kalender:["#4ade80","#14532d"], mix:["#f87171","#450a0a"], sach2:["#34d399","#064e3b"], strahl:["#22d3ee","#083344"], zoo:["#a3e635","#1a2e05"], blitz:["#fbbf24","#422006"], stellen:["#4ade80","#14532d"], paeckchen:["#c084fc","#3b0764"] }[WAS];
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const capName=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s\-])(\S)/g,(m,p,c)=>p+c.toUpperCase());
@@ -377,6 +378,21 @@
     {id:13, name:"Regel finden", kurz:"Wie wird aus der oberen Zahl die untere? · Zahlenfolgen", typen:["zo_regel","zo_regelZahl","zo_folge","zo_regelZahl"], sek:70}
   ];
   // Bunte Mischung: jede Runde zieht 15 zufällige Aufgabenarten aus allen Themen der Klassenstufe (mix:true)
+  // 29.11.2026: eigener Trainer für das gelbe Themenheft „Multiplizieren und Dividieren" (Klasse 3)
+  const MALDURCH=[
+    {id:1, name:"Mal 10 und mal 100", kurz:"23 · 10 = 230 · 4 · 100 = 400 – die Nullen kommen hinten dran", typen:["md_mal10"]},
+    {id:2, name:"Mal mit Zehnerzahlen", kurz:"4 · 30 – erst 4 · 3, dann mal 10", typen:["md_malZ","md_malZ","md_mal10"]},
+    {id:3, name:"Geteilt durch 10 und 100", kurz:"340 : 10 = 34 · 700 : 100 = 7", typen:["md_durch10"]},
+    {id:4, name:"Geteilt durch Zehner- und Einerzahlen", kurz:"240 : 60 · 240 : 6 – die kleine Aufgabe hilft", typen:["md_durchZ","md_durchZ","md_durch10"], sek:60},
+    {id:5, name:"Kettenaufgaben", kurz:"4 · 5 · 10 · 80 : 2 : 4 · geschickt tauschen", typen:["md_kette"], sek:60},
+    {id:6, name:"Vielfache", kurz:"Die 7er-Reihe: 7, 14, 21 … – ist 63 ein Vielfaches von 7?", typen:["md_vielfach"]},
+    {id:7, name:"Teiler", kurz:"Welche Zahlen teilen 24 ohne Rest?", typen:["md_teiler"], sek:60},
+    {id:8, name:"Teilbarkeit", kurz:"Durch 2, 5 und 10 teilbar? Die Regeln an der letzten Ziffer", typen:["md_teilbar"]},
+    {id:9, name:"Halbschriftlich teilen", kurz:"84 : 4 = 80 : 4 + 4 : 4 – geschickt zerlegen", typen:["md_halbD"], sek:90},
+    {id:10, name:"Halbschriftlich teilen mit Rest", kurz:"87 : 4 = 21 Rest 3", typen:["md_halbRest"], sek:100},
+    {id:11, name:"Malkreuz", kurz:"23 · 4: 20 · 4 und 3 · 4 – dann zusammen", typen:["md_malkreuz"], sek:70},
+    {id:12, name:"Große Anzahlen schätzen", kurz:"Ein Feld zählen – dann hochrechnen", typen:["md_schaetzen"], sek:60}
+  ];
   const MIX=[
     // zooF: im Zoo machen schwerere Runden seltene Tiere wahrscheinlicher (zoo.js) · chance: so steht es bei der Runde
     {id:1, zooF:0.6, chance:"klein", mix:true, sek:60, name:"Klasse 1 – bunt gemischt", kurz:"Plus und Minus bis 20 · Zahlen · Formen · Münzen · Wochentage", kern:["rp_20","rm_20","rz_10","rz_20","rp_20","rm_20"],
@@ -401,11 +417,11 @@
     {id:6, nr:"3", kl:"3 · Mittel", zooF:1.5, chance:"groß", mix:true, sek:100, uhr:[0,15,30,45], name:"Klasse 3 – Mittel", kurz:"Einmaleins und Teilen · Zahlen bis 1000 · Plus und Minus mit Zehnerzahlen · Millimeter · Uhr mit Viertelstunden",
       kern:["rx_alle","rd_alle","rp_100","rm_100","rp_1000","rm_1000","rw_malZehner","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","k_bruchH","k_hMin","u_beide","u_wortUhr","f_eck","f_rund","f_flaeche","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus"]},
+             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus","md_malZ","md_durch10"]},
     {id:3, nr:"3", kl:"3 · Profi", zooF:1.8, chance:"sehr groß", mix:true, sek:100, name:"Klasse 3 – Profi", kurz:"alles aus Klasse 3: schriftlich rechnen · Kommazahlen · Zeitspannen · Gewichte · Uhr auf 5 Minuten", kern:["rx_alle","rd_alle","rp_1000","rm_1000","rp_100","rm_100","rw_malZehner","rw_malZerlegen","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","z_rundeH","z_rest","sp_mit","sp_drei","sm_mit","sm_null","k_minAus2","k_hMinIn","k_bruchH","k_sekAus","zs_in","zs_vor","zs_dauer","zs_training","zs_los",
              "u_beide","u_digitalWort","f_eck","f_rund","f_flaeche","f_umfang","g_ctKomma","g_kPlus","g_kMinus","g_reicht","g_mal","g_teil","g_rueckgeld","gs_plus","gs_minus","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen"]},
+             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette"]},
     {id:4, zooF:2.2, chance:"riesig", mix:true, sek:120, name:"Vorschau auf Klasse 4", kurz:"Tonnen · Malnehmen schriftlich · Zeit in Stunden und Minuten · Dreisatz", kern:["rw_malZehner","rw_malZerlegen","rp_1000","rm_1000","rf_mal","rx_alle","rd_alle"],
       typen:["w_tInKg","w_kgAusT","w_lkw","sx_zwei","sx_drei","sp_gross","zs_dauerH","zs_inH","zs_woche","zs_fahrplan","g_dreisatz","g_gross","gs_plus3","f_flaeche","f_umfang","d_kombi","z_rundeH","l_seil","l_rechnePlus","w_mal","m_stelle","m_zerlegt","m_vorNach","m_runde","m_plus","m_mal","m_teil","q_teilMinus","q_malRueck","sd_ohne","sd_mit","sd_rest"]}
   ];
@@ -463,7 +479,7 @@
   let BL=2; const BL_WAHL={}, LVN=["","Anfänger","Fortgeschritten","Profi"];
   function zielFuer(st, lv){ return lv===1 ? st.ziel+3 : lv===3 ? Math.max(6, st.ziel-3) : st.ziel; }
   let BLITZ_KL=0; try{ BLITZ_KL=+(localStorage.getItem("blitz_klasse") || localStorage.getItem("mathe_klasse") || 0) || 0; }catch(e){}
-  const STUFEN = {geld:GELD, gewichte:GEWICHTE, laengen:LAENGEN, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, mix:MIX, sach2:SACH2, strahl:STRAHL, zoo:ZOO, blitz:BLITZ, stellen:STELLENWERTE, paeckchen:PAECKCHEN}[WAS];
+  const STUFEN = {geld:GELD, gewichte:GEWICHTE, laengen:LAENGEN, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, mix:MIX, sach2:SACH2, strahl:STRAHL, zoo:ZOO, blitz:BLITZ, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH}[WAS];
   const stufe=id=>STUFEN.find(s=>s.id===id);
   // [wen/was kaufst du, Preis in Cent, wer/was kostet]
   const WAREN=[["ein Heft",120,"Ein Heft"],["einen Stift",80,"Ein Stift"],["einen Radiergummi",50,"Ein Radiergummi"],["ein Lineal",150,"Ein Lineal"],["einen Kleber",195,"Ein Kleber"],["eine Schere",260,"Eine Schere"],
@@ -701,7 +717,7 @@
       g:["geld","💶 Geld"],gs:["geld","💶 Geld"],f:["geo","📐 Formen und Körper"],w:["gewichte","⚖️ Gewichte und Liter"],l:["laengen","📏 Längen"],d:["daten","📊 Daten und Zufall"],
       sp:["schrift","✍️ Schriftlich rechnen"],sm:["schrift","✍️ Schriftlich rechnen"],sx:["schrift","✍️ Schriftlich rechnen"],sd:["schrift","✍️ Schriftlich rechnen"],
       rp:["plus","➕ Plus"],rm:["minus","➖ Minus"],rx:["einmaleins","✖️ Einmaleins"],rd:["einsdurcheins","➗ Einsdurcheins"],rz:["zerlegen","🧩 Zerlegen"],
-      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"],ug:["zahlen","🔢 Ungleichungen"],gl:["zahlen","🔢 Gleichungen"],pv:["zahlen","🔢 Punkt vor Strich"],ht:["zahlen","🔢 Hundertertafel"]})[p] || ["mix","🎲 Verschiedenes"]; }
+      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"],ug:["zahlen","🔢 Ungleichungen"],gl:["zahlen","🔢 Gleichungen"],pv:["zahlen","🔢 Punkt vor Strich"],ht:["zahlen","🔢 Hundertertafel"],md:["maldurch","✖️ Mal und Geteilt bis 1000"]})[p] || ["mix","🎲 Verschiedenes"]; }
   function eingabe(frage, felder, soll, o){ return Object.assign({art:"eingabe", frage, felder, soll}, o); }
   // ---------- Blitzrechnen: Bilder ----------
   // Zwanzigerfeld: zwei Reihen à 10, nach 5 eine Lücke (Kraft der Fünf)
@@ -849,6 +865,68 @@
       t+="</tr>"; }
     return t+"</table>"; }
   const BAU={
+    // ===== 29.11.2026: Mal und Geteilt bis 1000 (Flex und Flo 3, Themenheft Multiplizieren und Dividieren S. 15–43) =====
+    md_mal10(){ const zehn=Math.random()<0.6, a=zehn?rnd(2,99):rnd(2,9), f=zehn?10:100, w=a*f;
+      return rechen(`${a} · ${f}`, w, null, `Mal ${f} heißt: Jede Stelle rückt ${zehn?"eine Stelle":"zwei Stellen"} nach links – hinten ${zehn?"kommt eine Null":"kommen zwei Nullen"} dazu. ${a} · ${f} = <b>${w}</b>.`); },
+    md_malZ(){ const a=rnd(2,9), z=rnd(2,9), w=a*z*10, links=Math.random()<0.5;
+      return rechen(links?`${a} · ${z*10}`:`${z*10} · ${a}`, w, null, `Rechne erst die kleine Aufgabe: ${a} · ${z} = ${a*z}. ${z*10} ist zehnmal so groß wie ${z} – also auch das Ergebnis: <b>${w}</b>.`); },
+    md_durch10(){ const zehn=Math.random()<0.6, q=zehn?rnd(2,99):rnd(2,9), d=zehn?10:100, a=q*d;
+      return rechen(`${a} : ${d}`, q, null, `Geteilt durch ${d} heißt: ${zehn?"eine Null fällt":"zwei Nullen fallen"} hinten weg. ${a} : ${d} = <b>${q}</b>. Probe: ${q} · ${d} = ${a}.`); },
+    md_durchZ(){ const b=rnd(2,9), q=rnd(2,9), zehner=Math.random()<0.5;
+      if(zehner){ const a=b*q*10; return rechen(`${a} : ${b*10}`, q, null, `Kleine Aufgabe: ${b*q} : ${b} = ${q}. Bei ${a} : ${b*10} ist beides zehnmal so groß – das Ergebnis bleibt <b>${q}</b>. Probe: ${q} · ${b*10} = ${a}.`); }
+      const a=b*q*10; return rechen(`${a} : ${b}`, q*10, null, `Kleine Aufgabe: ${b*q} : ${b} = ${q}. ${a} ist zehnmal so groß wie ${b*q} – also auch das Ergebnis: <b>${q*10}</b>. Probe: ${q*10} · ${b} = ${a}.`); },
+    md_kette(){ const art=aus(["mal3","malDurch","durch2","geschickt"]);
+      if(art==="mal3"){ const a=rnd(2,5), b=rnd(2,5), c=aus([2,5,10]), w=a*b*c; return rechen(`${a} · ${b} · ${c}`, w, null, `Von links nach rechts: ${a} · ${b} = ${a*b}, dann ${a*b} · ${c} = <b>${w}</b>.`); }
+      if(art==="malDurch"){ const a=rnd(2,9), b=rnd(2,6), c=aus([2,3,4,6].filter(x=>(a*b)%x===0).concat([1].filter(()=>false))); if(!c){ return BAU.md_kette(); } const w=a*b/c;
+        return rechen(`${a} · ${b} : ${c}`, w, null, `Von links nach rechts: ${a} · ${b} = ${a*b}, dann ${a*b} : ${c} = <b>${w}</b>.`); }
+      if(art==="durch2"){ const c=rnd(2,5), b=rnd(2,5), q=rnd(2,9), a=q*b*c; return rechen(`${a} : ${b} : ${c}`, q, null, `Von links nach rechts: ${a} : ${b} = ${a/b}, dann ${a/b} : ${c} = <b>${q}</b>.`); }
+      const a=aus([2,4,5,25,20]), b=rnd(3,9), c=a===2?5:a===4?25:a===5?2:a===25?4:5, w=a*b*c;
+      return rechen(`${a} · ${b} · ${c}`, w, null, `Geschickt: Tausch die Zahlen! ${a} · ${c} = ${a*c} ist leicht. Dann ${a*c} · ${b} = <b>${w}</b>.`); },
+    md_vielfach(){ const b=rnd(3,9);
+      if(Math.random()<0.5){ const st=rnd(2,6), l=[0,1,2,3].map(i=>(st+i)*b);
+        return eingabe(`Die Vielfachen von <span class="ziel">${b}</span>: ${l.join(", ")}, …<br>Welche Zahl kommt als Nächstes?`, [F.zahl], (st+4)*b, {tag:"vielfache", sollText:String((st+4)*b),
+          erkl:`Vielfache von ${b} sind die Zahlen der <b>${b}er-Reihe</b>: immer + ${b}. ${l[3]} + ${b} = <b>${(st+4)*b}</b> (= ${st+4} · ${b}).`}); }
+      const ok=b*rnd(3,10); let f=new Set(); while(f.size<3){ const x=ok+aus([-2,-1,1,2,3]); if(x%b) f.add(x); }
+      return {art:"wahl", frage:`Welche Zahl ist ein <span class="ziel">Vielfaches von ${b}</span>?`, optionen:mische([String(ok),...[...f].map(String)]), ok:String(ok), tag:"vielfache", sollText:String(ok),
+        erkl:`${ok} = ${ok/b} · ${b} – also kommt ${ok} in der ${b}er-Reihe vor. Die anderen Zahlen kann man nicht ohne Rest durch ${b} teilen.`}; },
+    md_teiler(){ const n=aus([12,16,18,20,24,28,30,32,36,40,42,45,48]), tl=[...Array(n).keys()].map(i=>i+1).filter(d=>n%d===0);
+      if(Math.random()<0.5){ const ok=aus(tl.filter(d=>d>1&&d<n)); let f=new Set(); while(f.size<3){ const x=rnd(2,Math.min(12,n-1)); if(n%x) f.add(x); }
+        return {art:"wahl", frage:`Welche Zahl ist ein <span class="ziel">Teiler von ${n}</span>?`, optionen:mische([String(ok),...[...f].map(String)]), ok:String(ok), tag:"teiler", sollText:String(ok),
+          erkl:`${n} : ${ok} = ${n/ok} geht ohne Rest auf – darum ist ${ok} ein Teiler von ${n}. Alle Teiler von ${n}: ${tl.join(", ")}.`}; }
+      return eingabe(`Wie viele <span class="ziel">Teiler</span> hat die Zahl <span class="ziel">${n}</span>?<br>(1 und ${n} zählen mit.)`, [F.zahl], tl.length, {tag:"teiler", sollText:String(tl.length),
+        erkl:`Such die Teiler in Paaren: ${tl.filter(d=>d*d<=n).map(d=>d*d===n?`${d} · ${d}`:`${d} · ${n/d}`).join(", ")}. Das sind <b>${tl.length} Teiler</b>: ${tl.join(", ")}.`}); },
+    md_teilbar(){ const d=aus([2,5,10,2,5,10,3,4]), ja=Math.random()<0.5; let n; do{ n=rnd(20,999); }while((n%d===0)!==ja);
+      const regel={2:"Eine Zahl ist durch 2 teilbar, wenn sie <b>gerade</b> ist (letzte Ziffer 0, 2, 4, 6 oder 8).",5:"Eine Zahl ist durch 5 teilbar, wenn sie auf <b>0 oder 5</b> endet.",10:"Eine Zahl ist durch 10 teilbar, wenn sie auf <b>0</b> endet.",
+        3:`Probier es aus: ${n} : 3 = ${Math.floor(n/3)}${n%3?` Rest ${n%3}`:""}.`,4:`Probier es aus: ${n} : 4 = ${Math.floor(n/4)}${n%4?` Rest ${n%4}`:""}.`}[d];
+      return {art:"wahl", frage:`Ist <span class="ziel">${n}</span> durch <span class="ziel">${d}</span> teilbar (ohne Rest)?`, optionen:["Ja","Nein"], ok:ja?"Ja":"Nein", tag:"teilbar", sollText:ja?"Ja":"Nein",
+        erkl:`${regel} ${ja?`${n} : ${d} = ${n/d} – geht auf.`:`Bei ${n} geht es nicht ohne Rest.`}`}; },
+    md_halbD(){ const b=rnd(2,9); let q, a; do{ q=rnd(11,99); a=q*b; }while(a>999 || q%10===0 || Math.floor(q/10)*10*b===a);
+      const z=Math.floor(q/10)*10, gross=z*b, rest=a-gross;
+      if(Math.random()<0.35){ const ok=`${gross} : ${b} + ${rest} : ${b}`, f1=`${Math.floor(a/100)*100||Math.floor(a/10)*10} : ${b} + ${a-(Math.floor(a/100)*100||Math.floor(a/10)*10)} : ${b}`, f2=`${a-rest-b} : ${b} + ${rest+b+1} : ${b}`;
+        const opts=[...new Set([ok,f1,f2])].slice(0,3);
+        return {art:"wahl", frage:`Wie zerlegst du <span class="ziel">${a} : ${b}</span> geschickt?<br>Beide Teile sollen <span class="ziel">ohne Rest</span> durch ${b} gehen.`, optionen:mische(opts), ok, tag:"halbdurch", sollText:ok, spalten:1,
+          erkl:`Nimm eine große Zahl aus der ${b}er-Reihe mal 10: ${gross} = ${z} · ${b}. Dann bleibt ${rest} – und ${rest} geht auch durch ${b}.<br>${gross} : ${b} = ${z}, ${rest} : ${b} = ${rest/b}, zusammen <b>${q}</b>.`}; }
+      return eingabe(`Teile halbschriftlich: <span class="ziel" style="font-size:30px">${a} : ${b}</span>`, [F.zahl], q, {tag:"halbdurch", sollText:String(q),
+        erkl:`Zerlege ${a} so, dass beide Teile durch ${b} gehen:<br>${gross} : ${b} = ${z}<br>${rest} : ${b} = ${rest/b}<br>${a} : ${b} = ${z} + ${rest/b} = <b>${q}</b>. Probe: ${q} · ${b} = ${a}.`}); },
+    md_halbRest(){ const b=rnd(3,9); let q,r,a; do{ q=rnd(11,60); r=rnd(1,b-1); a=q*b+r; }while(a>499 || q%10===0);
+      const z=Math.floor(q/10)*10, gross=z*b, rest=a-gross;
+      return eingabe(`Teile halbschriftlich – es bleibt ein <span class="ziel">Rest</span>: <span class="ziel" style="font-size:28px">${a} : ${b}</span>`, [F.quot,F.zahl], q*100+r, {tag:"rest", sollText:`${q} Rest ${r}`,
+        erkl:`${gross} : ${b} = ${z}<br>${rest} : ${b} = ${Math.floor(rest/b)} Rest ${r}<br>${a} : ${b} = <b>${q} Rest ${r}</b>. Probe: ${q} · ${b} + ${r} = ${a}.`}); },
+    md_malkreuz(){ const a=rnd(12,98), b=rnd(3,9), z=Math.floor(a/10)*10, e=a%10; if(!e) return BAU.md_malkreuz();
+      const td="border:1.5px solid rgba(128,128,128,.8);padding:7px 14px;text-align:center;font-weight:800;font-size:20px", hd=td+";background:rgba(250,204,21,.28)";
+      const k=aus(["a","b","s"]), F1=k==="a"?FRAG:z*b, F2=k==="b"?FRAG:e*b;
+      const bild=`<table style="border-collapse:collapse;margin:0 auto"><tr><th style="${hd}">·</th><th style="${hd}">${z}</th><th style="${hd}">${e}</th></tr><tr><th style="${hd}">${b}</th><td style="${td}">${F1}</td><td style="${td}">${F2}</td></tr></table>`;
+      const soll=k==="a"?z*b:k==="b"?e*b:a*b;
+      return eingabe(k==="s"?`Das <span class="ziel">Malkreuz</span> für ${a} · ${b}: Wie viel ist ${a} · ${b} zusammen?`:`Ergänze das <span class="ziel">Malkreuz</span> für ${a} · ${b}.`, [F.zahl], soll,
+        {bild, tag:"halbmal", sollText:String(soll), erkl:`Im Malkreuz wird ${a} zerlegt in ${z} und ${e}:<br>${b} · ${z} = ${z*b} und ${b} · ${e} = ${e*b}.<br>Zusammen: ${z*b} + ${e*b} = <b>${a*b}</b>.`}); },
+    md_schaetzen(){ const felder=aus([8,12]), k=rnd(14,26), n=felder*k, cols=4, rows=felder/cols, W=320, H=Math.round(320*rows/cols);
+      let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="viele Punkte">`; const fw=W/cols, fh=H/rows;
+      for(let f=0;f<felder;f++){ const cx=(f%cols)*fw, cy=Math.floor(f/cols)*fh, m=k+rnd(-2,2);
+        s+=`<rect x="${cx+1}" y="${cy+1}" width="${fw-2}" height="${fh-2}" fill="none" stroke="#94a3b8" stroke-dasharray="4 3"/>`;
+        for(let i=0;i<m;i++) s+=`<circle cx="${(cx+7+Math.random()*(fw-14)).toFixed(1)}" cy="${(cy+7+Math.random()*(fh-14)).toFixed(1)}" r="3.4" fill="#3b82f6"/>`; }
+      s+="</svg>"; const ok=Math.round(n/10)*10, opts=[...new Set([ok, Math.max(20,Math.round(n/40)*10), Math.round(n*4/100)*100])].map(x=>"etwa "+x);
+      return {art:"wahl", frage:`Wie viele Punkte sind es <span class="ziel">ungefähr</span>? Tipp: Zähl ein Feld und rechne dann.`, bild:s, optionen:mische(opts), ok:"etwa "+ok, tag:"schaetzen", sollText:"etwa "+ok, spalten:3,
+        erkl:`In einem Feld sind ungefähr ${k} Punkte. Es gibt ${felder} Felder: ${felder} · ${k} = ${felder*k}. Also <b>etwa ${ok}</b>.`}; },
     // ===== Hundertertafel =====
     ht_ausschnitt(){ const st=htStart(), form=aus(["kreuz","kreuz","L","zeile","spalte","T"]); let r, c, zellen={}, ziel;
       const setze=(dr,dc)=>{ zellen[(r+dr)+","+(c+dc)]=htZahl(st,r+dr,c+dc); };
@@ -2463,7 +2541,7 @@
   const zooStufenName=id=>{ const s=stufe(id); return s ? s.name.replace(/^Zoo-Runde /,"") : ""; };
   // Zoo: Fehler aus den ANDEREN Trainern (Geld, Uhr-Aufgaben, Stellenwerte …) – pro Runde kommt eine davon wieder.
   // Schlüssel im Zoo: "<programm>:<alter Schlüssel>". Nach 3 richtigen Antworten (auch im Zoo) gilt der Fehler als behoben (Wdh).
-  const FEHLER_APPS=["geld","gewichte","laengen","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","stellen","paeckchen","blitz","turm"];      // turm: Rechenaufgaben ab Etage 51
+  const FEHLER_APPS=["maldurch","geld","gewichte","laengen","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","stellen","paeckchen","blitz","turm"];      // turm: Rechenaufgaben ab Etage 51
   let ALLE=null;
   function ladeAlle(){
     if(WAS!=="zoo" || !db || !playerName) return; const wer=playerName;

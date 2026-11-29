@@ -230,6 +230,7 @@
     <div class="blockKopf fg">Multiplizieren und Dividieren</div>
     <a class="tile fg" data-page="einmaleins-trainer.html"><div class="ic">✖️</div><div class="t">Ein&shy;mal&shy;eins</div><div class="d">Malnehmen 1×1 bis 10×10</div></a>
     <a class="tile fg" data-page="einsdurcheins-trainer.html"><div class="ic">➗</div><div class="t">Eins&shy;durch&shy;eins</div><div class="d">Teilen bis 100</div></a>
+    <a class="tile fg breit" data-page="maldurch-trainer.html"><div class="ic">✖️</div><div class="t">Mal und Geteilt bis 1000</div><div class="d">mit Zehnern und Hundertern · Kettenaufgaben · Vielfache und Teiler · halbschriftlich teilen · Malkreuz</div></a>
     <div class="blockKopf fr">Geometrie</div>
     <a class="tile fr breit" data-page="geo-trainer.html"><div class="ic">📐</div><div class="t">Formen und Körper</div><div class="d">Flächen · Körper · Symmetrie</div></a>
     <div class="blockKopf fs">Sachrechnen und Größen</div>
@@ -258,13 +259,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="sicher.js?v=20261125b"></script>
-<script src="anmeldung.js?v=20261127a"></script>
+<script src="anmeldung.js?v=20261129a"></script>
 <script src="komfort.js"></script>
 <script src="anleitung.js"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
-<script src="sterne.js?v=20261127b"></script>
-<script src="hausaufgabe.js?v=20261129a"></script>
+<script src="sterne.js?v=20261129a"></script>
+<script src="hausaufgabe.js?v=20261129b"></script>
 <script>
 const $=id=>document.getElementById(id);
 const KEYS=["einmaleins_log_v1","einsdurcheins_log_v1","plus_log_v1","minus_log_v1","zerlegen_log_v1"];
@@ -401,6 +402,7 @@ const SEITEN={
   blitz:          {datei:"blitz-trainer.html",           ic:"⚡", name:"Blitzrechnen"},
   sach2:          {datei:"sach2-trainer.html",           ic:"📚", name:"Sachaufgaben in zwei Schritten"},
   strahl:         {datei:"strahl-trainer.html",          ic:"📍", name:"Zahlenstrahl"},
+  maldurch:       {datei:"maldurch-trainer.html",        ic:"✖️", name:"Mal und Geteilt bis 1000"},
   stellen:        {datei:"stellen-trainer.html",         ic:"🧱", name:"Stellenwerte"},
   paeckchen:      {datei:"paeckchen-trainer.html",       ic:"🕵️", name:"Entdecker-Päckchen"},
   geo:            {datei:"geo-trainer.html",             ic:"📐", name:"Formen und Körper"},
@@ -963,7 +965,7 @@ function starteHallo(){
   if(capName($("name").value) && !Anmeldung.ok($("name").value)) setTimeout(anmelden, 300);
 })();
 </script>
-<script src="suchindex.js?v=20261129a"></script>
+<script src="suchindex.js?v=20261129b"></script>
 <script>
 // 28.11.2026: Suche über alle Übungen – Treffer führen direkt zur Stufe im Trainer (#stufe=N)
 (function(){

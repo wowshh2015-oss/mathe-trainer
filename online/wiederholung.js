@@ -134,7 +134,13 @@ window.Wdh=(function(){
     groesse_ungleichung:"⚖️ <, > oder = falsch gesetzt",
     groesse_gleichung:"⚖️ Gleichung: Ergebnis statt fehlender Zahl",
     groesse_punktvorstrich:"✖️ Punkt vor Strich nicht beachtet",
-    groesse_hundertertafel:"🔢 Hundertertafel: +1/−1 und +10/−10 verwechselt"
+    groesse_hundertertafel:"🔢 Hundertertafel: +1/−1 und +10/−10 verwechselt",
+    groesse_vielfache:"✖️ Vielfache nicht erkannt",
+    groesse_teiler:   "➗ Teiler nicht gefunden",
+    groesse_teilbar:  "➗ Teilbarkeitsregel nicht angewandt",
+    groesse_halbdurch:"➗ halbschriftlich teilen: falsch zerlegt",
+    groesse_halbmal:  "✖️ Malkreuz: Teilergebnisse falsch",
+    groesse_schaetzen:"🔢 Anzahl falsch geschätzt"
   };
   function carries(a,b){ return a%10+b%10>=10; }
   // eintrag: "Schlüssel|richtig|gegeben"  z. B. "8+47|55|45"

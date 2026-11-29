@@ -24,6 +24,7 @@ window.HA=(function(){
     {app:"sach2",           ic:"📚", name:"Sachaufgaben in zwei Schritten", datei:"sach2-trainer.html"},
     {app:"zahlen",          ic:"🔢", name:"Zahlen bis 1000", datei:"zahlen-trainer.html"},
     {app:"strahl",          ic:"📍", name:"Zahlenstrahl", datei:"strahl-trainer.html"},
+    {app:"maldurch",        ic:"✖️", name:"Mal und Geteilt bis 1000", datei:"maldurch-trainer.html"},
     {app:"stellen",         ic:"🧱", name:"Stellenwerte", datei:"stellen-trainer.html"},
     {app:"paeckchen",       ic:"🕵️", name:"Entdecker-Päckchen", datei:"paeckchen-trainer.html"},
     {app:"geo",             ic:"📐", name:"Formen und Körper", datei:"geo-trainer.html"},
@@ -31,6 +32,7 @@ window.HA=(function(){
   ];
   // Genauer: eine bestimmte Übung innerhalb eines Bereichs. feld = Feld im gespeicherten Durchgang, an dem man sie erkennt.
   const TEILE={
+    maldurch:{feld:"zr", liste:[["1","Mal 10 und mal 100"],["2","Mal mit Zehnerzahlen"],["3","Geteilt durch 10 und 100"],["4","Geteilt durch Zehner- und Einerzahlen"],["5","Kettenaufgaben"],["6","Vielfache"],["7","Teiler"],["8","Teilbarkeit"],["9","Halbschriftlich teilen"],["10","Halbschriftlich teilen mit Rest"],["11","Malkreuz"],["12","Große Anzahlen schätzen"]]},
     halbschriftlich:{feld:"verfahren", liste:[["schrittAdd20","Plus über den Zehner bis 20"],["schrittSub20","Minus über den Zehner bis 20"],["schrittAdd","Schrittweise plus"],
                      ["stellenAdd","Stellenweise plus"],["schrittSub","Schrittweise minus"],["malZehner","Mal mit Zehnerzahlen (6 × 20)"],["malZerlegen","Mal mit Zerlegen (6 × 15)"]]},
     plus:    {feld:"zr", liste:[["20","bis 20"],["100","bis 100"],["1000","bis 1000"]]},
