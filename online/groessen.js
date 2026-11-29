@@ -278,7 +278,10 @@
     {id:15, name:"Gleichungen: Was fehlt?", kurz:"45 + 8 = 50 + ☐ · 4 · 6 = 8 · ☐ · Tauschaufgaben", typen:["gl_plus","gl_mal","gl_tausch","gl_plus","gl_mal"], sek:70},
     {id:16, name:"Punkt vor Strich", kurz:"2 + 3 · 4 – erst mal und geteilt, dann plus und minus · Klammern zuerst", typen:["pv_zuerst","pv_rechnen","pv_rechnen","pv_klammer"], sek:70},
     {id:17, name:"Hundertertafel: Ausschnitte", kurz:"Welche Zahl fehlt? rechts + 1 · unten + 10 · auch 301 bis 400", typen:["ht_ausschnitt","ht_ausschnitt","ht_finden"], sek:60},
-    {id:18, name:"Hundertertafel: Wandern", kurz:"Start bei 34: → → ↓ ↓ ↓ – wo kommst du an?", typen:["ht_wandern","ht_wandern","ht_ausschnitt"], sek:70}
+    {id:18, name:"Hundertertafel: Wandern", kurz:"Start bei 34: → → ↓ ↓ ↓ – wo kommst du an?", typen:["ht_wandern","ht_wandern","ht_ausschnitt"], sek:70},
+    {id:19, name:"Geschickt rechnen: Hilfsaufgabe", kurz:"298 + 145: erst 300 + 145, dann 2 zurück · 523 − 198", typen:["gr_hilf"], sek:60},
+    {id:20, name:"Geschickt rechnen: verändern", kurz:"398 + 245 = 400 + ☐ · 523 − 198 = ☐ − 200", typen:["gr_veraendern","gr_veraendern","gr_hilf"], sek:70},
+    {id:21, name:"Ergänzen und vermindern", kurz:"360 + ☐ = 500 · 1000 − ☐ = 470", typen:["er_ergaenzen"], sek:60}
   ];
   const GEO=[
     {id:1, name:"Flächen erkennen", kurz:"Kreis · Dreieck · Quadrat · Rechteck", typen:["f_form","f_form","f_form2"]},
@@ -316,7 +319,9 @@
     {id:8, name:"Teilen: jede Stelle geht auf", kurz:"848 : 4 – Stelle für Stelle von links", typen:["sd_ohne"], sek:100},
     {id:9, name:"Teilen mit Herunterholen", kurz:"936 : 4 – der Rest wandert zur nächsten Ziffer", typen:["sd_mit","sd_mit","sd_gross"], sek:150},
     {id:10, name:"Teilen mit Rest", kurz:"938 : 4 = 234 Rest 2", typen:["sd_rest"], sek:150},
-    {id:11, name:"Fehler-Detektiv: schriftlich", kurz:"Was ist bei Flo schiefgelaufen? Übertrag, Entbündeln …", typen:["sp_detektiv","sm_detektiv","sx_detektiv"], sek:90}
+    {id:11, name:"Fehler-Detektiv: schriftlich", kurz:"Was ist bei Flo schiefgelaufen? Übertrag, Entbündeln …", typen:["sp_detektiv","sm_detektiv","sx_detektiv"], sek:90},
+    {id:12, name:"Überschlagen", kurz:"auf Hunderter runden · Kann das Ergebnis stimmen?", typen:["ue_runden","ue_stimmt","ue_runden","ue_stimmt"], sek:60},
+    {id:13, name:"Im Kopf oder schriftlich?", kurz:"Wie rechnest du am besten? 400 + 300 · 457 + 386", typen:["ks_wahl"], sek:40}
   ];
   const KALENDER=[
     {id:1, name:"Wochentage und Monate", kurz:"Was kommt nach Mittwoch? Was kommt vor März?", typen:["k_tag","k_monat","k_tag","k_monatNr"]},
@@ -417,11 +422,11 @@
     {id:6, nr:"3", kl:"3 · Mittel", zooF:1.5, chance:"groß", mix:true, sek:100, uhr:[0,15,30,45], name:"Klasse 3 – Mittel", kurz:"Einmaleins und Teilen · Zahlen bis 1000 · Plus und Minus mit Zehnerzahlen · Millimeter · Uhr mit Viertelstunden",
       kern:["rx_alle","rd_alle","rp_100","rm_100","rp_1000","rm_1000","rw_malZehner","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","k_bruchH","k_hMin","u_beide","u_wortUhr","f_eck","f_rund","f_flaeche","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus","md_malZ","md_durch10"]},
+             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus","md_malZ","md_durch10","er_ergaenzen","gr_hilf"]},
     {id:3, nr:"3", kl:"3 · Profi", zooF:1.8, chance:"sehr groß", mix:true, sek:100, name:"Klasse 3 – Profi", kurz:"alles aus Klasse 3: schriftlich rechnen · Kommazahlen · Zeitspannen · Gewichte · Uhr auf 5 Minuten", kern:["rx_alle","rd_alle","rp_1000","rm_1000","rp_100","rm_100","rw_malZehner","rw_malZerlegen","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","z_rundeH","z_rest","sp_mit","sp_drei","sm_mit","sm_null","k_minAus2","k_hMinIn","k_bruchH","k_sekAus","zs_in","zs_vor","zs_dauer","zs_training","zs_los",
              "u_beide","u_digitalWort","f_eck","f_rund","f_flaeche","f_umfang","g_ctKomma","g_kPlus","g_kMinus","g_reicht","g_mal","g_teil","g_rueckgeld","gs_plus","gs_minus","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette"]},
+             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette","gr_veraendern","ue_stimmt"]},
     {id:4, zooF:2.2, chance:"riesig", mix:true, sek:120, name:"Vorschau auf Klasse 4", kurz:"Tonnen · Malnehmen schriftlich · Zeit in Stunden und Minuten · Dreisatz", kern:["rw_malZehner","rw_malZerlegen","rp_1000","rm_1000","rf_mal","rx_alle","rd_alle"],
       typen:["w_tInKg","w_kgAusT","w_lkw","sx_zwei","sx_drei","sp_gross","zs_dauerH","zs_inH","zs_woche","zs_fahrplan","g_dreisatz","g_gross","gs_plus3","f_flaeche","f_umfang","d_kombi","z_rundeH","l_seil","l_rechnePlus","w_mal","m_stelle","m_zerlegt","m_vorNach","m_runde","m_plus","m_mal","m_teil","q_teilMinus","q_malRueck","sd_ohne","sd_mit","sd_rest"]}
   ];
@@ -717,7 +722,7 @@
       g:["geld","💶 Geld"],gs:["geld","💶 Geld"],f:["geo","📐 Formen und Körper"],w:["gewichte","⚖️ Gewichte und Liter"],l:["laengen","📏 Längen"],d:["daten","📊 Daten und Zufall"],
       sp:["schrift","✍️ Schriftlich rechnen"],sm:["schrift","✍️ Schriftlich rechnen"],sx:["schrift","✍️ Schriftlich rechnen"],sd:["schrift","✍️ Schriftlich rechnen"],
       rp:["plus","➕ Plus"],rm:["minus","➖ Minus"],rx:["einmaleins","✖️ Einmaleins"],rd:["einsdurcheins","➗ Einsdurcheins"],rz:["zerlegen","🧩 Zerlegen"],
-      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"],ug:["zahlen","🔢 Ungleichungen"],gl:["zahlen","🔢 Gleichungen"],pv:["zahlen","🔢 Punkt vor Strich"],ht:["zahlen","🔢 Hundertertafel"],md:["maldurch","✖️ Mal und Geteilt bis 1000"]})[p] || ["mix","🎲 Verschiedenes"]; }
+      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"],ug:["zahlen","🔢 Ungleichungen"],gl:["zahlen","🔢 Gleichungen"],pv:["zahlen","🔢 Punkt vor Strich"],ht:["zahlen","🔢 Hundertertafel"],md:["maldurch","✖️ Mal und Geteilt bis 1000"],gr:["zahlen","🔢 Geschickt rechnen"],er:["zahlen","🔢 Ergänzen"],ue:["schrift","✍️ Überschlagen"],ks:["schrift","✍️ Im Kopf oder schriftlich"]})[p] || ["mix","🎲 Verschiedenes"]; }
   function eingabe(frage, felder, soll, o){ return Object.assign({art:"eingabe", frage, felder, soll}, o); }
   // ---------- Blitzrechnen: Bilder ----------
   // Zwanzigerfeld: zwei Reihen à 10, nach 5 eine Lücke (Kraft der Fünf)
@@ -865,6 +870,47 @@
       t+="</tr>"; }
     return t+"</table>"; }
   const BAU={
+    // ===== 29.11.2026: Geschickt rechnen, Ergänzen und vermindern (Zahlen 19–21), Überschlagen, Im Kopf oder schriftlich (Schriftlich 12–13) =====
+    gr_hilf(){ const plus=Math.random()<0.5, d=rnd(1,3), H=rnd(2,6)*100, fast=H-d;
+      if(plus){ const b=rnd(112,389), w=fast+b, links=Math.random()<0.5, text=links?`${fast} + ${b}`:`${b} + ${fast}`;
+        return eingabe(`Rechne <span class="ziel">geschickt</span>: <span class="ziel" style="font-size:30px">${text}</span>`, [F.zahl], w, {tag:"geschickt", sollText:String(w), falle:w+2*d, falleArt:"geschickt",
+          erkl:`${fast} ist fast ${H}. <b>Hilfsaufgabe:</b> ${H} + ${b} = ${H+b}. Du hast ${d} zu viel dazugetan – also ${d} wieder weg: ${H+b} − ${d} = <b>${w}</b>.`}); }
+      const a=rnd(H+105, Math.min(999,H+600)), w=a-fast;
+      return eingabe(`Rechne <span class="ziel">geschickt</span>: <span class="ziel" style="font-size:30px">${a} − ${fast}</span>`, [F.zahl], w, {tag:"geschickt", sollText:String(w), falle:a-H-d, falleArt:"geschickt",
+        erkl:`${fast} ist fast ${H}. <b>Hilfsaufgabe:</b> ${a} − ${H} = ${a-H}. Du hast ${d} zu viel weggenommen – also ${d} wieder dazu: ${a-H} + ${d} = <b>${w}</b>.<br>Achtung: Hier kommt die ${d} <b>dazu</b>, nicht weg!`}); },
+    gr_veraendern(){ const plus=Math.random()<0.5, d=rnd(1,3), H=rnd(2,6)*100, fast=H-d;
+      if(plus){ const b=rnd(115,389), w=b-d;
+        return eingabe(`Rechne <span class="ziel">geschickt</span> – was fehlt?<br><span class="ziel" style="font-size:28px">${fast} + ${b} = ${H} + ☐</span>`, [F.zahl], w, {tag:"geschickt", sollText:String(w), falle:b+d, falleArt:"geschickt",
+          erkl:`Bei Plus: Was du der einen Zahl gibst, nimmst du der anderen weg (<b>gegensinnig verändern</b>). ${fast} + ${d} = ${H}, also ${b} − ${d} = <b>${w}</b>. Beide Aufgaben ergeben ${fast+b}.`}); }
+      const a=rnd(H+105, Math.min(999,H+600)), w=a+d;
+      return eingabe(`Rechne <span class="ziel">geschickt</span> – was fehlt?<br><span class="ziel" style="font-size:28px">${a} − ${fast} = ☐ − ${H}</span>`, [F.zahl], w, {tag:"geschickt", sollText:String(w), falle:a-d, falleArt:"geschickt",
+        erkl:`Bei Minus: Beide Zahlen um <b>gleich viel</b> verändern, dann bleibt der Unterschied gleich (<b>gleichsinnig verändern</b>). ${fast} + ${d} = ${H}, also auch ${a} + ${d} = <b>${w}</b>. Beide Aufgaben ergeben ${a-fast}.`}); },
+    er_ergaenzen(){ const gross=Math.random()<0.7, ziel=gross?aus([500,600,700,800,900,1000,400]):aus([50,60,70,80,90,100]), a=gross?rnd(Math.floor(ziel*0.4/10),ziel/10-1)*10+aus([0,0,5,3,7]):rnd(Math.floor(ziel*0.3),ziel-3), x=ziel-a;
+      if(Math.random()<0.5) return eingabe(`<span class="ziel">Ergänze</span>: <span class="ziel" style="font-size:30px">${a} + ☐ = ${ziel}</span>`, [F.zahl], x, {tag:"ergaenzen", sollText:String(x),
+        erkl:`Geh in Schritten bis ${ziel}: ${a%10?`${a} → ${Math.ceil(a/10)*10} (+ ${Math.ceil(a/10)*10-a}), `:""}${Math.ceil(a/10)*10} → ${ziel} (+ ${ziel-Math.ceil(a/10)*10}). Zusammen <b>${x}</b>. Probe: ${a} + ${x} = ${ziel}.`});
+      return eingabe(`<span class="ziel">Vermindere</span>: <span class="ziel" style="font-size:30px">${ziel} − ☐ = ${a}</span>`, [F.zahl], x, {tag:"ergaenzen", sollText:String(x),
+        erkl:`Wie weit ist es von ${a} bis ${ziel}? Ergänze: ${a} + ${x} = ${ziel}. Also ${ziel} − <b>${x}</b> = ${a}.`}); },
+    ue_runden(){ let a,b,plus=Math.random()<0.6; const ok=n=>Math.floor(n/10)%10!==5;
+      do{ a=rnd(110,880); b=rnd(110,plus?980-a:a-60); }while(!ok(a)||!ok(b)||b<100);
+      const ra=Math.round(a/100)*100, rb=Math.round(b/100)*100, w=plus?ra+rb:ra-rb, op=plus?"+":"−";
+      return eingabe(`<span class="ziel">Überschlage</span>: Runde beide Zahlen auf Hunderter und rechne.<br><span class="ziel" style="font-size:28px">${a} ${op} ${b} ≈ ?</span>`, [F.zahl], w, {tag:"ueberschlag", sollText:String(w),
+        erkl:`${a} ≈ ${ra} und ${b} ≈ ${rb} (bei 50 und mehr aufrunden). Überschlag: ${ra} ${op} ${rb} = <b>${w}</b>. Das genaue Ergebnis (${plus?a+b:a-b}) liegt in der Nähe.`}); },
+    ue_stimmt(){ let a,b,plus=Math.random()<0.6; const ok=n=>Math.floor(n/10)%10!==5;
+      do{ a=rnd(120,880); b=rnd(120,plus?980-a:a-60); }while(!ok(a)||!ok(b)||b<100);
+      const genau=plus?a+b:a-b, falsch=Math.random()<0.55, angeb=falsch?genau+aus(genau>350?[-300,-200,200,300]:[200,300]):genau, op=plus?"+":"−";
+      const ra=Math.round(a/100)*100, rb=Math.round(b/100)*100, ue=plus?ra+rb:ra-rb, okT=falsch?"Nein":"Ja";
+      return {art:"wahl", frage:`Flo hat gerechnet: <span class="ziel" style="font-size:26px">${a} ${op} ${b} = ${angeb}</span><br>Kann das <span class="ziel">stimmen</span>? Überschlage!`, optionen:["Ja","Nein"], ok:okT, tag:"ueberschlag", sollText:okT,
+        erkl:`Überschlag: ${ra} ${op} ${rb} = ${ue}. Flos Ergebnis ${angeb} ist ${falsch?"viel zu weit weg – das kann nicht stimmen":"nah dran – das kann stimmen"}. Genau: ${a} ${op} ${b} = <b>${genau}</b>.`}; },
+    ks_wahl(){ const kopf=Math.random()<0.5; let text, grund;
+      if(kopf){ const t=aus(["H","HZ","fast","E"]);
+        if(t==="H"){ const a=rnd(1,6)*100, b=rnd(1,3)*100; text=`${a} + ${b}`; grund="Nur Hunderter – das geht schnell im Kopf."; }
+        else if(t==="HZ"){ const a=rnd(2,7)*100+rnd(1,9)*10, b=rnd(1,8)*10; text=`${a} + ${b}`; grund="Nur Zehner dazu – das geht im Kopf."; }
+        else if(t==="fast"){ const a=rnd(2,6)*100-1, b=rnd(150,399); text=`${b} + ${a}`; grund=`${a} ist fast ${a+1} – mit der Hilfsaufgabe geht es schnell im Kopf.`; }
+        else { const a=rnd(2,9)*100+rnd(10,80), b=rnd(1,9); text=`${a} − ${b}`; grund="Nur ein paar Einer weg – das geht im Kopf."; } }
+      else { let a,b; do{ a=rnd(236,689); b=rnd(167,(999-a)); }while(a%10+b%10<10 || Math.floor(a/10)%10+Math.floor(b/10)%10<9 || b<150);
+        text=`${a} + ${b}`; grund="Zwei Übergänge und keine runden Zahlen – schriftlich ist hier sicherer."; }
+      const ok=kopf?"im Kopf":"schriftlich";
+      return {art:"wahl", frage:`Wie rechnest du am besten?<br><span class="ziel" style="font-size:28px">${text}</span>`, optionen:["im Kopf","schriftlich"], ok, tag:"kopfschrift", sollText:ok, erkl:grund}; },
     // ===== 29.11.2026: Mal und Geteilt bis 1000 (Flex und Flo 3, Themenheft Multiplizieren und Dividieren S. 15–43) =====
     md_mal10(){ const zehn=Math.random()<0.6, a=zehn?rnd(2,99):rnd(2,9), f=zehn?10:100, w=a*f;
       return rechen(`${a} · ${f}`, w, null, `Mal ${f} heißt: Jede Stelle rückt ${zehn?"eine Stelle":"zwei Stellen"} nach links – hinten ${zehn?"kommt eine Null":"kommen zwei Nullen"} dazu. ${a} · ${f} = <b>${w}</b>.`); },

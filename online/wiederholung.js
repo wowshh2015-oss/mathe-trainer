@@ -140,7 +140,11 @@ window.Wdh=(function(){
     groesse_teilbar:  "➗ Teilbarkeitsregel nicht angewandt",
     groesse_halbdurch:"➗ halbschriftlich teilen: falsch zerlegt",
     groesse_halbmal:  "✖️ Malkreuz: Teilergebnisse falsch",
-    groesse_schaetzen:"🔢 Anzahl falsch geschätzt"
+    groesse_schaetzen:"🔢 Anzahl falsch geschätzt",
+    groesse_geschickt:"🧠 Geschickt rechnen: in die falsche Richtung ausgeglichen",
+    groesse_ergaenzen:"🔢 Ergänzen bis zum Hunderter/Tausender",
+    groesse_ueberschlag:"✍️ Überschlag falsch / Ergebnis nicht geprüft",
+    groesse_kopfschrift:"✍️ Rechenweg ungünstig gewählt"
   };
   function carries(a,b){ return a%10+b%10>=10; }
   // eintrag: "Schlüssel|richtig|gegeben"  z. B. "8+47|55|45"
