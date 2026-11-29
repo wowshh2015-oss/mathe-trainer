@@ -181,6 +181,28 @@
 
   <div class="card noprint hide" id="hilfeOben" style="border:2px solid #f59e0b"></div>
 
+  <div class="card noprint">
+    <h2>🗓️ Zeitraum</h2>
+    <div class="row" id="zeitraum">
+      <button class="ghost sel" data-tage="0">Heute</button>
+      <button class="ghost" data-tage="1">Gestern</button>
+      <button class="ghost" data-tage="7">Letzte 7 Tage</button>
+      <button class="ghost" data-tage="30">Letzte 30 Tage</button>
+      <button class="ghost" data-tage="-1">Alles</button>
+      <span style="flex:1"></span>
+      <button id="zooBtn" class="ghost" title="Alle Tiere, die die Klasse gemeinsam gesammelt hat – für den Beamer">🦁 Klassen-Zoo</button>
+      <button id="projBtn" title="Große Übersicht für den Beamer: wer hat diese Woche geübt, wer steht wo?">📽️ Projektor</button>
+      <button class="ghost" id="wocheBtn" title="Die letzten 7 Tage auf einer Seite zum Ausdrucken">🗓️ Wochenblatt</button>
+      <button class="ghost" id="monatBtn" title="Die letzten 30 Tage auf einer Seite – mit Tabelle für jedes Kind">📆 Monatsblatt</button>
+      <button class="ghost" id="druckBtn">🖨️ Drucken</button>
+      <button class="ghost" id="csvBtn">CSV</button>
+      <button class="ghost" id="sicherBtn" title="Alle Daten als Datei auf diesem Gerät speichern">💾 Sicherung</button>
+      <button class="ghost" id="ladeBtn" title="Fehlende Durchgänge aus einer Sicherungsdatei zurückholen">↩️ Wiederherstellen</button>
+      <input type="file" id="ladeDatei" accept=".json,application/json" class="hide">
+    </div>
+    <div class="status" id="status">Verbinde …</div>
+  </div>
+
   <div class="card noprint" id="schulCard">
     <h2>🏫 Schulmodus · Zeit-Gutscheine <small>1 Sticker = 5 Minuten MatheEule · das Guthaben sammelt sich bis Sonntag, am Montag beginnt alles neu</small></h2>
     <div id="schulKopf"></div>
@@ -275,27 +297,6 @@
     <div id="sperrListe"></div>
     <div class="status">So kannst du Neues erst im Unterricht erklären und dann freigeben. Nach dem Öffnen sehen die Kinder beim nächsten Anmelden einmal „Jetzt offen: …“.
       Zum Zeigen am Beamer: das gesperrte Programm öffnen und unten deine PIN eingeben – das schaltet nur dieses Gerät frei, dann aber alle Programme.</div>
-  </div>
-
-  <div class="card noprint">
-    <h2>🗓️ Zeitraum</h2>
-    <div class="row" id="zeitraum">
-      <button class="ghost sel" data-tage="0">Heute</button>
-      <button class="ghost" data-tage="1">Gestern</button>
-      <button class="ghost" data-tage="7">Letzte 7 Tage</button>
-      <button class="ghost" data-tage="30">Letzte 30 Tage</button>
-      <button class="ghost" data-tage="-1">Alles</button>
-      <span style="flex:1"></span>
-      <button id="zooBtn" class="ghost" title="Alle Tiere, die die Klasse gemeinsam gesammelt hat – für den Beamer">🦁 Klassen-Zoo</button>
-      <button id="projBtn" title="Große Übersicht für den Beamer: wer hat diese Woche geübt, wer steht wo?">📽️ Projektor</button>
-      <button class="ghost" id="wocheBtn" title="Die letzten 7 Tage auf einer Seite zum Ausdrucken">🗓️ Wochenblatt</button>
-      <button class="ghost" id="druckBtn">🖨️ Drucken</button>
-      <button class="ghost" id="csvBtn">CSV</button>
-      <button class="ghost" id="sicherBtn" title="Alle Daten als Datei auf diesem Gerät speichern">💾 Sicherung</button>
-      <button class="ghost" id="ladeBtn" title="Fehlende Durchgänge aus einer Sicherungsdatei zurückholen">↩️ Wiederherstellen</button>
-      <input type="file" id="ladeDatei" accept=".json,application/json" class="hide">
-    </div>
-    <div class="status" id="status">Verbinde …</div>
   </div>
 
   <div class="card">
@@ -988,8 +989,9 @@ function zeigeKlassenZoo(){
 $("zooBtn").addEventListener("click", zeigeKlassenZoo);
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("projektor").classList.contains("hide")){ $("projektor").classList.add("hide"); document.body.style.overflow=""; } });
 //// ===== Wochenblatt: die letzten 7 Tage auf einer Seite =====
-function zeigeWoche(){
-  const h=heute(), ab=new Date(h); ab.setDate(ab.getDate()-6);
+function zeigeWoche(tage){
+  tage=tage===30?30:7; const M=tage===30, W=M?"in diesen 30 Tagen":"diese Woche";
+  const h=heute(), ab=new Date(h); ab.setDate(ab.getDate()-(tage-1));
   const p=x=>String(x).padStart(2,"0"), kurz=d=>`${p(d.getDate())}.${p(d.getMonth()+1)}.`;
   const woche=ALLE.filter(e=>{ const d=tagVon(e); return d>=ab && d<=h; });
   const alleNamen=[...new Set(ALLE.map(e=>e.name))].filter(n=>n).sort((a,b)=>a.localeCompare(b,"de"));
@@ -1014,18 +1016,22 @@ function zeigeWoche(){
   const has=AUFGABEN.filter(HA.aktuell).map(a=>{ const kinder=(a.fuer&&a.fuer.length?a.fuer:alleNamen); const f=kinder.filter(n=>HA.stand(a,ALLE.filter(e=>e.name===n)).fertig).length;
     const offen=kinder.filter(n=>!HA.stand(a,ALLE.filter(e=>e.name===n)).fertig);
     return `<b>${esc(HA.titel(a))}</b> (bis ${HA.schoen(a.bis)}): ${f} von ${kinder.length} erledigt${offen.length&&offen.length<=12?` · noch offen: ${offen.map(esc).join(", ")}`:""}`; });
+  // Monatsblatt: Tabelle mit allen Kindern
+  const tabelle=`<h4>Alle Kinder</h4><table class="monTab" style="width:100%;border-collapse:collapse;font-size:13px"><style>.monTab th,.monTab td{padding:4px 5px!important;white-space:nowrap}</style><tr style="text-align:left"><th>Kind</th><th>Tage</th><th>Runden</th><th>Aufg.</th><th>Ø</th><th>Tests ✓</th></tr>${alleNamen.map(n=>{ const k=pro[n], auf=woche.filter(e=>e.name===n).reduce((s,e)=>s+(+e.richtig||0)+(+e.falsch||0),0);
+    return `<tr style="border-top:1px solid #ccc"><td><b>${esc(n)}</b></td><td>${k?k.tage.size:0}</td><td>${k?k.n:0}</td><td>${auf}</td><td>${k&&k.mitP?Math.round(k.sum/k.mitP)+" %":"–"}</td><td>${k?k.tests.length:0}</td></tr>`; }).join("")}</table>`;
   const liste=(arr,leer)=>arr.length?`<ul style="margin:4px 0 0;padding-left:20px">${arr.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<div class="klein">${leer}</div>`;
   $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>
    <div class="seite">
-    <h3>MatheEule · Wochenblatt</h3>
+    <h3>MatheEule · ${M?"Monatsblatt":"Wochenblatt"}</h3>
     <div class="klein">${kurz(ab)} bis ${kurz(h)}${h.getFullYear()}</div>
-    <h4>Die Woche in Zahlen</h4>
+    <h4>${M?"Der Monat":"Die Woche"} in Zahlen</h4>
     <div><b>${aktiv.length}</b> von ${alleNamen.length} Kindern haben geübt · <b>${woche.length}</b> Durchgänge · <b>${aufgaben}</b> gerechnete Aufgaben · im Schnitt <b>${schnitt} %</b> richtig</div>
+    ${M?tabelle:""}
     <h4>Besonders fleißig</h4>
-    ${liste(aktiv.slice(0,6).map(n=>`<b>${esc(n)}</b> – an ${pro[n].tage.size} ${pro[n].tage.size===1?"Tag":"Tagen"}, ${pro[n].n} Durchgänge`),"Niemand hat diese Woche geübt.")}
+    ${liste(aktiv.slice(0,6).map(n=>`<b>${esc(n)}</b> – an ${pro[n].tage.size} ${pro[n].tage.size===1?"Tag":"Tagen"}, ${pro[n].n} Durchgänge`),`Niemand hat ${W} geübt.`)}
     ${serien.length?`<div class="klein" style="margin-top:6px">🔥 Lernflammen: ${serien.map(x=>`${esc(x[0])} ${x[1]}`).join(" · ")}</div>`:""}
     <h4>Bestandene Tests</h4>
-    ${liste(bestanden,"Diese Woche wurde kein Test bestanden.")}
+    ${liste(bestanden,`${M?"In diesen 30 Tagen":"Diese Woche"} wurde kein Test bestanden.`)}
     <h4>Nicht geübt (${fehlen.length})</h4>
     <div>${fehlen.length?fehlen.map(esc).join(" · "):"Alle Kinder haben mindestens einmal geübt 🎉"}</div>
     <h4>Brauchen Unterstützung</h4>
@@ -1042,7 +1048,8 @@ function zeigeWoche(){
   $("blattDruck").addEventListener("click",()=>window.print());
   $("blattZu").addEventListener("click",()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); });
 }
-$("wocheBtn").addEventListener("click", zeigeWoche);
+$("wocheBtn").addEventListener("click", ()=>zeigeWoche(7));
+$("monatBtn").addEventListener("click", ()=>zeigeWoche(30));
 
 //// ===== Hausaufgaben =====
 let AUFGABEN=[], haGewaehlt=new Set();
