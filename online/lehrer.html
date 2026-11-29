@@ -177,6 +177,106 @@
   <h1>📋 Klassenübersicht</h1>
   <p class="sub" id="sub">Alle Trainer auf einen Blick · nur für die Lehrkraft</p>
 
+  <div class="card noprint hide" id="nurAnsehen" style="border:2px solid #f87171">🔓 Sie sind mit der PIN hier, nicht mit Ihrem Lehrkraft-Konto. Nach der Sicherheits-Umstellung werden Änderungen so <b>nicht gespeichert</b>. <a href="#" onclick="location.reload();return false" style="color:#fde68a">Neu anmelden</a></div>
+
+  <div class="card noprint hide" id="hilfeOben" style="border:2px solid #f59e0b"></div>
+
+  <div class="card noprint" id="schulCard">
+    <h2>🏫 Schulmodus · Zeit-Gutscheine <small>1 Sticker = 5 Minuten MatheEule · das Guthaben sammelt sich bis Sonntag, am Montag beginnt alles neu</small></h2>
+    <div id="schulKopf"></div>
+    <div class="scroll"><div id="schulListe"></div></div>
+    <div class="status">Nur im Schulmodus läuft die Zeit: Ein Kind übt nur so lange, wie es Minuten hat, und neue Namen gehen nicht. Ist die Zeit um, darf es die Runde fertig rechnen – was es dabei überzieht, geht vom nächsten Gutschein ab.
+      Der Schulmodus gilt nur für heute und ist morgen von selbst wieder aus. Zu Hause läuft alles wie immer.</div>
+  </div>
+
+  <div class="card noprint" id="postCard">
+    <h2>✉️ Brief an Kinder <small>beim nächsten Start fliegt ein Briefumschlag über den Bildschirm – das Kind muss ihn antippen und lesen</small></h2>
+    <label class="kl">An wen? (antippen – eins oder mehrere)</label>
+    <div class="chips" id="postKinder" style="margin:4px 0 6px"></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="ghost klein" id="postAlle">Alle</button><button class="ghost klein" id="postKeine">Keins</button></div>
+    <label class="kl">Text (sieht das Kind)</label>
+    <textarea id="postText" maxlength="300" rows="3" placeholder="z. B. Du baust toll an deinem Wolkenkratzer! Bitte übe heute auch einmal die Zahlen bis 1000." style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:9px 11px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></textarea>
+    <div class="row" id="postWerte" style="gap:6px;flex-wrap:wrap;margin:6px 0 0;align-items:center"></div>
+    <label class="kl" style="margin-top:8px;display:block">Vorlagen – auch mehrere zusammen antippen (der Text lässt sich danach noch ändern)</label>
+    <div class="row" id="postVorlagen" style="gap:6px;flex-wrap:wrap;margin:4px 0 8px"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="postLob"> 🌟 zusätzlich einen Goldstern verleihen (erscheint auch in der Goldstern-Liste)</label>
+    <label class="kl">Aufgabe dazu (freiwillig): Übung suchen</label>
+    <input type="search" id="postSuche" placeholder="z. B. 1000, Komma, Uhr, Spiegeln …" autocomplete="off" style="width:100%">
+    <div id="postTreffer" style="display:grid;gap:4px;margin-top:4px;max-height:260px;overflow:auto"></div>
+    <div id="postWahl" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:10px;gap:10px;align-items:center"><button id="postSenden">✉️ Abschicken</button><span class="status" id="postStand" style="margin:0"></span></div>
+    <div id="postListe" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card noprint" id="haCard">
+    <h2>📌 Hausaufgabe <small>erscheint bei den Kindern ganz oben auf der Startseite · erledigt wird automatisch erkannt</small></h2>
+    <div class="row" style="align-items:flex-end;gap:10px">
+      <div><label class="kl">Bereich</label><select id="haApp"></select></div>
+      <div><label class="kl">Welche Übung?</label><select id="haTeil"></select></div>
+      <div><label class="kl">Was?</label><select id="haArt">
+        <option value="ueben">Runden üben</option><option value="mine">„Meine Aufgaben“</option><option value="test">einen Test bestehen</option></select></div>
+      <div><label class="kl">Wie oft?</label><select id="haAnzahl"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div><label class="kl">bis</label><input type="date" id="haBis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
+      <div style="flex:1;min-width:180px"><label class="kl">Hinweis (sieht das Kind)</label><input type="text" id="haText" placeholder="z. B. bitte in Ruhe zu Hause" autocomplete="off" style="width:100%" maxlength="60"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="kl" style="margin:0">Für:</label>
+      <select id="haFuer"><option value="alle">die ganze Klasse</option><option value="wahl">einzelne Kinder …</option></select>
+      <span style="flex:1"></span><button id="haGeben">📌 Aufgeben</button>
+    </div>
+    <div class="chips hide" id="haKinder" style="margin-top:10px"></div>
+    <div id="haListe" style="margin-top:16px"></div>
+  </div>
+
+  <div class="card noprint" id="lobCard">
+    <h2>🌟 Goldstern verleihen <small>das Kind sieht ihn beim nächsten Start groß auf dem Bildschirm – und kann ihn in der Klasse gegen Punkte eintauschen</small></h2>
+    <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
+      <div style="min-width:200px"><label class="kl">Kind</label><input type="text" id="lobName" list="lobNamen" placeholder="Name" autocomplete="off" style="width:100%"><datalist id="lobNamen"></datalist></div>
+      <div style="flex:1;min-width:240px"><label class="kl">Wofür? (sieht das Kind)</label><input type="text" id="lobText" maxlength="120" placeholder="z. B. Du übst sogar am Wochenende – super!" autocomplete="off" style="width:100%"></div>
+      <button id="lobGeben">🌟 Verleihen</button>
+    </div>
+    <div class="row" id="lobVorlagen" style="gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+    <div id="lobListe" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card noprint" id="sterneCard">
+    <h2>⭐ Sterne der Klasse <small>nur hier sichtbar – die Kinder sehen keine Rangliste · ⭐ Fleiß · 🌟 Können</small></h2>
+    <div class="row" style="margin-bottom:12px">
+      <label style="color:var(--muted);font-size:14px">Wofür? (sieht das Kind)</label>
+      <input type="text" id="sGrund" placeholder="z. B. sauber im Heft gearbeitet" autocomplete="off" style="flex:1;min-width:220px" maxlength="60">
+    </div>
+    <div class="scroll"><div id="sterneListe"></div></div>
+    <div id="sternGaben" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card noprint" id="tankCard">
+    <h2>⛽ Tank auffüllen <small>Sprit für Rallye und Wolkenkratzer verschenken – z. B. für gute Arbeit im Heft</small></h2>
+    <div class="row" style="margin-bottom:12px">
+      <label style="color:var(--muted);font-size:14px">Wofür? (sieht das Kind)</label>
+      <input type="text" id="gGrund" placeholder="z. B. 5 Aufgaben im Heft ohne Fehler" autocomplete="off" style="flex:1;min-width:220px" maxlength="60">
+    </div>
+    <div class="scroll"><div id="tankListe"></div></div>
+    <div class="status">1 Punkt = 1 Rallye-Runde oder 1 Etage im Wolkenkratzer. Wer viel Tank hat, muss nicht tanken – so lassen sich starke Kinder ganz freistellen.</div>
+    <div id="gabenListe" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card noprint" id="meldCard">
+    <h2>📣 Nachricht an die Klasse <small>steht bei jedem Kind ganz oben auf der Startseite</small></h2>
+    <div class="row" style="align-items:flex-end;gap:10px">
+      <div style="flex:1;min-width:240px"><label class="kl">Text</label><input type="text" id="meldText" placeholder="z. B. Am Freitag schreiben wir den Einmaleins-Test – übt die 7er-Reihe!" autocomplete="off" style="width:100%" maxlength="160"></div>
+      <div><label class="kl">sichtbar bis</label><input type="date" id="meldBis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
+      <button id="meldSenden">📣 Zeigen</button><button class="ghost" id="meldWeg">Entfernen</button>
+    </div>
+    <div class="status" id="meldStand"></div>
+  </div>
+
+  <div class="card noprint" id="freigabeCard">
+    <h2>🚧 Programme öffnen und sperren <small>gesperrt = die Kinder sehen die Kachel mit „öffnet bald“</small></h2>
+    <div id="sperrListe"></div>
+    <div class="status">So kannst du Neues erst im Unterricht erklären und dann freigeben. Nach dem Öffnen sehen die Kinder beim nächsten Anmelden einmal „Jetzt offen: …“.
+      Zum Zeigen am Beamer: das gesperrte Programm öffnen und unten deine PIN eingeben – das schaltet nur dieses Gerät frei, dann aber alle Programme.</div>
+  </div>
+
   <div class="card noprint">
     <h2>🗓️ Zeitraum</h2>
     <div class="row" id="zeitraum">
@@ -196,16 +296,6 @@
       <input type="file" id="ladeDatei" accept=".json,application/json" class="hide">
     </div>
     <div class="status" id="status">Verbinde …</div>
-  </div>
-  <div class="card noprint hide" id="nurAnsehen" style="border:2px solid #f87171">🔓 Sie sind mit der PIN hier, nicht mit Ihrem Lehrkraft-Konto. Nach der Sicherheits-Umstellung werden Änderungen so <b>nicht gespeichert</b>. <a href="#" onclick="location.reload();return false" style="color:#fde68a">Neu anmelden</a></div>
-  <div class="card noprint hide" id="hilfeOben" style="border:2px solid #f59e0b"></div>
-
-  <div class="card noprint" id="schulCard">
-    <h2>🏫 Schulmodus · Zeit-Gutscheine <small>1 Sticker = 5 Minuten MatheEule · das Guthaben sammelt sich bis Sonntag, am Montag beginnt alles neu</small></h2>
-    <div id="schulKopf"></div>
-    <div class="scroll"><div id="schulListe"></div></div>
-    <div class="status">Nur im Schulmodus läuft die Zeit: Ein Kind übt nur so lange, wie es Minuten hat, und neue Namen gehen nicht. Ist die Zeit um, darf es die Runde fertig rechnen – was es dabei überzieht, geht vom nächsten Gutschein ab.
-      Der Schulmodus gilt nur für heute und ist morgen von selbst wieder aus. Zu Hause läuft alles wie immer.</div>
   </div>
 
   <div class="card">
@@ -274,94 +364,6 @@
   <div class="card" id="rallyeCard">
     <h2>🏎️ Rechen-Rallye <small>gemeinsames Rundenkonto – ohne Rangliste</small></h2>
     <div id="rallye"></div>
-  </div>
-
-  <div class="card noprint" id="haCard">
-    <h2>📌 Hausaufgabe <small>erscheint bei den Kindern ganz oben auf der Startseite · erledigt wird automatisch erkannt</small></h2>
-    <div class="row" style="align-items:flex-end;gap:10px">
-      <div><label class="kl">Bereich</label><select id="haApp"></select></div>
-      <div><label class="kl">Welche Übung?</label><select id="haTeil"></select></div>
-      <div><label class="kl">Was?</label><select id="haArt">
-        <option value="ueben">Runden üben</option><option value="mine">„Meine Aufgaben“</option><option value="test">einen Test bestehen</option></select></div>
-      <div><label class="kl">Wie oft?</label><select id="haAnzahl"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
-      <div><label class="kl">bis</label><input type="date" id="haBis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
-      <div style="flex:1;min-width:180px"><label class="kl">Hinweis (sieht das Kind)</label><input type="text" id="haText" placeholder="z. B. bitte in Ruhe zu Hause" autocomplete="off" style="width:100%" maxlength="60"></div>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <label class="kl" style="margin:0">Für:</label>
-      <select id="haFuer"><option value="alle">die ganze Klasse</option><option value="wahl">einzelne Kinder …</option></select>
-      <span style="flex:1"></span><button id="haGeben">📌 Aufgeben</button>
-    </div>
-    <div class="chips hide" id="haKinder" style="margin-top:10px"></div>
-    <div id="haListe" style="margin-top:16px"></div>
-  </div>
-
-  <div class="card noprint" id="meldCard">
-    <h2>📣 Nachricht an die Klasse <small>steht bei jedem Kind ganz oben auf der Startseite</small></h2>
-    <div class="row" style="align-items:flex-end;gap:10px">
-      <div style="flex:1;min-width:240px"><label class="kl">Text</label><input type="text" id="meldText" placeholder="z. B. Am Freitag schreiben wir den Einmaleins-Test – übt die 7er-Reihe!" autocomplete="off" style="width:100%" maxlength="160"></div>
-      <div><label class="kl">sichtbar bis</label><input type="date" id="meldBis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
-      <button id="meldSenden">📣 Zeigen</button><button class="ghost" id="meldWeg">Entfernen</button>
-    </div>
-    <div class="status" id="meldStand"></div>
-  </div>
-
-  <div class="card noprint" id="lobCard">
-    <h2>🌟 Goldstern verleihen <small>das Kind sieht ihn beim nächsten Start groß auf dem Bildschirm – und kann ihn in der Klasse gegen Punkte eintauschen</small></h2>
-    <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
-      <div style="min-width:200px"><label class="kl">Kind</label><input type="text" id="lobName" list="lobNamen" placeholder="Name" autocomplete="off" style="width:100%"><datalist id="lobNamen"></datalist></div>
-      <div style="flex:1;min-width:240px"><label class="kl">Wofür? (sieht das Kind)</label><input type="text" id="lobText" maxlength="120" placeholder="z. B. Du übst sogar am Wochenende – super!" autocomplete="off" style="width:100%"></div>
-      <button id="lobGeben">🌟 Verleihen</button>
-    </div>
-    <div class="row" id="lobVorlagen" style="gap:6px;flex-wrap:wrap;margin-top:8px"></div>
-    <div id="lobListe" style="margin-top:10px"></div>
-  </div>
-
-  <div class="card noprint" id="postCard">
-    <h2>✉️ Brief an Kinder <small>beim nächsten Start fliegt ein Briefumschlag über den Bildschirm – das Kind muss ihn antippen und lesen</small></h2>
-    <label class="kl">An wen? (antippen – eins oder mehrere)</label>
-    <div class="chips" id="postKinder" style="margin:4px 0 6px"></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="ghost klein" id="postAlle">Alle</button><button class="ghost klein" id="postKeine">Keins</button></div>
-    <label class="kl">Text (sieht das Kind)</label>
-    <textarea id="postText" maxlength="300" rows="3" placeholder="z. B. Du baust toll an deinem Wolkenkratzer! Bitte übe heute auch einmal die Zahlen bis 1000." style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:9px 11px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></textarea>
-    <div class="row" id="postWerte" style="gap:6px;flex-wrap:wrap;margin:6px 0 0;align-items:center"></div>
-    <label class="kl" style="margin-top:8px;display:block">Vorlagen – auch mehrere zusammen antippen (der Text lässt sich danach noch ändern)</label>
-    <div class="row" id="postVorlagen" style="gap:6px;flex-wrap:wrap;margin:4px 0 8px"></div>
-    <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="postLob"> 🌟 zusätzlich einen Goldstern verleihen (erscheint auch in der Goldstern-Liste)</label>
-    <label class="kl">Aufgabe dazu (freiwillig): Übung suchen</label>
-    <input type="search" id="postSuche" placeholder="z. B. 1000, Komma, Uhr, Spiegeln …" autocomplete="off" style="width:100%">
-    <div id="postTreffer" style="display:grid;gap:4px;margin-top:4px;max-height:260px;overflow:auto"></div>
-    <div id="postWahl" style="margin-top:6px"></div>
-    <div class="row" style="margin-top:10px;gap:10px;align-items:center"><button id="postSenden">✉️ Abschicken</button><span class="status" id="postStand" style="margin:0"></span></div>
-    <div id="postListe" style="margin-top:12px"></div>
-  </div>
-
-  <div class="card noprint" id="freigabeCard">
-    <h2>🚧 Programme öffnen und sperren <small>gesperrt = die Kinder sehen die Kachel mit „öffnet bald“</small></h2>
-    <div id="sperrListe"></div>
-    <div class="status">So kannst du Neues erst im Unterricht erklären und dann freigeben. Nach dem Öffnen sehen die Kinder beim nächsten Anmelden einmal „Jetzt offen: …“.
-      Zum Zeigen am Beamer: das gesperrte Programm öffnen und unten deine PIN eingeben – das schaltet nur dieses Gerät frei, dann aber alle Programme.</div>
-  </div>
-
-  <div class="card noprint" id="sterneCard">
-    <h2>⭐ Sterne der Klasse <small>nur hier sichtbar – die Kinder sehen keine Rangliste · ⭐ Fleiß · 🌟 Können</small></h2>
-    <div class="row" style="margin-bottom:12px">
-      <label style="color:var(--muted);font-size:14px">Wofür? (sieht das Kind)</label>
-      <input type="text" id="sGrund" placeholder="z. B. sauber im Heft gearbeitet" autocomplete="off" style="flex:1;min-width:220px" maxlength="60">
-    </div>
-    <div class="scroll"><div id="sterneListe"></div></div>
-    <div id="sternGaben" style="margin-top:14px"></div>
-  </div>
-
-  <div class="card noprint" id="tankCard">
-    <h2>⛽ Tank auffüllen <small>Sprit für Rallye und Wolkenkratzer verschenken – z. B. für gute Arbeit im Heft</small></h2>
-    <div class="row" style="margin-bottom:12px">
-      <label style="color:var(--muted);font-size:14px">Wofür? (sieht das Kind)</label>
-      <input type="text" id="gGrund" placeholder="z. B. 5 Aufgaben im Heft ohne Fehler" autocomplete="off" style="flex:1;min-width:220px" maxlength="60">
-    </div>
-    <div class="scroll"><div id="tankListe"></div></div>
-    <div class="status">1 Punkt = 1 Rallye-Runde oder 1 Etage im Wolkenkratzer. Wer viel Tank hat, muss nicht tanken – so lassen sich starke Kinder ganz freistellen.</div>
-    <div id="gabenListe" style="margin-top:14px"></div>
   </div>
 
   <div class="card noprint" id="tiereCard">
