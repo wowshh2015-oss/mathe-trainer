@@ -242,7 +242,8 @@
     {id:10, name:"Große Geldbeträge", kurz:"Scheine bis 200 € zählen und legen", typen:["g_gross","g_gross","g_grossLegen"]},
     {id:11, name:"Fehler-Detektiv: Geld", kurz:"Was hat Sam falsch gemacht? Komma, Cent und Rückgeld", typen:["g_detektiv"], sek:60},
     {id:12, name:"Auf verschiedene Wege bezahlen", kurz:"genau 3 Münzen · ohne 50-ct-Münze · möglichst wenige", typen:["g_wegeAnzahl","g_wegeOhne","g_wegeWenig"], sek:90},
-    {id:13, name:"Sparschweine", kurz:"Wer hat mehr gespart? Wie viel fehlt noch?", typen:["g_sparVergleich","g_sparFehlt","g_sparVergleich"], sek:90}
+    {id:13, name:"Sparschweine", kurz:"Wer hat mehr gespart? Wie viel fehlt noch?", typen:["g_sparVergleich","g_sparFehlt","g_sparVergleich"], sek:90},
+    {id:14, name:"Preisvergleich", kurz:"Klasse 4 · Welche Packung ist günstiger pro Stück?", typen:["g_preisvgl"], sek:70}
   ];
   const LAENGEN=[
     {id:1, name:"Mit dem Lineal messen", kurz:"Wie viele Zentimeter?", typen:["l_messen","l_messen","l_messenVersetzt"]},
@@ -253,7 +254,8 @@
     {id:6, name:"Linien zeichnen", kurz:"Zieh den Stift genau auf 6 cm – oder auf 4 cm 7 mm", typen:["l_zeichneCm","l_zeichneMm","l_zeichneCm","l_zeichneMm"], sek:60},
     {id:7, name:"Kilometer und Meter", kurz:"1 km = 1000 m · 2 km 350 m = 2350 m", typen:["l_kmIn","l_kmAus","l_kmBis"], sek:60},
     {id:8, name:"Längen mit Komma", kurz:"1,25 m = 125 cm · 1,05 m ist nicht 1,5 m · 4,5 cm = 45 mm", typen:["l_kommaIn","l_kommaAus","l_kommaMm","l_kommaFalle"], sek:60},
-    {id:9, name:"Weg und Zeit", kurz:"Wie weit in 3 Stunden? Wie lange für 1200 m?", typen:["l_weg"], sek:90}
+    {id:9, name:"Weg und Zeit", kurz:"Wie weit in 3 Stunden? Wie lange für 1200 m?", typen:["l_weg"], sek:90},
+    {id:10, name:"Maßstab", kurz:"Klasse 4 · 1 : 100 · 1 : 100 000 · vergrößert 10 : 1", typen:["l_massstab"], sek:70}
   ];
   const GEWICHTE=[
     {id:1, name:"Leicht oder schwer?", kurz:"Was ist schwerer? · Gramm oder Kilogramm?", typen:["w_schwerer","w_schaetzen","w_schwerer","w_schaetzen"]},
@@ -284,7 +286,8 @@
     {id:18, name:"Hundertertafel: Wandern", kurz:"Start bei 34: → → ↓ ↓ ↓ – wo kommst du an?", typen:["ht_wandern","ht_wandern","ht_ausschnitt"], sek:70},
     {id:19, name:"Geschickt rechnen: Hilfsaufgabe", kurz:"298 + 145: erst 300 + 145, dann 2 zurück · 523 − 198", typen:["gr_hilf"], sek:60},
     {id:20, name:"Geschickt rechnen: verändern", kurz:"398 + 245 = 400 + ☐ · 523 − 198 = ☐ − 200", typen:["gr_veraendern","gr_veraendern","gr_hilf"], sek:70},
-    {id:21, name:"Ergänzen und vermindern", kurz:"360 + ☐ = 500 · 1000 − ☐ = 470", typen:["er_ergaenzen"], sek:60}
+    {id:21, name:"Ergänzen und vermindern", kurz:"360 + ☐ = 500 · 1000 − ☐ = 470", typen:["er_ergaenzen"], sek:60},
+    {id:22, name:"Römische Zahlen", kurz:"Klasse 4 · I, V, X, L, C, D, M – XIV = 14", typen:["z_roem"], sek:60}
   ];
   const GEO=[
     {id:1, name:"Flächen erkennen", kurz:"Kreis · Dreieck · Quadrat · Rechteck", typen:["f_form","f_form","f_form2"]},
@@ -301,7 +304,10 @@
     {id:12, name:"Spiegelbild erkennen", kurz:"Welches Bild ist richtig gespiegelt?", typen:["f_spiegelWahl"], sek:60},
     {id:13, name:"Ansichten", kurz:"Wie sieht das Würfelgebäude von vorne, von oben, von rechts aus?", typen:["f_ansicht"], sek:60},
     {id:14, name:"Orientieren auf Plänen", kurz:"In welchem Feld ist der Spielplatz? Was ist in C4?", typen:["f_planFeld","f_planWas"], sek:45},
-    {id:15, name:"Körpernetze", kurz:"Quader, Pyramide, Prisma, Zylinder, Kegel – welches Netz passt?", typen:["f_koerpernetz","f_netzWahl"], sek:60}
+    {id:15, name:"Körpernetze", kurz:"Quader, Pyramide, Prisma, Zylinder, Kegel – welches Netz passt?", typen:["f_koerpernetz","f_netzWahl"], sek:60},
+    {id:16, name:"Strecke, Strahl, Gerade", kurz:"Klasse 4 · Wie viele Enden hat die Linie?", typen:["f_linie"], sek:40},
+    {id:17, name:"Senkrecht, parallel, rechter Winkel", kurz:"Klasse 4 · mit dem Geodreieck prüfen", typen:["f_senkPar","f_rechterWinkel","f_senkPar"], sek:45},
+    {id:18, name:"Kreis", kurz:"Klasse 4 · Mittelpunkt, Radius, Durchmesser", typen:["f_kreis"], sek:50}
   ];
   const DATEN=[
     {id:1, name:"Strichlisten", kurz:"immer fünf im Bündel", typen:["d_strich"]},
@@ -312,7 +318,8 @@
     {id:6, name:"Säulen zeichnen", kurz:"Strichliste lesen – Säule auf die richtige Höhe ziehen", typen:["d_saeule"], sek:60},
     {id:7, name:"Glücksrad und Würfel", kurz:"Was ist wahrscheinlicher? Ist das Spiel fair?", typen:["d_rad","d_wuerfel","d_fair","d_wuerfel"], sek:60},
     {id:8, name:"Zwei Würfel", kurz:"Klasse 4 · Welche Summe kommt am häufigsten?", typen:["d_zweiWuerfel"], sek:90},
-    {id:9, name:"Tabellen lesen", kurz:"Zeile und Spalte · zusammenzählen · Unterschied", typen:["d_tabLesen","d_tabRechnen","d_tabLesen","d_tabRechnen"], sek:70}
+    {id:9, name:"Tabellen lesen", kurz:"Zeile und Spalte · zusammenzählen · Unterschied", typen:["d_tabLesen","d_tabRechnen","d_tabLesen","d_tabRechnen"], sek:70},
+    {id:10, name:"Datenmengen: KB, MB, GB", kurz:"Klasse 4 · 1 MB = 1000 KB · Wie viele Fotos passen drauf?", typen:["d_daten"], sek:60}
   ];
   const SCHRIFT=[
     {id:1, name:"Plus ohne Übertrag", kurz:"342 + 215 – Stelle für Stelle", typen:["sp_ohne"], sek:90},
@@ -329,7 +336,10 @@
     {id:12, name:"Überschlagen", kurz:"auf Hunderter runden · Kann das Ergebnis stimmen?", typen:["ue_runden","ue_stimmt","ue_runden","ue_stimmt"], sek:60},
     {id:13, name:"Im Kopf oder schriftlich?", kurz:"Wie rechnest du am besten? 400 + 300 · 457 + 386", typen:["ks_wahl"], sek:40},
     {id:14, name:"Minus mit Ergänzen: ohne Übertrag", kurz:"586 − 243: von unten nach oben – 3 plus wie viel gleich 6?", typen:["se_ohne"], sek:90},
-    {id:15, name:"Minus mit Ergänzen: mit Übertrag", kurz:"532 − 248 – reicht es nicht, kommt die 1 klein unter die nächste Stelle", typen:["se_mit","se_mit","se_null"], sek:120}
+    {id:15, name:"Minus mit Ergänzen: mit Übertrag", kurz:"532 − 248 – reicht es nicht, kommt die 1 klein unter die nächste Stelle", typen:["se_mit","se_mit","se_null"], sek:120},
+    {id:16, name:"Malnehmen mit zweistelligen Zahlen", kurz:"Klasse 4 · 234 · 56 – Zeile für Zeile, dann zusammenzählen", typen:["sx_lang2"], sek:180},
+    {id:17, name:"Malnehmen mit dreistelligen Zahlen", kurz:"Klasse 4 · 345 · 123", typen:["sx_lang3"], sek:240},
+    {id:18, name:"Teilen durch zweistellige Zahlen", kurz:"Klasse 4 · 840 : 20 · 1428 : 34", typen:["sd_zehner","sd_zwei","sd_zwei"], sek:200}
   ];
   const KALENDER=[
     {id:1, name:"Wochentage und Monate", kurz:"Was kommt nach Mittwoch? Was kommt vor März?", typen:["k_tag","k_monat","k_tag","k_monatNr"]},
@@ -343,7 +353,8 @@
     {id:9, name:"Zeit in Sachaufgaben", kurz:"Training · Fahrplan · Wann muss er losgehen?", typen:["zs_training","zs_fahrplan","zs_los","zs_woche","zs_takt","zs_beginn"], sek:100},
     {id:10, name:"Uhr: zwei Uhrzeiten, drei Schreibweisen", kurz:"3.10 Uhr und 15.10 Uhr · Viertel vor 8 = 7.45 Uhr = 19:45", typen:["u_beide","u_wortUhr","u_digitalWort","u_uhrPaar","u_nachm"], sek:60},
     {id:11, name:"Was kann stimmen?", kurz:"Dauert ein Film 2 Stunden oder 2 Minuten? · Frühstück um 7 oder 19 Uhr?", typen:["k_plausibel","k_plausibelUhr","k_plausibel"], sek:45},
-    {id:12, name:"Fahrplan lesen", kurz:"Abfahrten zählen · nächster Bus · Welchen Bus nehme ich?", typen:["k_abfahrten","k_naechsterBus","k_ankommen","zs_fahrplan"], sek:100}
+    {id:12, name:"Fahrplan lesen", kurz:"Abfahrten zählen · nächster Bus · Welchen Bus nehme ich?", typen:["k_abfahrten","k_naechsterBus","k_ankommen","zs_fahrplan"], sek:100},
+    {id:13, name:"Zeitleiste", kurz:"Klasse 4 · Wie viele Jahre liegen dazwischen? Was war früher?", typen:["k_zeitleiste"], sek:60}
   ];
   const SACH2=[
     {id:1, name:"Was war am Anfang?", kurz:"rückwärts rechnen: Jetzt sind es 30 – wie viele waren es vorher?", typen:["q_anfangPlus","q_anfangMinus","q_anfangMal","q_anfangPlus","q_anfangMinus"], sek:90},
@@ -407,7 +418,10 @@
     {id:9, name:"Halbschriftlich teilen", kurz:"84 : 4 = 80 : 4 + 4 : 4 – geschickt zerlegen", typen:["md_halbD"], sek:90},
     {id:10, name:"Halbschriftlich teilen mit Rest", kurz:"87 : 4 = 21 Rest 3", typen:["md_halbRest"], sek:100},
     {id:11, name:"Malkreuz", kurz:"23 · 4: 20 · 4 und 3 · 4 – dann zusammen", typen:["md_malkreuz"], sek:70},
-    {id:12, name:"Große Anzahlen schätzen", kurz:"Ein Feld zählen – dann hochrechnen", typen:["md_schaetzen"], sek:60}
+    {id:12, name:"Große Anzahlen schätzen", kurz:"Ein Feld zählen – dann hochrechnen", typen:["md_schaetzen"], sek:60},
+    {id:13, name:"Rechnen mit Klammern", kurz:"Klasse 4 · (7 + 5) · 3 · 100 − (25 + 38) · Wo kommt die Klammer hin?", typen:["kl_rechnen","kl_setzen","kl_rechnen"], sek:70},
+    {id:14, name:"Primzahlen", kurz:"Klasse 4 · Zahlen mit genau zwei Teilern: 2, 3, 5, 7, 11 …", typen:["md_prim","md_primWahl","md_prim"], sek:60},
+    {id:15, name:"Teilbar durch 3 und 9", kurz:"Klasse 4 · die Quersumme verrät es", typen:["md_quersumme"], sek:60}
   ];
   const MIX=[
     // zooF: im Zoo machen schwerere Runden seltene Tiere wahrscheinlicher (zoo.js) · chance: so steht es bei der Runde
@@ -439,7 +453,7 @@
              "u_beide","u_digitalWort","f_eck","f_rund","f_flaeche","f_umfang","g_ctKomma","g_kPlus","g_kMinus","g_reicht","g_mal","g_teil","g_rueckgeld","gs_plus","gs_minus","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
              "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette","gr_veraendern","ue_stimmt","l_kommaIn","l_weg","f_ansicht","f_koerpernetz","q_fehlt","q_ueberflRechnen"]},
     {id:4, zooF:2.2, chance:"riesig", mix:true, sek:120, name:"Vorschau auf Klasse 4", kurz:"Tonnen · Malnehmen schriftlich · Zeit in Stunden und Minuten · Dreisatz", kern:["rw_malZehner","rw_malZerlegen","rp_1000","rm_1000","rf_mal","rx_alle","rd_alle"],
-      typen:["w_tInKg","w_kgAusT","w_lkw","sx_zwei","sx_drei","sp_gross","zs_dauerH","zs_inH","zs_woche","zs_fahrplan","g_dreisatz","g_gross","gs_plus3","f_flaeche","f_umfang","d_kombi","z_rundeH","l_seil","l_rechnePlus","w_mal","m_stelle","m_zerlegt","m_vorNach","m_runde","m_plus","m_mal","m_teil","q_teilMinus","q_malRueck","sd_ohne","sd_mit","sd_rest"]}
+      typen:["w_tInKg","w_kgAusT","w_lkw","sx_zwei","sx_drei","sp_gross","zs_dauerH","zs_inH","zs_woche","zs_fahrplan","g_dreisatz","g_gross","gs_plus3","f_flaeche","f_umfang","d_kombi","z_rundeH","l_seil","l_rechnePlus","w_mal","m_stelle","m_zerlegt","m_vorNach","m_runde","m_plus","m_mal","m_teil","q_teilMinus","q_malRueck","sd_ohne","sd_mit","sd_rest","sx_lang2","md_prim","f_kreis","l_massstab","z_roem","kl_rechnen","d_daten","md_quersumme"]}
   ];
   // Mein Zoo: dieselben Aufgaben wie die Bunte Mischung, aber als Spiel – 10 Aufgaben, für je 5 richtige zieht ein Tier ein (zoo.js)
   const ZOO=MIX.map(s=>Object.assign({}, s, {name:"Zoo-Runde Klasse "+(s.kl||s.id), kurz:"10 Aufgaben · ab 5 richtigen ein Tier · 10 von 10 = zwei Tiere · Chance auf seltene Tiere: "+(s.chance||"mittel")}));
@@ -744,7 +758,7 @@
       g:["geld","💶 Geld"],gs:["geld","💶 Geld"],f:["geo","📐 Formen und Körper"],w:["gewichte","⚖️ Gewichte und Liter"],l:["laengen","📏 Längen"],d:["daten","📊 Daten und Zufall"],
       sp:["schrift","✍️ Schriftlich rechnen"],sm:["schrift","✍️ Schriftlich rechnen"],sx:["schrift","✍️ Schriftlich rechnen"],sd:["schrift","✍️ Schriftlich rechnen"],
       rp:["plus","➕ Plus"],rm:["minus","➖ Minus"],rx:["einmaleins","✖️ Einmaleins"],rd:["einsdurcheins","➗ Einsdurcheins"],rz:["zerlegen","🧩 Zerlegen"],
-      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"],ug:["zahlen","🔢 Ungleichungen"],gl:["zahlen","🔢 Gleichungen"],pv:["zahlen","🔢 Punkt vor Strich"],ht:["zahlen","🔢 Hundertertafel"],md:["maldurch","✖️ Mal und Geteilt bis 1000"],gr:["zahlen","🔢 Geschickt rechnen"],er:["zahlen","🔢 Ergänzen"],ue:["schrift","✍️ Überschlagen"],ks:["schrift","✍️ Im Kopf oder schriftlich"]})[p] || ["mix","🎲 Verschiedenes"]; }
+      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"],ug:["zahlen","🔢 Ungleichungen"],gl:["zahlen","🔢 Gleichungen"],pv:["zahlen","🔢 Punkt vor Strich"],ht:["zahlen","🔢 Hundertertafel"],md:["maldurch","✖️ Mal und Geteilt bis 1000"],gr:["zahlen","🔢 Geschickt rechnen"],er:["zahlen","🔢 Ergänzen"],ue:["schrift","✍️ Überschlagen"],ks:["schrift","✍️ Im Kopf oder schriftlich"],kl:["maldurch","✖️ Klammern"]})[p] || ["mix","🎲 Verschiedenes"]; }
   function eingabe(frage, felder, soll, o){ return Object.assign({art:"eingabe", frage, felder, soll}, o); }
   // ---------- Blitzrechnen: Bilder ----------
   // Zwanzigerfeld: zwei Reihen à 10, nach 5 eine Lücke (Kraft der Fünf)
@@ -926,7 +940,119 @@
       ()=>{ const a=rnd(20,28), m=rnd(8,14), al=rnd(30,45); return {text:`Die Klasse 3b hat ${a} Kinder. ${m} davon sind Mädchen. Die Lehrerin ist ${al} Jahre alt. Wie viele Jungen sind in der Klasse?`, angaben:[`${a} Kinder`,`${m} Mädchen`,`${al} Jahre alt`], unnoetig:`${al} Jahre alt`, soll:a-m, sollText:String(a-m), falle:al-m, weg:`${a} − ${m} = ${a-m}`}; },
       ()=>{ const s=rnd(4,9), j=rnd(3,6), hn=rnd(12,48); return {text:`${n} wohnt in Haus Nummer ${hn}. ${Er} hat ${s} Packungen mit je ${j} Stickern. Wie viele Sticker hat ${er}?`, angaben:[`Haus Nummer ${hn}`,`${s} Packungen`,`je ${j} Sticker`], unnoetig:`Haus Nummer ${hn}`, soll:s*j, sollText:String(s*j), falle:s*j+hn, weg:`${s} · ${j} = ${s*j}`}; }];
     return aus(T)(); }
+  // ===== 29.11.2026: Klasse 4 – schriftlich mal mit mehrstelligen Zahlen, Linien, Kreis, Maßstab, römische Zahlen … =====
+  function schriftMalLang(a, b){
+    const kopf=`${a} · ${b}`, L=kopf.length-1, bs=String(b).split("").map(Number), k=bs.length, teile=bs.map(d=>a*d), soll=a*b;
+    const zeile=(s,ende)=>" ".repeat(Math.max(0,ende-String(s).length+1))+s;
+    const zeilen=teile.map((p,i)=>zeile(p, L-(k-1-i)));
+    const breite=Math.max(kopf.length, ...zeilen.map(z=>z.length), String(soll).length);
+    const strich="─".repeat(breite);
+    const pre=[kopf, strich, ...zeilen, strich, zeile(soll, L)].join("\n");
+    const worte=bs.map((d,i)=>`${a} · ${d}${i<k-1?"0".repeat(0):""} = <b>${a*d}</b> – ${i===0?"die erste Zeile endet unter der "+d:`eine Stelle weiter rechts, endet unter der ${d}`}`);
+    return eingabe(`Rechne schriftlich:<br><span class="ziel" style="font-size:32px">${a} · ${b}</span>`, [F.gross], soll, {tag:"schriftX", sollText:String(soll),
+      erkl:`<div style="text-align:left;font-size:15px;line-height:1.6">Nimm ${a} mit jeder Ziffer von ${b} mal – fang links an:<br>${worte.join("<br>")}<br>Dann alle Zeilen <b>zusammenzählen</b>: ${soll}.</div><pre style="display:inline-block;text-align:left;font:800 19px/1.25 Consolas,Menlo,monospace;color:#fff;margin:10px 0 2px">${pre}</pre><div style="color:#94a3b8;font-size:14px">Überschlag: ${Math.round(a/100)*100||Math.round(a/10)*10} · ${Math.round(b/10)*10} = ${(Math.round(a/100)*100||Math.round(a/10)*10)*Math.round(b/10)*10}</div>`}); }
+  function linieSvg(art){ const y=40, A='<path d="M0 0 L10 5 L0 10 z" fill="#1e3a8a"/>';
+    let t=`<defs><marker id="pf${art}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">${A}</marker></defs>`;
+    if(art==="Strecke") t+=`<path d="M40 ${y} H220" stroke="#1e3a8a" stroke-width="4"/><circle cx="40" cy="${y}" r="6" fill="#f59e0b"/><circle cx="220" cy="${y}" r="6" fill="#f59e0b"/><text x="34" y="${y-12}" font-size="16" font-weight="800" fill="#1e3a8a">A</text><text x="214" y="${y-12}" font-size="16" font-weight="800" fill="#1e3a8a">B</text>`;
+    else if(art==="Strahl") t+=`<path d="M40 ${y} H250" stroke="#1e3a8a" stroke-width="4" marker-end="url(#pf${art})"/><circle cx="40" cy="${y}" r="6" fill="#f59e0b"/><text x="34" y="${y-12}" font-size="16" font-weight="800" fill="#1e3a8a">A</text>`;
+    else t+=`<path d="M12 ${y} H250" stroke="#1e3a8a" stroke-width="4" marker-start="url(#pf${art})" marker-end="url(#pf${art})"/>`;
+    return `<svg width="260" height="70" viewBox="0 0 260 70" style="max-width:100%">${t}</svg>`; }
+  function zweiLinienSvg(art){ let t=""; const st='stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"';
+    const w=rnd(-25,25)*Math.PI/180, c=Math.cos(w), s=Math.sin(w), L=(x,y,dx,dy,l)=>`<path d="M${(x-dx*l).toFixed(1)} ${(y-dy*l).toFixed(1)} L${(x+dx*l).toFixed(1)} ${(y+dy*l).toFixed(1)}" ${st}/>`;
+    if(art==="parallel") t=L(130,45,c,s,100)+L(130,105,c,s,100);
+    else if(art==="senkrecht") t=L(130,75,c,s,100)+L(130,75,-s,c,60);
+    else { const w2=w+aus([35,55,125,145])*Math.PI/180; t=L(130,75,c,s,100)+L(130,75,Math.cos(w2),Math.sin(w2),60); }
+    return `<svg width="260" height="150" viewBox="0 0 260 150" style="max-width:100%">${t}</svg>`; }
+  function winkelSvg(grad, px){ const a=grad*Math.PI/180, x=30+90*Math.cos(-a), y=90+90*Math.sin(-a);
+    return `<svg width="${px||110}" height="${Math.round((px||110)*0.82)}" viewBox="0 0 140 115"><path d="M30 90 H125 M30 90 L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="30" cy="90" r="4" fill="#f59e0b"/></svg>`; }
+  function kreisSvg(was){ const cx=110, cy=80, r=60; let t=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="3"/>`;
+    if(was==="Radius") t+=`<path d="M${cx} ${cy} L${cx+r*0.8} ${cy-r*0.6}" stroke="#dc2626" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="4" fill="#1e3a8a"/>`;
+    else if(was==="Durchmesser") t+=`<path d="M${cx-r*0.8} ${cy+r*0.6} L${cx+r*0.8} ${cy-r*0.6}" stroke="#dc2626" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="4" fill="#1e3a8a"/>`;
+    else t+=`<circle cx="${cx}" cy="${cy}" r="7" fill="#dc2626"/>`;
+    return `<svg width="220" height="160" viewBox="0 0 220 160">${t}</svg>`; }
+  function roemisch(n){ const T=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]; let s=""; T.forEach(([v,z])=>{ while(n>=v){ s+=z; n-=v; } }); return s; }
+  const ZEITLEISTE=[["Der Buchdruck wird in Mainz erfunden",1450],["Kolumbus kommt nach Amerika",1492],["Die erste Eisenbahn fährt in Deutschland",1835],["Das erste Auto fährt",1886],["Menschen landen auf dem Mond",1969],["Die Mauer in Berlin fällt",1989],["Der Euro wird als Bargeld eingeführt",2002],["Die Elbphilharmonie in Hamburg wird eröffnet",2017]];
   const BAU={
+    // ===== 29.11.2026: Klasse 4 =====
+    kl_rechnen(){ const art=aus(["plusMal","malMinus","minusGeteilt","hundertMinus","malPlusKl"]); let text, w, f, weg;
+      if(art==="plusMal"){ const a=rnd(3,15), b=rnd(2,9), c=rnd(3,9); text=`(${a} + ${b}) · ${c}`; w=(a+b)*c; f=a+b*c; weg=`${a} + ${b} = ${a+b}, dann ${a+b} · ${c} = <b>${w}</b>`; }
+      else if(art==="malMinus"){ const a=rnd(3,9), c=rnd(2,8), b=c+rnd(2,9); text=`${a} · (${b} − ${c})`; w=a*(b-c); f=a*b-c; weg=`${b} − ${c} = ${b-c}, dann ${a} · ${b-c} = <b>${w}</b>`; }
+      else if(art==="minusGeteilt"){ const c=rnd(2,9), q=rnd(3,12), b=rnd(2,20), a=q*c+b; text=`(${a} − ${b}) : ${c}`; w=q; f=(a-b/c===Math.floor(a-b/c))?a-b/c:-1; weg=`${a} − ${b} = ${a-b}, dann ${a-b} : ${c} = <b>${w}</b>`; }
+      else if(art==="hundertMinus"){ const a=rnd(12,45), b=rnd(12,45); text=`100 − (${a} + ${b})`; w=100-a-b; f=100-a+b; weg=`${a} + ${b} = ${a+b}, dann 100 − ${a+b} = <b>${w}</b>`; }
+      else { const a=rnd(2,9), b=rnd(2,9), c=rnd(2,9), d=rnd(2,9); text=`(${a} · ${b}) + (${c} · ${d})`; w=a*b+c*d; f=-1; weg=`${a} · ${b} = ${a*b} und ${c} · ${d} = ${c*d}, zusammen <b>${w}</b>`; }
+      return eingabe(`Rechne. Die <span class="ziel">Klammer</span> kommt zuerst!<br><span class="ziel" style="font-size:30px">${text} = ?</span>`, [F.gross], w, {tag:"punktvorstrich", sollText:String(w), falle:f>0?f:undefined, falleArt:"punktvorstrich",
+        erkl:`<b>Klammern zuerst</b>, dann Punkt vor Strich: ${weg}.`}); },
+    kl_setzen(){ const a=rnd(2,9), b=rnd(2,9), c=rnd(2,9), mitK=(a+b)*c, ohne=a+b*c, ziel=Math.random()<0.5?mitK:ohne;
+      const ok=ziel===mitK?`(${a} + ${b}) · ${c}`:`${a} + ${b} · ${c}`, opts=[`(${a} + ${b}) · ${c}`, `${a} + ${b} · ${c}`];
+      if(mitK===ohne) return BAU.kl_setzen();
+      return {art:"wahl", frage:`Welche Aufgabe ergibt <span class="ziel">${ziel}</span>?`, optionen:mische(opts), ok, tag:"punktvorstrich", sollText:ok, spalten:1,
+        erkl:`(${a} + ${b}) · ${c} = ${a+b} · ${c} = ${mitK}. Ohne Klammer gilt Punkt vor Strich: ${a} + ${b} · ${c} = ${a} + ${b*c} = ${ohne}. Also: <b>${ok}</b>.`}; },
+    md_prim(){ const n=rnd(2,60), tl=[...Array(n).keys()].map(i=>i+1).filter(d=>n%d===0), ja=tl.length===2;
+      return {art:"wahl", frage:`Ist <span class="ziel">${n}</span> eine <span class="ziel">Primzahl</span>?`, optionen:["Ja","Nein"], ok:ja?"Ja":"Nein", tag:"teiler", sollText:ja?"Ja":"Nein",
+        erkl:`Eine Primzahl hat <b>genau zwei Teiler</b>: 1 und sich selbst. ${n} hat die Teiler ${tl.join(", ")}${ja?" – also ist es eine Primzahl.":` – das sind ${tl.length}, also keine Primzahl.`}${n===1?" (1 ist keine Primzahl.)":""}`}; },
+    md_primWahl(){ const P=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97], p=aus(P.slice(3)); let f=new Set(); while(f.size<3){ const x=rnd(10,99); if(!P.includes(x)) f.add(x); }
+      return {art:"wahl", frage:`Welche Zahl ist eine <span class="ziel">Primzahl</span>?`, optionen:mische([String(p),...[...f].map(String)]), ok:String(p), tag:"teiler", sollText:String(p),
+        erkl:`${p} hat nur die Teiler 1 und ${p} – eine Primzahl. ${[...f].map(x=>{ const d=[2,3,5,7].find(t=>x%t===0); return `${x} = ${d} · ${x/d}`; }).join(", ")} – das sind keine Primzahlen.`}; },
+    md_quersumme(){ const d=aus([3,9]), ja=Math.random()<0.5; let n; do{ n=rnd(102,999); }while((n%d===0)!==ja);
+      const qs=String(n).split("").map(Number), s=qs.reduce((x,y)=>x+y,0);
+      return {art:"wahl", frage:`Ist <span class="ziel">${n}</span> durch <span class="ziel">${d}</span> teilbar? Tipp: Quersumme!`, optionen:["Ja","Nein"], ok:ja?"Ja":"Nein", tag:"teilbar", sollText:ja?"Ja":"Nein",
+        erkl:`<b>Quersumme</b> = alle Ziffern zusammen: ${qs.join(" + ")} = ${s}. Eine Zahl ist durch ${d} teilbar, wenn ihre Quersumme durch ${d} teilbar ist. ${s} ${s%d===0?"ist":"ist nicht"} durch ${d} teilbar – also ${ja?"<b>ja</b>":"<b>nein</b>"}.`}; },
+    sx_lang2(){ return schriftMalLang(rnd(23,489), rnd(12,89)); },
+    sx_lang3(){ return schriftMalLang(rnd(112,689), rnd(112,389)); },
+    sd_zwei(){ const b=rnd(12,48), q=rnd(12,99), r=Math.random()<0.5?0:rnd(1,b-1); return schriftGeteilt(b*q+r, b); },
+    sd_zehner(){ const b=aus([20,30,40,50,60,70,80]), q=rnd(3,45), r=Math.random()<0.6?0:rnd(1,9)*10; return schriftGeteilt(b*q+(r<b?r:0), b); },
+    f_linie(){ const art=aus(["Strecke","Strahl","Gerade"]);
+      return {art:"wahl", frage:`Ist das eine <span class="ziel">Strecke</span>, ein <span class="ziel">Strahl</span> oder eine <span class="ziel">Gerade</span>?`, bild:linieSvg(art), optionen:["Strecke","Strahl","Gerade"], ok:art, tag:"linie", sollText:art, spalten:3,
+        erkl:`<b>Strecke</b>: zwei Endpunkte (A und B). <b>Strahl</b>: ein Anfangspunkt, geht in eine Richtung unendlich weiter. <b>Gerade</b>: ohne Ende in beide Richtungen. Hier: <b>${art}</b>.`}; },
+    f_senkPar(){ const art=aus(["parallel","senkrecht","weder"]), ok=art==="weder"?"weder noch":art;
+      return {art:"wahl", frage:`Wie liegen die beiden Linien zueinander?`, bild:zweiLinienSvg(art), optionen:["parallel","senkrecht","weder noch"], ok, tag:"linie", sollText:ok, spalten:3,
+        erkl:`<b>Parallel</b>: überall gleich weit auseinander, sie treffen sich nie. <b>Senkrecht</b>: sie bilden einen rechten Winkel (wie eine Ecke vom Heft) – prüf es mit dem Geodreieck. Hier: <b>${ok}</b>.`}; },
+    f_rechterWinkel(){ const g=mische([90, aus([35,50,60]), aus([110,125,140]), aus([70,75,80])]), l=g.map(x=>winkelSvg(x));
+      return {art:"wahl", frage:`Welcher Winkel ist ein <span class="ziel">rechter Winkel</span>?`, optionen:l, ok:winkelSvg(90), optText:g.map(x=>x+"°"), tag:"linie", sollText:"90°",
+        erkl:`Ein rechter Winkel ist genau so wie die Ecke von einem Blatt Papier (90°). Leg das Geodreieck an: Die Linie am rechten Winkel muss genau auf beiden Schenkeln liegen.`}; },
+    f_kreis(){ const art=aus(["rd","dr","name","name"]);
+      if(art==="rd"){ const r=rnd(2,9); return eingabe(`Ein Kreis hat den <span class="ziel">Radius ${r} cm</span>. Wie lang ist der <span class="ziel">Durchmesser</span>?`, [F.cmM], 2*r, {tag:"kreis", sollText:`${2*r} cm`, falle:r, falleArt:"kreis",
+        erkl:`Der Durchmesser geht einmal ganz durch den Mittelpunkt – er ist <b>doppelt so lang</b> wie der Radius: 2 · ${r} cm = <b>${2*r} cm</b>.`}); }
+      if(art==="dr"){ const r=rnd(2,9); return eingabe(`Ein Kreis hat den <span class="ziel">Durchmesser ${2*r} cm</span>. Wie lang ist der <span class="ziel">Radius</span>?`, [F.cmM], r, {tag:"kreis", sollText:`${r} cm`, falle:4*r, falleArt:"kreis",
+        erkl:`Der Radius geht vom Mittelpunkt bis zum Rand – er ist <b>halb so lang</b> wie der Durchmesser: ${2*r} cm : 2 = <b>${r} cm</b>.`}); }
+      const w=aus(["Radius","Durchmesser","Mittelpunkt"]);
+      return {art:"wahl", frage:`Was ist <span class="ziel">rot</span> eingezeichnet?`, bild:kreisSvg(w), optionen:["Radius","Durchmesser","Mittelpunkt"], ok:w, tag:"kreis", sollText:w, spalten:3,
+        erkl:`<b>Mittelpunkt</b>: die Mitte. <b>Radius</b>: vom Mittelpunkt bis zum Rand. <b>Durchmesser</b>: einmal ganz durch den Mittelpunkt, von Rand zu Rand. Hier: <b>${w}</b>.`}; },
+    l_massstab(){ const art=aus(["100","1000","100000","vergr"]);
+      if(art==="100"){ const c=rnd(2,12); return eingabe(`Ein Plan hat den <span class="ziel">Maßstab 1 : 100</span>. Auf dem Plan ist ein Zimmer <span class="ziel">${c} cm</span> lang. Wie lang ist es in Wirklichkeit?`, [F.mK], c, {tag:"massstab", sollText:`${c} m`,
+        erkl:`1 : 100 heißt: 1 cm auf dem Plan sind 100 cm = <b>1 m</b> in Wirklichkeit. ${c} cm auf dem Plan sind also <b>${c} m</b>.`}); }
+      if(art==="1000"){ const c=rnd(2,9); return eingabe(`Maßstab <span class="ziel">1 : 1000</span>: Auf dem Stadtplan sind es <span class="ziel">${c} cm</span>. Wie viele Meter sind es wirklich?`, [F.mK], c*10, {tag:"massstab", sollText:`${c*10} m`,
+        erkl:`1 : 1000 heißt: 1 cm sind 1000 cm = <b>10 m</b>. ${c} · 10 m = <b>${c*10} m</b>.`}); }
+      if(art==="100000"){ const c=rnd(2,15); return eingabe(`Auf der Landkarte (<span class="ziel">Maßstab 1 : 100 000</span>) sind zwei Orte <span class="ziel">${c} cm</span> voneinander entfernt. Wie viele Kilometer sind es?`, [F.km], c*1000, {tag:"massstab", sollText:`${c} km`,
+        erkl:`1 : 100 000 heißt: 1 cm sind 100 000 cm = 1000 m = <b>1 km</b>. ${c} cm sind also <b>${c} km</b>.`}); }
+      const f=aus([2,5,10]), wirk=rnd(2,9);
+      return eingabe(`Im Buch ist ein Käfer <span class="ziel">vergrößert</span> abgebildet – <span class="ziel">Maßstab ${f} : 1</span>. Im Bild ist er <span class="ziel">${wirk*f} mm</span> lang. Wie lang ist er wirklich?`, [F.mm], wirk, {tag:"massstab", sollText:`${wirk} mm`, falle:wirk*f*f, falleArt:"massstab",
+        erkl:`${f} : 1 heißt: Im Bild ist alles <b>${f}-mal so groß</b> wie in Wirklichkeit. ${wirk*f} mm : ${f} = <b>${wirk} mm</b>.`}); },
+    z_roem(){ const n=Math.random()<0.75?rnd(1,99):aus([1492,1989,2002,2017,2026,500,1000,1750]), r=roemisch(n);
+      if(Math.random()<0.6) return eingabe(`Welche Zahl ist das? <span class="ziel" style="font-size:30px;letter-spacing:2px">${r}</span>`, [F.gross], n, {tag:"roem", sollText:String(n),
+        erkl:`I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000. Steht ein kleineres Zeichen <b>vor</b> einem größeren, wird es abgezogen (IV = 4, IX = 9, XL = 40). ${r} = <b>${n}</b>.`});
+      let f=new Set(); while(f.size<2){ const x=roemisch(Math.max(1,n+aus([-10,-5,-1,1,4,10]))); if(x!==r) f.add(x); }
+      return {art:"wahl", frage:`Wie schreibt man <span class="ziel">${n}</span> mit römischen Zahlzeichen?`, optionen:mische([r,...f]), ok:r, tag:"roem", sollText:r, spalten:3,
+        erkl:`Zerlege ${n} und schreib Stück für Stück: <b>${r}</b>. (I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000)`}; },
+    d_daten(){ const art=aus(["mbkb","gbmb","vgl","foto"]);
+      if(art==="mbkb"){ const m=rnd(2,9); return eingabe(`Eine Datei ist <span class="ziel">${m} MB</span> groß. Wie viele <span class="ziel">KB</span> sind das?`, [F.gross], m*1000, {tag:"umrechnen", sollText:`${m*1000} KB`,
+        erkl:`1 MB (Megabyte) = 1000 KB (Kilobyte). ${m} MB = <b>${m*1000} KB</b>.`}); }
+      if(art==="gbmb"){ const g=aus([2,4,8,16]); return eingabe(`Auf einen USB-Stick passen <span class="ziel">${g} GB</span>. Wie viele <span class="ziel">MB</span> sind das?`, [F.gross], g*1000, {tag:"umrechnen", sollText:`${g*1000} MB`,
+        erkl:`1 GB (Gigabyte) = 1000 MB. ${g} GB = <b>${g*1000} MB</b>.`}); }
+      if(art==="foto"){ const fm=aus([2,3,4,5]), g=aus([1,2]); return eingabe(`Ein Foto ist <span class="ziel">${fm} MB</span> groß. Wie viele Fotos passen auf eine Karte mit <span class="ziel">${g} GB</span>?`, [F.gross], Math.floor(g*1000/fm), {tag:"umrechnen", sollText:String(Math.floor(g*1000/fm)),
+        erkl:`${g} GB = ${g*1000} MB. ${g*1000} : ${fm} = ${Math.floor(g*1000/fm)}${(g*1000)%fm?" (Rest "+(g*1000)%fm+" MB – dafür reicht es nicht mehr)":""}. Es passen <b>${Math.floor(g*1000/fm)} Fotos</b>.`}); }
+      const a=rnd(1,5), b=rnd(1,5)*1000+aus([-500,500]), ok=a*1000>b?`${a} MB`:a*1000<b?`${b} KB`:"gleich groß";
+      return {art:"wahl", frage:`Was ist <span class="ziel">größer</span>: ${a} MB oder ${b} KB?`, optionen:[`${a} MB`,`${b} KB`,"gleich groß"], ok, tag:"umrechnen", sollText:ok, spalten:3,
+        erkl:`Rechne in die gleiche Einheit um: ${a} MB = ${a*1000} KB. ${a*1000} KB ${a*1000>b?">":a*1000<b?"<":"="} ${b} KB.`}; },
+    g_preisvgl(){ let n1,n2,p1,p2; do{ n1=aus([2,3,4,5,6,8,10]); n2=aus([2,3,4,5,6,8,10]); p1=n1*rnd(15,90); p2=n2*rnd(15,90); }while(n1===n2 || p1/n1===p2/n2 || Math.abs(p1/n1-p2/n2)<5);
+      const s1=p1/n1, s2=p2/n2, ok=s1<s2?"Packung A":"Packung B", ding=aus([["Stifte","Stift"],["Hefte","Heft"],["Brötchen","Brötchen"],["Joghurts","Joghurt"]]);
+      return {art:"wahl", frage:`Welche Packung ist <span class="ziel">günstiger pro Stück</span>?<br><b>A:</b> ${n1} ${ding[0]} für ${komma(p1)} &nbsp;·&nbsp; <b>B:</b> ${n2} ${ding[0]} für ${komma(p2)}`, optionen:["Packung A","Packung B"], ok, tag:"rechnen", sollText:ok,
+        erkl:`Rechne den Preis für <b>1 ${ding[1]}</b>: A: ${komma(p1)} : ${n1} = ${komma(s1)}, B: ${komma(p2)} : ${n2} = ${komma(s2)}. Günstiger ist <b>${ok}</b>.`}; },
+    k_zeitleiste(){ const [a,b]=mische(ZEITLEISTE).slice(0,2), fr=a[1]<b[1]?a:b, sp=a[1]<b[1]?b:a;
+      if(Math.random()<0.5) return eingabe(`<span class="ziel">${fr[0]}</span> (${fr[1]}).<br><span class="ziel">${sp[0]}</span> (${sp[1]}).<br>Wie viele Jahre liegen dazwischen?`, [F.gross], sp[1]-fr[1], {tag:"zeitspanne", sollText:`${sp[1]-fr[1]} Jahre`,
+        erkl:`Rechne die Differenz: ${sp[1]} − ${fr[1]} = <b>${sp[1]-fr[1]} Jahre</b>. Auf einer Zeitleiste ist das der Abstand zwischen den beiden Punkten.`});
+      return {art:"wahl", frage:`Was war <span class="ziel">früher</span>?`, optionen:mische([a[0],b[0]]), ok:fr[0], tag:"zeitspanne", sollText:fr[0], spalten:1,
+        erkl:`${fr[0]}: ${fr[1]}. ${sp[0]}: ${sp[1]}. ${fr[1]} ist die kleinere Jahreszahl – also war das <b>früher</b>.`}; },
     // ===== 29.11.2026: Sachaufgaben – Angaben prüfen, unnötige Angaben, passende Frage (Klasse 2 und 3) =====
     q_fehlt(){ const k=aus(QKIND), n=k[0], er=k[2], Er=k[1], komplett=Math.random()<0.4;
       const T=[

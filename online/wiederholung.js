@@ -148,7 +148,12 @@ window.Wdh=(function(){
     groesse_wegzeit:"🚲 Weg und Zeit: falsch hochgerechnet",
     groesse_ansicht:"🧊 Ansicht falsch (vorne/oben/rechts)",
     groesse_plan:   "🗺️ Planquadrat falsch gelesen (erst Buchstabe, dann Zahl)",
-    groesse_angaben:"📖 Angaben nicht geprüft (unnötige oder fehlende Zahl)"
+    groesse_angaben:"📖 Angaben nicht geprüft (unnötige oder fehlende Zahl)",
+    groesse_linie:    "📐 Strecke/Strahl/Gerade oder senkrecht/parallel verwechselt",
+    groesse_kreis:    "⭕ Radius und Durchmesser verwechselt",
+    groesse_massstab: "🗺️ Maßstab falsch umgerechnet",
+    groesse_roem:     "🏛️ Römische Zahl falsch gelesen",
+    groesse_schriftX: "✍️ schriftlich mal mehrstellig: Teilprodukte oder Stellen verrutscht"
   };
   function carries(a,b){ return a%10+b%10>=10; }
   // eintrag: "Schlüssel|richtig|gegeben"  z. B. "8+47|55|45"
