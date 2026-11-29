@@ -327,7 +327,9 @@
     {id:10, name:"Teilen mit Rest", kurz:"938 : 4 = 234 Rest 2", typen:["sd_rest"], sek:150},
     {id:11, name:"Fehler-Detektiv: schriftlich", kurz:"Was ist bei Sam schiefgelaufen? Übertrag, Entbündeln …", typen:["sp_detektiv","sm_detektiv","sx_detektiv"], sek:90},
     {id:12, name:"Überschlagen", kurz:"auf Hunderter runden · Kann das Ergebnis stimmen?", typen:["ue_runden","ue_stimmt","ue_runden","ue_stimmt"], sek:60},
-    {id:13, name:"Im Kopf oder schriftlich?", kurz:"Wie rechnest du am besten? 400 + 300 · 457 + 386", typen:["ks_wahl"], sek:40}
+    {id:13, name:"Im Kopf oder schriftlich?", kurz:"Wie rechnest du am besten? 400 + 300 · 457 + 386", typen:["ks_wahl"], sek:40},
+    {id:14, name:"Minus mit Ergänzen: ohne Übertrag", kurz:"586 − 243: von unten nach oben – 3 plus wie viel gleich 6?", typen:["se_ohne"], sek:90},
+    {id:15, name:"Minus mit Ergänzen: mit Übertrag", kurz:"532 − 248 – reicht es nicht, kommt die 1 klein unter die nächste Stelle", typen:["se_mit","se_mit","se_null"], sek:120}
   ];
   const KALENDER=[
     {id:1, name:"Wochentage und Monate", kurz:"Was kommt nach Mittwoch? Was kommt vor März?", typen:["k_tag","k_monat","k_tag","k_monatNr"]},
@@ -585,6 +587,17 @@
       frage:`Rechne schriftlich – fang <b>links</b> an:<br><span class="ziel" style="font-size:32px">${a} : ${b}</span>`,
       erkl:`<div style="text-align:left;font-size:15px;line-height:1.6">${worte.join("<br>")}</div><pre style="display:inline-block;text-align:left;font:800 19px/1.25 Consolas,Menlo,monospace;color:#fff;margin:10px 0 2px">${kopf}\n${zeilen.join("\n")}</pre><div style="color:#94a3b8;font-size:14px">Probe: ${q} · ${b}${r?` + ${r}`:""} = ${a}</div>`};
   }
+  // 29.11.2026: Schriftlich subtrahieren mit dem Ergänzungsverfahren (Erweitern): von unten nach oben ergänzen,
+  // reicht es nicht, wird oben eine 1 davor gedacht und unten die 1 klein unter die nächste Stelle geschrieben.
+  function schriftErgaenzen(a,b){
+    const soll=a-b, W=String(a).length, da=ziffern(a,W), db=ziffern(b,W), schritte=[], ueb=[]; let c=0;
+    for(let i=W-1;i>=0;i--){ const unten=db[i]+c, st=STELLEN_Z[W-1-i]; let r, text;
+      if(unten<=da[i]){ r=da[i]-unten; text=`${db[i]}${c?" + 1 (klein darunter)":""} plus <b>${r}</b> gleich ${da[i]}`; c=0; }
+      else { r=da[i]+10-unten; text=`${db[i]}${c?" + 1 (klein darunter)":""} plus <b>${r}</b> gleich 1${da[i]} – die <b>1</b> schreibst du klein unter die nächste Stelle`; c=1; if(i>0) ueb[i-1]=1; }
+      if(da[i]||db[i]||c||i===W-1) schritte.push(`<b>${st}:</b> ${text}. Schreibe <b>${r}</b>.`); }
+    schritte.unshift(`<b>Ergänzen:</b> Rechne von unten nach oben – „Wie viel fehlt bis zur oberen Zahl?"`);
+    return {art:"schrift", zeichen:"−", zeilen:[a,b], soll, breite:W, uebertrag:ueb, tag:"schriftM", sollText:String(soll), komma:false,
+      frage:`Rechne schriftlich mit <span class="ziel">Ergänzen</span>: <span class="ziel">${a} − ${b}</span>`, schritte}; }
   const mitErkl=a=>{ a.erkl=`<div style="text-align:left;font-size:15px;line-height:1.6">${a.schritte.join("<br>")}</div>${schriftGitter(a,true)}`; return a; };
   const ohneUebertrag=(x,y)=>{ const W=Math.max(String(x).length,String(y).length), a=ziffern(x,W), b=ziffern(y,W); return a.every((v,i)=>v+b[i]<=9); };
   const ohneEntbuendeln=(x,y)=>{ const W=String(x).length, a=ziffern(x,W), b=ziffern(y,W); return a.every((v,i)=>v>=b[i]); };
@@ -1516,6 +1529,9 @@
     sp_mit(){ let a,b; do{ a=rnd(125,789); b=rnd(116,768); }while(a+b>999 || ohneUebertrag(a,b)); return mitErkl(schriftPlus([a,b])); },
     sp_gross(){ let a,b; do{ a=rnd(356,989); b=rnd(245,978); }while(a+b<1000); return mitErkl(schriftPlus([a,b])); },
     sp_drei(){ let a,b,c; do{ a=rnd(105,589); b=rnd(34,389); c=rnd(17,289); }while(a+b+c>999); return mitErkl(schriftPlus([a,b,c])); },
+    se_ohne(){ let a,b; do{ a=rnd(345,999); b=rnd(112,876); }while(a-b<11 || !ohneEntbuendeln(a,b)); return mitErkl(schriftErgaenzen(a,b)); },
+    se_mit(){ let a,b; do{ a=rnd(321,998); b=rnd(114,889); }while(a-b<11 || ohneEntbuendeln(a,b)); return mitErkl(schriftErgaenzen(a,b)); },
+    se_null(){ let a,b; do{ a=aus([rnd(2,9)*100, rnd(2,9)*100+rnd(1,9)]); b=rnd(114,a-13); }while(ohneEntbuendeln(a,b) || b%10===0); return mitErkl(schriftErgaenzen(a,b)); },
     sm_ohne(){ let a,b; do{ a=rnd(345,999); b=rnd(112,876); }while(a-b<11 || !ohneEntbuendeln(a,b)); return mitErkl(schriftMinus(a,b)); },
     sm_mit(){ let a,b; do{ a=rnd(321,998); b=rnd(114,889); }while(a-b<11 || ohneEntbuendeln(a,b) || String(a).slice(1).includes("0")); return mitErkl(schriftMinus(a,b)); },
     sm_null(){ let a,b; do{ a=aus([rnd(2,9)*100, rnd(2,9)*100+rnd(1,9), rnd(2,9)*100+rnd(1,9)]); b=rnd(114,a-13); }while(ohneEntbuendeln(a,b) || b%10===0); return mitErkl(schriftMinus(a,b)); },

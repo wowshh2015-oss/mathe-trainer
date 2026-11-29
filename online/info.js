@@ -168,6 +168,8 @@
     "Angaben prüfen: Fehlt etwas?":"Lies die Frage und überlege: Welche Zahlen brauche ich? Stehen sie alle im Text? <b>Klasse 3.</b>",
     "Angaben prüfen: Was brauche ich nicht?":"Nicht jede Zahl im Text gehört zur Frage. Streich die unnötige Angabe durch und rechne dann. <b>Klasse 2 und 3.</b>",
     "Die passende Frage finden":"Schau, welche Zahlen im Text stehen – nur dazu passt eine Frage. <b>Klasse 2 und 3.</b>",
+    "Minus mit Ergänzen: ohne Übertrag":"Ergänzen: Rechne von unten nach oben. 3 plus wie viel gleich 6? Die Zahl schreibst du unten hin. <b>Klasse 3.</b>",
+    "Minus mit Ergänzen: mit Übertrag":"Reicht es nicht, denk dir oben eine 1 davor (z. B. 12) und schreib die 1 klein unter die nächste Stelle unten. <b>Klasse 3.</b>",
     "Hundertertafel: Ausschnitte":"In der Hundertertafel ist rechts immer 1 mehr, unten immer 10 mehr. <b>Klasse 2 und 3.</b>",
     "Hundertertafel: Wandern":"→ ist + 1, ← ist − 1, ↓ ist + 10, ↑ ist − 10. Geh Schritt für Schritt. <b>Klasse 2 und 3.</b>",
     "Punkt vor Strich":"Mal und Geteilt (Punkt-Rechnungen) kommen vor Plus und Minus (Strich-Rechnungen). Klammern immer zuerst. <b>Klasse 3.</b>",
