@@ -348,7 +348,10 @@
     {id:2, name:"Zwei Schritte: Plus und Minus", kurz:"erst weg, dann dazu – oder umgekehrt", typen:["q_plusMinus","q_bus"], sek:100},
     {id:3, name:"Zwei Schritte: erst Mal, dann Plus oder Minus", kurz:"4 Hefte zu je 3 € und ein Stift · Rückgeld", typen:["q_malPlus","q_malRueck"], sek:110},
     {id:4, name:"Zwei Schritte: zusammenzählen und teilen", kurz:"erst alles zusammen, dann gerecht verteilen", typen:["q_summeTeil","q_teilMinus"], sek:110},
-    {id:5, name:"Alles gemischt", kurz:"genau lesen: Was rechne ich zuerst?", typen:["q_anfangPlus","q_anfangMinus","q_anfangMal","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","q_teilMinus"], sek:110, mischen:true}
+    {id:5, name:"Alles gemischt", kurz:"genau lesen: Was rechne ich zuerst?", typen:["q_anfangPlus","q_anfangMinus","q_anfangMal","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","q_teilMinus"], sek:110, mischen:true},
+    {id:6, name:"Angaben prüfen: Fehlt etwas?", kurz:"Kann man die Frage beantworten – oder fehlt eine Zahl?", typen:["q_fehlt"], sek:60},
+    {id:7, name:"Angaben prüfen: Was brauche ich nicht?", kurz:"Nicht jede Zahl im Text wird gebraucht", typen:["q_ueberfl","q_ueberflRechnen","q_ueberfl"], sek:70},
+    {id:8, name:"Die passende Frage finden", kurz:"Welche Frage kann man mit diesen Angaben beantworten?", typen:["q_frage"], sek:60}
   ];
   // Zahlenstrahl als eigene Kachel (dieselben Aufgaben stecken auch in „Zahlen") – so lässt er sich einzeln als Hausaufgabe aufgeben
   const STRAHL=[
@@ -416,7 +419,7 @@
       typen:["z_ze","z_stelle2","z_vorNach","z_zehnerNachbar","z_strahl","z_vergleich","f_form","f_form2","f_ecken","g_cent","g_euro","k_tag","k_monat","d_strich","w_schwerer","l_messen","u_wortUhr"]},
     {id:5, nr:"2", kl:"2 · Mittel", zooF:1, chance:"mittel", mix:true, sek:75, uhr:[0,30], name:"Klasse 2 – Mittel", kurz:"Plus und Minus bis 100 ohne Einmaleins · Zehner und Einer · volle und halbe Stunden · Cent · Formen",
       kern:["rp_20","rm_20","rp_zehner","rm_zehner","rp_ohne","rm_ohne","rp_einer","rz_zehner","rf_plus"],
-      typen:["z_ze","z_stelle2","z_vorNach","z_zehnerNachbar","z_strahl","z_vergleich","z_groesste","u_wortUhr","u_uhrPaar","f_form2","f_ecken","f_sym","g_cent","k_tag","k_monat","l_messen","l_messenVersetzt","d_strich","w_schwerer","ht_ausschnitt"]},
+      typen:["z_ze","z_stelle2","z_vorNach","z_zehnerNachbar","z_strahl","z_vergleich","z_groesste","u_wortUhr","u_uhrPaar","f_form2","f_ecken","f_sym","g_cent","k_tag","k_monat","l_messen","l_messenVersetzt","d_strich","w_schwerer","ht_ausschnitt","q_frage"]},
     {id:2, nr:"2", kl:"2 · Profi", zooF:1.3, chance:"groß", mix:true, sek:75, uhr:[0,15,30,45], name:"Klasse 2 – Profi", kurz:"alles aus Klasse 2: Plus und Minus bis 100 · Einmaleins · Uhr mit Viertelstunden · Euro und Cent · Körper · Diagramme", kern:["rp_100","rm_100","rx_kern","rx_alle","rd_alle","rz_100","rf_plus","rp_einer"],
       typen:["z_strahl","s_schritt","s_pfeil","z_vergleich","z_groesste","z_doppelt","z_haelfte","z_gerade","z_zehnerNachbar","k_tageMonat","k_wochen","k_hMin","k_bruch","u_wortUhr","u_uhrPaar",
              "f_ecken","f_koerper","f_alltag","f_sym","g_euro","g_inCent","g_ausCent","l_messenVersetzt","l_mInCm","l_cmAus","w_schwerer","d_diaLesen","d_diaMax","ug_plusMinus","gl_tausch","ht_wandern"]},
@@ -428,11 +431,11 @@
     {id:6, nr:"3", kl:"3 · Mittel", zooF:1.5, chance:"groß", mix:true, sek:100, uhr:[0,15,30,45], name:"Klasse 3 – Mittel", kurz:"Einmaleins und Teilen · Zahlen bis 1000 · Plus und Minus mit Zehnerzahlen · Millimeter · Uhr mit Viertelstunden",
       kern:["rx_alle","rd_alle","rp_100","rm_100","rp_1000","rm_1000","rw_malZehner","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","k_bruchH","k_hMin","u_beide","u_wortUhr","f_eck","f_rund","f_flaeche","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus","md_malZ","md_durch10","er_ergaenzen","gr_hilf","l_kmIn","f_planFeld"]},
+             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus","md_malZ","md_durch10","er_ergaenzen","gr_hilf","l_kmIn","f_planFeld","q_ueberflRechnen"]},
     {id:3, nr:"3", kl:"3 · Profi", zooF:1.8, chance:"sehr groß", mix:true, sek:100, name:"Klasse 3 – Profi", kurz:"alles aus Klasse 3: schriftlich rechnen · Kommazahlen · Zeitspannen · Gewichte · Uhr auf 5 Minuten", kern:["rx_alle","rd_alle","rp_1000","rm_1000","rp_100","rm_100","rw_malZehner","rw_malZerlegen","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","z_rundeH","z_rest","sp_mit","sp_drei","sm_mit","sm_null","k_minAus2","k_hMinIn","k_bruchH","k_sekAus","zs_in","zs_vor","zs_dauer","zs_training","zs_los",
              "u_beide","u_digitalWort","f_eck","f_rund","f_flaeche","f_umfang","g_ctKomma","g_kPlus","g_kMinus","g_reicht","g_mal","g_teil","g_rueckgeld","gs_plus","gs_minus","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette","gr_veraendern","ue_stimmt","l_kommaIn","l_weg","f_ansicht","f_koerpernetz"]},
+             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette","gr_veraendern","ue_stimmt","l_kommaIn","l_weg","f_ansicht","f_koerpernetz","q_fehlt","q_ueberflRechnen"]},
     {id:4, zooF:2.2, chance:"riesig", mix:true, sek:120, name:"Vorschau auf Klasse 4", kurz:"Tonnen · Malnehmen schriftlich · Zeit in Stunden und Minuten · Dreisatz", kern:["rw_malZehner","rw_malZerlegen","rp_1000","rm_1000","rf_mal","rx_alle","rd_alle"],
       typen:["w_tInKg","w_kgAusT","w_lkw","sx_zwei","sx_drei","sp_gross","zs_dauerH","zs_inH","zs_woche","zs_fahrplan","g_dreisatz","g_gross","gs_plus3","f_flaeche","f_umfang","d_kombi","z_rundeH","l_seil","l_rechnePlus","w_mal","m_stelle","m_zerlegt","m_vorNach","m_runde","m_plus","m_mal","m_teil","q_teilMinus","q_malRueck","sd_ohne","sd_mit","sd_rest"]}
   ];
@@ -902,7 +905,42 @@
     else { t+=`<path d="M78 8 L20 95 A70 70 0 0 0 136 95 Z" ${NETZ_ST}/><circle cx="78" cy="118" r="22" ${NETZ_ST}/>`; }
     return `<svg width="${px||150}" height="${Math.round((px||150)*145/160)}" viewBox="0 0 160 145" style="max-width:100%">${t}</svg>`; }
   const NETZ_INFO={"Würfel":"6 gleich große Quadrate","Quader":"6 Rechtecke, je zwei gleich groß","Pyramide":"1 Quadrat unten und 4 Dreiecke","Prisma":"2 Dreiecke und 3 Rechtecke","Zylinder":"2 Kreise und 1 Rechteck (der Mantel)","Kegel":"1 Kreis und ein Stück vom Kreis (die Spitze)"};
+  // Sachaufgabe mit einer Angabe, die man nicht braucht (29.11.2026)
+  function sachUeberfl(){ const k=aus(QKIND), n=k[0], er=k[2], Er=k[1];
+    const T=[
+      ()=>{ const al=rnd(7,10), a=rnd(3,8), p=aus([25,30,35,40,45]); return {text:`${n} ist ${al} Jahre alt. ${Er} kauft ${a} Brötchen zu je ${p} ct. Wie viel bezahlt ${er}?`, angaben:[`${al} Jahre alt`,`${a} Brötchen`,`je ${p} ct`], unnoetig:`${al} Jahre alt`, soll:a*p, feld:F.ct, sollText:`${a*p} ct`, falle:al*p, weg:`${a} · ${p} ct = ${a*p} ct`}; },
+      ()=>{ const a=rnd(5,19), b=rnd(3,12); return {text:`Im Zoo leben ${a} Affen und ${b} Giraffen. Der Zoo öffnet um 9 Uhr. Wie viele Tiere sind es zusammen?`, angaben:[`${a} Affen`,`${b} Giraffen`,`um 9 Uhr`], unnoetig:`um 9 Uhr`, soll:a+b, sollText:String(a+b), falle:a+b+9, weg:`${a} + ${b} = ${a+b}`}; },
+      ()=>{ const a=rnd(20,28), m=rnd(8,14), al=rnd(30,45); return {text:`Die Klasse 3b hat ${a} Kinder. ${m} davon sind Mädchen. Die Lehrerin ist ${al} Jahre alt. Wie viele Jungen sind in der Klasse?`, angaben:[`${a} Kinder`,`${m} Mädchen`,`${al} Jahre alt`], unnoetig:`${al} Jahre alt`, soll:a-m, sollText:String(a-m), falle:al-m, weg:`${a} − ${m} = ${a-m}`}; },
+      ()=>{ const s=rnd(4,9), j=rnd(3,6), hn=rnd(12,48); return {text:`${n} wohnt in Haus Nummer ${hn}. ${Er} hat ${s} Packungen mit je ${j} Stickern. Wie viele Sticker hat ${er}?`, angaben:[`Haus Nummer ${hn}`,`${s} Packungen`,`je ${j} Sticker`], unnoetig:`Haus Nummer ${hn}`, soll:s*j, sollText:String(s*j), falle:s*j+hn, weg:`${s} · ${j} = ${s*j}`}; }];
+    return aus(T)(); }
   const BAU={
+    // ===== 29.11.2026: Sachaufgaben – Angaben prüfen, unnötige Angaben, passende Frage (Klasse 2 und 3) =====
+    q_fehlt(){ const k=aus(QKIND), n=k[0], er=k[2], Er=k[1], komplett=Math.random()<0.4;
+      const T=[
+        ()=>{ const a=rnd(2,6), p=rnd(2,5); return {satz:`${n} kauft ${a} Hefte.`, info:` Ein Heft kostet ${p} €.`, frage:`Wie viel muss ${er} bezahlen?`, fehlt:"wie viel ein Heft kostet", weg:`${a} · ${p} € = ${a*p} €`, falsch:[`wie alt ${n} ist`,`wie viele Hefte ${n} schon hat`]}; },
+        ()=>{ const a=rnd(18,40), b=rnd(3,12); return {satz:`Im Bus sitzen ${a} Kinder. An der Haltestelle steigen einige aus.`, info:` Es steigen ${b} Kinder aus.`, frage:`Wie viele Kinder sitzen jetzt im Bus?`, fehlt:"wie viele Kinder aussteigen", weg:`${a} − ${b} = ${a-b} Kinder`, falsch:["wie der Busfahrer heißt","um wie viel Uhr der Bus fährt"]}; },
+        ()=>{ const f=rnd(2,6), j=rnd(3,8); return {satz:`${n} hat ${f*j} Murmeln und verteilt sie gerecht an Freunde.`, info:` ${Er} hat ${f} Freunde.`, frage:`Wie viele Murmeln bekommt jeder?`, fehlt:"an wie viele Freunde verteilt wird", weg:`${f*j} : ${f} = ${j} Murmeln`, falsch:["welche Farbe die Murmeln haben","wie alt die Freunde sind"]}; },
+        ()=>{ const d=aus([45,60,75,90,100]); return {satz:`Der Film beginnt um 15.30 Uhr.`, info:` Er dauert ${d} Minuten.`, frage:`Wann ist der Film zu Ende?`, fehlt:"wie lange der Film dauert", weg:`15.30 Uhr + ${d} min = ${uhr(930+d)}`, falsch:["wie der Film heißt","wie viele Kinder im Kino sind"]}; },
+        ()=>{ const m=rnd(3,9)*100; return {satz:`${n} läuft jeden Tag zur Schule und wieder nach Hause.`, info:` Der Schulweg ist ${m} m lang.`, frage:`Wie viele Meter läuft ${er} an einem Tag?`, fehlt:"wie lang der Schulweg ist", weg:`${m} m + ${m} m = ${2*m} m`, falsch:["wann die Schule beginnt",`welche Schuhe ${n} trägt`]}; }];
+      const x=aus(T)(), text=x.satz+(komplett?x.info:"")+" "+x.frage, ok=komplett?"Man kann es ausrechnen.":`Es fehlt: ${x.fehlt}.`;
+      const opts=mische([ok, komplett?`Es fehlt: ${x.falsch[0]}.`:"Man kann es ausrechnen.", `Es fehlt: ${x.falsch[1]}.`]);
+      return {art:"wahl", frage:`Lies genau: <span class="ziel">${text}</span><br>Kann man die Frage beantworten?`, optionen:opts, ok, tag:"angaben", sollText:ok, spalten:1,
+        erkl: komplett ? `Alle Angaben sind da: ${x.weg}.` : `Um die Frage zu beantworten, musst du wissen, <b>${x.fehlt}</b>. Das steht nicht im Text – ohne diese Zahl kann man nicht rechnen.`}; },
+    q_ueberfl(){ const x=sachUeberfl();
+      return {art:"wahl", frage:`Lies genau: <span class="ziel">${x.text}</span><br>Welche Angabe brauchst du <b>nicht</b>?`, optionen:mische(x.angaben), ok:x.unnoetig, tag:"angaben", sollText:x.unnoetig, spalten:1,
+        erkl:`Für die Frage brauchst du nur: ${x.weg}. „${x.unnoetig}“ hat mit der Frage nichts zu tun.`}; },
+    q_ueberflRechnen(){ const x=sachUeberfl();
+      return eingabe(`<span class="ziel">${x.text}</span><br>Rechne. Achtung: Nicht jede Zahl wird gebraucht!`, [x.feld||F.zahl], x.soll, {tag:"angaben", sollText:x.sollText, falle:x.falle, falleArt:"angaben",
+        erkl:`Du brauchst nur: ${x.weg}. „${x.unnoetig}“ gehört nicht zur Frage.`}); },
+    q_frage(){ const k=aus(QKIND), n=k[0], er=k[2];
+      const T=[
+        ()=>{ const g=rnd(8,20), p=rnd(3,g-2); return {text:`${n} hat ${g} €. Ein Buch kostet ${p} €.`, ok:`Wie viel Geld bleibt übrig, wenn ${er} das Buch kauft?`, falsch:["Wie viele Seiten hat das Buch?",`Wie alt ist ${n}?`], weg:`${g} € − ${p} € = ${g-p} €`}; },
+        ()=>{ const a=rnd(3,8), b=rnd(4,9); return {text:`In einer Kiste sind ${a} Reihen mit je ${b} Äpfeln.`, ok:"Wie viele Äpfel sind in der Kiste?", falsch:["Wie viel kostet ein Apfel?","Wie schwer ist die Kiste?"], weg:`${a} · ${b} = ${a*b} Äpfel`}; },
+        ()=>{ const a=rnd(12,30), b=rnd(10,28); return {text:`In der Klasse 3a sind ${a} Kinder, in der Klasse 3b sind ${b} Kinder.`, ok:"Wie viele Kinder sind es zusammen?", falsch:["Wie viele Mädchen sind in der 3a?","Wie heißt die Lehrerin der 3b?"], weg:`${a} + ${b} = ${a+b} Kinder`}; },
+        ()=>{ const s=rnd(8,9), d=aus([30,45,60]); return {text:`Das Training beginnt um ${s}.00 Uhr und dauert ${d} Minuten.`, ok:"Wann ist das Training zu Ende?", falsch:["Wie viele Kinder trainieren?","Wie weit ist der Weg zum Training?"], weg:`${s}.00 Uhr + ${d} min = ${uhr(s*60+d)}`}; }];
+      const x=aus(T)();
+      return {art:"wahl", frage:`<span class="ziel">${x.text}</span><br>Welche Frage kannst du mit diesen Angaben beantworten?`, optionen:mische([x.ok,...x.falsch]), ok:x.ok, tag:"angaben", sollText:x.ok, spalten:1,
+        erkl:`Mit den Zahlen im Text kann man nur diese Frage beantworten: ${x.weg}. Für die anderen Fragen fehlen Angaben.`}; },
     // ===== Ansichten, Pläne, Körpernetze =====
     f_ansicht(){ let h, vorne, rechts, n=0; do{ h=bauplanNeu(); vorne=h[0].map((v,c)=>Math.max(v,h[1][c])); rechts=[Math.max(...h[1]), Math.max(...h[0])]; n++; }while(n<50 && (vorne.every(v=>v===vorne[0]) || h[1].every(v=>v===0)));
     const art=aus(["vorne","vorne","oben","rechts"]);

@@ -147,7 +147,8 @@ window.Wdh=(function(){
     groesse_kopfschrift:"✍️ Rechenweg ungünstig gewählt",
     groesse_wegzeit:"🚲 Weg und Zeit: falsch hochgerechnet",
     groesse_ansicht:"🧊 Ansicht falsch (vorne/oben/rechts)",
-    groesse_plan:   "🗺️ Planquadrat falsch gelesen (erst Buchstabe, dann Zahl)"
+    groesse_plan:   "🗺️ Planquadrat falsch gelesen (erst Buchstabe, dann Zahl)",
+    groesse_angaben:"📖 Angaben nicht geprüft (unnötige oder fehlende Zahl)"
   };
   function carries(a,b){ return a%10+b%10>=10; }
   // eintrag: "Schlüssel|richtig|gegeben"  z. B. "8+47|55|45"
