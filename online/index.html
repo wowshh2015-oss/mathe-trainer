@@ -63,7 +63,7 @@
   .neuP.bald .ic{font-size:40px;width:48px;animation:pokalWipp 2.4s ease-in-out infinite}
   .neuP.bald .tx b{font-size:18px;color:#fde68a}
   .neuBox button{width:100%;margin-top:10px;font-family:inherit;font-size:18px;font-weight:700;border:none;border-radius:12px;padding:14px;cursor:pointer;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#042433}
-  /* 28.11.2026: Farben der Flex-und-Flo-Themenhefte 2021 (Umschläge): blau = Addieren/Subtrahieren, gelb = Multiplizieren/Dividieren, lachs = Geometrie, lila = Sachrechnen und Größen */
+  /* 28.11.2026: Farben der Themenhefte: blau = Addieren/Subtrahieren, gelb = Multiplizieren/Dividieren, lachs = Geometrie, lila = Sachrechnen und Größen */
   .fb{--hf:#9cc4e5}.fg{--hf:#f1cf23}.fr{--hf:#e8997a}.fs{--hf:#adb0e3}.fn{--hf:#94a3b8}
   .blockKopf{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:16px 4px -2px;font-weight:800;font-size:16px;color:var(--text)}
   .blockKopf::before{content:"";flex:0 0 auto;width:18px;height:18px;border-radius:6px;background:var(--hf);box-shadow:0 0 0 2px rgba(0,0,0,.08)}
@@ -215,7 +215,7 @@
     <!-- immer zwei Kacheln nebeneinander, paarweise nach Thema -->
     <!-- Lernstandstest über die ganze Breite (22.11.2026) -->
     <a class="tile lsBand" data-page="standort-trainer.html"><span class="ic">🧪</span><span class="lsTx"><span class="t">Wo stehe ich?</span><span class="d">Der Mathe-Test für deine Klasse: Was sitzt schon, was übe ich noch? · Klasse 1–4 · Anfang · Halbjahr · Ende</span></span><span class="lsPf">›</span></a>
-    <!-- 28.11.2026: Kacheln in den Farben der Flex-und-Flo-Themenhefte (Ausgabe 2021), je Heft eine Überschrift -->
+    <!-- 28.11.2026: Kacheln in den Farben der Themenhefte, je Heft eine Überschrift -->
     <div class="blockKopf fb">Addieren und Subtrahieren</div>
     <a class="tile fb" data-page="plus-trainer.html"><div class="ic">➕</div><div class="t">Plus</div><div class="d">bis 20 · 100 · 1000</div></a>
     <a class="tile fb" data-page="minus-trainer.html"><div class="ic">➖</div><div class="t">Minus</div><div class="d">bis 20 · 100 · 1000</div></a>
@@ -965,7 +965,7 @@ function starteHallo(){
   if(capName($("name").value) && !Anmeldung.ok($("name").value)) setTimeout(anmelden, 300);
 })();
 </script>
-<script src="suchindex.js?v=20261129c"></script>
+<script src="suchindex.js?v=20261129d"></script>
 <script>
 // 28.11.2026: Suche über alle Übungen – Treffer führen direkt zur Stufe im Trainer (#stufe=N)
 (function(){

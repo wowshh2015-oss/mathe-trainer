@@ -240,7 +240,7 @@
     {id:8, name:"Malnehmen und Teilen mit Geld", kurz:"3 · 1,40 € · vier kosten 8,24 € – was kostet eines?", typen:["g_mal","g_teil","g_wieviele","g_dreisatz","g_mal","g_teil"], sek:90},
     {id:9, name:"Schriftlich rechnen mit Komma", kurz:"Komma steht immer unter Komma", typen:["gs_plus","gs_minus","gs_plus3","gs_minus"], sek:120},
     {id:10, name:"Große Geldbeträge", kurz:"Scheine bis 200 € zählen und legen", typen:["g_gross","g_gross","g_grossLegen"]},
-    {id:11, name:"Fehler-Detektiv: Geld", kurz:"Was hat Flo falsch gemacht? Komma, Cent und Rückgeld", typen:["g_detektiv"], sek:60},
+    {id:11, name:"Fehler-Detektiv: Geld", kurz:"Was hat Mia falsch gemacht? Komma, Cent und Rückgeld", typen:["g_detektiv"], sek:60},
     {id:12, name:"Auf verschiedene Wege bezahlen", kurz:"genau 3 Münzen · ohne 50-ct-Münze · möglichst wenige", typen:["g_wegeAnzahl","g_wegeOhne","g_wegeWenig"], sek:90},
     {id:13, name:"Sparschweine", kurz:"Wer hat mehr gespart? Wie viel fehlt noch?", typen:["g_sparVergleich","g_sparFehlt","g_sparVergleich"], sek:90}
   ];
@@ -319,7 +319,7 @@
     {id:8, name:"Teilen: jede Stelle geht auf", kurz:"848 : 4 – Stelle für Stelle von links", typen:["sd_ohne"], sek:100},
     {id:9, name:"Teilen mit Herunterholen", kurz:"936 : 4 – der Rest wandert zur nächsten Ziffer", typen:["sd_mit","sd_mit","sd_gross"], sek:150},
     {id:10, name:"Teilen mit Rest", kurz:"938 : 4 = 234 Rest 2", typen:["sd_rest"], sek:150},
-    {id:11, name:"Fehler-Detektiv: schriftlich", kurz:"Was ist bei Flo schiefgelaufen? Übertrag, Entbündeln …", typen:["sp_detektiv","sm_detektiv","sx_detektiv"], sek:90},
+    {id:11, name:"Fehler-Detektiv: schriftlich", kurz:"Was ist bei Mia schiefgelaufen? Übertrag, Entbündeln …", typen:["sp_detektiv","sm_detektiv","sx_detektiv"], sek:90},
     {id:12, name:"Überschlagen", kurz:"auf Hunderter runden · Kann das Ergebnis stimmen?", typen:["ue_runden","ue_stimmt","ue_runden","ue_stimmt"], sek:60},
     {id:13, name:"Im Kopf oder schriftlich?", kurz:"Wie rechnest du am besten? 400 + 300 · 457 + 386", typen:["ks_wahl"], sek:40}
   ];
@@ -854,7 +854,7 @@
     else if(art==="malMinus"){ a=rnd(3,9); b=rnd(3,9); c=rnd(2,Math.min(20,a*b-1)); text=`${a} · ${b} − ${c}`; wert=a*b-c; falsch=a*(b-c); zuerst=`${a} · ${b}`; falschZuerst=`${b} − ${c}`; weg=`${a} · ${b} = ${a*b} → ${a*b} − ${c} = <b>${wert}</b>`; }
     else { c=rnd(2,9); const q=rnd(2,9); b=c*q; a=rnd(2,30); text=`${a} + ${b} : ${c}`; wert=a+q; falsch=(a+b)%c===0?(a+b)/c:-1; zuerst=`${b} : ${c}`; falschZuerst=`${a} + ${b}`; weg=`${b} : ${c} = ${q} → ${a} + ${q} = <b>${wert}</b>`; }
     return {text, wert, falsch, zuerst, falschZuerst, weg}; }
-  // ===== 29.11.2026: Hundertertafel (Flex und Flo 2 S. 18–31, Flex und Flo 3 S. 22–23) =====
+  // ===== 29.11.2026: Hundertertafel (Klasse 2 und 3) =====
   // start = erste Zahl der Tafel (1, 101, 201 …). Zeile = Zehner, Spalte = Einer – wie die Tafel im Klassenzimmer (1 bis 10 in der ersten Reihe).
   function htStart(){ return Math.random()<0.5 ? 1 : aus([101,201,301,401,501,601,701,801,901]); }
   function htZahl(start, r, c){ return start + r*10 + c; }
@@ -899,8 +899,8 @@
       do{ a=rnd(120,880); b=rnd(120,plus?980-a:a-60); }while(!ok(a)||!ok(b)||b<100);
       const genau=plus?a+b:a-b, falsch=Math.random()<0.55, angeb=falsch?genau+aus(genau>350?[-300,-200,200,300]:[200,300]):genau, op=plus?"+":"−";
       const ra=Math.round(a/100)*100, rb=Math.round(b/100)*100, ue=plus?ra+rb:ra-rb, okT=falsch?"Nein":"Ja";
-      return {art:"wahl", frage:`Flo hat gerechnet: <span class="ziel" style="font-size:26px">${a} ${op} ${b} = ${angeb}</span><br>Kann das <span class="ziel">stimmen</span>? Überschlage!`, optionen:["Ja","Nein"], ok:okT, tag:"ueberschlag", sollText:okT,
-        erkl:`Überschlag: ${ra} ${op} ${rb} = ${ue}. Flos Ergebnis ${angeb} ist ${falsch?"viel zu weit weg – das kann nicht stimmen":"nah dran – das kann stimmen"}. Genau: ${a} ${op} ${b} = <b>${genau}</b>.`}; },
+      return {art:"wahl", frage:`Mia hat gerechnet: <span class="ziel" style="font-size:26px">${a} ${op} ${b} = ${angeb}</span><br>Kann das <span class="ziel">stimmen</span>? Überschlage!`, optionen:["Ja","Nein"], ok:okT, tag:"ueberschlag", sollText:okT,
+        erkl:`Überschlag: ${ra} ${op} ${rb} = ${ue}. Mias Ergebnis ${angeb} ist ${falsch?"viel zu weit weg – das kann nicht stimmen":"nah dran – das kann stimmen"}. Genau: ${a} ${op} ${b} = <b>${genau}</b>.`}; },
     ks_wahl(){ const kopf=Math.random()<0.5; let text, grund;
       if(kopf){ const t=aus(["H","HZ","fast","E"]);
         if(t==="H"){ const a=rnd(1,6)*100, b=rnd(1,3)*100; text=`${a} + ${b}`; grund="Nur Hunderter – das geht schnell im Kopf."; }
@@ -911,7 +911,7 @@
         text=`${a} + ${b}`; grund="Zwei Übergänge und keine runden Zahlen – schriftlich ist hier sicherer."; }
       const ok=kopf?"im Kopf":"schriftlich";
       return {art:"wahl", frage:`Wie rechnest du am besten?<br><span class="ziel" style="font-size:28px">${text}</span>`, optionen:["im Kopf","schriftlich"], ok, tag:"kopfschrift", sollText:ok, erkl:grund}; },
-    // ===== 29.11.2026: Mal und Geteilt bis 1000 (Flex und Flo 3, Themenheft Multiplizieren und Dividieren S. 15–43) =====
+    // ===== 29.11.2026: Mal und Geteilt bis 1000 (Klasse 3) =====
     md_mal10(){ const zehn=Math.random()<0.6, a=zehn?rnd(2,99):rnd(2,9), f=zehn?10:100, w=a*f;
       return rechen(`${a} · ${f}`, w, null, `Mal ${f} heißt: Jede Stelle rückt ${zehn?"eine Stelle":"zwei Stellen"} nach links – hinten ${zehn?"kommt eine Null":"kommen zwei Nullen"} dazu. ${a} · ${f} = <b>${w}</b>.`); },
     md_malZ(){ const a=rnd(2,9), z=rnd(2,9), w=a*z*10, links=Math.random()<0.5;
@@ -999,7 +999,7 @@
       let z=start; const schritte=wege.map(w=>{ const d=(w[0]==="→"?1:w[0]==="←"?-1:w[0]==="↓"?10:-10)*w[1]; z+=d; return `${w[0].repeat(w[1])} ${d>0?"+":"−"} ${Math.abs(d)} = ${z}`; });
       return eingabe(`Wandern auf der <span class="ziel">Hundertertafel</span>: Start bei <span class="ziel">${start}</span>.<br>Geh so: <span class="ziel" style="font-size:26px;letter-spacing:2px">${pf}</span><br>Wo kommst du an?`, [F.zahl], ziel,
         {tag:"hundertertafel", sollText:String(ziel), erkl:`Ein Schritt → ist + 1, ← ist − 1, ↓ ist + 10, ↑ ist − 10.<br>${start} · ${schritte.join(" · ")} → <b>${ziel}</b>.`}); },
-    // ===== 28.11.2026: Ungleichungen, Gleichungen, Punkt vor Strich (Flex und Flo 3, M/D S. 12–14; Kl. 2 A/S) =====
+    // ===== 28.11.2026: Ungleichungen, Gleichungen, Punkt vor Strich (Klasse 2 und 3) =====
     ug_plusMinus(){ return ugVergleich(["plus","minus"]); },
     ug_malGeteilt(){ return ugVergleich(["mal","geteilt"]); },
     ug_gemischt(){ return ugVergleich(["plus","minus","mal","geteilt"]); },
@@ -1885,9 +1885,9 @@
     g_detektiv(){ const art=aus(["komma","stelle","rueck","komma"]);
       const FEHLER={komma:"Hinter dem Komma stehen immer zwei Ziffern für die Cent.", stelle:"Das Komma steht an der falschen Stelle: 100 ct sind 1 €.", rueck:"Beim Rückgeld wurde falsch gerechnet.", ok:"Es ist alles richtig."};
       let frage, erkl, ok=FEHLER[art];
-      if(art==="komma"){ const e=rnd(1,9), c=rnd(1,9); frage=`Flo schreibt: <span class="ziel">${e} € ${c} ct = ${e},${c} €</span>`; erkl=`${c} ct schreibt man mit zwei Ziffern: „0${c}“. Richtig ist <b>${e},0${c} €</b>. ${e},${c} € wären ${e} € ${c}0 ct!`; }
-      else if(art==="stelle"){ const c=rnd(101,899); frage=`Flo schreibt: <span class="ziel">${c} ct = ${Math.floor(c/10)},${c%10} €</span>`; erkl=`100 ct sind 1 €. In ${c} ct stecken ${Math.floor(c/100)} €. Richtig ist <b>${komma(c)}</b>.`; }
-      else { const preis=rnd(11,89)*10, falsch=1000-preis+aus([100,-100]); frage=`Flo bezahlt <b>${komma(preis)}</b> mit 10 €. Sie sagt: <span class="ziel">Ich bekomme ${komma(falsch)} zurück.</span>`; erkl=`10,00 € − ${komma(preis)} = <b>${komma(1000-preis)}</b>. Tipp: Ergänze bis zum nächsten Euro und dann bis 10 €.`; }
+      if(art==="komma"){ const e=rnd(1,9), c=rnd(1,9); frage=`Mia schreibt: <span class="ziel">${e} € ${c} ct = ${e},${c} €</span>`; erkl=`${c} ct schreibt man mit zwei Ziffern: „0${c}“. Richtig ist <b>${e},0${c} €</b>. ${e},${c} € wären ${e} € ${c}0 ct!`; }
+      else if(art==="stelle"){ const c=rnd(101,899); frage=`Mia schreibt: <span class="ziel">${c} ct = ${Math.floor(c/10)},${c%10} €</span>`; erkl=`100 ct sind 1 €. In ${c} ct stecken ${Math.floor(c/100)} €. Richtig ist <b>${komma(c)}</b>.`; }
+      else { const preis=rnd(11,89)*10, falsch=1000-preis+aus([100,-100]); frage=`Mia bezahlt <b>${komma(preis)}</b> mit 10 €. Sie sagt: <span class="ziel">Ich bekomme ${komma(falsch)} zurück.</span>`; erkl=`10,00 € − ${komma(preis)} = <b>${komma(1000-preis)}</b>. Tipp: Ergänze bis zum nächsten Euro und dann bis 10 €.`; }
       const opts=mische([ok].concat(mische(Object.values(FEHLER).filter(x=>x!==ok)).slice(0,2)));
       return {art:"wahl", frage:`🕵️ ${frage}<br>Was ist hier falsch?`, optionen:opts, ok, spalten:1, tag:"komma", sollText:`„${ok.replace(/\.$/,"")}“`, erkl}; },
     // ===== Entdecker-Päckchen =====
@@ -2065,7 +2065,7 @@
     const bild = op==="*" ? `<div class="frage" style="margin:4px 0">${a} · ${b} = <span style="color:#fca5a5">${falsch}</span></div>`
                           : schriftGitter({breite:W, komma:false, zeilen:[a,b], zeichen:op==="+"?"+":"−", soll:falsch}, true);
     const ok=FEHLER[art], opts=mische([ok].concat(mische(Object.keys(FEHLER).filter(k=>k!==art && (op==="-"||k!=="ent") && (op==="-"||k!=="kg")).map(k=>FEHLER[k])).slice(0,2)));
-    return {art:"wahl", frage:`🕵️ Flo hat so gerechnet. Das Ergebnis ist falsch. <b>Was ist schiefgelaufen?</b>`, bild, optionen:opts, ok, spalten:1, tag:op==="+"?"schriftP":op==="-"?"schriftM":"schriftMal",
+    return {art:"wahl", frage:`🕵️ Mia hat so gerechnet. Das Ergebnis ist falsch. <b>Was ist schiefgelaufen?</b>`, bild, optionen:opts, ok, spalten:1, tag:op==="+"?"schriftP":op==="-"?"schriftM":"schriftMal",
       sollText:`„${ok.replace(/\.$/,"")}“`, erkl:`Richtig ist <b>${soll}</b>.<br>${(info.schritte||[]).join("<br>")}`};
   }
   function linealSvg(mm){ const X=m=>14+m*2.4; let s=`<rect x="6" y="40" width="304" height="46" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>`;

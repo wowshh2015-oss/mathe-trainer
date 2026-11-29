@@ -111,7 +111,7 @@ window.Lernstand=(function(){
       <table class="aufg"><tr><th style="width:8mm">Nr.</th><th>Aufgabe</th><th style="width:22mm">Antwort</th><th style="width:22mm">Richtig</th><th style="width:7mm"></th></tr>
         ${(e.aufgaben||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.f)}</td><td>${esc(x.a)}</td><td>${esc(x.s)}</td><td>${x.ok?"✓":"✗"}</td></tr>`).join("")}</table>
       ${lang?"":`<div class="unterschrift"><div>Unterschrift Erziehungsberechtigte</div><div>Bemerkung der Lehrkraft</div></div>`}
-      <div class="fuss">Mathe-Trainer · Aufgaben orientiert an „Flex und Flo" und an den Leitideen des Hamburger Bildungsplans Mathematik (Grundschule).</div></div>`;
+      <div class="fuss">Mathe-Trainer · Aufgaben orientiert an den Leitideen des Hamburger Bildungsplans Mathematik (Grundschule).</div></div>`;
   }
 
   // ===== Lernverlauf: gleiche Aufgabenarten über die Monate =====
