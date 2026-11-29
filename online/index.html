@@ -210,6 +210,7 @@
     <button type="button" class="anl" id="anlBtn">❓ Anleitung für Eltern</button>
   </div>
   <!-- 28.11.2026: Suche über alle Übungen (Index: suchindex.js, gebaut von tools/suchindex.py) -->
+  <div id="lobOrt"></div>
   <div class="suche" id="suche"><input type="search" id="suchFeld" placeholder="🔎 Übung suchen: z. B. Komma, Spiegeln, Zahlenstrahl …" autocomplete="off" enterkeyhint="search" aria-label="Übung suchen"><div id="suchTreffer"></div></div>
   <div class="grid dis" id="grid">
     <!-- immer zwei Kacheln nebeneinander, paarweise nach Thema -->
@@ -264,6 +265,7 @@
 <script src="anleitung.js"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
+<script src="lob.js?v=20261129a"></script>
 <script src="sterne.js?v=20261129a"></script>
 <script src="hausaufgabe.js?v=20261129g"></script>
 <script>
@@ -782,7 +784,7 @@ const STATIONEN=[
 ];
 let LW_ROWS=[], LW_NAME="", POKAL_HTML="", STERN_HTML="", HA_HTML="";
 // Freigaben und Hausaufgaben der Lehrkraft (einstellungen/freigabe) – wird beim Start einmal gelesen
-let FREIGABE=Promise.resolve(null), HAUSAUFGABEN=[], MELDUNG=null;
+let FREIGABE=Promise.resolve(null), HAUSAUFGABEN=[], MELDUNG=null, LOB=[];
 // Nachricht der Lehrkraft an die Klasse (Klassenübersicht → „Nachricht an die Klasse") – sichtbar bis zum gewählten Tag
 function meldungHTML(){
   const m=MELDUNG; if(!m || !m.text || !m.bis || HA.heute()>m.bis) return "";
@@ -909,6 +911,13 @@ function lernwegVorbereiten(rows, name){
     zeigeLernweg();
   }
 }
+// 29.11.2026: Goldsterne der Lehrkraft – beim Start einmal groß zeigen, danach als Knopf über der Suche
+function zeigeLob(){ try{
+  if(!window.Lob) return; let n=""; try{ n=sessionStorage.getItem("mathe_ok")||""; }catch(e){}
+  const feld=document.getElementById("name"); if(!n || !feld || String(feld.value||"").trim().toLowerCase()!==n.trim().toLowerCase()){ $("lobOrt").innerHTML=""; return; }
+  $("lobOrt").innerHTML=Lob.chip(LOB, n); const c=document.getElementById("lobChip"); if(c) c.addEventListener("click",()=>Lob.alle(LOB, n));
+  Lob.neue(LOB, n);
+}catch(e){} }
 function starteHallo(){
   const name=capName($("name").value);
   const box=$("hallo");
@@ -932,7 +941,7 @@ function starteHallo(){
     // Kein Offline-Cache: auf iPad/iPhone (Safari) blockiert enablePersistence jede Verbindung zur Datenbank
   }catch(e){ hdb=null; }
   const alt=window.update;
-  window.update=function(){ alt(); clearTimeout(halloTimer); halloTimer=setTimeout(starteHallo,500); };
+  window.update=function(){ alt(); clearTimeout(halloTimer); halloTimer=setTimeout(starteHallo,500); setTimeout(zeigeLob,800); };
   $("name").addEventListener("change", ()=>{ clearTimeout(halloTimer); halloTimer=setTimeout(starteHallo,150); });
   setTimeout(starteHallo, 700);
   // Ist der Uhr-Trainer schon freigegeben?
@@ -940,6 +949,7 @@ function starteHallo(){
     const offen = d.exists && (d.data()||{}).uhr===true;
     HAUSAUFGABEN = (d.exists && Array.isArray((d.data()||{}).aufgaben)) ? d.data().aufgaben : [];
     MELDUNG = d.exists ? ((d.data()||{}).meldung||null) : null;
+    LOB = (d.exists && Array.isArray((d.data()||{}).lob)) ? d.data().lob : []; zeigeLob();
     const zu=(d.exists && (d.data()||{}).zu) || {};
     GESPERRT=new Set(Object.keys(zu).filter(k=>zu[k]===true));
     try{ localStorage.setItem("mathe_zu", JSON.stringify([...GESPERRT])); }catch(e){}

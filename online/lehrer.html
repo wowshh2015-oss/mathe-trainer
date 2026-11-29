@@ -304,6 +304,17 @@
     <div class="status" id="meldStand"></div>
   </div>
 
+  <div class="card noprint" id="lobCard">
+    <h2>🌟 Goldstern verleihen <small>das Kind sieht ihn beim nächsten Start groß auf dem Bildschirm – und kann ihn in der Klasse einlösen</small></h2>
+    <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
+      <div style="min-width:200px"><label class="kl">Kind</label><input type="text" id="lobName" list="lobNamen" placeholder="Name" autocomplete="off" style="width:100%"><datalist id="lobNamen"></datalist></div>
+      <div style="flex:1;min-width:240px"><label class="kl">Wofür? (sieht das Kind)</label><input type="text" id="lobText" maxlength="120" placeholder="z. B. Du übst sogar am Wochenende – super!" autocomplete="off" style="width:100%"></div>
+      <button id="lobGeben">🌟 Verleihen</button>
+    </div>
+    <div class="row" id="lobVorlagen" style="gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+    <div id="lobListe" style="margin-top:10px"></div>
+  </div>
+
   <div class="card noprint" id="freigabeCard">
     <h2>🚧 Programme öffnen und sperren <small>gesperrt = die Kinder sehen die Kachel mit „öffnet bald“</small></h2>
     <div id="sperrListe"></div>
@@ -399,6 +410,7 @@
 <script src="sterne.js?v=20261129a"></script>
 <script src="zoo.js?v=20261126a"></script>
 <script src="turm.js"></script>
+<script src="lob.js?v=20261129a"></script>
 <script src="hausaufgabe.js"></script>
 <script src="lernstand.js?v=20261129a"></script>
 <script>
@@ -727,6 +739,32 @@ function renderArten(rows){
       „Nachbaraufgabe“ heißt: die richtige Reihe, aber eine Aufgabe daneben · „⏱ zu langsam“ kommt nur im Test vor.</div>`;
   $("arten").innerHTML=h;
 }
+
+//// ===== Goldstern verleihen (29.11.2026) =====
+let LOB=[];
+const LOB_VORLAGEN=["Du übst sogar am Wochenende – super!","So viele Aufgaben – ich bin stolz auf dich!","Du bleibst jeden Tag dran – toll!","Du hast dich richtig verbessert!","Du hilfst anderen beim Rechnen – danke!"];
+$("lobVorlagen").innerHTML=LOB_VORLAGEN.map((v,i)=>`<button class="ghost klein" data-lv="${i}">${esc(v)}</button>`).join("");
+$("lobVorlagen").addEventListener("click",e=>{ const b=e.target.closest("[data-lv]"); if(b) $("lobText").value=LOB_VORLAGEN[+b.dataset.lv]; });
+function renderLob(){
+  const namen=[...new Set((KLASSE||[]).concat(ALLE.map(e=>e.name)).filter(n=>n && !/^zz/i.test(n)))].sort((a,b)=>a.localeCompare(b,"de"));
+  $("lobNamen").innerHTML=namen.map(n=>`<option value="${esc(n)}">`).join("");
+  const l=LOB.slice().sort((a,b)=>String(b.am).localeCompare(String(a.am))).slice(0,40);
+  $("lobListe").innerHTML = l.length ? `<table style="width:100%;border-collapse:collapse;font-size:14px">${l.map(x=>`<tr style="border-top:1px solid var(--card2)"><td style="padding:5px 4px;white-space:nowrap">${HA.schoen(x.am)}</td><td style="padding:5px 4px"><b>${esc(x.name)}</b></td><td style="padding:5px 4px">${esc(x.text||"")}</td>
+      <td style="padding:5px 4px;white-space:nowrap"><button class="ghost klein" data-lein="${esc(x.id)}">${x.eingeloest?"✓ eingelöst":"Einlösen"}</button> <button class="ghost klein" data-lweg="${esc(x.id)}" title="zurücknehmen">✕</button></td></tr>`).join("")}</table>`
+    : '<div class="status">Noch keine Goldsterne verliehen.</div>';
+}
+async function sichereLob(neu){ try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, lob:neu}, {merge:true}); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); } }
+$("lobGeben").addEventListener("click",()=>{
+  const n=$("lobName").value.trim().replace(/\s+/g," "), tx=$("lobText").value.trim();
+  if(!n){ alert("Bitte den Namen des Kindes eingeben."); return; }
+  sichereLob(LOB.concat([{id:Date.now().toString(36), name:n, text:tx.slice(0,120), am:HA.heute(), eingeloest:false}]));
+  $("lobText").value=""; $("lobName").value="";
+});
+$("lobListe").addEventListener("click",e=>{
+  const ein=e.target.closest("[data-lein]"), weg=e.target.closest("[data-lweg]");
+  if(ein) sichereLob(LOB.map(x=>x.id===ein.dataset.lein?Object.assign({},x,{eingeloest:!x.eingeloest}):x));
+  if(weg && confirm("Diesen Goldstern zurücknehmen?")) sichereLob(LOB.filter(x=>x.id!==weg.dataset.lweg));
+});
 
 //// ===== Nachricht an die Klasse =====
 let MELD=null;
@@ -1660,6 +1698,7 @@ $("tSchlBtn").addEventListener("click",()=>{
                                     if(d.id==="freigabe"){ UHR_FREI=(d.data()||{}).uhr===true; RUF=String((d.data()||{}).ruf||""); ZU=(d.data()||{}).zu||{}; KLASSE=Array.isArray((d.data()||{}).klasse) && (d.data()||{}).klasse.length ? (d.data()||{}).klasse : null; zeigeFreigabe(); if(entsperrt){ try{ renderSterne(); renderTank(); }catch(e){} }
                                       AUFGABEN=Array.isArray((d.data()||{}).aufgaben) ? d.data().aufgaben : []; if(entsperrt) renderHA();
                                       MELD=(d.data()||{}).meldung||null; zeigeMeld();
+                                      LOB=Array.isArray((d.data()||{}).lob) ? d.data().lob : []; renderLob();
                                       T_ZU=Array.isArray((d.data()||{}).testMonateZu) ? d.data().testMonateZu : []; T_SCHL=Array.isArray((d.data()||{}).notenSchluessel) && d.data().notenSchluessel.length===5 ? d.data().notenSchluessel : null;
                                       if(entsperrt) renderTests(); } });
       if(entsperrt){ renderTiere(); try{ renderSterne(); renderTank(); }catch(e){} }
