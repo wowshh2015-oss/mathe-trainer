@@ -142,6 +142,8 @@
     // 28.11.: Tabellen, Spiegeln, Zeit, Geld
     "Ungleichungen: <, > oder =":"Erst beide Seiten ausrechnen, dann vergleichen. Die Spitze zeigt immer zur kleineren Seite. <b>Klasse 2 und 3.</b>",
     "Gleichungen: Was fehlt?":"Das Gleichheitszeichen heißt: links ist genauso viel wie rechts. Rechne erst die volle Seite aus. <b>Klasse 2 und 3.</b>",
+    "Hundertertafel: Ausschnitte":"In der Hundertertafel ist rechts immer 1 mehr, unten immer 10 mehr. <b>Klasse 2 und 3.</b>",
+    "Hundertertafel: Wandern":"→ ist + 1, ← ist − 1, ↓ ist + 10, ↑ ist − 10. Geh Schritt für Schritt. <b>Klasse 2 und 3.</b>",
     "Punkt vor Strich":"Mal und Geteilt (Punkt-Rechnungen) kommen vor Plus und Minus (Strich-Rechnungen). Klammern immer zuerst. <b>Klasse 3.</b>",
     "Tabellen: Preise und Mengen":"Oben steht die Anzahl, unten der Preis. Mit jedem Stück kommt derselbe Preis dazu – oder du rechnest gleich mal. <b>Klasse 2 und 3.</b>",
     "Tabellen geschickt ergänzen":"Doppelt so viele kosten doppelt so viel, halb so viele die Hälfte. Oder erst auf 1 rechnen. <b>Klasse 3 und 4.</b>",

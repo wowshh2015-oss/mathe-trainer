@@ -133,7 +133,8 @@ window.Wdh=(function(){
     groesse_geldwege: "💶 Betrag stimmt, aber die Bedingung nicht",
     groesse_ungleichung:"⚖️ <, > oder = falsch gesetzt",
     groesse_gleichung:"⚖️ Gleichung: Ergebnis statt fehlender Zahl",
-    groesse_punktvorstrich:"✖️ Punkt vor Strich nicht beachtet"
+    groesse_punktvorstrich:"✖️ Punkt vor Strich nicht beachtet",
+    groesse_hundertertafel:"🔢 Hundertertafel: +1/−1 und +10/−10 verwechselt"
   };
   function carries(a,b){ return a%10+b%10>=10; }
   // eintrag: "Schlüssel|richtig|gegeben"  z. B. "8+47|55|45"

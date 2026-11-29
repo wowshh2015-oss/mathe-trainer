@@ -275,7 +275,9 @@
     {id:13, name:"Bis 1 Million: rechnen mit großen Zahlen", kurz:"Klasse 4 · 300 000 + 450 000 · 6 × 4 000", typen:["m_plus","m_minus","m_mal","m_teil"]},
     {id:14, name:"Ungleichungen: <, > oder =", kurz:"45 + 8 ◯ 50 · 3 · 7 ◯ 4 · 5 – erst rechnen, dann vergleichen", typen:["ug_plusMinus","ug_malGeteilt","ug_gemischt","ug_plusMinus","ug_malGeteilt"], sek:60},
     {id:15, name:"Gleichungen: Was fehlt?", kurz:"45 + 8 = 50 + ☐ · 4 · 6 = 8 · ☐ · Tauschaufgaben", typen:["gl_plus","gl_mal","gl_tausch","gl_plus","gl_mal"], sek:70},
-    {id:16, name:"Punkt vor Strich", kurz:"2 + 3 · 4 – erst mal und geteilt, dann plus und minus · Klammern zuerst", typen:["pv_zuerst","pv_rechnen","pv_rechnen","pv_klammer"], sek:70}
+    {id:16, name:"Punkt vor Strich", kurz:"2 + 3 · 4 – erst mal und geteilt, dann plus und minus · Klammern zuerst", typen:["pv_zuerst","pv_rechnen","pv_rechnen","pv_klammer"], sek:70},
+    {id:17, name:"Hundertertafel: Ausschnitte", kurz:"Welche Zahl fehlt? rechts + 1 · unten + 10 · auch 301 bis 400", typen:["ht_ausschnitt","ht_ausschnitt","ht_finden"], sek:60},
+    {id:18, name:"Hundertertafel: Wandern", kurz:"Start bei 34: → → ↓ ↓ ↓ – wo kommst du an?", typen:["ht_wandern","ht_wandern","ht_ausschnitt"], sek:70}
   ];
   const GEO=[
     {id:1, name:"Flächen erkennen", kurz:"Kreis · Dreieck · Quadrat · Rechteck", typen:["f_form","f_form","f_form2"]},
@@ -387,14 +389,14 @@
       typen:["z_ze","z_stelle2","z_vorNach","z_zehnerNachbar","z_strahl","z_vergleich","f_form","f_form2","f_ecken","g_cent","g_euro","k_tag","k_monat","d_strich","w_schwerer","l_messen","u_wortUhr"]},
     {id:5, nr:"2", kl:"2 · Mittel", zooF:1, chance:"mittel", mix:true, sek:75, uhr:[0,30], name:"Klasse 2 – Mittel", kurz:"Plus und Minus bis 100 ohne Einmaleins · Zehner und Einer · volle und halbe Stunden · Cent · Formen",
       kern:["rp_20","rm_20","rp_zehner","rm_zehner","rp_ohne","rm_ohne","rp_einer","rz_zehner","rf_plus"],
-      typen:["z_ze","z_stelle2","z_vorNach","z_zehnerNachbar","z_strahl","z_vergleich","z_groesste","u_wortUhr","u_uhrPaar","f_form2","f_ecken","f_sym","g_cent","k_tag","k_monat","l_messen","l_messenVersetzt","d_strich","w_schwerer"]},
+      typen:["z_ze","z_stelle2","z_vorNach","z_zehnerNachbar","z_strahl","z_vergleich","z_groesste","u_wortUhr","u_uhrPaar","f_form2","f_ecken","f_sym","g_cent","k_tag","k_monat","l_messen","l_messenVersetzt","d_strich","w_schwerer","ht_ausschnitt"]},
     {id:2, nr:"2", kl:"2 · Profi", zooF:1.3, chance:"groß", mix:true, sek:75, uhr:[0,15,30,45], name:"Klasse 2 – Profi", kurz:"alles aus Klasse 2: Plus und Minus bis 100 · Einmaleins · Uhr mit Viertelstunden · Euro und Cent · Körper · Diagramme", kern:["rp_100","rm_100","rx_kern","rx_alle","rd_alle","rz_100","rf_plus","rp_einer"],
       typen:["z_strahl","s_schritt","s_pfeil","z_vergleich","z_groesste","z_doppelt","z_haelfte","z_gerade","z_zehnerNachbar","k_tageMonat","k_wochen","k_hMin","k_bruch","u_wortUhr","u_uhrPaar",
-             "f_ecken","f_koerper","f_alltag","f_sym","g_euro","g_inCent","g_ausCent","l_messenVersetzt","l_mInCm","l_cmAus","w_schwerer","d_diaLesen","d_diaMax","ug_plusMinus","gl_tausch"]},
+             "f_ecken","f_koerper","f_alltag","f_sym","g_euro","g_inCent","g_ausCent","l_messenVersetzt","l_mInCm","l_cmAus","w_schwerer","d_diaLesen","d_diaMax","ug_plusMinus","gl_tausch","ht_wandern"]},
     // Klasse 3 Leicht: das Wichtigste aus Klasse 2 (Plus und Minus bis 100, Einmaleins, Uhr, Geld) und der Anfang von Klasse 3 (Zahlen bis 1000)
     {id:8, nr:"3", kl:"3 · Leicht", zooF:1.2, chance:"mittel", mix:true, sek:100, uhr:[0,15,30,45], name:"Klasse 3 – Leicht", kurz:"Plus und Minus bis 100 · Einmaleins · Zahlen bis 1000 · Uhr mit Viertelstunden · Euro und Cent",
       kern:["rp_100","rm_100","rx_kern","rx_alle","rd_alle","rp_einer","rz_100","rf_plus"],
-      typen:["z_strahl","z_vergleich","z_zehnerNachbar","z_doppelt","z_haelfte","z_hze","z_stelle3","z_vorNach1000","k_hMin","k_bruch","k_tageMonat","u_wortUhr","u_uhrPaar","f_ecken","f_koerper","f_sym","g_euro","g_ausCent","l_mInCm","l_cmAus","d_diaLesen","d_diaMax","q_bus"]},
+      typen:["z_strahl","z_vergleich","z_zehnerNachbar","z_doppelt","z_haelfte","z_hze","z_stelle3","z_vorNach1000","k_hMin","k_bruch","k_tageMonat","u_wortUhr","u_uhrPaar","f_ecken","f_koerper","f_sym","g_euro","g_ausCent","l_mInCm","l_cmAus","d_diaLesen","d_diaMax","q_bus","ht_ausschnitt"]},
     // Klasse 3 Mittel: Einmaleins, bis 1000, Rechnen mit Zehnerzahlen, Millimeter, Uhr bis zur Viertelstunde – noch ohne schriftliches Rechnen, Kommapreise, Gramm, Zeitspannen auf die Minute
     {id:6, nr:"3", kl:"3 · Mittel", zooF:1.5, chance:"groß", mix:true, sek:100, uhr:[0,15,30,45], name:"Klasse 3 – Mittel", kurz:"Einmaleins und Teilen · Zahlen bis 1000 · Plus und Minus mit Zehnerzahlen · Millimeter · Uhr mit Viertelstunden",
       kern:["rx_alle","rd_alle","rp_100","rm_100","rp_1000","rm_1000","rw_malZehner","rf_minus","rf_mal","rx_alle","rd_alle"],
@@ -699,7 +701,7 @@
       g:["geld","💶 Geld"],gs:["geld","💶 Geld"],f:["geo","📐 Formen und Körper"],w:["gewichte","⚖️ Gewichte und Liter"],l:["laengen","📏 Längen"],d:["daten","📊 Daten und Zufall"],
       sp:["schrift","✍️ Schriftlich rechnen"],sm:["schrift","✍️ Schriftlich rechnen"],sx:["schrift","✍️ Schriftlich rechnen"],sd:["schrift","✍️ Schriftlich rechnen"],
       rp:["plus","➕ Plus"],rm:["minus","➖ Minus"],rx:["einmaleins","✖️ Einmaleins"],rd:["einsdurcheins","➗ Einsdurcheins"],rz:["zerlegen","🧩 Zerlegen"],
-      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"],ug:["zahlen","🔢 Ungleichungen"],gl:["zahlen","🔢 Gleichungen"],pv:["zahlen","🔢 Punkt vor Strich"]})[p] || ["mix","🎲 Verschiedenes"]; }
+      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"],ug:["zahlen","🔢 Ungleichungen"],gl:["zahlen","🔢 Gleichungen"],pv:["zahlen","🔢 Punkt vor Strich"],ht:["zahlen","🔢 Hundertertafel"]})[p] || ["mix","🎲 Verschiedenes"]; }
   function eingabe(frage, felder, soll, o){ return Object.assign({art:"eingabe", frage, felder, soll}, o); }
   // ---------- Blitzrechnen: Bilder ----------
   // Zwanzigerfeld: zwei Reihen à 10, nach 5 eine Lücke (Kraft der Fünf)
@@ -831,7 +833,48 @@
     else if(art==="malMinus"){ a=rnd(3,9); b=rnd(3,9); c=rnd(2,Math.min(20,a*b-1)); text=`${a} · ${b} − ${c}`; wert=a*b-c; falsch=a*(b-c); zuerst=`${a} · ${b}`; falschZuerst=`${b} − ${c}`; weg=`${a} · ${b} = ${a*b} → ${a*b} − ${c} = <b>${wert}</b>`; }
     else { c=rnd(2,9); const q=rnd(2,9); b=c*q; a=rnd(2,30); text=`${a} + ${b} : ${c}`; wert=a+q; falsch=(a+b)%c===0?(a+b)/c:-1; zuerst=`${b} : ${c}`; falschZuerst=`${a} + ${b}`; weg=`${b} : ${c} = ${q} → ${a} + ${q} = <b>${wert}</b>`; }
     return {text, wert, falsch, zuerst, falschZuerst, weg}; }
+  // ===== 29.11.2026: Hundertertafel (Flex und Flo 2 S. 18–31, Flex und Flo 3 S. 22–23) =====
+  // start = erste Zahl der Tafel (1, 101, 201 …). Zeile = Zehner, Spalte = Einer – wie die Tafel im Klassenzimmer (1 bis 10 in der ersten Reihe).
+  function htStart(){ return Math.random()<0.5 ? 1 : aus([101,201,301,401,501,601,701,801,901]); }
+  function htZahl(start, r, c){ return start + r*10 + c; }
+  // zellen: {"r,c": Inhalt}; voll: alle 100 Felder zeigen
+  function htBild(start, zellen, voll, px){ const s=px||(voll?27:46), h=HELL(), rand=h?"#a8a29e":"#64748b";
+    let rs=0, re=9, cs=0, ce=9;
+    if(!voll){ const k=Object.keys(zellen).map(x=>x.split(",").map(Number)); rs=Math.min(...k.map(x=>x[0])); re=Math.max(...k.map(x=>x[0])); cs=Math.min(...k.map(x=>x[1])); ce=Math.max(...k.map(x=>x[1])); }
+    let t=`<table style="border-collapse:collapse;margin:0 auto;font-weight:800;font-size:${voll?11:19}px">`;
+    for(let r=rs;r<=re;r++){ t+="<tr>"; for(let c=cs;c<=ce;c++){ const k=r+","+c, inh=zellen[k];
+      if(inh===undefined && !voll){ t+=`<td style="width:${s}px;height:${s}px"></td>`; continue; }
+      const z = inh!==undefined ? inh : htZahl(start,r,c), frag = inh==="?";
+      t+=`<td style="width:${s}px;height:${s}px;text-align:center;border:1.5px solid ${rand};${frag?"background:#f59e0b;color:#fff":inh!==undefined&&voll?"background:#fde68a;color:#1e293b":""}">${frag?"?":z}</td>`; }
+      t+="</tr>"; }
+    return t+"</table>"; }
   const BAU={
+    // ===== Hundertertafel =====
+    ht_ausschnitt(){ const st=htStart(), form=aus(["kreuz","kreuz","L","zeile","spalte","T"]); let r, c, zellen={}, ziel;
+      const setze=(dr,dc)=>{ zellen[(r+dr)+","+(c+dc)]=htZahl(st,r+dr,c+dc); };
+      r=rnd(1,8); c=rnd(1,8);
+      const lagen = form==="kreuz" ? [[0,0],[-1,0],[1,0],[0,-1],[0,1]] : form==="L" ? [[0,0],[1,0],[2,0],[2,1]].map(x=>[x[0]-1,x[1]]) : form==="zeile" ? [[0,-1],[0,0],[0,1]] : form==="spalte" ? [[-1,0],[0,0],[1,0]] : [[-1,-1],[-1,0],[-1,1],[0,0],[1,0]];
+      lagen.forEach(x=>setze(x[0],x[1]));
+      const ks=Object.keys(zellen), zk=aus(ks.filter(k=>k!==r+","+c || ks.length<3)); ziel=zellen[zk]; zellen[zk]="?";
+      const [zr,zc]=zk.split(",").map(Number), nachbar=ks.filter(k=>k!==zk).map(k=>k.split(",").map(Number)).sort((a,b)=>Math.abs(a[0]-zr)+Math.abs(a[1]-zc)-Math.abs(b[0]-zr)-Math.abs(b[1]-zc))[0];
+      const dr=zr-nachbar[0], dc=zc-nachbar[1], vonZ=htZahl(st,nachbar[0],nachbar[1]);
+      const schritt = dr===1?`eins <b>darunter</b>: + 10`:dr===-1?`eins <b>darüber</b>: − 10`:dc===1?`eins <b>rechts daneben</b>: + 1`:dc===-1?`eins <b>links daneben</b>: − 1`:`${dr*10+dc>0?"+":"−"} ${Math.abs(dr*10+dc)}`;
+      return eingabe(`Ein Ausschnitt aus der <span class="ziel">Hundertertafel</span>. Welche Zahl gehört in das orange Feld?`, [F.zahl], ziel,
+        {bild:htBild(st, zellen, false), tag:"hundertertafel", sollText:String(ziel),
+         erkl:`Geh von ${vonZ} aus – das Feld ist ${schritt}. ${vonZ} ${dr*10+dc>0?"+":"−"} ${Math.abs(dr*10+dc)} = <b>${ziel}</b>.<br>In der Hundertertafel gilt: <b>rechts + 1, links − 1, unten + 10, oben − 10</b>.`}); },
+    ht_finden(){ const st=htStart(), r=rnd(0,9), c=rnd(0,9), z=htZahl(st,r,c), zellen={}; zellen[r+","+c]="?";
+      const zehnerZeile=htZahl(st,r,0);
+      return eingabe(`Welche Zahl steht im <span class="ziel">orangen Feld</span>?`, [F.zahl], z,
+        {bild:htBild(st, zellen, true), lineal:true, tag:"hundertertafel", sollText:String(z),
+         erkl:`Die Reihe fängt mit <b>${zehnerZeile}</b> an. Das Feld ist das ${c+1}. in der Reihe: ${zehnerZeile} + ${c} = <b>${z}</b>.<br>Jede Reihe ist <b>10 größer</b> als die darüber.`}); },
+    ht_wandern(){ const st=htStart(); let r=rnd(1,8), c=rnd(1,8); const start=htZahl(st,r,c), wege=[], n=rnd(2,4);
+      for(let i=0;i<n;i++){ const moegl=[["→",0,1],["←",0,-1],["↓",1,0],["↑",-1,0]].filter(x=>r+x[1]>=0&&r+x[1]<=9&&c+x[2]>=0&&c+x[2]<=9);
+        const w=aus(moegl), k=rnd(1,3); let ok=true; for(let j=1;j<=k;j++){ if(r+w[1]*j<0||r+w[1]*j>9||c+w[2]*j<0||c+w[2]*j>9) ok=false; }
+        if(!ok){ i--; continue; } wege.push([w[0],k]); r+=w[1]*k; c+=w[2]*k; }
+      const ziel=htZahl(st,r,c), pf=wege.map(w=>w[0].repeat(w[1])).join(" ");
+      let z=start; const schritte=wege.map(w=>{ const d=(w[0]==="→"?1:w[0]==="←"?-1:w[0]==="↓"?10:-10)*w[1]; z+=d; return `${w[0].repeat(w[1])} ${d>0?"+":"−"} ${Math.abs(d)} = ${z}`; });
+      return eingabe(`Wandern auf der <span class="ziel">Hundertertafel</span>: Start bei <span class="ziel">${start}</span>.<br>Geh so: <span class="ziel" style="font-size:26px;letter-spacing:2px">${pf}</span><br>Wo kommst du an?`, [F.zahl], ziel,
+        {tag:"hundertertafel", sollText:String(ziel), erkl:`Ein Schritt → ist + 1, ← ist − 1, ↓ ist + 10, ↑ ist − 10.<br>${start} · ${schritte.join(" · ")} → <b>${ziel}</b>.`}); },
     // ===== 28.11.2026: Ungleichungen, Gleichungen, Punkt vor Strich (Flex und Flo 3, M/D S. 12–14; Kl. 2 A/S) =====
     ug_plusMinus(){ return ugVergleich(["plus","minus"]); },
     ug_malGeteilt(){ return ugVergleich(["mal","geteilt"]); },
