@@ -203,6 +203,16 @@
     <div class="status" id="status">Verbinde …</div>
   </div>
 
+  <div class="card">
+    <h2>✅ Wer hat geübt?</h2>
+    <div class="scroll"><div id="aktiv"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>❌ Noch nicht geübt <small>im gewählten Zeitraum</small></h2>
+    <div id="inaktiv"></div>
+  </div>
+
   <div class="card noprint" id="schulCard">
     <h2>🏫 Schulmodus · Zeit-Gutscheine <small>1 Sticker = 5 Minuten MatheEule · das Guthaben sammelt sich bis Sonntag, am Montag beginnt alles neu</small></h2>
     <div id="schulKopf"></div>
@@ -215,7 +225,7 @@
     <h2>✉️ Brief an Kinder <small>beim nächsten Start fliegt ein Briefumschlag über den Bildschirm – das Kind muss ihn antippen und lesen</small></h2>
     <label class="kl">An wen? (antippen – eins oder mehrere)</label>
     <div class="chips" id="postKinder" style="margin:4px 0 6px"></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="ghost klein" id="postAlle">Alle</button><button class="ghost klein" id="postKeine">Keins</button></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="ghost klein" id="postAlle">Alle</button><button class="ghost klein" id="postKeine">Keins</button><button class="ghost klein" id="postNicht" title="wer im gewählten Zeitraum nicht geübt hat">❌ nicht geübt</button><button class="ghost klein" id="postOhneTest" title="wer „Wo stehe ich?“ in diesem Monat noch nicht gemacht hat">🧪 Test diesen Monat fehlt</button></div>
     <label class="kl">Text (sieht das Kind)</label>
     <textarea id="postText" maxlength="300" rows="3" placeholder="z. B. Du baust toll an deinem Wolkenkratzer! Bitte übe heute auch einmal die Zahlen bis 1000." style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:9px 11px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></textarea>
     <div class="row" id="postWerte" style="gap:6px;flex-wrap:wrap;margin:6px 0 0;align-items:center"></div>
@@ -339,16 +349,6 @@
     <div class="scroll"><div id="arten"></div></div>
   </div>
 
-  <div class="card">
-    <h2>✅ Wer hat geübt?</h2>
-    <div class="scroll"><div id="aktiv"></div></div>
-  </div>
-
-  <div class="card">
-    <h2>❌ Noch nicht geübt <small>im gewählten Zeitraum</small></h2>
-    <div id="inaktiv"></div>
-  </div>
-
   <div class="card" id="hochhausCard">
     <h2>🏙️ Skyline der Klasse <small>Mein Wolkenkratzer · wer hat wie hoch gebaut?</small>
       <span style="flex:1"></span>
@@ -436,7 +436,7 @@
 <script src="zoo.js?v=20261126a"></script>
 <script src="turm.js"></script>
 <script src="lob.js?v=20261129c"></script>
-<script src="post.js?v=20261129c"></script>
+<script src="post.js?v=20261129d"></script>
 <script src="suchindex.js?v=20261129k"></script>
 <script src="hausaufgabe.js"></script>
 <script src="lernstand.js?v=20261129c"></script>
@@ -570,14 +570,15 @@ function render(){
     : '<div class="empty">In diesem Zeitraum hat noch niemand geübt.</div>';
 
   // Noch nicht geübt
-  const alleKinder=[...new Set(ALLE.map(e=>e.name))].sort((a,b)=>a.localeCompare(b,"de"));
-  const fehlen=alleKinder.filter(n=>!proKind[n]);
+  const alleKinder=[...new Set((KLASSE&&KLASSE.length?KLASSE:ALLE.map(e=>e.name)).filter(n=>n && String(n).trim() && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n)))].sort((a,b)=>a.localeCompare(b,"de"));
+  const fehlen=alleKinder.filter(n=>!proKind[n]); NICHT_GEUEBT=fehlen;
   $("inaktiv").innerHTML = alleKinder.length
     ? (fehlen.length
-        ? `<div class="chips">${fehlen.map(n=>`<span class="chip off">${esc(n)}</span>`).join("")}</div>`
+        ? `<div class="chips">${fehlen.map(n=>`<span class="chip off">${esc(n)}</span>`).join("")}</div><div class="row noprint" style="margin-top:10px"><button class="ghost klein" id="inaktivBrief">✉️ Brief an diese ${fehlen.length} Kinder</button></div>`
         : '<div class="empty ok">🎉 Alle bekannten Kinder haben in diesem Zeitraum geübt.</div>')
     : '<div class="empty">Noch keine Daten.</div>';
 
+  const ib=$("inaktivBrief"); if(ib) ib.addEventListener("click",()=>postWaehle(NICHT_GEUEBT));
   renderLernstand();
   renderTests();
   renderSchwer(rows);
@@ -844,6 +845,16 @@ function renderPostKinder(){
 $("postKinder").addEventListener("click",e=>{ const c=e.target.closest("[data-pn]"); if(!c) return; const n=c.dataset.pn; postKinder.has(n)?postKinder.delete(n):postKinder.add(n); c.classList.toggle("an"); });
 $("postAlle").addEventListener("click",()=>{ postNamen().forEach(n=>postKinder.add(n)); renderPostKinder(); });
 $("postKeine").addEventListener("click",()=>{ postKinder.clear(); renderPostKinder(); });
+let NICHT_GEUEBT=[];
+// Kinder auswählen und zur Brief-Karte springen
+function postWaehle(namen, hinweis){ postKinder.clear(); (namen||[]).forEach(n=>postKinder.add(n)); renderPostKinder();
+  $("postStand").textContent=hinweis||`${postKinder.size} ${postKinder.size===1?"Kind":"Kinder"} ausgewählt.`; try{ $("postCard").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} }
+function ohneTestDiesenMonat(){ const d=new Date(), m=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+  const mit=new Set(ALLE.filter(e=>e.app==="standort" && monatVon(e)===m).map(e=>e.name)); return postNamen().filter(n=>!mit.has(n)); }
+$("postNicht").addEventListener("click",()=>postWaehle(NICHT_GEUEBT.filter(n=>postNamen().includes(n)), `❌ ${NICHT_GEUEBT.length} Kinder ohne Übung im gewählten Zeitraum ausgewählt.`));
+$("postOhneTest").addEventListener("click",()=>{ const l=ohneTestDiesenMonat();
+  postWaehle(l, l.length?`🧪 ${l.length} ${l.length===1?"Kind hat":"Kinder haben"} „Wo stehe ich?“ diesen Monat noch nicht gemacht.`:"🎉 Alle haben den Test diesen Monat schon gemacht.");
+  const ti=POST_VORLAGEN.findIndex(v=>v.auf && v.auf.a==="standort"); if(l.length && ti>=0 && !postWahl.some(x=>x.i===ti)){ postWahl.push({i:ti,n:null}); postAufgabe=Object.assign({},POST_VORLAGEN[ti].auf); zeigePostWahl(); postZusammen(); } });
 function postNorm(t){ return String(t||"").toLowerCase().replace(/­/g,"").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9 ]+/g," "); }
 function postTreffer(){
   const q=postNorm($("postSuche").value).trim(), box=$("postTreffer"); if(q.length<2 || !window.SUCHINDEX){ box.innerHTML=""; return; }

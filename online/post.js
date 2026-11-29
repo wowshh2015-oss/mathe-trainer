@@ -9,7 +9,7 @@ window.Post=(function(){
     geld:["💶","Geld"],laengen:["📏","Längen"],gewichte:["⚖️","Gewichte"],zahlen:["🔢","Zahlen bis 1000"],schrift:["✍️","Schriftlich rechnen"],
     kalender:["📅","Kalender und Zeit"],mix:["🎲","Bunte Mischung"],zoo:["🦁","Mein Zoo"],blitz:["⚡","Blitzrechnen"],sach2:["📚","Sachaufgaben in zwei Schritten"],
     strahl:["📍","Zahlenstrahl"],maldurch:["✖️","Mal und Geteilt bis 1000"],stellen:["🧱","Stellenwerte"],paeckchen:["🕵️","Entdecker-Päckchen"],
-    geo:["📐","Formen und Körper"],daten:["📊","Daten und Zufall"],sach:["📖","Sachaufgaben"],platz:["🔍","Fehlende Zahl"],standort:["🧭","Standort"]};
+    geo:["📐","Formen und Körper"],daten:["📊","Daten und Zufall"],sach:["📖","Sachaufgaben"],platz:["🔍","Fehlende Zahl"],standort:["🧪","Wo stehe ich?"]};
   const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const gleich=(a,b)=>String(a||"").trim().replace(/\s+/g," ").toLowerCase()===String(b||"").trim().replace(/\s+/g," ").toLowerCase();
   const appName=a=>(NAMEN[a]||["📘",a])[1], appIc=a=>(NAMEN[a]||["📘"])[0];
