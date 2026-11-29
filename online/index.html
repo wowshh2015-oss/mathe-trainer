@@ -270,7 +270,8 @@
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
 <script src="lob.js?v=20261129c"></script>
-<script src="sterne.js?v=20261129a"></script>
+<script src="post.js?v=20261129a"></script>
+<script src="sterne.js?v=20261129p"></script>
 <script src="hausaufgabe.js?v=20261129h"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -514,7 +515,7 @@ function zeigeSchild(rows, name){
 }
 function zeigeHallo(rows, name){
   const mitGeschenken=rows;                              // für den Tank
-  rows=rows.filter(e=>e.app!=="tankgeschenk" && e.app!=="sterngeschenk" && e.app!=="heft" && e.app!=="zoobau" && e.app!=="drache" && e.app!=="zeit");   // Geschenke der Lehrkraft sind keine Durchgänge
+  rows=rows.filter(e=>e.app!=="tankgeschenk" && e.app!=="sterngeschenk" && e.app!=="heft" && e.app!=="zoobau" && e.app!=="drache" && e.app!=="zeit" && e.app!=="post");   // Geschenke der Lehrkraft sind keine Durchgänge
   zeigeSchild(rows, name);
   STERN_HTML=Sterne.bandHTML(mitGeschenken, name);       // Sterne und Sticker-Album (sterne.js)
   const box=$("hallo");
@@ -792,7 +793,7 @@ const STATIONEN=[
 ];
 let LW_ROWS=[], LW_NAME="", POKAL_HTML="", STERN_HTML="", HA_HTML="";
 // Freigaben und Hausaufgaben der Lehrkraft (einstellungen/freigabe) – wird beim Start einmal gelesen
-let FREIGABE=Promise.resolve(null), HAUSAUFGABEN=[], MELDUNG=null, LOB=[];
+let FREIGABE=Promise.resolve(null), HAUSAUFGABEN=[], MELDUNG=null, LOB=[], POST=null;
 // Nachricht der Lehrkraft an die Klasse (Klassenübersicht → „Nachricht an die Klasse") – sichtbar bis zum gewählten Tag
 function meldungHTML(){
   const m=MELDUNG; if(!m || !m.text || !m.bis || HA.heute()>m.bis) return "";
@@ -925,6 +926,7 @@ function zeigeLob(){ try{
   const feld=document.getElementById("name"); if(!n || !feld || String(feld.value||"").trim().toLowerCase()!==n.trim().toLowerCase()){ $("lobOrt").innerHTML=""; return; }
   $("lobOrt").innerHTML=Lob.chip(LOB, n); const c=document.getElementById("lobChip"); if(c) c.addEventListener("click",()=>Lob.alle(LOB, n));
   Lob.neue(LOB, n);
+  if(window.Post && POST) Post.pruefe(hdb, KEY, capName(feld.value), POST);   // 29.11.2026: Brief der Lehrkraft (fliegender Umschlag)
 }catch(e){} }
 function starteHallo(){
   const name=capName($("name").value);
@@ -957,7 +959,7 @@ function starteHallo(){
     const offen = d.exists && (d.data()||{}).uhr===true;
     HAUSAUFGABEN = (d.exists && Array.isArray((d.data()||{}).aufgaben)) ? d.data().aufgaben : [];
     MELDUNG = d.exists ? ((d.data()||{}).meldung||null) : null;
-    LOB = (d.exists && Array.isArray((d.data()||{}).lob)) ? d.data().lob : []; zeigeLob();
+    LOB = (d.exists && Array.isArray((d.data()||{}).lob)) ? d.data().lob : []; POST = (d.exists && Array.isArray((d.data()||{}).post)) ? d.data().post : []; zeigeLob();
     const zu=(d.exists && (d.data()||{}).zu) || {};
     GESPERRT=new Set(Object.keys(zu).filter(k=>zu[k]===true));
     try{ localStorage.setItem("mathe_zu", JSON.stringify([...GESPERRT])); }catch(e){}

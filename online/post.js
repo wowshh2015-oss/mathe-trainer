@@ -1,0 +1,100 @@
+// ===== Brief von der Lehrkraft (29.11.2026) =====
+// Die Lehrkraft schreibt einem oder mehreren Kindern einen Brief, auf Wunsch mit einer Aufgabe (Trainer + Stufe).
+// Gespeichert in einstellungen/freigabe.post = [{id, an:[Namen], text, a, s, titel, am, ts}].
+// Beim Kind fliegt beim Start ein Briefumschlag mit Flügeln über den Bildschirm – ohne „Später“: erst antippen, dann lesen.
+// „Gelesen“ wird als ergebnisse-Eintrag app:"post" gespeichert (kein Durchgang; zählt nirgends als Übung).
+window.Post=(function(){
+  const NAMEN={einmaleins:["✖️","Einmaleins"],einsdurcheins:["➗","Einsdurcheins"],plus:["➕","Plus"],minus:["➖","Minus"],zerlegen:["🧩","Zerlegen"],
+    halbschriftlich:["🪜","Rechenwege"],marathon:["🏢","Rechen-Marathon"],turm:["🏙️","Mein Wolkenkratzer"],rallye:["🏎️","Rechen-Rallye"],uhr:["🕒","Uhr-Trainer"],
+    geld:["💶","Geld"],laengen:["📏","Längen"],gewichte:["⚖️","Gewichte"],zahlen:["🔢","Zahlen bis 1000"],schrift:["✍️","Schriftlich rechnen"],
+    kalender:["📅","Kalender und Zeit"],mix:["🎲","Bunte Mischung"],zoo:["🦁","Mein Zoo"],blitz:["⚡","Blitzrechnen"],sach2:["📚","Sachaufgaben in zwei Schritten"],
+    strahl:["📍","Zahlenstrahl"],maldurch:["✖️","Mal und Geteilt bis 1000"],stellen:["🧱","Stellenwerte"],paeckchen:["🕵️","Entdecker-Päckchen"],
+    geo:["📐","Formen und Körper"],daten:["📊","Daten und Zufall"],sach:["📖","Sachaufgaben"],platz:["🔍","Fehlende Zahl"],standort:["🧭","Standort"]};
+  const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const gleich=(a,b)=>String(a||"").trim().replace(/\s+/g," ").toLowerCase()===String(b||"").trim().replace(/\s+/g," ").toLowerCase();
+  const appName=a=>(NAMEN[a]||["📘",a])[1], appIc=a=>(NAMEN[a]||["📘"])[0];
+  function ziel(x){ if(!x || !x.a) return ""; return x.a+"-trainer.html"+(x.s?"#stufe="+x.s:""); }
+  function aufgabeText(x){ return x && x.a ? `${appIc(x.a)} ${appName(x.a)}${x.titel && x.titel!==appName(x.a)?" · "+x.titel:""}` : ""; }
+  // Umschlag mit Flügeln – gemalt von der Lehrkraft (bilder/post/umschlag.webp); der Name des Kindes steht in Schönschrift darauf
+  function umschlag(name){ return `<span class="psBild"><img src="bilder/post/umschlag.webp" alt="" draggable="false"><span class="psFuer">für</span><span class="psName">${esc(name)}</span></span>`; }
+  // Flugbahn passend zur Bildschirmgröße (Web Animations)
+  function fliege(h){ try{ const el=h.querySelector(".psFlieg"); if(!el || !el.animate) return; const W=innerWidth, H=innerHeight, w=el.offsetWidth, hh=el.offsetHeight;
+    const xr=Math.max(4, W-w-10), xl=Math.min(10, xr), yu=Math.max(8, H*0.06), yo=Math.max(yu, H-hh-H*0.08), ym=Math.max(yu,(yu+yo)/2);
+    const P=[[xl,yu+10,-6],[xr*0.5,yu,4],[xr,ym*0.7,-4],[xr*0.8,yo,5],[xl+10,yo*0.85,-5],[xl,yu+10,-6]];
+    el.animate(P.map(([x,y,r])=>({transform:`translate(${Math.round(x)}px,${Math.round(y)}px) rotate(${r}deg)`})), {duration:11000, iterations:Infinity, easing:"ease-in-out"}); }catch(e){} }
+  // Namen so klein machen, dass er auf den Umschlag passt
+  function passeName(h){ try{ const b=h.querySelector(".psBild"), n=h.querySelector(".psName"); if(!b||!n) return; const w=b.clientWidth; let f=w*0.13;
+    n.style.fontSize=f+"px"; for(let i=0;i<14 && n.scrollWidth>w*0.44;i++){ f*=0.9; n.style.fontSize=f+"px"; } h.querySelector(".psFuer").style.fontSize=Math.max(11,w*0.03)+"px"; }catch(e){} }
+  function stil(){ if(document.getElementById("postStil")) return; const s=document.createElement("style"); s.id="postStil";
+    s.textContent=`.psHg.bleibDunkel{position:fixed;inset:0;z-index:6000;background:rgba(8,12,28,.78);overflow:hidden;-webkit-user-select:none;user-select:none}
+    .bleibDunkel .psFlieg{--w:min(44vw,400px);position:absolute;left:0;top:0;width:var(--w);border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .bleibDunkel .psFlieg .psT{display:block;margin-top:-4px;font:800 18px system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px #000;text-align:center;white-space:normal}
+    .bleibDunkel .psBild{position:relative;display:block;width:100%;animation:psWipp 1.1s ease-in-out infinite alternate}
+    .bleibDunkel .psBild img{display:block;width:100%;height:auto;pointer-events:none}
+    .bleibDunkel .psFuer{position:absolute;left:0;right:0;top:40%;text-align:center;font:italic 600 14px Georgia,"Times New Roman",serif;color:#8a5a14;letter-spacing:.08em}
+    .bleibDunkel .psName{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;line-height:1.1;
+      font-family:"Snell Roundhand","Segoe Script","Bradley Hand","Dancing Script","Brush Script MT",cursive;font-weight:700;color:#6b3d0a;text-shadow:0 1px 0 #fff6d8,0 0 8px rgba(255,214,120,.8)}
+    @keyframes psWipp{from{transform:translateY(-5px) scale(1.01)}to{transform:translateY(5px) scale(.99)}}
+    @media (max-width:600px){.bleibDunkel .psFlieg{--w:min(84vw,360px)}}
+    .bleibDunkel .psBrief{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
+    .bleibDunkel .psPap{background:#fffdf5;color:#1f2937;border:4px solid #f59e0b;border-radius:22px;max-width:480px;width:100%;padding:20px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.4);max-height:92vh;overflow:auto;animation:psAuf .55s cubic-bezier(.2,1.5,.4,1) both;
+      background-image:repeating-linear-gradient(transparent 0 33px,#e0e7ff 33px 34px);font:18px/34px system-ui,-apple-system,"Segoe UI",sans-serif}
+    @keyframes psAuf{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+    .bleibDunkel .psPap h2{margin:0 0 4px;font-size:22px;line-height:1.3;color:#92400e}.bleibDunkel .psPap .von{font-size:14px;color:#6b7280;line-height:1.4;margin-bottom:6px}
+    .bleibDunkel .psPap .txt{font-size:20px;white-space:pre-wrap;color:#111827}
+    .bleibDunkel .psAuf{margin:12px 0 4px;background:#ecfdf5;border:2px solid #10b981;border-radius:14px;padding:8px 12px;line-height:1.4;font-size:17px}
+    .bleibDunkel .psBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+    .bleibDunkel .psBtns button{border:0;border-radius:14px;font:inherit;font-size:19px;font-weight:800;padding:11px 22px;cursor:pointer;line-height:1.2}
+    .bleibDunkel .psLos{background:#10b981;color:#fff}.bleibDunkel .psOk{background:#f59e0b;color:#fff}.bleibDunkel .psVor{background:#e0e7ff;color:#3730a3}`;
+    document.head.appendChild(s); }
+  function datum(iso){ const m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${+m[3]}.${+m[2]}.${m[1]}`:""; }
+  function gelesenLokal(name){ try{ return JSON.parse(localStorage.getItem("post_gelesen_"+String(name).toLowerCase())||"[]"); }catch(e){ return []; } }
+  function merkeLokal(name, id){ const l=gelesenLokal(name); if(!l.includes(id)) l.push(id); try{ localStorage.setItem("post_gelesen_"+String(name).toLowerCase(), JSON.stringify(l.slice(-200))); }catch(e){} }
+  function meine(liste, name){ return (Array.isArray(liste)?liste:[]).filter(x=>x && Array.isArray(x.an) && x.an.some(n=>gleich(n,name))).sort((a,b)=>String(a.ts||a.am).localeCompare(String(b.ts||b.am))); }
+  function vorlesen(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=.95; speechSynthesis.speak(u); }catch(e){} }
+  let offen=false; const schonGezeigt=new Set();
+  function speichereGelesen(db, KEY, name, x){
+    merkeLokal(name, x.id); if(!db) return;
+    const d=new Date(), p=v=>String(v).padStart(2,"0");
+    const e={key:KEY, app:"post", name, datum:`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`, zeit:`${p(d.getHours())}:${p(d.getMinutes())}`, postId:String(x.id), gelesen:true};
+    const id=("post_"+x.id+"_"+name).replace(/[\/\s.]/g,"_");
+    try{ db.collection("ergebnisse").doc(id).set(e).catch(()=>{}); }catch(err){}
+  }
+  // Zeigt den ältesten ungelesenen Brief (danach den nächsten).
+  function zeige(db, KEY, name, liste){
+    if(offen || !name) return;
+    const lokal=gelesenLokal(name), neu=meine(liste,name).filter(x=>!lokal.includes(x.id) && !schonGezeigt.has(x.id));
+    if(!neu.length) return;
+    const x=neu[0]; schonGezeigt.add(x.id); offen=true; stil();
+    const h=document.createElement("div"); h.className="psHg bleibDunkel"; h.setAttribute("role","dialog"); h.setAttribute("aria-modal","true");
+    h.innerHTML=`<button type="button" class="psFlieg" aria-label="Brief öffnen">${umschlag(name)}<span class="psT">✉️ Post für dich! Tipp mich an!</span></button>`;
+    document.body.appendChild(h); passeName(h); fliege(h); const im=h.querySelector(".psBild img"); if(im && !im.complete) im.addEventListener("load", ()=>{ passeName(h); h.querySelector(".psFlieg").getAnimations().forEach(a=>a.cancel()); fliege(h); });
+    h.querySelector(".psFlieg").addEventListener("click", ()=>{
+      speichereGelesen(db, KEY, name, x);
+      const vorname=String(name).trim().split(/\s+/)[0], auf=aufgabeText(x), z=ziel(x);
+      h.innerHTML=`<div class="psBrief"><div class="psPap">
+        <h2>✉️ Ein Brief für dich, ${esc(vorname)}!</h2><div class="von">von deiner Lehrkraft · ${datum(x.am)}</div>
+        <div class="txt">${esc(x.text)}</div>
+        ${auf?`<div class="psAuf">📝 <b>Deine Aufgabe:</b><br>${esc(auf)}</div>`:""}
+        <div class="psBtns"><button type="button" class="psVor">🔈 Vorlesen</button>${z?`<button type="button" class="psLos">Los geht's! →</button>`:""}<button type="button" class="psOk">${z?"Gelesen ✓":"Danke! 😊"}</button></div></div></div>`;
+      h.querySelector(".psVor").addEventListener("click", ()=>vorlesen(`Ein Brief für dich, ${vorname}! ${x.text}${auf?". Deine Aufgabe: "+appName(x.a)+(x.titel?", "+x.titel:""):""}`));
+      const zu=()=>{ try{ speechSynthesis.cancel(); }catch(e){} h.remove(); offen=false; setTimeout(()=>zeige(db,KEY,name,liste), 400); };
+      h.querySelector(".psOk").addEventListener("click", zu);
+      const los=h.querySelector(".psLos"); if(los) los.addEventListener("click", ()=>{ try{ speechSynthesis.cancel(); }catch(e){} location.href=z; });
+    });
+  }
+  // Prüft die Briefe: Liste (falls nicht übergeben) aus freigabe holen, Gelesen-Stand vom Server dazunehmen.
+  function pruefe(db, KEY, name, liste){
+    try{
+      if(!db || !name || /^gast-\d+$/i.test(name)) return;
+      let ok=""; try{ ok=sessionStorage.getItem("mathe_ok")||""; }catch(e){}
+      if(!gleich(ok,name)) return;                                   // nur für das angemeldete Kind
+      const hol = liste ? Promise.resolve(liste) : db.collection("einstellungen").doc("freigabe").get().then(d=>(d.exists && Array.isArray((d.data()||{}).post)) ? d.data().post : []);
+      hol.then(l=>{ if(!meine(l,name).some(x=>!gelesenLokal(name).includes(x.id))) return;
+        return db.collection("ergebnisse").where("key","==",KEY).where("app","==","post").where("name","==",name).get()
+          .then(s=>{ s.forEach(d=>{ const id=(d.data()||{}).postId; if(id) merkeLokal(name, id); }); }).catch(()=>{})
+          .then(()=>zeige(db, KEY, name, l)); }).catch(()=>{});
+    }catch(e){}
+  }
+  return {pruefe, zeige, meine, appName, appIc, aufgabeText, ziel, NAMEN};
+})();

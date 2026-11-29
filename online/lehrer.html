@@ -317,6 +317,25 @@
     <div id="lobListe" style="margin-top:10px"></div>
   </div>
 
+  <div class="card noprint" id="postCard">
+    <h2>✉️ Brief an Kinder <small>beim nächsten Start fliegt ein Briefumschlag über den Bildschirm – das Kind muss ihn antippen und lesen</small></h2>
+    <label class="kl">An wen? (antippen – eins oder mehrere)</label>
+    <div class="chips" id="postKinder" style="margin:4px 0 6px"></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="ghost klein" id="postAlle">Alle</button><button class="ghost klein" id="postKeine">Keins</button></div>
+    <label class="kl">Text (sieht das Kind)</label>
+    <textarea id="postText" maxlength="300" rows="3" placeholder="z. B. Du baust toll an deinem Wolkenkratzer! Bitte übe heute auch einmal die Zahlen bis 1000." style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:9px 11px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></textarea>
+    <div class="row" id="postWerte" style="gap:6px;flex-wrap:wrap;margin:6px 0 0;align-items:center"></div>
+    <label class="kl" style="margin-top:8px;display:block">Vorlagen (antippen – der Text lässt sich danach ändern)</label>
+    <div class="row" id="postVorlagen" style="gap:6px;flex-wrap:wrap;margin:4px 0 8px"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="postLob"> 🌟 zusätzlich einen Goldstern verleihen (erscheint auch in der Goldstern-Liste)</label>
+    <label class="kl">Aufgabe dazu (freiwillig): Übung suchen</label>
+    <input type="search" id="postSuche" placeholder="z. B. 1000, Komma, Uhr, Spiegeln …" autocomplete="off" style="width:100%">
+    <div id="postTreffer" style="display:grid;gap:4px;margin-top:4px;max-height:260px;overflow:auto"></div>
+    <div id="postWahl" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:10px;gap:10px;align-items:center"><button id="postSenden">✉️ Abschicken</button><span class="status" id="postStand" style="margin:0"></span></div>
+    <div id="postListe" style="margin-top:12px"></div>
+  </div>
+
   <div class="card noprint" id="freigabeCard">
     <h2>🚧 Programme öffnen und sperren <small>gesperrt = die Kinder sehen die Kachel mit „öffnet bald“</small></h2>
     <div id="sperrListe"></div>
@@ -410,10 +429,12 @@
 <script src="sicher.js?v=20261125b"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
-<script src="sterne.js?v=20261129a"></script>
+<script src="sterne.js?v=20261129p"></script>
 <script src="zoo.js?v=20261126a"></script>
 <script src="turm.js"></script>
 <script src="lob.js?v=20261129c"></script>
+<script src="post.js?v=20261129a"></script>
+<script src="suchindex.js?v=20261129k"></script>
 <script src="hausaufgabe.js"></script>
 <script src="lernstand.js?v=20261129c"></script>
 <script>
@@ -768,6 +789,94 @@ $("lobListe").addEventListener("click",e=>{
   if(ein) sichereLob(LOB.map(x=>x.id===ein.dataset.lein?Object.assign({},x,{eingeloest:!x.eingeloest}):x));
   if(weg && confirm("Diesen Goldstern zurücknehmen?")) sichereLob(LOB.filter(x=>x.id!==weg.dataset.lweg));
 });
+
+//// ===== Brief an Kinder (29.11.2026) – einstellungen/freigabe.post =====
+let POST=[], postKinder=new Set(), postAufgabe=null;
+// Vorlagen: {N} = Zahl zum Antippen (w), lob = Goldstern-Haken setzen, auf = Aufgabe gleich mitwählen, frag = Hinweis „bitte Aufgabe wählen“
+const POST_VORLAGEN=[
+  {k:"⏱️ Minuten am Tablet", t:"Du hast diese Woche und am Wochenende super geübt! Dafür bekommst du {N} Minuten am Tablet in der Schule. 🎉", w:[5,10,15], e:"Minuten"},
+  {k:"🌟 Goldstern fürs Üben", t:"Du hast diese Woche und am Wochenende ganz toll geübt! Dafür bekommst du einen Goldstern. Du kannst ihn in der Klasse gegen einen Stern eintauschen. ⭐", lob:true},
+  {k:"📝 Hausaufgabe → Minuten", t:"Du hast deine Hausaufgabe gemacht – prima! Dafür bekommst du {N} Minuten am Tablet in der Schule.", w:[5,10,15], e:"Minuten"},
+  {k:"📝 Hausaufgabe → Sterne", t:"Du hast deine Hausaufgabe gemacht – prima! Dafür bekommst du {N} ⭐ in der Klasse.", w:[1,2,3], e:"Sterne"},
+  {k:"🏙️ Wolkenkratzer – aber bitte …", t:"Toll, wie viele Etagen du schon im Wolkenkratzer gebaut hast! Jetzt habe ich eine Bitte an dich: Übe heute auch diese Aufgabe.", frag:true},
+  {k:"🧪 Test „Wo stehe ich?“", t:"Bitte mach in den nächsten Tagen den Test „Wo stehe ich?“. Ab 50 % bekommst du 1 ⭐, ab 80 % sogar 3 ⭐. Viel Erfolg – du schaffst das!", auf:{a:"standort", s:0, titel:"Wo stehe ich?"}},
+  {k:"🎯 Bitte übe das hier", t:"Super, wie fleißig du bist! Bitte übe noch diese Aufgabe.", frag:true},
+  {k:"🧠 Meine Aufgaben", t:"Bitte übe heute „Meine Aufgaben“. Dort warten genau die Aufgaben, die dir noch schwerfallen – und dafür gibt es sogar 5 Sterne statt 3!"},
+  {k:"✖️ Einmaleins jeden Tag", t:"Bitte übe in dieser Woche jeden Tag ein paar Minuten das Einmaleins. Das hilft dir bei ganz vielen Aufgaben!", auf:{a:"einmaleins", s:0, titel:""}},
+  {k:"👋 Ich vermisse dich", t:"Ich habe dich bei MatheEule vermisst! Mach heute bitte wieder eine Runde – schon 10 Minuten helfen dir."},
+  {k:"📈 Super verbessert", t:"Du hast dich richtig verbessert – ich bin stolz auf dich! Mach weiter so! 💪"},
+];
+let postVorlage=null;
+$("postVorlagen").innerHTML=POST_VORLAGEN.map((v,i)=>`<button class="ghost klein" data-pv="${i}">${esc(v.k)}</button>`).join("");
+function postWerteZeigen(n){
+  const v=postVorlage; if(!v || !v.w){ $("postWerte").innerHTML=v&&v.frag&&!postAufgabe?'<span class="status" style="margin:0;color:#fde68a">👉 Jetzt unten die Aufgabe suchen und antippen.</span>':""; return; }
+  $("postWerte").innerHTML=`<span class="status" style="margin:0">Wie viele ${esc(v.e)}?</span>`+v.w.map(x=>`<button class="ghost klein${x===n?" sel":""}" data-pw="${x}">${x}</button>`).join("");
+}
+$("postVorlagen").addEventListener("click",e=>{ const b=e.target.closest("[data-pv]"); if(!b) return; const v=postVorlage=POST_VORLAGEN[+b.dataset.pv];
+  const n=v.w?v.w[Math.min(1,v.w.length-1)]:null; $("postText").value=v.t.replace("{N}", n);
+  $("postLob").checked=!!v.lob; if(v.auf){ postAufgabe=Object.assign({}, v.auf); zeigePostWahl(); }
+  $("postVorlagen").querySelectorAll("[data-pv]").forEach(x=>x.classList.toggle("sel", x===b)); postWerteZeigen(n); });
+$("postWerte").addEventListener("click",e=>{ const b=e.target.closest("[data-pw]"); if(!b || !postVorlage) return; const n=+b.dataset.pw;
+  $("postText").value=postVorlage.t.replace("{N}", n); postWerteZeigen(n); });
+function postNamen(){ return [...new Set((KLASSE||[]).concat(ALLE.map(e=>e.name)).filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n)))].sort((a,b)=>a.localeCompare(b,"de")); }
+function postZeitstempel(){ const d=new Date(), p=v=>String(v).padStart(2,"0"); return {am:HA.heute(), ts:+(`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}`)}; }
+function renderPostKinder(){
+  const n=postNamen();
+  $("postKinder").innerHTML=n.map(x=>`<span class="chip wahl${postKinder.has(x)?" an":""}" data-pn="${esc(x)}">${esc(x)}</span>`).join("") || '<span class="status">Noch keine Kinder.</span>';
+}
+$("postKinder").addEventListener("click",e=>{ const c=e.target.closest("[data-pn]"); if(!c) return; const n=c.dataset.pn; postKinder.has(n)?postKinder.delete(n):postKinder.add(n); c.classList.toggle("an"); });
+$("postAlle").addEventListener("click",()=>{ postNamen().forEach(n=>postKinder.add(n)); renderPostKinder(); });
+$("postKeine").addEventListener("click",()=>{ postKinder.clear(); renderPostKinder(); });
+function postNorm(t){ return String(t||"").toLowerCase().replace(/­/g,"").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9 ]+/g," "); }
+function postTreffer(){
+  const q=postNorm($("postSuche").value).trim(), box=$("postTreffer"); if(q.length<2 || !window.SUCHINDEX){ box.innerHTML=""; return; }
+  const w=q.split(/\s+/);
+  const l=window.SUCHINDEX.filter(e=>Post.NAMEN[e.a]).map(e=>({e, h:postNorm(e.n+" "+e.k+" "+e.e+" "+Post.appName(e.a))})).filter(x=>w.every(v=>x.h.includes(v)))
+    .map(x=>Object.assign(x,{p:w.every(v=>postNorm(x.e.n).includes(v))?0:w.every(v=>postNorm(Post.appName(x.e.a)).includes(v))?1:2})).sort((a,b)=>a.p-b.p).slice(0,30);
+  box.innerHTML = l.length ? l.map((x,i)=>`<button class="ghost klein" data-pt="${i}" style="text-align:left">${Post.appIc(x.e.a)} <b>${esc(x.e.n)}</b>${x.e.kl?` <small>Kl. ${esc(x.e.kl)}</small>`:""} · <small>${esc(Post.appName(x.e.a))}</small>${ZU[x.e.a]?' <small style="color:#fca5a5">🚧 gesperrt</small>':""}</button>`).join("") : '<div class="status">Nichts gefunden.</div>';
+  box.querySelectorAll("[data-pt]").forEach(b=>b.addEventListener("click",()=>{ const e=l[+b.dataset.pt].e; postAufgabe={a:e.a, s:e.s||0, titel:e.n}; $("postSuche").value=""; box.innerHTML=""; zeigePostWahl(); }));
+}
+function zeigePostWahl(){
+  $("postWahl").innerHTML = postAufgabe ? `<span class="chip" style="border-color:#10b981;color:#6ee7b7">📝 ${esc(Post.aufgabeText(postAufgabe))} <button class="ghost klein" id="postWahlWeg" title="ohne Aufgabe" style="padding:0 6px;margin-left:4px">✕</button></span>${ZU[postAufgabe.a]?' <span class="status" style="color:#fca5a5">Achtung: dieses Programm ist für die Kinder noch gesperrt.</span>':""}` : "";
+  const w=$("postWahlWeg"); if(w) w.addEventListener("click",()=>{ postAufgabe=null; zeigePostWahl(); });
+  if(postVorlage && !postVorlage.w) postWerteZeigen();
+}
+$("postSuche").addEventListener("input", postTreffer);
+async function sicherePost(neu){ try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, post:neu.slice(-80)}, {merge:true}); return true; }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); return false; } }
+$("postSenden").addEventListener("click", async ()=>{
+  const an=[...postKinder], tx=$("postText").value.trim();
+  if(!an.length){ alert("Bitte mindestens ein Kind antippen."); return; }
+  if(!tx){ alert("Bitte einen Text schreiben."); return; }
+  const z=postZeitstempel(), brief=Object.assign({id:Date.now().toString(36), an, text:tx.slice(0,300)}, z, postAufgabe?{a:postAufgabe.a, s:postAufgabe.s, titel:postAufgabe.titel}:{});
+  if(postVorlage && postVorlage.frag && !postAufgabe && !confirm("Die Vorlage bittet um eine Aufgabe, aber es ist keine gewählt. Trotzdem ohne Aufgabe abschicken?")) return;
+  if(await sicherePost(POST.concat([brief]))){
+    let mitLob=false;
+    if($("postLob").checked){ const z2=Date.now(); mitLob=true;
+      await sichereLob(LOB.concat(an.map((n,i)=>({id:(z2+i).toString(36), name:n, text:"Fleißig geübt – diese Woche und am Wochenende!", am:HA.heute(), eingeloest:false})))); }
+    $("postText").value=""; postKinder.clear(); postAufgabe=null; postVorlage=null; $("postLob").checked=false; zeigePostWahl(); renderPostKinder(); postWerteZeigen();
+    $("postVorlagen").querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));
+    $("postStand").textContent=`✅ Abgeschickt an ${an.length===1?an[0]:an.length+" Kinder"}${mitLob?" – mit Goldstern":""}.`; setTimeout(()=>{ $("postStand").textContent=""; }, 6000); }
+});
+// Stand je Kind: ✉️ noch nicht geöffnet · 👀 gelesen · ✅ Aufgabe geübt
+function postStatus(b, n){
+  const g=GESCHENKE.find(e=>e.app==="post" && String(e.postId)===String(b.id) && e.name===capName(n));
+  let s=g?`👀 ${esc(g.datum||"")}`:"✉️";
+  if(b.a){ const r=ALLE.filter(e=>e.name===capName(n) && e.app===b.a && tsZahl(e)>=(+b.ts||0));
+    const st=b.s?r.filter(e=>String(e.zr)===String(b.s) || e.reihe==="s"+b.s):r;
+    if(st.length){ const best=Math.max(...st.map(e=>+e.prozent||0)); s+=` ✅ ${st.length}× geübt${best?` (best ${best} %)`:""}`; }
+    else if(b.s && r.length) s+=` 🟡 im Programm, andere Stufe`; }
+  return s;
+}
+function renderPost(){
+  renderPostKinder();
+  const l=POST.slice().sort((a,b)=>(+b.ts||0)-(+a.ts||0)).slice(0,30);
+  $("postListe").innerHTML = l.length ? `<div class="status" style="margin-bottom:4px">✉️ noch nicht geöffnet · 👀 gelesen am … · ✅ Aufgabe danach geübt</div>`+l.map(b=>`<div style="border-top:1px solid var(--card2);padding:7px 2px;font-size:14px">
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:flex-start"><div><b>${HA.schoen(b.am)}</b> · ${esc(b.text)}${b.a?`<br><span style="color:#6ee7b7">📝 ${esc(Post.aufgabeText(b))}</span>`:""}</div>
+      <button class="ghost klein" data-pweg="${esc(b.id)}" title="Brief zurücknehmen">✕</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px">${(b.an||[]).map(n=>`<span><b>${esc(n)}</b> ${postStatus(b,n)}</span>`).join("")}</div></div>`).join("")
+    : '<div class="status">Noch keine Briefe geschickt.</div>';
+}
+$("postListe").addEventListener("click",e=>{ const w=e.target.closest("[data-pweg]"); if(w && confirm("Diesen Brief zurücknehmen? Kinder, die ihn noch nicht geöffnet haben, sehen ihn dann nicht mehr.")) sicherePost(POST.filter(x=>x.id!==w.dataset.pweg)); });
 
 //// ===== Nachricht an die Klasse =====
 let MELD=null;
@@ -1458,7 +1567,7 @@ function tsZahl(e){ const p=String(e.datum||"").split("."); return +((p[2]||"0")
 function fuelleLoeschen(){
   const box=$("dNamen"); if(!box) return;
   const pro={};
-  ALLE.concat(GESCHENKE).forEach(e=>{ if(!e.name) return; const k=pro[e.name]=pro[e.name]||{n:0,letzt:0,datum:""}; if(e.app!=="tankgeschenk" && e.app!=="sterngeschenk" && e.app!=="heft" && e.app!=="zoobau" && e.app!=="drache" && e.app!=="zeit") k.n++; const t=tsZahl(e); if(t>k.letzt){ k.letzt=t; k.datum=e.datum||""; } });
+  ALLE.concat(GESCHENKE).forEach(e=>{ if(!e.name) return; const k=pro[e.name]=pro[e.name]||{n:0,letzt:0,datum:""}; if(e.app!=="tankgeschenk" && e.app!=="sterngeschenk" && e.app!=="heft" && e.app!=="zoobau" && e.app!=="drache" && e.app!=="zeit" && e.app!=="post") k.n++; const t=tsZahl(e); if(t>k.letzt){ k.letzt=t; k.datum=e.datum||""; } });
   const namen=Object.keys(pro).sort((a,b)=> dSort==="abc" ? a.localeCompare(b,"de") : pro[a].letzt-pro[b].letzt || a.localeCompare(b,"de"));
   [...LOESCHEN].forEach(n=>{ if(!pro[n]) LOESCHEN.delete(n); });
   box.innerHTML = namen.length ? namen.map(n=>{ const k=pro[n], meins=KLASSE && KLASSE.includes(n);
@@ -1701,7 +1810,7 @@ $("tSchlBtn").addEventListener("click",()=>{
                                     if(d.id==="freigabe"){ UHR_FREI=(d.data()||{}).uhr===true; RUF=String((d.data()||{}).ruf||""); ZU=(d.data()||{}).zu||{}; KLASSE=Array.isArray((d.data()||{}).klasse) && (d.data()||{}).klasse.length ? (d.data()||{}).klasse : null; zeigeFreigabe(); if(entsperrt){ try{ renderSterne(); renderTank(); }catch(e){} }
                                       AUFGABEN=Array.isArray((d.data()||{}).aufgaben) ? d.data().aufgaben : []; if(entsperrt) renderHA();
                                       MELD=(d.data()||{}).meldung||null; zeigeMeld();
-                                      LOB=Array.isArray((d.data()||{}).lob) ? d.data().lob : []; renderLob();
+                                      LOB=Array.isArray((d.data()||{}).lob) ? d.data().lob : []; renderLob(); POST=Array.isArray((d.data()||{}).post) ? d.data().post : []; renderPost();
                                       T_ZU=Array.isArray((d.data()||{}).testMonateZu) ? d.data().testMonateZu : []; T_SCHL=Array.isArray((d.data()||{}).notenSchluessel) && d.data().notenSchluessel.length===5 ? d.data().notenSchluessel : null;
                                       if(entsperrt) renderTests(); } });
       if(entsperrt){ renderTiere(); try{ renderSterne(); renderTank(); }catch(e){} }
@@ -1716,13 +1825,13 @@ $("tSchlBtn").addEventListener("click",()=>{
         if(/^gast-\d+$/i.test(x.name||"")) return;   // 29.11.2026: Gäste (Gast-Modus) erscheinen nicht in der Klasse
         if(x.app==="zeit"){ ZEIT.push(x); return; }   // Schulmodus: verbrauchte Sekunden, kein Durchgang
         sig=Math.max(sig, typeof y.geaendert==="number"?y.geaendert:0);
-        ((x.app==="tankgeschenk"||x.app==="sterngeschenk"||x.app==="heft"||x.app==="zoobau"||x.app==="drache")?GESCHENKE:ALLE).push(x); /* heft = Sticker-Sammelheft, kein Durchgang */ });
+        ((x.app==="tankgeschenk"||x.app==="sterngeschenk"||x.app==="heft"||x.app==="zoobau"||x.app==="drache"||x.app==="post")?GESCHENKE:ALLE).push(x); /* heft = Sticker-Sammelheft, kein Durchgang */ });
       const tageMitDaten=new Set(ALLE.map(e=>e.datum)).size;
       $("status").textContent=`✅ Verbunden · ${ALLE.length} Durchgänge aus ${tageMitDaten} Tagen · aktualisiert sich automatisch`;
       // Im Schulmodus melden die Geräte alle 30 s ihre Zeit – dafür nicht jedes Mal die ganze Seite neu zeichnen
       const s=ALLE.length+"|"+GESCHENKE.length+"|"+sig;
       if(entsperrt && s!==letzteSig) render();
-      letzteSig=s; renderSchul();
+      letzteSig=s; renderSchul(); try{ renderPost(); }catch(e){}
     };
     const fehlt=err=>{ $("status").textContent="⚠️ Keine Verbindung: "+(err.code||err); };
     if(window.Vorrat && !window.__DEMO) Vorrat.beobachte(db, KEY, nimm, fehlt);   // Demo: nie in den echten Vorrat schreiben
