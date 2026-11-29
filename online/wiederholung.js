@@ -144,7 +144,8 @@ window.Wdh=(function(){
     groesse_geschickt:"🧠 Geschickt rechnen: in die falsche Richtung ausgeglichen",
     groesse_ergaenzen:"🔢 Ergänzen bis zum Hunderter/Tausender",
     groesse_ueberschlag:"✍️ Überschlag falsch / Ergebnis nicht geprüft",
-    groesse_kopfschrift:"✍️ Rechenweg ungünstig gewählt"
+    groesse_kopfschrift:"✍️ Rechenweg ungünstig gewählt",
+    groesse_wegzeit:"🚲 Weg und Zeit: falsch hochgerechnet"
   };
   function carries(a,b){ return a%10+b%10>=10; }
   // eintrag: "Schlüssel|richtig|gegeben"  z. B. "8+47|55|45"

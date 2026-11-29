@@ -222,7 +222,7 @@
   // feld: {e:Einheit, f:Faktor zur kleinsten Einheit}. soll: Gesamtwert in der kleinsten Einheit.
   const F={ eur:{e:"€",f:100}, ct:{e:"ct",f:1}, m:{e:"m",f:100}, cmM:{e:"cm",f:1}, cm:{e:"cm",f:10}, mm:{e:"mm",f:1},
             kg:{e:"kg",f:1000}, g:{e:"g",f:1}, t:{e:"t",f:1000}, kgT:{e:"kg",f:1}, zahl:{e:"",f:1}, gross:{e:"",f:1,max:9}, quot:{e:"Rest",f:100}, quotG:{e:"Rest",f:100,max:5}, l:{e:"l",f:1000}, ml:{e:"ml",f:1}, std:{e:"h",f:60}, min:{e:"min",f:1},
-            sek:{e:"s",f:1}, minS:{e:"min",f:60}, euK:{e:",",f:100}, ctK:{e:"€",f:1,zwei:true}, uhrH:{e:".",f:60}, uhrM:{e:"Uhr",f:1} };
+            sek:{e:"s",f:1}, minS:{e:"min",f:60}, euK:{e:",",f:100}, ctK:{e:"€",f:1,zwei:true}, uhrH:{e:".",f:60}, uhrM:{e:"Uhr",f:1}, km:{e:"km",f:1000}, mK:{e:"m",f:1}, lK:{e:",",f:100}, lmK:{e:"m",f:1,zwei:true} };
   // Uhrzeit wie im Schulbuch: 13.50 Uhr (t = Minuten seit Mitternacht)
   const uhr=t=>`${Math.floor(t/60)}.${zz(t%60)} Uhr`;
   // Pfeilbild wie im Heft: 17.44 Uhr —16 min→ 18.00 Uhr —12 min→ 18.12 Uhr
@@ -250,7 +250,10 @@
     {id:3, name:"Meter und Zentimeter", kurz:"2 m = 200 cm · 1,50 m", typen:["l_mInCm","l_cmAus","l_mCmInCm","l_kommaWahl"]},
     {id:4, name:"Welche Einheit passt?", kurz:"mm, cm, m oder km – schätzen", typen:["l_einheit"]},
     {id:5, name:"Mit Längen rechnen", kurz:"1 m − 35 cm · 45 cm + 80 cm", typen:["l_rechneMinus","l_rechnePlus","l_rechneMm","l_seil"]},
-    {id:6, name:"Linien zeichnen", kurz:"Zieh den Stift genau auf 6 cm – oder auf 4 cm 7 mm", typen:["l_zeichneCm","l_zeichneMm","l_zeichneCm","l_zeichneMm"], sek:60}
+    {id:6, name:"Linien zeichnen", kurz:"Zieh den Stift genau auf 6 cm – oder auf 4 cm 7 mm", typen:["l_zeichneCm","l_zeichneMm","l_zeichneCm","l_zeichneMm"], sek:60},
+    {id:7, name:"Kilometer und Meter", kurz:"1 km = 1000 m · 2 km 350 m = 2350 m", typen:["l_kmIn","l_kmAus","l_kmBis"], sek:60},
+    {id:8, name:"Längen mit Komma", kurz:"1,25 m = 125 cm · 1,05 m ist nicht 1,5 m · 4,5 cm = 45 mm", typen:["l_kommaIn","l_kommaAus","l_kommaMm","l_kommaFalle"], sek:60},
+    {id:9, name:"Weg und Zeit", kurz:"Wie weit in 3 Stunden? Wie lange für 1200 m?", typen:["l_weg"], sek:90}
   ];
   const GEWICHTE=[
     {id:1, name:"Leicht oder schwer?", kurz:"Was ist schwerer? · Gramm oder Kilogramm?", typen:["w_schwerer","w_schaetzen","w_schwerer","w_schaetzen"]},
@@ -422,11 +425,11 @@
     {id:6, nr:"3", kl:"3 · Mittel", zooF:1.5, chance:"groß", mix:true, sek:100, uhr:[0,15,30,45], name:"Klasse 3 – Mittel", kurz:"Einmaleins und Teilen · Zahlen bis 1000 · Plus und Minus mit Zehnerzahlen · Millimeter · Uhr mit Viertelstunden",
       kern:["rx_alle","rd_alle","rp_100","rm_100","rp_1000","rm_1000","rw_malZehner","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","k_bruchH","k_hMin","u_beide","u_wortUhr","f_eck","f_rund","f_flaeche","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus","md_malZ","md_durch10","er_ergaenzen","gr_hilf"]},
+             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus","md_malZ","md_durch10","er_ergaenzen","gr_hilf","l_kmIn"]},
     {id:3, nr:"3", kl:"3 · Profi", zooF:1.8, chance:"sehr groß", mix:true, sek:100, name:"Klasse 3 – Profi", kurz:"alles aus Klasse 3: schriftlich rechnen · Kommazahlen · Zeitspannen · Gewichte · Uhr auf 5 Minuten", kern:["rx_alle","rd_alle","rp_1000","rm_1000","rp_100","rm_100","rw_malZehner","rw_malZerlegen","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","z_rundeH","z_rest","sp_mit","sp_drei","sm_mit","sm_null","k_minAus2","k_hMinIn","k_bruchH","k_sekAus","zs_in","zs_vor","zs_dauer","zs_training","zs_los",
              "u_beide","u_digitalWort","f_eck","f_rund","f_flaeche","f_umfang","g_ctKomma","g_kPlus","g_kMinus","g_reicht","g_mal","g_teil","g_rueckgeld","gs_plus","gs_minus","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette","gr_veraendern","ue_stimmt"]},
+             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette","gr_veraendern","ue_stimmt","l_kommaIn","l_weg"]},
     {id:4, zooF:2.2, chance:"riesig", mix:true, sek:120, name:"Vorschau auf Klasse 4", kurz:"Tonnen · Malnehmen schriftlich · Zeit in Stunden und Minuten · Dreisatz", kern:["rw_malZehner","rw_malZerlegen","rp_1000","rm_1000","rf_mal","rx_alle","rd_alle"],
       typen:["w_tInKg","w_kgAusT","w_lkw","sx_zwei","sx_drei","sp_gross","zs_dauerH","zs_inH","zs_woche","zs_fahrplan","g_dreisatz","g_gross","gs_plus3","f_flaeche","f_umfang","d_kombi","z_rundeH","l_seil","l_rechnePlus","w_mal","m_stelle","m_zerlegt","m_vorNach","m_runde","m_plus","m_mal","m_teil","q_teilMinus","q_malRueck","sd_ohne","sd_mit","sd_rest"]}
   ];
@@ -870,6 +873,44 @@
       t+="</tr>"; }
     return t+"</table>"; }
   const BAU={
+    // ===== 29.11.2026: Längen – Kilometer, Kommaschreibweise, Weg und Zeit (Klasse 3) =====
+    l_kmIn(){ const k=rnd(1,9), m=aus([rnd(1,9)*100, rnd(1,9)*100+rnd(1,9)*10, rnd(10,99), rnd(1,9)*100+rnd(1,99)]), w=k*1000+m;
+      return eingabe(`<span class="ziel">${k} km ${m} m</span> = wie viele Meter?`, [F.mK], w, {tag:"umrechnen", sollText:`${w} m`, falle:k*100+m, falleArt:"faktor",
+        erkl:`<b>1 km = 1000 m.</b> ${k} km = ${k*1000} m. Dazu ${m} m: ${k*1000} + ${m} = <b>${w} m</b>.`}); },
+    l_kmAus(){ const k=rnd(1,9), m=aus([rnd(1,9)*100, rnd(1,9)*100+rnd(1,9)*10, rnd(10,99)]), w=k*1000+m;
+      return eingabe(`<span class="ziel">${w} m</span> = ? km ? m`, [F.km,F.mK], w, {tag:"umrechnen", sollText:`${k} km ${m} m`, streng:true,
+        erkl:`Je 1000 m sind 1 km. In ${w} m stecken ${k} · 1000 m = <b>${k} km</b>, übrig bleiben <b>${m} m</b>.`}); },
+    l_kmBis(){ const m=rnd(1,9)*100+aus([0,0,50,25,75]), x=1000-m;
+      return eingabe(`Lena ist schon <span class="ziel">${m} m</span> gelaufen. Wie viele Meter fehlen noch bis <span class="ziel">1 km</span>?`, [F.mK], x, {tag:"ergaenzen", sollText:`${x} m`,
+        erkl:`1 km = 1000 m. Ergänze: ${m} + ${x} = 1000. Es fehlen noch <b>${x} m</b>.`}); },
+    l_kommaIn(){ const m=rnd(1,9), c=aus([rnd(10,99),rnd(1,9),rnd(1,9)*10]), w=m*100+c, k=`${m},${zz(c)} m`;
+      return eingabe(`<span class="ziel">${k}</span> = wie viele Zentimeter?`, [F.cmM], w, {tag:"komma", sollText:`${w} cm`, falle:m*100+(c<10?c*10:c), falleArt:"komma",
+        erkl:`Vor dem Komma stehen die Meter, dahinter die Zentimeter – <b>immer zwei Stellen</b>. ${k} = ${m} m ${c} cm = ${m*100} cm + ${c} cm = <b>${w} cm</b>.`}); },
+    l_kommaAus(){ const m=rnd(1,9), c=aus([rnd(10,99),rnd(1,9),rnd(1,9)*10]), w=m*100+c;
+      return eingabe(`Schreibe <span class="ziel">${w} cm</span> in Metern mit Komma.`, [F.lK,F.lmK], w, {tag:"komma", sollText:`${m},${zz(c)} m`, streng:true,
+        erkl:`100 cm = 1 m. In ${w} cm stecken ${m} m und ${c} cm. Hinter dem Komma stehen <b>immer zwei Stellen</b> für die Zentimeter: <b>${m},${zz(c)} m</b>.`}); },
+    l_kommaMm(){ const c=rnd(1,15), mm=rnd(1,9), w=c*10+mm;
+      if(Math.random()<0.5) return eingabe(`<span class="ziel">${c},${mm} cm</span> = wie viele Millimeter?`, [F.mm], w, {tag:"komma", sollText:`${w} mm`,
+        erkl:`Vor dem Komma die Zentimeter, dahinter die Millimeter (eine Stelle). ${c} cm = ${c*10} mm, dazu ${mm} mm: <b>${w} mm</b>.`});
+      const ok=`${c},${mm} cm`, falsch=[`${c},${mm}0 cm`,`${w} cm`,`${c}${mm},0 cm`].filter(x=>x!==ok);
+      return {art:"wahl", frage:`<span class="ziel">${c} cm ${mm} mm</span> – wie schreibt man das mit Komma?`, optionen:mische([ok,...falsch.slice(0,2)]), ok, tag:"komma", sollText:ok,
+        erkl:`Bei Zentimetern steht hinter dem Komma nur <b>eine</b> Stelle – die Millimeter (10 mm = 1 cm). ${c} cm ${mm} mm = <b>${ok}</b>.`}; },
+    l_kommaFalle(){ const m=rnd(1,9), c=rnd(1,9), ok=`${m},0${c} m`;
+      return {art:"wahl", frage:`<span class="ziel">${m} m ${c} cm</span> – welche Schreibweise ist richtig?`, optionen:mische([ok,`${m},${c} m`,`${m},${c}0 m`]), ok, tag:"komma", sollText:ok,
+        erkl:`Hinter dem Komma stehen bei Metern <b>zwei Stellen</b> für die Zentimeter. ${c} cm schreibt man als „0${c}". Also <b>${ok}</b>. (${m},${c} m wären ${m} m ${c}0 cm!)`}; },
+    l_weg(){ const art=aus(["rad","gehen","rest","zug"]);
+      if(art==="rad"){ const v=rnd(8,18), h=rnd(2,4), w=v*h;
+        return eingabe(`Ein Radfahrer schafft in <span class="ziel">1 Stunde ${v} km</span>. Wie weit kommt er in <span class="ziel">${h} Stunden</span>?`, [F.km], w*1000, {tag:"wegzeit", sollText:`${w} km`,
+          erkl:`Jede Stunde kommen ${v} km dazu: ${Array.from({length:h},()=>v).join(" + ")} = <b>${w} km</b> (oder ${h} · ${v} = ${w}).`}); }
+      if(art==="gehen"){ const s=aus([100,200,250,300]), t=aus([1,2,3,4,5]), k=rnd(2,5), w=t*k;
+        return eingabe(`Ben geht <span class="ziel">${s} m in ${t} Minute${t>1?"n":""}</span>. Wie lange braucht er für <span class="ziel">${s*k} m</span>?`, [F.min], w, {tag:"wegzeit", sollText:`${w} min`,
+          erkl:`${s*k} m sind ${k}-mal so weit wie ${s} m. Dann braucht er auch ${k}-mal so lange: ${k} · ${t} min = <b>${w} min</b>.`}); }
+      if(art==="rest"){ const ges=rnd(2,5), schon=rnd(1,ges*1000/100-1)*100+aus([0,50]), r=ges*1000-schon;
+        return eingabe(`Die Wanderung ist <span class="ziel">${ges} km</span> lang. Die Klasse ist schon <span class="ziel">${schon} m</span> gegangen. Wie weit ist es noch?`, [F.km,F.mK], r, {tag:"wegzeit", sollText:`${Math.floor(r/1000)} km ${r%1000} m`, streng:true,
+          erkl:`${ges} km = ${ges*1000} m. ${ges*1000} m − ${schon} m = ${r} m = <b>${Math.floor(r/1000)} km ${r%1000} m</b>.`}); }
+      const v=aus([60,80,100,120]), h=rnd(2,5), w=v*h;
+      return eingabe(`Ein Zug fährt in jeder Stunde <span class="ziel">${v} km</span>. Wie weit fährt er in <span class="ziel">${h} Stunden</span>?`, [F.km], w*1000, {tag:"wegzeit", sollText:`${w} km`,
+        erkl:`${h} · ${v} km = <b>${w} km</b>.`}); },
     // ===== 29.11.2026: Geschickt rechnen, Ergänzen und vermindern (Zahlen 19–21), Überschlagen, Im Kopf oder schriftlich (Schriftlich 12–13) =====
     gr_hilf(){ const plus=Math.random()<0.5, d=rnd(1,3), H=rnd(2,6)*100, fast=H-d;
       if(plus){ const b=rnd(112,389), w=fast+b, links=Math.random()<0.5, text=links?`${fast} + ${b}`:`${b} + ${fast}`;
