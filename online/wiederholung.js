@@ -145,7 +145,9 @@ window.Wdh=(function(){
     groesse_ergaenzen:"🔢 Ergänzen bis zum Hunderter/Tausender",
     groesse_ueberschlag:"✍️ Überschlag falsch / Ergebnis nicht geprüft",
     groesse_kopfschrift:"✍️ Rechenweg ungünstig gewählt",
-    groesse_wegzeit:"🚲 Weg und Zeit: falsch hochgerechnet"
+    groesse_wegzeit:"🚲 Weg und Zeit: falsch hochgerechnet",
+    groesse_ansicht:"🧊 Ansicht falsch (vorne/oben/rechts)",
+    groesse_plan:   "🗺️ Planquadrat falsch gelesen (erst Buchstabe, dann Zahl)"
   };
   function carries(a,b){ return a%10+b%10>=10; }
   // eintrag: "Schlüssel|richtig|gegeben"  z. B. "8+47|55|45"

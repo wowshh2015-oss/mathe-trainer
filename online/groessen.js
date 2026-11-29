@@ -298,7 +298,10 @@
     {id:9, name:"Würfelnetze", kurz:"Kann man daraus einen Würfel falten?", typen:["f_netz"], sek:45},
     {id:10, name:"Wo liegt was?", kurz:"links · rechts · über · unter", typen:["f_lage","f_lageWo","f_lage"]},
     {id:11, name:"Spiegeln: Bild ergänzen", kurz:"Tippe die Kästchen auf der anderen Seite der Achse an", typen:["f_spiegeln"], sek:150},
-    {id:12, name:"Spiegelbild erkennen", kurz:"Welches Bild ist richtig gespiegelt?", typen:["f_spiegelWahl"], sek:60}
+    {id:12, name:"Spiegelbild erkennen", kurz:"Welches Bild ist richtig gespiegelt?", typen:["f_spiegelWahl"], sek:60},
+    {id:13, name:"Ansichten", kurz:"Wie sieht das Würfelgebäude von vorne, von oben, von rechts aus?", typen:["f_ansicht"], sek:60},
+    {id:14, name:"Orientieren auf Plänen", kurz:"In welchem Feld ist der Spielplatz? Was ist in C4?", typen:["f_planFeld","f_planWas"], sek:45},
+    {id:15, name:"Körpernetze", kurz:"Quader, Pyramide, Prisma, Zylinder, Kegel – welches Netz passt?", typen:["f_koerpernetz","f_netzWahl"], sek:60}
   ];
   const DATEN=[
     {id:1, name:"Strichlisten", kurz:"immer fünf im Bündel", typen:["d_strich"]},
@@ -425,11 +428,11 @@
     {id:6, nr:"3", kl:"3 · Mittel", zooF:1.5, chance:"groß", mix:true, sek:100, uhr:[0,15,30,45], name:"Klasse 3 – Mittel", kurz:"Einmaleins und Teilen · Zahlen bis 1000 · Plus und Minus mit Zehnerzahlen · Millimeter · Uhr mit Viertelstunden",
       kern:["rx_alle","rd_alle","rp_100","rm_100","rp_1000","rm_1000","rw_malZehner","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","k_bruchH","k_hMin","u_beide","u_wortUhr","f_eck","f_rund","f_flaeche","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus","md_malZ","md_durch10","er_ergaenzen","gr_hilf","l_kmIn"]},
+             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus","md_malZ","md_durch10","er_ergaenzen","gr_hilf","l_kmIn","f_planFeld"]},
     {id:3, nr:"3", kl:"3 · Profi", zooF:1.8, chance:"sehr groß", mix:true, sek:100, name:"Klasse 3 – Profi", kurz:"alles aus Klasse 3: schriftlich rechnen · Kommazahlen · Zeitspannen · Gewichte · Uhr auf 5 Minuten", kern:["rx_alle","rd_alle","rp_1000","rm_1000","rp_100","rm_100","rw_malZehner","rw_malZerlegen","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","z_rundeH","z_rest","sp_mit","sp_drei","sm_mit","sm_null","k_minAus2","k_hMinIn","k_bruchH","k_sekAus","zs_in","zs_vor","zs_dauer","zs_training","zs_los",
              "u_beide","u_digitalWort","f_eck","f_rund","f_flaeche","f_umfang","g_ctKomma","g_kPlus","g_kMinus","g_reicht","g_mal","g_teil","g_rueckgeld","gs_plus","gs_minus","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette","gr_veraendern","ue_stimmt","l_kommaIn","l_weg"]},
+             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette","gr_veraendern","ue_stimmt","l_kommaIn","l_weg","f_ansicht","f_koerpernetz"]},
     {id:4, zooF:2.2, chance:"riesig", mix:true, sek:120, name:"Vorschau auf Klasse 4", kurz:"Tonnen · Malnehmen schriftlich · Zeit in Stunden und Minuten · Dreisatz", kern:["rw_malZehner","rw_malZerlegen","rp_1000","rm_1000","rf_mal","rx_alle","rd_alle"],
       typen:["w_tInKg","w_kgAusT","w_lkw","sx_zwei","sx_drei","sp_gross","zs_dauerH","zs_inH","zs_woche","zs_fahrplan","g_dreisatz","g_gross","gs_plus3","f_flaeche","f_umfang","d_kombi","z_rundeH","l_seil","l_rechnePlus","w_mal","m_stelle","m_zerlegt","m_vorNach","m_runde","m_plus","m_mal","m_teil","q_teilMinus","q_malRueck","sd_ohne","sd_mit","sd_rest"]}
   ];
@@ -872,7 +875,60 @@
       t+=`<td style="width:${s}px;height:${s}px;text-align:center;border:1.5px solid ${rand};${frag?"background:#f59e0b;color:#fff":inh!==undefined&&voll?"background:#fde68a;color:#1e293b":""}">${frag?"?":z}</td>`; }
       t+="</tr>"; }
     return t+"</table>"; }
+  // ===== 29.11.2026: Ansichten, Pläne, Körpernetze (Klasse 3) =====
+  // Ansicht: Säulen von Würfeln nebeneinander (Liste der Höhen), Draufsicht: Raster wie der Bauplan ohne Zahlen
+  function ansichtSvg(hoehen){ const s=22, W=hoehen.length*s+4, H=3*s+4; let t="";
+    hoehen.forEach((v,c)=>{ for(let z=0;z<v;z++) t+=`<rect x="${2+c*s}" y="${H-2-(z+1)*s}" width="${s}" height="${s}" fill="#60a5fa" stroke="#0f172a" stroke-width="1.5"/>`; });
+    t+=`<path d="M0 ${H-1} H${W}" stroke="#64748b" stroke-width="2"/>`;
+    return `<svg width="${W*1.15}" height="${H*1.15}" viewBox="0 0 ${W} ${H}" style="max-width:100%">${t}</svg>`; }
+  function draufSvg(h){ const s=22, C=h[0].length, W=C*s+4, H=2*s+4; let t="";
+    h.forEach((row,r)=>row.forEach((v,c)=>{ t+=`<rect x="${2+c*s}" y="${2+r*s}" width="${s}" height="${s}" fill="${v?"#60a5fa":"none"}" stroke="${v?"#0f172a":"#94a3b8"}" stroke-width="1.5"${v?"":' stroke-dasharray="3 2"'}/>`; }));
+    return `<svg width="${W*1.15}" height="${H*1.15}" viewBox="0 0 ${W} ${H}" style="max-width:100%">${t}</svg>`; }
+  const PLAN_DINGE=[["🏫","die Schule"],["🛝","der Spielplatz"],["🏠","das Haus"],["🌳","der Park"],["🏪","der Laden"],["⛲","der Brunnen"],["🚏","die Haltestelle"],["🏊","das Schwimmbad"],["⛪","die Kirche"],["🚒","die Feuerwehr"]];
+  function planNeu(){ const d=mische(PLAN_DINGE).slice(0,6), frei=mische([...Array(25).keys()]).slice(0,6); return d.map((x,i)=>({e:x[0], n:x[1], r:Math.floor(frei[i]/5), c:frei[i]%5})); }
+  const PL_B="ABCDE";
+  function planBild(p){ const td="width:40px;height:40px;text-align:center;border:1.5px solid rgba(128,128,128,.7);font-size:24px", th="font-weight:800;text-align:center;padding:2px 6px";
+    let t=`<table style="border-collapse:collapse;margin:0 auto"><tr><th></th>${[...PL_B].map(b=>`<th style="${th}">${b}</th>`).join("")}</tr>`;
+    for(let r=0;r<5;r++){ t+=`<tr><th style="${th}">${r+1}</th>`; for(let c=0;c<5;c++){ const x=p.find(o=>o.r===r&&o.c===c); t+=`<td style="${td}">${x?x.e:""}</td>`; } t+="</tr>"; }
+    return t+"</table>"; }
+  // Körpernetze (Zeichnungen 160×150)
+  const NETZ_ST='fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"';
+  function koerperNetzSvg(typ, px){ let t=""; const R=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" ${NETZ_ST}/>`, P=pts=>`<polygon points="${pts}" ${NETZ_ST}/>`;
+    if(typ==="Würfel"){ const s=30; [[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]].forEach(([c,r])=>t+=R(10+c*s,10+r*s,s,s)); }
+    else if(typ==="Quader"){ t+=R(50,10,40,20)+R(50,30,40,45)+R(50,75,40,20)+R(50,95,40,45)+R(20,30,30,45)+R(90,30,30,45); }
+    else if(typ==="Pyramide"){ t+=R(55,50,44,44)+P("55,50 99,50 77,8")+P("55,94 99,94 77,136")+P("55,50 55,94 13,72")+P("99,50 99,94 141,72"); }
+    else if(typ==="Prisma"){ t+=R(15,45,40,55)+R(55,45,40,55)+R(95,45,40,55)+P("55,45 95,45 75,12")+P("55,100 95,100 75,133"); }
+    else if(typ==="Zylinder"){ t+=R(15,40,126,60)+`<circle cx="78" cy="20" r="20" ${NETZ_ST}/><circle cx="78" cy="120" r="20" ${NETZ_ST}/>`; }
+    else { t+=`<path d="M78 8 L20 95 A70 70 0 0 0 136 95 Z" ${NETZ_ST}/><circle cx="78" cy="118" r="22" ${NETZ_ST}/>`; }
+    return `<svg width="${px||150}" height="${Math.round((px||150)*145/160)}" viewBox="0 0 160 145" style="max-width:100%">${t}</svg>`; }
+  const NETZ_INFO={"Würfel":"6 gleich große Quadrate","Quader":"6 Rechtecke, je zwei gleich groß","Pyramide":"1 Quadrat unten und 4 Dreiecke","Prisma":"2 Dreiecke und 3 Rechtecke","Zylinder":"2 Kreise und 1 Rechteck (der Mantel)","Kegel":"1 Kreis und ein Stück vom Kreis (die Spitze)"};
   const BAU={
+    // ===== Ansichten, Pläne, Körpernetze =====
+    f_ansicht(){ let h, vorne, rechts, n=0; do{ h=bauplanNeu(); vorne=h[0].map((v,c)=>Math.max(v,h[1][c])); rechts=[Math.max(...h[1]), Math.max(...h[0])]; n++; }while(n<50 && (vorne.every(v=>v===vorne[0]) || h[1].every(v=>v===0)));
+    const art=aus(["vorne","vorne","oben","rechts"]);
+    const kand={vorne:ansichtSvg(vorne), umgedreht:ansichtSvg(vorne.slice().reverse()), nurVorne:ansichtSvg(h[1].map(v=>v||0)), oben:draufSvg(h), rechts:ansichtSvg(rechts)};
+    const okK=art, l=[okK]; ["umgedreht","nurVorne","oben","rechts","vorne"].forEach(k=>{ if(l.length<3 && k!==okK && !l.some(x=>kand[x]===kand[k])) l.push(k); });
+    const mix=mische(l), name={vorne:"von vorne",oben:"von oben",rechts:"von rechts"}[art];
+    return {art:"wahl", frage:`So sieht das Würfelgebäude aus. Was siehst du <span class="ziel">${name}</span>?`, bild:gebaeudeBild(h), optionen:mix.map(k=>kand[k]), ok:kand[okK], optText:mix.map(k=>k), tag:"ansicht", sollText:name, spalten:3,
+      erkl: art==="vorne" ? `Von vorne siehst du in jeder Spalte den <b>höchsten</b> Turm: ${vorne.join(", ")} Würfel hoch – von links nach rechts.`
+          : art==="oben" ? `Von oben siehst du nur, <b>wo</b> Würfel stehen – nicht, wie hoch. Jeder Platz mit mindestens einem Würfel ist ein Quadrat.`
+          : `Von rechts siehst du zwei Reihen: vorne (links im Bild) ist der höchste Turm ${rechts[0]} Würfel hoch, hinten (rechts im Bild) ${rechts[1]} Würfel.`}; },
+    f_planFeld(){ const p=planNeu(), x=aus(p), ok=PL_B[x.c]+(x.r+1); let f=new Set();
+      const nb=[[0,1],[1,0],[0,-1],[-1,0],[1,1]].map(([dr,dc])=>[x.r+dr,x.c+dc]).filter(([r,c])=>r>=0&&r<5&&c>=0&&c<5).map(([r,c])=>PL_B[c]+(r+1));
+      nb.forEach(v=>{ if(f.size<2 && v!==ok) f.add(v); }); const dreh=(x.r<5?PL_B[x.r]:"")+(x.c+1); if(dreh!==ok) f.add(dreh);
+      const opts=[ok,...[...f].slice(0,3)];
+      return {art:"wahl", frage:`In welchem Feld ist <span class="ziel">${x.n} ${x.e}</span>?`, bild:planBild(p), optionen:mische(opts), ok, tag:"plan", sollText:ok,
+        erkl:`Geh von ${x.e} gerade nach <b>oben</b> zum Buchstaben (${PL_B[x.c]}) und nach <b>links</b> zur Zahl (${x.r+1}). Erst der Buchstabe, dann die Zahl: <b>${ok}</b>.`}; },
+    f_planWas(){ const p=planNeu(), x=aus(p), feld=PL_B[x.c]+(x.r+1), ok=x.n.replace(/^\S+ /,"")+" "+x.e;
+      const opts=mische(p).slice(0,4).map(o=>o.n.replace(/^\S+ /,"")+" "+o.e); if(!opts.includes(ok)) opts[0]=ok;
+      return {art:"wahl", frage:`Was ist im Feld <span class="ziel">${feld}</span>?`, bild:planBild(p), optionen:mische(opts), ok, tag:"plan", sollText:ok,
+        erkl:`Such oben die Spalte <b>${PL_B[x.c]}</b> und links die Reihe <b>${x.r+1}</b>. Wo sie sich treffen, ist ${x.n} ${x.e}.`}; },
+    f_koerpernetz(){ const typ=aus(Object.keys(NETZ_INFO)), opts=mische([typ,...mische(Object.keys(NETZ_INFO).filter(k=>k!==typ)).slice(0,3)]);
+      return {art:"wahl", frage:`Aus diesem <span class="ziel">Netz</span> kann man einen Körper falten. Welchen?`, bild:koerperNetzSvg(typ), optionen:opts, ok:typ, tag:"netz", sollText:typ,
+        erkl:`Das Netz hat ${NETZ_INFO[typ]} – daraus faltet man einen <b>${typ}</b>.`}; },
+    f_netzWahl(){ const typ=aus(Object.keys(NETZ_INFO)), andere=mische(Object.keys(NETZ_INFO).filter(k=>k!==typ)).slice(0,2), l=mische([typ,...andere]);
+      return {art:"wahl", frage:`Welches Netz gehört zum <span class="ziel">${typ}</span>?`, optionen:l.map(k=>koerperNetzSvg(k,92)), ok:koerperNetzSvg(typ,92), optText:l, tag:"netz", sollText:typ, spalten:3,
+        erkl:`Ein ${typ} hat ${NETZ_INFO[typ]}. Das passende Netz zeigt genau diese Flächen.`}; },
     // ===== 29.11.2026: Längen – Kilometer, Kommaschreibweise, Weg und Zeit (Klasse 3) =====
     l_kmIn(){ const k=rnd(1,9), m=aus([rnd(1,9)*100, rnd(1,9)*100+rnd(1,9)*10, rnd(10,99), rnd(1,9)*100+rnd(1,99)]), w=k*1000+m;
       return eingabe(`<span class="ziel">${k} km ${m} m</span> = wie viele Meter?`, [F.mK], w, {tag:"umrechnen", sollText:`${w} m`, falle:k*100+m, falleArt:"faktor",
