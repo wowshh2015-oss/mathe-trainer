@@ -31,13 +31,13 @@ window.Lob=(function(){
     fenster(`<div class="lobSt">${stern(150)}</div><h2>Ein Goldstern für dich, ${esc(vorname)}!</h2>
       <p>Deine Lehrkraft hat gesehen, wie fleißig du bist – und zeichnet dich aus:</p>
       ${x.text?`<div class="grund">„${esc(x.text)}“</div>`:""}<p class="klein">${datum(x.am)}${neu.length>1?` · insgesamt ${neu.length} neue Goldsterne`:""}</p>
-      <p>⭐ Dieser Goldstern zählt <b>auch in der Klasse</b>. Sag deiner Lehrkraft, dass du ihn bekommen hast!</p>
+      <p>⭐ Diesen Goldstern kannst du in der Klasse <b>bei deiner Lehrkraft eintauschen</b> – dafür bekommst du Punkte!</p>
       <button data-zu>Danke! 😊</button>`);
     merke(name, m.map(y=>y.id)); return true; }
   // alle eigenen Goldsterne (zum Wiederansehen)
   function alle(liste, name){ const m=meine(liste,name); if(!m.length) return;
-    fenster(`${stern(90)}<h2>Meine Goldsterne: ${m.length}</h2><div class="lobListe">${m.slice().reverse().map(x=>`<div>${stern(36)}<span><b>${esc(x.text||"Goldstern")}</b><br><span class="klein">${datum(x.am)}${x.eingeloest?" · in der Klasse eingelöst ✓":" · noch nicht eingelöst"}</span></span></div>`).join("")}</div><button data-zu>Schließen</button>`); }
+    fenster(`${stern(90)}<h2>Meine Goldsterne: ${m.length}</h2><div class="lobListe">${m.slice().reverse().map(x=>`<div>${stern(36)}<span><b>${esc(x.text||"Goldstern")}</b><br><span class="klein">${datum(x.am)}${x.eingeloest?" · schon eingetauscht ✓":" · noch nicht eingetauscht"}</span></span></div>`).join("")}</div><button data-zu>Schließen</button>`); }
   function chip(liste, name){ const m=meine(liste,name); if(!m.length) return ""; const offen=m.filter(x=>!x.eingeloest).length;
-    return `<button type="button" class="lobChip" id="lobChip">${stern(34)}<span>${m.length} ${m.length===1?"Goldstern":"Goldsterne"} von deiner Lehrkraft${offen?` · ${offen} noch nicht eingelöst`:""}</span></button>`; }
+    return `<button type="button" class="lobChip" id="lobChip">${stern(34)}<span>${m.length} ${m.length===1?"Goldstern":"Goldsterne"} von deiner Lehrkraft${offen?` · ${offen} noch nicht eingetauscht`:""}</span></button>`; }
   return {stern, neue, alle, chip, meine, stil};
 })();

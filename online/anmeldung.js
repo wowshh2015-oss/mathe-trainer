@@ -312,9 +312,24 @@
           <div class="anmMeld" id="anmMeld" style="color:#94a3b8;font-weight:600">⏳ Ich schaue alle paar Sekunden nach …</div>
           <div class="anmKn"><button class="zweit" id="anmNochmal">Doch noch probieren</button><button class="zweit" data-ab="1">Zurück</button></div>`);
         ov.querySelector("#anmNochmal").addEventListener("click", ()=>{ stopp(); pruefen(); });
-        stopp();
+        stopp(); let selbst=false;
         horcht=setInterval(async ()=>{
           if(!ov.isConnected){ stopp(); return; }
+          // 29.11.2026 (Wunsch der Lehrkraft): Nach einer Minute ohne Antwort darf ein Gerät, auf dem dieses Kind schon richtig
+          // angemeldet war (beweis/<konto>__<uid>), das Tier selbst zurücksetzen. Die Firestore-Regeln prüfen das – auf fremden Geräten wird es abgelehnt.
+          if(!selbst && konto && konto.hilfe && Date.now()-konto.hilfe>62000){ selbst=true;
+            try{ await warteAuth(); const fv=firebase.firestore.FieldValue, gdb=firebase.firestore();
+              await mitZeit(gdb.collection("geheim").doc(docId(name)).delete(), 7000);
+              await mitZeit(ref.update({hatTier:false, fehl:0, hilfe:fv.delete(), hilfeAm:fv.delete(), hilfeUid:fv.delete(), zurueckAm:Date.now()}), 7000);
+              stopp(); try{ localStorage.removeItem("sperre_"+docId(name)); }catch(e){}
+              konto=Object.assign({}, konto, {hatTier:false, tier:"", hilfe:null}); fehl=0;
+              setze(`<h3>✅ Dein Tier ist zurückgesetzt</h3><div class="anmGross">🐾</div>
+                <p>Auf diesem Gerät warst du schon richtig angemeldet – darum darfst du dir jetzt <b>selbst ein neues Geheimtier</b> aussuchen. Merk es dir gut!</p>
+                <div class="anmKn"><button id="anmNeuTier">Neues Tier wählen ▶</button></div>`);
+              ov.querySelector("#anmNeuTier").addEventListener("click", ()=>waehlen());
+              return;
+            }catch(e){ const m=ov.querySelector("#anmMeld"); if(m) m.textContent="⏳ Deine Lehrerin oder dein Lehrer setzt dein Tier zurück – ich schaue weiter alle paar Sekunden nach …"; }
+          }
           try{
             const db=firebase.firestore(); let neu=null;
             const q=await mitZeit(db.collection("einstellungen").where("key","==",KEY).where("name","==",name).get(), 7000);
