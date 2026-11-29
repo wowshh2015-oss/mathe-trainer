@@ -52,7 +52,7 @@ window.Post=(function(){
   function merkeLokal(name, id){ const l=gelesenLokal(name); if(!l.includes(id)) l.push(id); try{ localStorage.setItem("post_gelesen_"+String(name).toLowerCase(), JSON.stringify(l.slice(-200))); }catch(e){} }
   function meine(liste, name){ return (Array.isArray(liste)?liste:[]).filter(x=>x && Array.isArray(x.an) && x.an.some(n=>gleich(n,name))).sort((a,b)=>String(a.ts||a.am).localeCompare(String(b.ts||b.am))); }
   function vorlesen(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=.95; speechSynthesis.speak(u); }catch(e){} }
-  let offen=false; const schonGezeigt=new Set();
+  let offen=false, nr=0, gesamt=0; const schonGezeigt=new Set();   // nr/gesamt: „Brief 1 von 3“
   function speichereGelesen(db, KEY, name, x){
     merkeLokal(name, x.id); if(!db) return;
     const d=new Date(), p=v=>String(v).padStart(2,"0");
@@ -66,14 +66,15 @@ window.Post=(function(){
     const lokal=gelesenLokal(name), neu=meine(liste,name).filter(x=>!lokal.includes(x.id) && !schonGezeigt.has(x.id));
     if(!neu.length) return;
     const x=neu[0]; schonGezeigt.add(x.id); offen=true; stil();
+    if(nr===0 || nr>=gesamt){ gesamt=neu.length; nr=0; } nr++; const rest=gesamt-nr+1;
     const h=document.createElement("div"); h.className="psHg bleibDunkel"; h.setAttribute("role","dialog"); h.setAttribute("aria-modal","true");
-    h.innerHTML=`<button type="button" class="psFlieg" aria-label="Brief öffnen">${umschlag(name)}<span class="psT">✉️ Post für dich! Tipp mich an!</span></button>`;
+    h.innerHTML=`<button type="button" class="psFlieg" aria-label="Brief öffnen">${umschlag(name)}<span class="psT">✉️ ${rest>1?rest+" Briefe":"Post"} für dich! Tipp mich an!</span></button>`;
     document.body.appendChild(h); passeName(h); fliege(h); const im=h.querySelector(".psBild img"); if(im && !im.complete) im.addEventListener("load", ()=>{ passeName(h); h.querySelector(".psFlieg").getAnimations().forEach(a=>a.cancel()); fliege(h); });
     h.querySelector(".psFlieg").addEventListener("click", ()=>{
       speichereGelesen(db, KEY, name, x);
       const vorname=String(name).trim().split(/\s+/)[0], auf=aufgabeText(x), z=ziel(x);
       h.innerHTML=`<div class="psBrief"><div class="psPap">
-        <h2>✉️ Ein Brief für dich, ${esc(vorname)}!</h2><div class="von">von deiner Lehrkraft · ${datum(x.am)}</div>
+        <h2>✉️ Ein Brief für dich, ${esc(vorname)}!</h2><div class="von">von deiner Lehrkraft · ${datum(x.am)}${gesamt>1?` · Brief ${nr} von ${gesamt}`:""}</div>
         <div class="txt">${esc(x.text)}</div>
         ${auf?`<div class="psAuf">📝 <b>Deine Aufgabe:</b><br>${esc(auf)}</div>`:""}
         <div class="psBtns"><button type="button" class="psVor">🔈 Vorlesen</button>${z?`<button type="button" class="psLos">Los geht's! →</button>`:""}<button type="button" class="psOk">${z?"Gelesen ✓":"Danke! 😊"}</button></div></div></div>`;
