@@ -406,6 +406,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>if(/[?&]demo/.test(location.search)) document.write('<script src="demo-lehrer.js?v=20261129b"><\/script>');</script>
 <script src="sicher.js?v=20261125b"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
@@ -1712,6 +1713,7 @@ $("tSchlBtn").addEventListener("click",()=>{
       ALLE=[]; GESCHENKE=[]; ZEIT=[]; let sig=0;
       liste.sort((a,b)=>a._id<b._id?-1:a._id>b._id?1:0);   // gleiche Reihenfolge wie früher vom Server (nach Dokument-ID)
       liste.forEach(y=>{ const x=Object.assign({}, y); x.name=capName(x.name); delete x.key; delete x.geaendert;
+        if(/^gast-\d+$/i.test(x.name||"")) return;   // 29.11.2026: Gäste (Gast-Modus) erscheinen nicht in der Klasse
         if(x.app==="zeit"){ ZEIT.push(x); return; }   // Schulmodus: verbrauchte Sekunden, kein Durchgang
         sig=Math.max(sig, typeof y.geaendert==="number"?y.geaendert:0);
         ((x.app==="tankgeschenk"||x.app==="sterngeschenk"||x.app==="heft"||x.app==="zoobau"||x.app==="drache")?GESCHENKE:ALLE).push(x); /* heft = Sticker-Sammelheft, kein Durchgang */ });
@@ -1723,7 +1725,7 @@ $("tSchlBtn").addEventListener("click",()=>{
       letzteSig=s; renderSchul();
     };
     const fehlt=err=>{ $("status").textContent="⚠️ Keine Verbindung: "+(err.code||err); };
-    if(window.Vorrat) Vorrat.beobachte(db, KEY, nimm, fehlt);
+    if(window.Vorrat && !window.__DEMO) Vorrat.beobachte(db, KEY, nimm, fehlt);   // Demo: nie in den echten Vorrat schreiben
     else db.collection("ergebnisse").where("key","==",KEY).onSnapshot(snap=>{ const l=[]; snap.forEach(d=>l.push(Object.assign({_id:d.id}, d.data()))); nimm(l); }, fehlt);
   }catch(e){ $("status").textContent="⚠️ Fehler: "+e; }
 })();

@@ -264,7 +264,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="sicher.js?v=20261125b"></script>
-<script src="anmeldung.js?v=20261129b"></script>
+<script src="anmeldung.js?v=20261129d"></script>
 <script src="komfort.js"></script>
 <script src="anleitung.js"></script>
 <script src="wiederholung.js"></script>
@@ -358,6 +358,8 @@ async function anmelden(){
   update();
 }
 $("name").addEventListener("input",update);
+// Gast-Modus (anmeldung.js): fester Gastname, kein Geheimtier
+if(window.MATHE_GAST){ $("name").value=window.MATHE_GAST; $("name").readOnly=true; }
 
 // Name aus der Rückkehr-Adresse (#name=...) oder aus dem letzten Besuch übernehmen
 (function init(){
@@ -724,6 +726,8 @@ const NEU_FENSTER_SEIT="2026-11-13";      // seit diesem Tag gibt es das Fenster
 function isoHeute(){ const d=new Date(), p=x=>String(x).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
 function isoVon(datum){ const [t,m,j]=String(datum||"").split("."); return j&&m&&t ? `${j}-${m}-${t}` : ""; }
 function zeigeNeues(name, rows){
+  if(window.MATHE_GAST) return;   // Gäste: keine Neuigkeiten-Liste
+
   const n=name.toLowerCase(), kBis="mathe_neu_bis_"+n, kAlt="mathe_neu_"+n, kUhr="mathe_neu_uhr_"+n, kBald="mathe_neu_bald_"+n, heute=isoHeute();
   let bis="", alt="", uhrGesehen=false, baldGesehen=false;
   try{ bis=localStorage.getItem(kBis)||""; alt=localStorage.getItem(kAlt)||""; uhrGesehen=localStorage.getItem(kUhr)==="1"; baldGesehen=localStorage.getItem(kBald)==="1"; }catch(e){}

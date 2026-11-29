@@ -13,6 +13,27 @@
                ["delfin","🐬","Delfin"],["pferd","🐴","Pferd"],["maus","🐭","Maus"],["schwein","🐷","Schwein"],
                ["schlange","🐍","Schlange"],["fisch","🐠","Fisch"],["tintenfisch","🐙","Tintenfisch"],["marienkaefer","🐞","Marienkäfer"]];
   const VERSUCHE=3, SPERRE_MIN=5;
+  // ===== Gast-Modus (29.11.2026) – für Kolleginnen, Schulleitung, LI: alles offen, ohne Geheimtier =====
+  // Start mit index.html?gast. Gilt nur in diesem Tab (sessionStorage). Der Gast bekommt einen eigenen Namen „Gast-1234":
+  // seine Übungen werden getrennt gespeichert, er sieht keine Daten der Klasse, und die Klassenübersicht blendet Gäste aus.
+  // Name und Einstellungen eines Kindes auf demselben Gerät bleiben unberührt (localStorage wird nicht überschrieben).
+  const GAST=(function(){ try{
+      if(/[?&#]gast(\b|=)/.test(location.search+location.hash) && !sessionStorage.getItem("mathe_gast"))
+        sessionStorage.setItem("mathe_gast","Gast-"+Math.floor(1000+Math.random()*9000));
+      return sessionStorage.getItem("mathe_gast")||""; }catch(e){ return ""; } })();
+  if(GAST){ window.MATHE_GAST=GAST;
+    try{ const SP=Storage.prototype, gi=SP.getItem, si=SP.setItem;
+      SP.getItem=function(k){ if(this===window.localStorage){ if(k==="uhr_test_frei") return "1"; if(k==="mathe_zu") return "[]"; if(k==="mathe_name") return GAST; } return gi.call(this,k); };
+      SP.setItem=function(k,v){ if(this===window.localStorage && (k==="mathe_name"||k==="uhr_test_frei"||k==="mathe_zu"||k==="mathe_uhr_offen")) return; return si.call(this,k,v); };
+      sessionStorage.setItem("mathe_ok",GAST); sessionStorage.setItem("mathe_geprueft",GAST); }catch(e){}
+    document.addEventListener("DOMContentLoaded",()=>{ try{
+      const b=document.createElement("div"); b.id="gastBand";
+      b.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:3000;background:#7c3aed;color:#fff;font:700 14px/1.3 'Segoe UI',system-ui,Arial,sans-serif;padding:7px 14px;opacity:.95;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;max-width:94vw";
+      b.className="bleibDunkel"; b.innerHTML=`<span style="white-space:nowrap">👀 Gast-Modus</span><a href="#" id="gastAus" style="color:#fde68a;text-decoration:underline;white-space:nowrap">beenden</a>`;
+      document.body.appendChild(b);
+      document.getElementById("gastAus").addEventListener("click",e=>{ e.preventDefault(); try{ sessionStorage.removeItem("mathe_gast"); sessionStorage.removeItem("mathe_ok"); sessionStorage.removeItem("mathe_geprueft"); }catch(x){} window.name=""; location.href="index.html"; });
+    }catch(e){} });
+  }
   function cap(s){ return String(s||"").trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s\-])(\S)/g,(m,p,c)=>p+c.toUpperCase()); }
   function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
   function docId(n){ return "tier_"+encodeURIComponent(cap(n).toLowerCase()).replace(/[%.]/g,"_"); }
