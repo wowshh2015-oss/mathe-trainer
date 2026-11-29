@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mathe-Trainer">
-<title>Mathe-Trainer</title>
+<meta name="apple-mobile-web-app-title" content="MatheEule">
+<title>MatheEule</title>
+<link rel="icon" type="image/png" href="bilder/logo/favicon-64.png">
+<link rel="apple-touch-icon" href="bilder/logo/apple-touch-icon.png">
+<meta name="theme-color" content="#fffbeb">
 <style>
   :root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--text:#f1f5f9;--muted:#94a3b8;--shadow:0 10px 30px rgba(0,0,0,.35)}
   *{box-sizing:border-box}
@@ -81,6 +84,7 @@
   .stTr .i{font-size:26px;flex:0 0 auto} .stTr b{display:block;font-size:16px} .stTr small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
   .stTr .klT{font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;background:rgba(148,163,184,.25);margin-left:6px;white-space:nowrap}
   .stTr.zu{opacity:.6} .suchLeer{color:var(--muted);font-size:14px;padding:4px 6px}
+  h1.logoKopf{margin:58px 0 6px;text-align:center;line-height:0} h1.logoKopf img{width:min(260px,62vw);height:auto}
   .tile .ic{font-size:48px;line-height:1}
   .tile .t{font-size:22px;font-weight:800;margin-top:10px}
   .tile .d{color:var(--muted);font-size:13px;margin-top:4px}
@@ -189,7 +193,7 @@
 </head>
 <body>
 <div class="app">
-  <h1>🧮 Mathe-Trainer</h1>
+  <h1 class="logoKopf"><img src="bilder/logo/matheeule.webp" alt="MatheEule" width="260" height="260"></h1>
 
   <div class="card">
     <label for="name">Wie heißt du?</label>
@@ -653,7 +657,7 @@ const WUSSTEST=[
   {id:"leiste", ic:"🔊", x:"Oben rechts ist eine kleine Leiste: <b>Vorlesen</b>, Ton, <b>größere Schrift</b> und eigene Zahlentasten."},
   {id:"klasse", ic:"🎒", x:"Tippe über den Kacheln auf <b>deine Klasse</b>. Dann steht auf jeder Kachel, was für dich dabei ist."},
   {id:"pokal",  ic:"🏆", wenn:r=>!istZu("rallye"), x:"In der <b>Rechen-Rallye</b> gibt es Pokale: nach 50, 100 und 180 Runden. Danach öffnet die Profi-Garage."},
-  {id:"hilfe",  ic:"❓", x:"Das <b>Fragezeichen</b> oben rechts erklärt alles im Mathe-Trainer. Zeig es auch deinen Eltern!"},
+  {id:"hilfe",  ic:"❓", x:"Das <b>Fragezeichen</b> oben rechts erklärt alles bei MatheEule. Zeig es auch deinen Eltern!"},
   {id:"eltern", ic:"👨‍👩‍👧", wenn:r=>!istZu("eltern"), x:"Ganz unten auf dieser Seite steht <b>„Für Eltern“</b>. Dort sehen deine Eltern, was du schon alles kannst."},
   {id:"check",  ic:"📝", wenn:r=>!istZu("mix") && !r.some(e=>e.app==="mix"), app:"mix", x:"In der <b>Bunten Mischung</b> kannst du einen <b>Check</b> machen: 15 Aufgaben aus allen Themen. Danach siehst du, was schon sitzt und was du vergessen hast. Der erste Check am Tag bringt <b>doppelte Sterne</b>."},
   {id:"blitz",  ic:"⚡", wenn:r=>!istZu("blitz") && !r.some(e=>e.app==="blitz"), app:"blitz", x:"Kennst du schon <b>Blitzrechnen</b>? Eine Minute – so viele Aufgaben, wie du schaffst. Das Programm merkt sich deinen Rekord!"},
@@ -753,8 +757,8 @@ function zeigeNeues(name, rows){
   else if(!neue.length){ kopf="🕒 Bald gibt es etwas Neues!"; unter=`Hallo ${esc(name)}!`; }
   else{
     kopf = neue.length===1 ? "🎉 Es gibt etwas Neues!" : `🎉 ${neue.length} Neuigkeiten für dich!`;
-    unter = nochmal && neue.length>3 ? `Hallo ${esc(name)}! Im Mathe-Trainer ist viel passiert. Das alles ist neu – lies es einmal in Ruhe:`
-          : her===null ? `Hallo ${esc(name)}! Das ist alles neu im Mathe-Trainer:`
+    unter = nochmal && neue.length>3 ? `Hallo ${esc(name)}! Bei MatheEule ist viel passiert. Das alles ist neu – lies es einmal in Ruhe:`
+          : her===null ? `Hallo ${esc(name)}! Das ist alles neu bei MatheEule:`
           : her>=2    ? `Hallo ${esc(name)}! Du warst <b style="color:#fde68a">${her} Tage</b> nicht hier – seitdem ist ${neue.length===1?"das":"das alles"} dazugekommen:`
                       : `Hallo ${esc(name)}! Seit deinem letzten Besuch ist ${neue.length===1?"das":"das alles"} dazugekommen:`;
   }
@@ -975,7 +979,7 @@ function starteHallo(){
   if(capName($("name").value) && !Anmeldung.ok($("name").value)) setTimeout(anmelden, 300);
 })();
 </script>
-<script src="suchindex.js?v=20261129j"></script>
+<script src="suchindex.js?v=20261129k"></script>
 <script>
 // 28.11.2026: Suche über alle Übungen – Treffer führen direkt zur Stufe im Trainer (#stufe=N)
 (function(){

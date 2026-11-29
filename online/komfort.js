@@ -5,10 +5,10 @@
 //   A  Schriftgröße – drei Stufen
 //   🔢 Zahlentasten – auf Tablets und Handys eigene große Tasten statt der Bildschirmtastatur
 // (26.11.2026) Helles Papier-Design: hell.js wird sofort mitgeladen; 🌙/☀️ in der Leiste schaltet um
-if(!window.Thema){ try{ if(document.readyState==="loading") document.write('<script src="hell.js?v=20261128a"><\/script>');
-  else { const s=document.createElement("script"); s.src="hell.js?v=20261128a"; document.head.appendChild(s); } }catch(e){} }
+if(!window.Thema){ try{ if(document.readyState==="loading") document.write('<script src="hell.js?v=20261129b"><\/script>');
+  else { const s=document.createElement("script"); s.src="hell.js?v=20261129b"; document.head.appendChild(s); } }catch(e){} }
 // (27.11.2026) Schulmodus mit Zeit-Gutscheinen (zeit.js) – auf jeder Kinderseite
-if(!window.Zeit){ try{ const s=document.createElement("script"); s.src="zeit.js?v=20261127f"; (document.head||document.documentElement).appendChild(s); }catch(e){} }
+if(!window.Zeit){ try{ const s=document.createElement("script"); s.src="zeit.js?v=20261129b"; (document.head||document.documentElement).appendChild(s); }catch(e){} }
 (function(){
   const lies=(k,d)=>{ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } };
   const merke=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
@@ -225,3 +225,7 @@ if(!window.Zeit){ try{ const s=document.createElement("script"); s.src="zeit.js?
   }
   window.Komfort={ klang, stimme };
 })();
+// 29.11.2026: Eulen-Symbol von MatheEule in jedem Tab und auf dem Home-Bildschirm
+(function(){ try{ if(document.querySelector('link[rel="icon"]')) return; const h=document.head||document.getElementsByTagName("head")[0];
+  const i=document.createElement("link"); i.rel="icon"; i.type="image/png"; i.href="bilder/logo/favicon-64.png"; h.appendChild(i);
+  const a=document.createElement("link"); a.rel="apple-touch-icon"; a.href="bilder/logo/apple-touch-icon.png"; h.appendChild(a); }catch(e){} })();

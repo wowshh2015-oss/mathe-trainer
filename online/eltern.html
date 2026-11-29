@@ -34,7 +34,7 @@
 </style>
 </head>
 <body>
-<div class="leiste"><a id="zurueck" href="index.html">← Zurück zum Mathe-Trainer</a><button id="druck">🖨️ Drucken</button></div>
+<div class="leiste"><a id="zurueck" href="index.html">← Zurück zu MatheEule</a><button id="druck">🖨️ Drucken</button></div>
 <div class="seite" id="seite"><div class="leer">Die Daten werden geladen …</div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -69,8 +69,8 @@ function offeneFehler(rows){
 function zeige(name, alle){
   const r=alle.filter(e=>e.app!=="tankgeschenk" && e.app!=="sterngeschenk" && e.app!=="heft" && e.app!=="zoobau" && e.app!=="drache" && e.app!=="zeit").sort((a,b)=>ts(b).localeCompare(ts(a)));
   const d=new Date(), datum=`${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`;
-  const kopf=`<h1>Lernstand von ${esc(name)}</h1><div class="klein">Mathe-Trainer · Stand: ${datum}</div>`;
-  if(!r.length){ $("seite").innerHTML=kopf+`<div class="leer">${esc(name)} hat im Mathe-Trainer noch nicht geübt.<br>Sobald die erste Runde gemacht ist, sehen Sie hier den Lernstand.</div>`; return; }
+  const kopf=`<h1>Lernstand von ${esc(name)}</h1><div class="klein">MatheEule · Stand: ${datum}</div>`;
+  if(!r.length){ $("seite").innerHTML=kopf+`<div class="leer">${esc(name)} hat bei MatheEule noch nicht geübt.<br>Sobald die erste Runde gemacht ist, sehen Sie hier den Lernstand.</div>`; return; }
 
   const st=STATIONEN.map(([app,ic,label,was])=>{
     const x=r.filter(e=>e.app===app), tests=x.filter(e=>e.modus==="Test");

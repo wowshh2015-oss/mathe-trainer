@@ -1,5 +1,5 @@
 // ===== Helles Design „Papier" (26.11.2026) =====
-// Eine Kollegin fand den Mathe-Trainer zu dunkel für Kinder. Statt ~2400 Farben in ~50 Dateien einzeln umzuschreiben,
+// Eine Kollegin fand MatheEule zu dunkel für Kinder. Statt ~2400 Farben in ~50 Dateien einzeln umzuschreiben,
 // färbt dieses Skript beim Öffnen alle Stylesheets und style-Attribute um:
 //   dunkle Hintergründe/Ränder  -> warmes Papier (Creme/Beige, Farbton der gemalten Bilder)
 //   helle Schrift               -> dunkle Schrift im selben Farbton (Gelb -> Braun, Hellblau -> Dunkelblau …)

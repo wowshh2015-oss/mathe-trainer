@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Klassenübersicht">
-<title>Klassenübersicht · Mathe-Trainer</title>
+<title>Klassenübersicht · MatheEule</title>
+<link rel="icon" type="image/png" href="bilder/logo/favicon-64.png">
+<link rel="apple-touch-icon" href="bilder/logo/apple-touch-icon.png">
 <style>
   :root{
     --bg:#0f172a; --card:#1e293b; --card2:#334155;
@@ -199,7 +201,7 @@
   <div class="card noprint hide" id="hilfeOben" style="border:2px solid #f59e0b"></div>
 
   <div class="card noprint" id="schulCard">
-    <h2>🏫 Schulmodus · Zeit-Gutscheine <small>1 Sticker = 5 Minuten Mathe-Trainer · das Guthaben sammelt sich bis Sonntag, am Montag beginnt alles neu</small></h2>
+    <h2>🏫 Schulmodus · Zeit-Gutscheine <small>1 Sticker = 5 Minuten MatheEule · das Guthaben sammelt sich bis Sonntag, am Montag beginnt alles neu</small></h2>
     <div id="schulKopf"></div>
     <div class="scroll"><div id="schulListe"></div></div>
     <div class="status">Nur im Schulmodus läuft die Zeit: Ein Kind übt nur so lange, wie es Minuten hat, und neue Namen gehen nicht. Ist die Zeit um, darf es die Runde fertig rechnen – was es dabei überzieht, geht vom nächsten Gutschein ab.
@@ -394,7 +396,7 @@
     <div class="scroll"><div id="liste"></div></div>
   </div>
 
-  <footer class="credit noprint">Entwickelt von <strong>@P.Svyetnyenko</strong> · <a href="index.html">← zum Mathe-Trainer</a></footer>
+  <footer class="credit noprint">Entwickelt von <strong>@P.Svyetnyenko</strong> · <a href="index.html">← zu MatheEule</a></footer>
 </div>
 
 <div id="blatt" class="hide"></div>
@@ -412,7 +414,7 @@
 <script src="turm.js"></script>
 <script src="lob.js?v=20261129c"></script>
 <script src="hausaufgabe.js"></script>
-<script src="lernstand.js?v=20261129a"></script>
+<script src="lernstand.js?v=20261129c"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -700,7 +702,7 @@ function zeigeBlatt(name){
   const zuletzt=k.her===null?"–":k.her===0?"heute":k.her===1?"gestern":`vor ${k.her} Tagen (${k.r[0].datum})`;
   $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>
    <div class="seite">
-    <h3>Mathe-Trainer · Lernstand von ${esc(name)}</h3>
+    <h3>MatheEule · Lernstand von ${esc(name)}</h3>
     <div class="klein">Stand: ${datum}</div>
     <h4>Überblick</h4>
     <div>Geübt an <b>${k.tage}</b> ${k.tage===1?"Tag":"Tagen"} (davon ${k.tage14} in den letzten 14 Tagen) · insgesamt <b>${k.r.length}</b> ${k.r.length===1?"Durchgang":"Durchgänge"} · zuletzt ${zuletzt}</div>
@@ -811,7 +813,7 @@ function zeigeProjektor(){
     <thead><tr><th>Name</th><th>${zwei?"7 Tage":tage.map(t=>t.wt).join(" ")+"<br>die letzten 7 Tage"}</th><th>Tage</th><th>🔥</th>${STATIONEN.map(s=>`<th>${s[1]}${zwei?"":"<br>"+s[2]}</th>`).join("")}</tr></thead>
     <tbody>${liste.map(zeile).join("")}</tbody></table>`;
   const d=new Date(), wahl=[14,30,60].map(x=>`<option value="${x}"${x===zeitraum?" selected":""}>aktiv in den letzten ${x} Tagen</option>`).join("");
-  box.innerHTML=`<div class="pKopf"><h2>🧮 Mathe-Trainer · Unsere Klasse</h2><span>${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} · ${kinder.length} Kinder</span>
+  box.innerHTML=`<div class="pKopf"><h2>🦉 MatheEule · Unsere Klasse</h2><span>${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} · ${kinder.length} Kinder</span>
       <button class="ghost" id="projWahl" style="color:#fff">👥 Kinder auswählen${KLASSE?" ("+KLASSE.length+")":""}</button>
       <select id="projTage"${KLASSE?' class="hide"':""}>${wahl}</select>${aus.length && !KLASSE?`<button class="ghost" id="projAlle" style="color:#fff">${aus.length} ausgeblendet – alle zeigen</button>`:""}<button id="projZu">✕ Schließen</button></div>
     <div class="pTabellen">${kinder.length ? (zwei ? tabelle(kinder.slice(0,proSpalte))+tabelle(kinder.slice(proSpalte)) : tabelle(kinder)) : `<div style="font-size:3vh;padding:4vh">Noch keine Daten.</div>`}</div>
@@ -889,7 +891,7 @@ function zeigeWoche(){
   const liste=(arr,leer)=>arr.length?`<ul style="margin:4px 0 0;padding-left:20px">${arr.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<div class="klein">${leer}</div>`;
   $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>
    <div class="seite">
-    <h3>Mathe-Trainer · Wochenblatt</h3>
+    <h3>MatheEule · Wochenblatt</h3>
     <div class="klein">${kurz(ab)} bis ${kurz(h)}${h.getFullYear()}</div>
     <h4>Die Woche in Zahlen</h4>
     <div><b>${aktiv.length}</b> von ${alleNamen.length} Kindern haben geübt · <b>${woche.length}</b> Durchgänge · <b>${aufgaben}</b> gerechnete Aufgaben · im Schnitt <b>${schnitt} %</b> richtig</div>
@@ -1295,7 +1297,7 @@ $("ladeDatei").addEventListener("change", async ev=>{
   if(!datei) return;
   try{
     const daten=JSON.parse(await datei.text());
-    if(daten.art!=="mathe-trainer-sicherung" || !Array.isArray(daten.ergebnisse)) throw "Das ist keine Sicherungsdatei des Mathe-Trainers.";
+    if(daten.art!=="mathe-trainer-sicherung" || !Array.isArray(daten.ergebnisse)) throw "Das ist keine Sicherungsdatei von MatheEule.";
     const da=new Set(ALLE.concat(GESCHENKE).map(e=>e._id));
     const fehlt=daten.ergebnisse.filter(e=>e && e._id && !da.has(e._id));
     if(!fehlt.length){ alert("In der Datenbank fehlt nichts – alle Durchgänge aus der Sicherung sind noch vorhanden."); return; }
@@ -1498,7 +1500,7 @@ async function namenLoeschen(){
 }
 async function zurueckholen(datei){
   let s; try{ s=JSON.parse(await datei.text()); }catch(e){ alert("Diese Datei kann ich nicht lesen."); return; }
-  if(!s || s.art!=="mathe-trainer-sicherung" || !Array.isArray(s.eintraege)){ alert("Das ist keine Sicherungsdatei des Mathe-Trainers."); return; }
+  if(!s || s.art!=="mathe-trainer-sicherung" || !Array.isArray(s.eintraege)){ alert("Das ist keine Sicherungsdatei von MatheEule."); return; }
   if(s.key!==KEY){ alert("Diese Sicherung gehört zu einer anderen Klasse."); return; }
   if(!confirm(`${(s.namen||[]).join(", ")}\n\n${s.eintraege.length} Einträge wiederherstellen?`)) return;
   $("dStatus").textContent="Wird zurückgeholt …";

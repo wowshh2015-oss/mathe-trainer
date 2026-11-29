@@ -375,7 +375,7 @@
     </div>
   </div>
 
-  <footer class="credit">Entwickelt von <strong style="color:var(--accent)">@P.Svyetnyenko</strong> · <a href="index.html">Mathe-Trainer</a></footer>
+  <footer class="credit">Entwickelt von <strong style="color:var(--accent)">@P.Svyetnyenko</strong> · <a href="index.html">MatheEule</a></footer>
 </div>
 
 <div id="pinOverlay" class="pinOverlay hide"><div class="pinModal" id="pinModal"></div></div>
@@ -1707,7 +1707,7 @@ function zeigeAngebotPokal(t, liste){
   $("angTitel").textContent = t.sterne && t.akt===TITEL[TITEL.length-1] ? "⭐ Ein neuer Stern!" : "🏆 Neuer Pokal!";
   const n=nochBis(t.naechster, gesamtRunden(), profiRunden());
   $("angText").innerHTML=`Wahnsinn, ${esc(playerName)}! Du bist jetzt <b>${titelName(t.akt,t.sterne)}</b>.
-    Dein Pokal steht ab sofort in deiner Garage und auf der Startseite des Mathe-Trainers.<br><br>
+    Dein Pokal steht ab sofort in deiner Garage und auf der Startseite von MatheEule.<br><br>
     Nächstes Ziel: noch <b>${n.zahl}</b> ${n.was}.`+
     (liste.length ? `<br><br>Außerdem neu:<br>`+liste.map(neuZeile).join("<br>") : "");
   $("angJa").textContent="🔧 Zur Garage";

@@ -1,5 +1,5 @@
 // ===== Schulmodus mit Zeit-Gutscheinen (27.11.2026) =====
-// Im Unterricht bekommen die Kinder für gute Arbeit Sticker: 1 Sticker = 5 Minuten Mathe-Trainer.
+// Im Unterricht bekommen die Kinder für gute Arbeit Sticker: 1 Sticker = 5 Minuten MatheEule.
 // Die Lehrkraft schaltet in lehrer.html den Schulmodus ein (gilt nur für heute) und schreibt jedem Kind Minuten gut.
 //   einstellungen/schulzeit = {key, typ:"schulzeit", an, tag:"2026-11-27", woche:"2026-W48", minuten:{Name: 15, …}}  (schreibt nur die Lehrkraft)
 // Jedes Gerät zählt, wie lange ein Trainer offen und sichtbar ist, und schreibt es nach „ergebnisse":

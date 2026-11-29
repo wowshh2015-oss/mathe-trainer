@@ -186,7 +186,7 @@
       <div class="info" id="ergText" style="margin-top:14px"></div>
       <div class="btnrow"><button id="nochmalBtn">Noch einmal ▶</button><button class="ghost" id="zumMenue">Zur Übersicht</button></div>
     </div>
-    <footer class="credit">Entwickelt von <strong style="color:var(--accent)">@P.Svyetnyenko</strong> · <a href="index.html">Mathe-Trainer</a></footer></div>`);
+    <footer class="credit">Entwickelt von <strong style="color:var(--accent)">@P.Svyetnyenko</strong> · <a href="index.html">MatheEule</a></footer></div>`);
 
   // ---------- Geld: Bilder und Schreibweisen ----------
   const STUECKE=[20000,10000,5000,2000,1000,500,200,100,50,20,10,5,2,1];
@@ -2758,7 +2758,7 @@
         return `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--card2)"><span style="flex:1"><b>${x.name}</b></span><span style="font-weight:800;color:${gut?"#86efac":x.r?"#fde047":"#fca5a5"}">${gut?"✅":"⚠️"} ${x.r} von ${x.n}</span>`+
           (!gut && !zu.includes(app) ? `<a href="${app}-trainer.html#name=${encodeURIComponent(playerName)}" style="color:#7dd3fc;font-weight:700;font-size:13.5px;white-space:nowrap">üben ›</a>` : `<span style="width:52px"></span>`)+`</div>`; }).join("");
       $("ergText").innerHTML=`<b>${runde.richtig}</b> von <b>${n}</b> richtig – ${esc(runde.st.name)}.`+(test?`<br>${bestanden?"Stark – das meiste sitzt!":`Bestanden ist der Check ab ${BESTANDEN} %.`}`:"")+
-        `<div style="margin-top:12px;font-weight:800;color:var(--text)">So sieht es bei den Themen aus:</div>${zeilen}<div style="margin-top:8px;font-size:13px">Was noch nicht sitzt, schlägt dir der Mathe-Trainer auf der Startseite zum Üben vor.</div>`;
+        `<div style="margin-top:12px;font-weight:800;color:var(--text)">So sieht es bei den Themen aus:</div>${zeilen}<div style="margin-top:8px;font-size:13px">Was noch nicht sitzt, schlägt dir MatheEule auf der Startseite zum Üben vor.</div>`;
     }
     if(WAS==="zoo" && window.Zoo){
       // Wie viele Tiere? 10 von 10 = zwei (das erste mindestens selten) · 7 bis 9 = eines · 5 oder 6 = ein häufiges · darunter keines
@@ -2791,7 +2791,7 @@
       if(st===3 && runde.lv<3) BL_WAHL[runde.st.id]=runde.lv+1;
     }
     letzte=runde;
-    // Zoo: „Nochmal" spielt auf der Stufe, die der Mathe-Trainer jetzt einstellt
+    // Zoo: „Nochmal" spielt auf der Stufe, die MatheEule jetzt einstellt
     $("nochmalBtn").onclick=()=>starte(WAS==="zoo" && letzte.modus!=="mine" ? (stufe(zooStufeId())||letzte.st) : letzte.st, letzte.modus==="mine"?"Training":letzte.modus);
     if(runde.schluessel){ const ok=proz>=80;
       $("ergText").insertAdjacentHTML("beforeend", `<div style="margin-top:14px;padding:12px;border-radius:14px;border:2px solid #e5a50a;background:rgba(250,204,21,.12)"><b>${ok?"🔑 Geschafft! Jetzt zurück zum Wolkenkratzer – dein Drache wartet.":"🔑 Für den goldenen Schlüssel brauchst du mindestens 80 % richtig. Versuch es gleich noch einmal – mit „Noch einmal“!"}</b><br><a href="turm-trainer.html#name=${encodeURIComponent(playerName)}" style="display:inline-block;margin-top:8px;font-weight:800;color:#fde68a">🐉 Zum Wolkenkratzer ›</a></div>`);
@@ -2823,14 +2823,14 @@
     const id=`${APP}_${eintrag.datum}_${eintrag.zeit}_${playerName}_${Date.now()%100000}`.replace(/[\/\s.]/g,"_");
     db.collection("ergebnisse").doc(id).set(eintrag).catch(err=>{ $("status").textContent="⚠️ Nicht gespeichert: "+(err.code||err); });
   }
-  // ---------- Zoo: die Stufe stellt der Mathe-Trainer selbst ein (25.11.2026, Wunsch der Lehrkraft) ----------
+  // ---------- Zoo: die Stufe stellt MatheEule selbst ein (25.11.2026, Wunsch der Lehrkraft) ----------
   // Leiter von leicht nach schwer. 9 oder 10 von 10 richtig → nächste Runde eine Stufe höher.
   // Zweimal hintereinander auf derselben Stufe höchstens die Hälfte richtig → eine Stufe leichter. Sonst bleibt sie.
   const ZOO_LEITER=[1,7,5,2,8,6,3,4], ZOO_START={1:1,2:7,3:8,4:4};
   // Gezählt werden nur Runden ab der automatischen Stufe (vorher haben viele Kinder freiwillig leichte Stufen gewählt).
   const ZOO_AUTO_AB="202611260000";
   // Start: Kinder aus der Klassenliste der Lehrkraft (einstellungen/freigabe.klasse) beginnen am Anfang ihrer Klasse (klassenstufe, sonst 3).
-  // Alle anderen (Geschwister, Gäste) wählen einmal ihre Klasse – danach stellt der Mathe-Trainer die Stufe selbst ein.
+  // Alle anderen (Geschwister, Gäste) wählen einmal ihre Klasse – danach stellt MatheEule die Stufe selbst ein.
   let KLASSEN_LISTE=null, KLASSEN_STUFE=3;
   const norm=s=>String(s||"").trim().toLowerCase();
   function inKlasse(){ return !!(KLASSEN_LISTE && KLASSEN_LISTE.some(n=>norm(n)===norm(playerName))); }
@@ -3267,18 +3267,18 @@
     if(WAS==="zoo" && window.Zoo){
       $("stufen").querySelectorAll("[data-test]").forEach(b=>b.remove());
       $("stufen").querySelectorAll("[data-ueben]").forEach(b=>{ b.textContent="Runde spielen ▶"; });
-      // 25.11.2026: Kinder wählen die Stufe nicht mehr – der Mathe-Trainer stellt sie ein. Nur auf dem Lehrer-Gerät bleibt die Liste zum Ausprobieren.
+      // 25.11.2026: Kinder wählen die Stufe nicht mehr – MatheEule stellt sie ein. Nur auf dem Lehrer-Gerät bleibt die Liste zum Ausprobieren.
       let lehrer=false; try{ lehrer=localStorage.getItem("uhr_test_frei")==="1"; }catch(e){}
       const zid=zooStufeId(), pos=ZOO_LEITER.indexOf(zid);
       const leiter=ZOO_LEITER.map((id,k)=>`<i title="${esc(zooStufenName(id))}" style="flex:1;height:9px;border-radius:5px;background:${k<pos?"#22c55e":k===pos?"#fde047":"#334155"}${k===pos?";box-shadow:0 0 8px #fde047":""}"></i>`).join("");
       const box=`<div class="info" style="border:1px solid rgba(34,197,94,.5);margin-bottom:10px">🧭 <b>Deine Stufe: ${esc(zooStufenName(zid))}</b>
         <div style="display:flex;gap:4px;margin:8px 0">${leiter}</div>
-        Die Stufe stellt der Mathe-Trainer für dich ein: Mit <b>9 oder 10 richtigen</b> wird die nächste Runde schwerer. Fällt es dir zweimal schwer, wird es etwas leichter.
+        Die Stufe stellt MatheEule für dich ein: Mit <b>9 oder 10 richtigen</b> wird die nächste Runde schwerer. Fällt es dir zweimal schwer, wird es etwas leichter.
         Auf den höheren Stufen ziehen öfter seltene ⭐ und legendäre 🌟 Tiere ein. Und manchmal kommt eine Aufgabe wieder, die dir früher schwerfiel – wer sie jetzt schafft, hat bessere Chancen auf ein seltenes Tier.
         <button class="zooLos2" style="width:100%;font-size:18px;padding:13px;margin-top:12px">▶ Runde spielen</button></div>`;
       // Erste Runde und nicht in der Klassenliste: einmal die Klasse wählen lassen (Geschwister, Gäste)
       const ersteRunde=!zooRunden().length, wartenAufListe = ersteRunde && db && KLASSEN_LISTE===null, waehlen = ersteRunde && !wartenAufListe && !zooStartKlasse();
-      const wahlBox=`<div class="info" style="border:1px solid rgba(56,189,248,.6);margin-bottom:10px">🎒 <b>In welche Klasse gehst du?</b><br>Dann fängt dein Zoo bei den richtigen Aufgaben an. Danach stellt der Mathe-Trainer die Stufe selbst für dich ein.
+      const wahlBox=`<div class="info" style="border:1px solid rgba(56,189,248,.6);margin-bottom:10px">🎒 <b>In welche Klasse gehst du?</b><br>Dann fängt dein Zoo bei den richtigen Aufgaben an. Danach stellt MatheEule die Stufe selbst für dich ein.
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${[1,2,3,4].map(k=>`<button class="zooKl" data-kl="${k}" style="flex:1;min-width:70px;font-size:18px;padding:12px">Klasse ${k}</button>`).join("")}</div></div>`;
       const inhalt = wartenAufListe ? `<div class="info" style="margin-bottom:10px">⏳ Einen Moment …</div>` : waehlen ? wahlBox : box;
       if(lehrer) $("stufen").insertAdjacentHTML("afterbegin", inhalt+`<div style="font-size:13px;color:var(--muted);margin-bottom:6px">Lehrer-Gerät: alle Stufen zum Ausprobieren</div>`);

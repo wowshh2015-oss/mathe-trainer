@@ -344,7 +344,7 @@
       [".lwEin b", "<b>Einstufung:</b> ein kurzer Eingangstest. Für jede Stufe gibt es 5 Aufgaben. Schaffst du mindestens 4, gilt die Stufe als gefestigt und du musst sie nicht von vorn üben."],
       ["#klRow .lbl", "<b>Für welche Klasse?</b> Tippe auf deine Klasse. Dann steht auf jeder Kachel, was dort für dich dabei ist. Kacheln ohne passende Aufgaben werden blass – benutzen darfst du trotzdem alle."],
       [".tile[data-page]", kachelText, "ecke"],
-      [".wuKarte .wuT", "<b>Wusstest du schon?</b> Jeden Tag ein kleiner Tipp, was du im Mathe-Trainer noch entdecken kannst."]
+      [".wuKarte .wuT", "<b>Wusstest du schon?</b> Jeden Tag ein kleiner Tipp, was du bei MatheEule noch entdecken kannst."]
     ],
     einmaleins:[
       ["#trainSetup > label", "<b>Was möchtest du üben?</b> Eine <b>Reihe</b> (zum Beispiel die 3er-Reihe: 1 × 3, 2 × 3 … 10 × 3) ist am leichtesten. Fang mit den Reihen an, die ihr in der Schule gerade lernt."],

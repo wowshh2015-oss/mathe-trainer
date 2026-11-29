@@ -1,5 +1,5 @@
 // ===== Anleitung für Eltern =====
-// Ein Fenster, das jede Funktion des Mathe-Trainers kurz erklärt. Geöffnet wird es über „❓" in der Leiste oben rechts
+// Ein Fenster, das jede Funktion von MatheEule kurz erklärt. Geöffnet wird es über „❓" in der Leiste oben rechts
 // (komfort.js lädt diese Datei bei Bedarf nach) und über den Knopf auf der Startseite.
 // Hier steht auch, welche Inhalte zu welcher Klassenstufe gehören – die Startseite benutzt dieselbe Liste.
 window.Anleitung=(function(){
@@ -36,7 +36,7 @@ window.Anleitung=(function(){
 
   const TEILE=[
    ["start","🚀","In einer Minute erklärt",`
-     <p>Der Mathe-Trainer ist ein Übungsprogramm für das Kopfrechnen und die Grundlagen der Grundschul-Mathematik. Ihr Kind meldet sich mit Vornamen und Geheimtier an und sieht dann drei Dinge:</p>
+     <p>MatheEule ist ein Übungsprogramm für das Kopfrechnen und die Grundlagen der Grundschul-Mathematik. Ihr Kind meldet sich mit Vornamen und Geheimtier an und sieht dann drei Dinge:</p>
      <ul><li><b>🧭 Mein Lernweg</b> – sechs Stufen vom Leichten zum Schweren. Die Stufe mit <b>„👉 jetzt dran“</b> ist die Empfehlung des Programms.</li>
      <li><b>Die Kacheln</b> – jedes Thema hat einen eigenen Trainer mit Übungsraum und Test.</li>
      <li><b>⭐ Sterne, 🔥 Lernflammen und ⛽ Tank</b> – Belohnungen für regelmäßiges Üben.</li></ul>
@@ -72,7 +72,7 @@ window.Anleitung=(function(){
      <li><b>💶 Geld / 📏 Längen / ⚖️ Gewichte</b> – Münzen, bezahlen, Rückgeld; messen und umwandeln; wiegen, Gramm und Kilogramm.</li>
      <li><b>✍️ Schriftlich rechnen</b> – Plus, Minus und Mal untereinander, Stelle für Stelle von rechts nach links.</li>
      <li><b>📚 Sachaufgaben in zwei Schritten</b> – „Was war am Anfang?“ und Aufgaben, bei denen man zweimal rechnen muss. Nach einem Fehler zeigt das Programm beide Schritte.</li>
-     <li><b>🎲 Bunte Mischung</b> – 15 Aufgaben quer durch alle Themen, passend zur Klasse. Der <b>Test</b> dort ist der Wochen-Check: Danach sieht Ihr Kind Thema für Thema, was sitzt und was es vergessen hat – und der Mathe-Trainer schlägt genau das zum Üben vor.</li>
+     <li><b>🎲 Bunte Mischung</b> – 15 Aufgaben quer durch alle Themen, passend zur Klasse. Der <b>Test</b> dort ist der Wochen-Check: Danach sieht Ihr Kind Thema für Thema, was sitzt und was es vergessen hat – und MatheEule schlägt genau das zum Üben vor.</li>
      <li><b>📅 Kalender und Zeit</b> – Wochentage, Monate, Tage im Monat; Stunden, Minuten und Sekunden umrechnen.</li>
      <li><b>🕵️ Entdecker-Päckchen</b> – Aufgaben, die nach einem Muster zusammenhängen (13 + 5, 23 + 5, 33 + 5 …). Ihr Kind setzt sie fort, wählt die richtige Begründung („Was fällt dir auf?“), findet die Aufgabe, die nicht passt, und den Rechenfehler. Dazu Zahlenmauern mit Forscherfragen. So wird nicht nur gerechnet, sondern auch nachgedacht und begründet.</li>
      <li><b>🧱 Stellenwerte</b> – Zahlen mit Hunderterplatten, Zehnerstangen und Einerwürfeln legen (ziehen oder antippen). Die Stellentafel, die Zahl und das Zahlwort ändern sich mit. Bündeln (10 Einer = 1 Zehner), Zahlendreher (45 oder 54), die Null (305). Unter „Entdecken“ kann Ihr Kind frei ausprobieren.</li>
@@ -145,7 +145,7 @@ window.Anleitung=(function(){
     }
     const ov=document.createElement("div"); ov.className="anlOv";
     ov.innerHTML=`<div class="anlBox" role="dialog" aria-label="Anleitung für Eltern">
-      <div class="anlKopf"><h3>❓ So funktioniert der Mathe-Trainer</h3><button type="button" data-zu="1">Schließen ✕</button></div>
+      <div class="anlKopf"><h3>❓ So funktioniert MatheEule</h3><button type="button" data-zu="1">Schließen ✕</button></div>
       <p class="anlUnter">Kurzanleitung für Eltern. Tippen Sie auf eine Überschrift, um sie aufzuklappen.</p>`+
       TEILE.map(t=>`<details data-t="${t[0]}"${t[0]===thema?" open":""}><summary><span class="i">${t[1]}</span><span>${t[2]}</span><span class="p">›</span></summary><div class="anlIn">${t[3]}</div></details>`).join("")+
       `<div class="anlFuss"><button type="button" data-zu="1">Alles klar</button></div></div>`;
