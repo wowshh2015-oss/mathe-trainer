@@ -272,7 +272,10 @@
     {id:10, name:"Bis 1 Million: Stellenwerte", kurz:"Klasse 4 · 347 582 · HT, ZT, T, H, Z, E", typen:["m_stelle","m_zerlegt","m_stellenwert","m_stelle","m_zerlegt"]},
     {id:11, name:"Bis 1 Million: Nachbarn und Zahlenstrahl", kurz:"Klasse 4 · Vorgänger · Nachbartausender · Schritt finden", typen:["m_vorNach","m_nachbarT","m_strahl","m_vorNach","m_strahl"], sek:70},
     {id:12, name:"Bis 1 Million: vergleichen und runden", kurz:"Klasse 4 · auf Tausender, Zehntausender, Hunderttausender", typen:["m_vergleich","m_runde","m_runde"]},
-    {id:13, name:"Bis 1 Million: rechnen mit großen Zahlen", kurz:"Klasse 4 · 300 000 + 450 000 · 6 × 4 000", typen:["m_plus","m_minus","m_mal","m_teil"]}
+    {id:13, name:"Bis 1 Million: rechnen mit großen Zahlen", kurz:"Klasse 4 · 300 000 + 450 000 · 6 × 4 000", typen:["m_plus","m_minus","m_mal","m_teil"]},
+    {id:14, name:"Ungleichungen: <, > oder =", kurz:"45 + 8 ◯ 50 · 3 · 7 ◯ 4 · 5 – erst rechnen, dann vergleichen", typen:["ug_plusMinus","ug_malGeteilt","ug_gemischt","ug_plusMinus","ug_malGeteilt"], sek:60},
+    {id:15, name:"Gleichungen: Was fehlt?", kurz:"45 + 8 = 50 + ☐ · 4 · 6 = 8 · ☐ · Tauschaufgaben", typen:["gl_plus","gl_mal","gl_tausch","gl_plus","gl_mal"], sek:70},
+    {id:16, name:"Punkt vor Strich", kurz:"2 + 3 · 4 – erst mal und geteilt, dann plus und minus · Klammern zuerst", typen:["pv_zuerst","pv_rechnen","pv_rechnen","pv_klammer"], sek:70}
   ];
   const GEO=[
     {id:1, name:"Flächen erkennen", kurz:"Kreis · Dreieck · Quadrat · Rechteck", typen:["f_form","f_form","f_form2"]},
@@ -387,7 +390,7 @@
       typen:["z_ze","z_stelle2","z_vorNach","z_zehnerNachbar","z_strahl","z_vergleich","z_groesste","u_wortUhr","u_uhrPaar","f_form2","f_ecken","f_sym","g_cent","k_tag","k_monat","l_messen","l_messenVersetzt","d_strich","w_schwerer"]},
     {id:2, nr:"2", kl:"2 · Profi", zooF:1.3, chance:"groß", mix:true, sek:75, uhr:[0,15,30,45], name:"Klasse 2 – Profi", kurz:"alles aus Klasse 2: Plus und Minus bis 100 · Einmaleins · Uhr mit Viertelstunden · Euro und Cent · Körper · Diagramme", kern:["rp_100","rm_100","rx_kern","rx_alle","rd_alle","rz_100","rf_plus","rp_einer"],
       typen:["z_strahl","s_schritt","s_pfeil","z_vergleich","z_groesste","z_doppelt","z_haelfte","z_gerade","z_zehnerNachbar","k_tageMonat","k_wochen","k_hMin","k_bruch","u_wortUhr","u_uhrPaar",
-             "f_ecken","f_koerper","f_alltag","f_sym","g_euro","g_inCent","g_ausCent","l_messenVersetzt","l_mInCm","l_cmAus","w_schwerer","d_diaLesen","d_diaMax"]},
+             "f_ecken","f_koerper","f_alltag","f_sym","g_euro","g_inCent","g_ausCent","l_messenVersetzt","l_mInCm","l_cmAus","w_schwerer","d_diaLesen","d_diaMax","ug_plusMinus","gl_tausch"]},
     // Klasse 3 Leicht: das Wichtigste aus Klasse 2 (Plus und Minus bis 100, Einmaleins, Uhr, Geld) und der Anfang von Klasse 3 (Zahlen bis 1000)
     {id:8, nr:"3", kl:"3 · Leicht", zooF:1.2, chance:"mittel", mix:true, sek:100, uhr:[0,15,30,45], name:"Klasse 3 – Leicht", kurz:"Plus und Minus bis 100 · Einmaleins · Zahlen bis 1000 · Uhr mit Viertelstunden · Euro und Cent",
       kern:["rp_100","rm_100","rx_kern","rx_alle","rd_alle","rp_einer","rz_100","rf_plus"],
@@ -396,11 +399,11 @@
     {id:6, nr:"3", kl:"3 · Mittel", zooF:1.5, chance:"groß", mix:true, sek:100, uhr:[0,15,30,45], name:"Klasse 3 – Mittel", kurz:"Einmaleins und Teilen · Zahlen bis 1000 · Plus und Minus mit Zehnerzahlen · Millimeter · Uhr mit Viertelstunden",
       kern:["rx_alle","rd_alle","rp_100","rm_100","rp_1000","rm_1000","rw_malZehner","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","k_bruchH","k_hMin","u_beide","u_wortUhr","f_eck","f_rund","f_flaeche","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus"]},
+             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus"]},
     {id:3, nr:"3", kl:"3 · Profi", zooF:1.8, chance:"sehr groß", mix:true, sek:100, name:"Klasse 3 – Profi", kurz:"alles aus Klasse 3: schriftlich rechnen · Kommazahlen · Zeitspannen · Gewichte · Uhr auf 5 Minuten", kern:["rx_alle","rd_alle","rp_1000","rm_1000","rp_100","rm_100","rw_malZehner","rw_malZerlegen","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","z_rundeH","z_rest","sp_mit","sp_drei","sm_mit","sm_null","k_minAus2","k_hMinIn","k_bruchH","k_sekAus","zs_in","zs_vor","zs_dauer","zs_training","zs_los",
              "u_beide","u_digitalWort","f_eck","f_rund","f_flaeche","f_umfang","g_ctKomma","g_kPlus","g_kMinus","g_reicht","g_mal","g_teil","g_rueckgeld","gs_plus","gs_minus","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil"]},
+             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen"]},
     {id:4, zooF:2.2, chance:"riesig", mix:true, sek:120, name:"Vorschau auf Klasse 4", kurz:"Tonnen · Malnehmen schriftlich · Zeit in Stunden und Minuten · Dreisatz", kern:["rw_malZehner","rw_malZerlegen","rp_1000","rm_1000","rf_mal","rx_alle","rd_alle"],
       typen:["w_tInKg","w_kgAusT","w_lkw","sx_zwei","sx_drei","sp_gross","zs_dauerH","zs_inH","zs_woche","zs_fahrplan","g_dreisatz","g_gross","gs_plus3","f_flaeche","f_umfang","d_kombi","z_rundeH","l_seil","l_rechnePlus","w_mal","m_stelle","m_zerlegt","m_vorNach","m_runde","m_plus","m_mal","m_teil","q_teilMinus","q_malRueck","sd_ohne","sd_mit","sd_rest"]}
   ];
@@ -696,7 +699,7 @@
       g:["geld","💶 Geld"],gs:["geld","💶 Geld"],f:["geo","📐 Formen und Körper"],w:["gewichte","⚖️ Gewichte und Liter"],l:["laengen","📏 Längen"],d:["daten","📊 Daten und Zufall"],
       sp:["schrift","✍️ Schriftlich rechnen"],sm:["schrift","✍️ Schriftlich rechnen"],sx:["schrift","✍️ Schriftlich rechnen"],sd:["schrift","✍️ Schriftlich rechnen"],
       rp:["plus","➕ Plus"],rm:["minus","➖ Minus"],rx:["einmaleins","✖️ Einmaleins"],rd:["einsdurcheins","➗ Einsdurcheins"],rz:["zerlegen","🧩 Zerlegen"],
-      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"]})[p] || ["mix","🎲 Verschiedenes"]; }
+      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"],ug:["zahlen","🔢 Ungleichungen"],gl:["zahlen","🔢 Gleichungen"],pv:["zahlen","🔢 Punkt vor Strich"]})[p] || ["mix","🎲 Verschiedenes"]; }
   function eingabe(frage, felder, soll, o){ return Object.assign({art:"eingabe", frage, felder, soll}, o); }
   // ---------- Blitzrechnen: Bilder ----------
   // Zwanzigerfeld: zwei Reihen à 10, nach 5 eine Lücke (Kraft der Fünf)
@@ -806,7 +809,56 @@
     return t+"</svg>"; }
   function geldOhne(c, ohne){ const l=[]; STUECKE.filter(s=>s!==ohne).forEach(s=>{ while(c>=s){ l.push(s); c-=s; } }); return l; }
   function haufenBild(c){ return `<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center">${mische(zerlege(c)).map(v=>geldBild(v,true)).join("")}</div>`; }
+  // ===== 28.11.2026: Ungleichungen und Punkt vor Strich =====
+  function ugTerm(art){ if(art==="plus"){ const a=rnd(12,79), b=rnd(3,20); return [`${a} + ${b}`, a+b]; }
+    if(art==="minus"){ const a=rnd(30,99), b=rnd(3,29); return [`${a} − ${b}`, a-b]; }
+    if(art==="mal"){ const a=rnd(2,10), b=rnd(2,10); return [`${a} · ${b}`, a*b]; }
+    const b=rnd(2,10), q=rnd(2,10); return [`${b*q} : ${b}`, q]; }
+  function ugVergleich(arten){ let L, R, n=0;
+    do{ L=ugTerm(aus(arten));
+      if(Math.random()<0.35){ const v=Math.max(0, L[1]+aus([-3,-1,0,0,1,2])); R=[String(v), v]; }
+      else R=ugTerm(aus(arten)); n++;
+    }while((Math.abs(L[1]-R[1])>8 || L[0]===R[0]) && n<80);
+    if(Math.random()<0.25 && L[1]>3){ const k=rnd(1,Math.min(9,L[1]-1)), t=`${L[1]-k} + ${k}`; if(t!==L[0]) R=[t, L[1]]; }   // manchmal genau gleich
+    const ok=L[1]<R[1]?"&lt;":L[1]>R[1]?"&gt;":"=", okT=L[1]<R[1]?"<":L[1]>R[1]?">":"=";
+    return {art:"wahl", frage:`Setze ein: <span class="ziel">&lt;</span>, <span class="ziel">&gt;</span> oder <span class="ziel">=</span><br><span class="ziel" style="font-size:30px;white-space:nowrap">${L[0]} &nbsp;◯&nbsp; ${R[0]}</span>`,
+      optionen:["&lt;","&gt;","="], optText:["<",">","="], ok, tag:"ungleichung", sollText:okT, spalten:3,
+      erkl:`Rechne beide Seiten aus: ${L[0]} = ${L[1]}${/^\d+$/.test(R[0])?"":` und ${R[0]} = ${R[1]}`}. ${L[1]} ${ok} ${R[1]}, also <b>${L[0]} ${ok} ${R[0]}</b>.${okT!=="="?" Tipp: Die Spitze zeigt immer zur kleineren Seite.":""}`}; }
+  function pvTerm(){ const art=aus(["plusMal","malPlus","minusMal","malMinus","plusGeteilt"]); let a,b,c,text,wert,falsch,zuerst,falschZuerst,weg;
+    if(art==="plusMal"){ a=rnd(2,20); b=rnd(2,9); c=rnd(2,9); text=`${a} + ${b} · ${c}`; wert=a+b*c; falsch=(a+b)*c; zuerst=`${b} · ${c}`; falschZuerst=`${a} + ${b}`; weg=`${b} · ${c} = ${b*c} → ${a} + ${b*c} = <b>${wert}</b>`; }
+    else if(art==="malPlus"){ a=rnd(2,9); b=rnd(2,9); c=rnd(2,20); text=`${a} · ${b} + ${c}`; wert=a*b+c; falsch=a*(b+c); zuerst=`${a} · ${b}`; falschZuerst=`${b} + ${c}`; weg=`${a} · ${b} = ${a*b} → ${a*b} + ${c} = <b>${wert}</b>`; }
+    else if(art==="minusMal"){ b=rnd(2,9); c=rnd(2,9); a=b*c+rnd(3,40); text=`${a} − ${b} · ${c}`; wert=a-b*c; falsch=(a-b)*c; zuerst=`${b} · ${c}`; falschZuerst=`${a} − ${b}`; weg=`${b} · ${c} = ${b*c} → ${a} − ${b*c} = <b>${wert}</b>`; }
+    else if(art==="malMinus"){ a=rnd(3,9); b=rnd(3,9); c=rnd(2,Math.min(20,a*b-1)); text=`${a} · ${b} − ${c}`; wert=a*b-c; falsch=a*(b-c); zuerst=`${a} · ${b}`; falschZuerst=`${b} − ${c}`; weg=`${a} · ${b} = ${a*b} → ${a*b} − ${c} = <b>${wert}</b>`; }
+    else { c=rnd(2,9); const q=rnd(2,9); b=c*q; a=rnd(2,30); text=`${a} + ${b} : ${c}`; wert=a+q; falsch=(a+b)%c===0?(a+b)/c:-1; zuerst=`${b} : ${c}`; falschZuerst=`${a} + ${b}`; weg=`${b} : ${c} = ${q} → ${a} + ${q} = <b>${wert}</b>`; }
+    return {text, wert, falsch, zuerst, falschZuerst, weg}; }
   const BAU={
+    // ===== 28.11.2026: Ungleichungen, Gleichungen, Punkt vor Strich (Flex und Flo 3, M/D S. 12–14; Kl. 2 A/S) =====
+    ug_plusMinus(){ return ugVergleich(["plus","minus"]); },
+    ug_malGeteilt(){ return ugVergleich(["mal","geteilt"]); },
+    ug_gemischt(){ return ugVergleich(["plus","minus","mal","geteilt"]); },
+    gl_plus(){ const a=rnd(12,78), b=rnd(3,19), s=a+b, c=Math.floor(s/10)*10-aus([0,10]), x=s-c;
+      return eingabe(`Was fehlt? Beide Seiten sollen <span class="ziel">gleich viel</span> ergeben.<br><span class="ziel" style="font-size:30px">${a} + ${b} = ${c} + ☐</span>`, [F.zahl], x,
+        {tag:"gleichung", sollText:String(x), falle:s, falleArt:"gleichung",
+         erkl:`Rechne zuerst die linke Seite: ${a} + ${b} = ${s}. Rechts steht schon ${c}. Bis ${s} fehlen noch ${s} − ${c} = <b>${x}</b>.<br>Probe: ${c} + ${x} = ${s}. ✓ Das Gleichheitszeichen heißt: <b>links ist genauso viel wie rechts</b>.`}); },
+    gl_mal(){ let a,b,c,x; do{ a=rnd(2,10); b=rnd(2,10); c=aus([2,3,4,5,6,8,10]); x=a*b/c; }while(c===a || c===b || x!==Math.floor(x) || x<2 || x>10);
+      return eingabe(`Was fehlt? Beide Seiten sollen <span class="ziel">gleich viel</span> ergeben.<br><span class="ziel" style="font-size:30px">${a} · ${b} = ${c} · ☐</span>`, [F.zahl], x,
+        {tag:"gleichung", sollText:String(x), falle:a*b, falleArt:"gleichung",
+         erkl:`Links: ${a} · ${b} = ${a*b}. Rechts: ${c} mal wie viel ist ${a*b}? ${a*b} : ${c} = <b>${x}</b>.<br>Probe: ${c} · ${x} = ${a*b}. ✓`}); },
+    gl_tausch(){ const mal=Math.random()<0.5, a=rnd(2,10), b=rnd(2,10), op=mal?"·":"+";
+      return eingabe(`Was fehlt?<br><span class="ziel" style="font-size:30px">${a} ${op} ${b} = ${b} ${op} ☐</span>`, [F.zahl], a,
+        {tag:"gleichung", sollText:String(a), falle:mal?a*b:a+b, falleArt:"gleichung",
+         erkl:`Das ist die <b>Tauschaufgabe</b>: Bei ${mal?"Mal":"Plus"} darf man die Zahlen tauschen, das Ergebnis bleibt gleich. ${a} ${op} ${b} = ${b} ${op} <b>${a}</b> (beides ${mal?a*b:a+b}).`}); },
+    pv_zuerst(){ const t=pvTerm(), ok=t.zuerst, falsch=t.falschZuerst;
+      return {art:"wahl", frage:`Was rechnest du <span class="ziel">zuerst</span>?<br><span class="ziel" style="font-size:30px">${t.text}</span>`, optionen:mische([ok,falsch]), ok, tag:"punktvorstrich", sollText:ok, spalten:1,
+        erkl:`<b>Punkt vor Strich:</b> Mal (·) und Geteilt (:) sind die Punkt-Rechnungen – die kommen zuerst. Plus und Minus (die Striche) danach.<br>${t.weg}`}; },
+    pv_rechnen(){ const t=pvTerm();
+      return eingabe(`Rechne. Denk an <span class="ziel">Punkt vor Strich</span>!<br><span class="ziel" style="font-size:30px">${t.text} = ?</span>`, [F.zahl], t.wert,
+        {tag:"punktvorstrich", sollText:String(t.wert), falle:t.falsch, falleArt:"punktvorstrich", erkl:`Erst die Punkt-Rechnung, dann die Strich-Rechnung:<br>${t.weg}`}); },
+    pv_klammer(){ const a=rnd(2,9), b=rnd(2,9), c=rnd(2,6), links=Math.random()<0.5;
+      const text=links?`(${a} + ${b}) · ${c}`:`${c} · (${a} + ${b})`, wert=(a+b)*c, falsch=links?a+b*c:c*a+b;
+      return eingabe(`Rechne. Was in der <span class="ziel">Klammer</span> steht, kommt zuerst.<br><span class="ziel" style="font-size:30px">${text} = ?</span>`, [F.zahl], wert,
+        {tag:"punktvorstrich", sollText:String(wert), falle:falsch, falleArt:"punktvorstrich",
+         erkl:`<b>Klammer zuerst:</b> ${a} + ${b} = ${a+b}. Dann ${links?`${a+b} · ${c}`:`${c} · ${a+b}`} = <b>${wert}</b>.<br>Ohne Klammer wäre es ${links?`${a} + ${b} · ${c}`:`${c} · ${a} + ${b}`} = ${falsch} – die Klammer ändert also das Ergebnis.`}); },
     // ===== 28.11.2026: Tabellen und Zuordnungen (Päckchen 11–13) =====
     zo_tab(){ const d=aus(ZO_DING), p=rnd(2,9), n=[1,2,3,4,5], k=rnd(2,5), w=n.map(x=>x*p);
       return eingabe(`1 ${d[1]} kostet <span class="ziel">${p} €</span>. Was kosten <span class="ziel">${k} ${d[0]}</span>?`, [FE], k*p,
