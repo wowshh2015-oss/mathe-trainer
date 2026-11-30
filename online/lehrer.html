@@ -798,7 +798,8 @@ function renderLob(){
       med.filter(x=>!x.eingeloest).forEach(x=>{ o[x.name]=o[x.name]||[0,0]; o[x.name][0]+=x.sterne; });
       LOB.filter(x=>!x.eingeloest).forEach(x=>{ o[x.name]=o[x.name]||[0,0]; o[x.name][1]++; });
       const z=Object.keys(o).sort((a,b)=>a.localeCompare(b,"de"));
-      return z.length ? `<div id="lobOffen" style="margin:0 0 8px;padding:8px 10px;border:2px solid #f59e0b;border-radius:12px;font-size:15px;line-height:1.6">📋 <b>Noch in der Klasse einzutragen:</b> ${z.map(n=>`<span style="white-space:nowrap"><b>${esc(n)}</b> ${o[n][0]?o[n][0]+" ⭐":""}${o[n][0]&&o[n][1]?" + ":""}${o[n][1]?o[n][1]+" 🌟":""}</span>`).join(" · ")}</div>` : ""; })();
+      return z.length ? `<div id="lobOffen" style="margin:0 0 8px;padding:8px 10px;border:2px solid #f59e0b;border-radius:12px;font-size:15px;line-height:1.6">📋 <b>Noch in der Klasse einzutragen</b> <span style="color:var(--muted);font-size:13px">(eingetragen? ✓ antippen – dann verschwindet es hier)</span><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${z.map(n=>`<span style="white-space:nowrap;border:1px solid var(--card2);border-radius:10px;padding:2px 4px 2px 8px"><b>${esc(n)}</b> ${o[n][0]?o[n][0]+" ⭐":""}${o[n][0]&&o[n][1]?" + ":""}${o[n][1]?o[n][1]+" 🌟":""} <button class="ghost klein" data-lerl="${esc(n)}" title="Alles von ${esc(n)} als eingetragen markieren">✓ erledigt</button></span>`).join("")}</div>
+        <div style="margin-top:8px;text-align:right"><button class="ghost klein" id="lobAlleErl">✓ Alle eingetragen</button></div></div>` : ""; })();
   $("lobListe").innerHTML = l.length ? kopf+`<table style="width:100%;border-collapse:collapse;font-size:14px">${l.map(x=>x.auto
       ? `<tr style="border-top:1px solid var(--card2)"><td style="padding:5px 4px;white-space:nowrap">${HA.schoen(x.am)}</td><td style="padding:5px 4px"><b>${esc(x.name)}</b></td>
       <td style="padding:5px 4px">${x.ic} ${esc(x.nm)} · ${x.k} Lernflammen · <b style="color:#fde68a">${"⭐".repeat(Math.min(x.sterne,10))} ${x.sterne} Sterne</b> <span style="color:var(--muted)">· 🤖 automatisch · ${x.gelesen?"👀 Brief gelesen "+esc(x.gelesen):"✉️ Brief noch nicht geöffnet"}</span></td>
@@ -818,6 +819,16 @@ $("lobListe").addEventListener("click",e=>{
   const ein=e.target.closest("[data-lein]"), weg=e.target.closest("[data-lweg]");
   if(ein) sichereLob(LOB.map(x=>x.id===ein.dataset.lein?Object.assign({},x,{eingeloest:!x.eingeloest}):x));
   if(weg && confirm("Diesen Goldstern zurücknehmen?")) sichereLob(LOB.filter(x=>x.id!==weg.dataset.lweg));
+  // 30.11.2026: „✓ erledigt“ je Kind bzw. „Alle eingetragen“ – markiert alle offenen Medaillen-Sterne und Goldsterne als eingetauscht
+  const erl=e.target.closest("[data-lerl]"), alle=e.target.closest("#lobAlleErl");
+  if(erl || alle){ const wer=erl?erl.dataset.lerl:null;
+    if(alle && !confirm("Alle offenen Sterne und Goldsterne als eingetragen markieren?")) return;
+    const heute=HA.heute(), neuM=Object.assign({}, MED_EIN); let mAnders=false;
+    medaillenAlle().filter(x=>!x.eingeloest && (!wer || x.name===wer)).forEach(x=>{ neuM[x.id]=heute; mAnders=true; });
+    const lAnders=LOB.some(x=>!x.eingeloest && (!wer || x.name===wer));
+    if(mAnders){ MED_EIN=neuM; db.collection("einstellungen").doc("freigabe").update({medEin:neuM}).catch(err=>alert("⚠️ Fehler: "+(err.code||err))); }
+    if(lAnders) sichereLob(LOB.map(x=>(!x.eingeloest && (!wer || x.name===wer))?Object.assign({},x,{eingeloest:true}):x));
+    renderLob(); return; }
   const me=e.target.closest("[data-mein]");
   if(me){ const k=me.dataset.mein, neu=Object.assign({}, MED_EIN); if(neu[k]) delete neu[k]; else neu[k]=HA.heute();
     db.collection("einstellungen").doc("freigabe").update({medEin:neu}).catch(err=>alert("⚠️ Fehler: "+(err.code||err))); }
