@@ -948,13 +948,16 @@ function zeigeProjektor(){
   const zwei=kinder.length>16, proSpalte=Math.max(1, zwei?Math.ceil(kinder.length/2):kinder.length), box=$("projektor");
   box.style.setProperty("--ph", `calc((100vh - 19vh) / ${proSpalte+1})`);
   box.style.setProperty("--pf", `clamp(10px, calc((100vh - 19vh) / ${proSpalte+1} * 0.5), ${zwei?22:30}px)`);
+  // (30.11.2026) Restzeit im Schulmodus – jedes Kind sieht am Beamer, wie viele Minuten es gesammelt hat
+  const mitZeit=kinder.some(k=>schulGut(k.name)>0);
+  const projZeit=n=>{ const g=schulGut(n), r=g*60-schulVerbraucht(n); return `<td class="${!g?"grau":r<=0?"rot":r<=120?"gelb":"gruen"}" style="font-variant-numeric:tabular-nums">${g?(r>0?mmss(r):"0:00"):"–"}</td>`; };
   const zeile=k=>{
     const da=tage.map(t=>k.r.some(e=>e.datum===t.ds)), w=da.filter(Boolean).length, farbe=w>=3?"gruen":w>=1?"gelb":"rot";
     const st=k.st.map(s=>`<td class="${s.farbe}">${s.farbe==="gruen"?"✓":s.farbe==="gelb"?"…":""}</td>`).join("");
     return `<tr><td class="pName ${farbe}" data-aus="${esc(k.name)}" title="Tippen = dieses Kind ausblenden">${esc(k.name)}</td><td class="pTage">${da.map(x=>`<i class="${x?"an":""}">●</i>`).join("")}</td>
-      <td class="${farbe}">${w}</td><td class="${k.serie.tage?"gelb":"grau"}" style="${k.serie.tage?"background:#7c2d12":""}">${k.serie.tage?"🔥"+k.serie.tage:"–"}</td>${st}</tr>`; };
-  const tabelle=liste=>`<table><colgroup><col style="width:${zwei?24:17}%"><col style="width:${zwei?17:13}%"><col style="width:7%"><col style="width:${zwei?10:8}%">${STATIONEN.map(()=>`<col>`).join("")}</colgroup>
-    <thead><tr><th>Name</th><th>${zwei?"7 Tage":tage.map(t=>t.wt).join(" ")+"<br>die letzten 7 Tage"}</th><th>Tage</th><th>🔥</th>${STATIONEN.map(s=>`<th>${s[1]}${zwei?"":"<br>"+s[2]}</th>`).join("")}</tr></thead>
+      <td class="${farbe}">${w}</td><td class="${k.serie.tage?"gelb":"grau"}" style="${k.serie.tage?"background:#7c2d12":""}">${k.serie.tage?"🔥"+k.serie.tage:"–"}</td>${mitZeit?projZeit(k.name):""}${st}</tr>`; };
+  const tabelle=liste=>`<table><colgroup><col style="width:${zwei?24:17}%"><col style="width:${zwei?17:13}%"><col style="width:7%"><col style="width:${zwei?10:8}%">${mitZeit?`<col style="width:${zwei?11:9}%">`:""}${STATIONEN.map(()=>`<col>`).join("")}</colgroup>
+    <thead><tr><th>Name</th><th>${zwei?"7 Tage":tage.map(t=>t.wt).join(" ")+"<br>die letzten 7 Tage"}</th><th>Tage</th><th>🔥</th>${mitZeit?`<th>⏱️${zwei?"":"<br>Zeit"}</th>`:""}${STATIONEN.map(s=>`<th>${s[1]}${zwei?"":"<br>"+s[2]}</th>`).join("")}</tr></thead>
     <tbody>${liste.map(zeile).join("")}</tbody></table>`;
   const d=new Date(), wahl=[14,30,60].map(x=>`<option value="${x}"${x===zeitraum?" selected":""}>aktiv in den letzten ${x} Tagen</option>`).join("");
   box.innerHTML=`<div class="pKopf"><h2>🦉 MatheEule · Unsere Klasse</h2><span>${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} · ${kinder.length} Kinder</span>
@@ -1187,8 +1190,11 @@ function renderSchul(){
     namen.map(n=>{ const g=schulGut(n), v=schulVerbraucht(n), r=g*60-v;
       return `<tr><td class="nm">${esc(n)}</td><td><b>${String(Math.round(g*10)/10).replace(".",",")}</b> Min${g && g%5===0?` <span style="color:var(--muted)">(${g/5} × <span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span>)</span>`:""}</td><td>${v?mmss(v):"–"}</td>
         <td class="${!g&&!v?"":r<=0?"no":r<=120?"mid":"ok"}"><b>${g||v?mmss(r):"–"}</b></td>
-        <td>${kn(n,5,"+5 Min")} ${kn(n,10,"+10")} ${kn(n,-5,"−5")}</td></tr>`; }).join("")+"</tbody></table>";
+        <td>${kn(n,5,"+5 Min")} ${kn(n,10,"+10")} ${kn(n,-5,"−5")} <button class="ghost" style="padding:6px 10px;font-size:14px" data-znull="${esc(n)}" title="Restzeit dieses Kindes auf 0 setzen">0</button></td></tr>`; }).join("")+"</tbody></table>"+
+    `<div class="row" style="margin-top:10px"><button class="ghost klein" id="schulAlleNull">⏹ Restzeit aller Kinder auf 0 setzen</button></div>`;
   $("schulListe").querySelectorAll("button[data-zk]").forEach(b=>b.addEventListener("click", ()=>schulGib(b.dataset.zk, +b.dataset.zm, b)));
+  $("schulListe").querySelectorAll("button[data-znull]").forEach(b=>b.addEventListener("click", ()=>{ if(confirm(`Restzeit von ${b.dataset.znull} auf 0 setzen?`)) schulNull([b.dataset.znull]); }));
+  $("schulAlleNull").onclick=()=>{ if(confirm("Die Restzeit ALLER Kinder auf 0 setzen? Das lässt sich nicht rückgängig machen.")) schulNull(namen); };
 }
 async function schulGib(name, m, knopf){
   const w=schulWoche(), basis=schulBasis(), alt=+basis[name]||0, neu=Math.max(0, alt+m); if(neu===alt) return;
@@ -1201,6 +1207,13 @@ async function schulGib(name, m, knopf){
   if(knopf) knopf.disabled=false;
 }
 // (30.11.2026) aus dem Brief: mehreren Kindern auf einmal Minuten gutschreiben (ein Schreibvorgang, damit sich nichts überschreibt)
+// Restzeit auf 0: Guthaben = bisher Verbrauchtes (so stimmen „verbraucht“ und „übrig“ weiter)
+async function schulNull(namen){
+  const w=schulWoche(), S=SCHUL||{}, min=schulBasis();
+  namen.forEach(n=>{ const v=schulVerbraucht(n); if(v>0) min[n]=Math.round(v/60*100)/100; else delete min[n]; });
+  try{ await db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", an:!!S.an, tag:S.tag||"", klasse:Array.isArray(S.klasse)?S.klasse:(KLASSE||[]), woche:w, minuten:min}); }
+  catch(err){ alert("⚠️ Nicht gespeichert: "+(err.code||err)); }
+}
 async function schulGibMehrere(namen, m){
   const w=schulWoche(), S=SCHUL||{}, min=schulBasis();
   namen.forEach(n=>{ min[n]=Math.max(0, (+min[n]||0)+m); });
