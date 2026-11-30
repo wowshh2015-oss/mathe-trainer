@@ -270,8 +270,8 @@
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
 <script src="lob.js?v=20261129c"></script>
-<script src="post.js?v=20261129d"></script>
-<script src="sterne.js?v=20261129p"></script>
+<script src="post.js?v=20261130a"></script>
+<script src="sterne.js?v=20261130a"></script>
 <script src="hausaufgabe.js?v=20261129h"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -517,6 +517,8 @@ function zeigeHallo(rows, name){
   const mitGeschenken=rows;                              // für den Tank
   rows=rows.filter(e=>e.app!=="tankgeschenk" && e.app!=="sterngeschenk" && e.app!=="heft" && e.app!=="zoobau" && e.app!=="drache" && e.app!=="zeit" && e.app!=="post");   // Geschenke der Lehrkraft sind keine Durchgänge
   zeigeSchild(rows, name);
+  // 30.11.2026: Medaillen-Brief bei 10, 20, 30 … Lernflammen (post.js) – kommt wie ein Brief der Lehrkraft
+  try{ if(window.Post && window.Sterne){ Post.setzeMedaillen(name, Sterne.serie(rows)); Post.pruefe(hdb, KEY, name, POST||null); } }catch(e){}
   STERN_HTML=Sterne.bandHTML(mitGeschenken, name);       // Sterne und Sticker-Album (sterne.js)
   const box=$("hallo");
   box.classList.remove("hide");

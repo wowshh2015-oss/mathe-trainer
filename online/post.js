@@ -45,12 +45,30 @@ window.Post=(function(){
     .bleibDunkel .psAuf{margin:12px 0 4px;background:#ecfdf5;border:2px solid #10b981;border-radius:14px;padding:8px 12px;line-height:1.4;font-size:17px}
     .bleibDunkel .psBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
     .bleibDunkel .psBtns button{border:0;border-radius:14px;font:inherit;font-size:19px;font-weight:800;padding:11px 22px;cursor:pointer;line-height:1.2}
+    .bleibDunkel .psMed{text-align:center;font-size:76px;line-height:1.1;margin:-6px 0 2px;filter:drop-shadow(0 4px 8px rgba(146,64,14,.35));animation:psMedW 1.4s ease-in-out infinite alternate}
+    @keyframes psMedW{from{transform:rotate(-6deg) scale(1)}to{transform:rotate(6deg) scale(1.08)}}
     .bleibDunkel .psLos{background:#10b981;color:#fff}.bleibDunkel .psOk{background:#f59e0b;color:#fff}.bleibDunkel .psVor{background:#e0e7ff;color:#3730a3}`;
     document.head.appendChild(s); }
   function datum(iso){ const m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${+m[3]}.${+m[2]}.${m[1]}`:""; }
   function gelesenLokal(name){ try{ return JSON.parse(localStorage.getItem("post_gelesen_"+String(name).toLowerCase())||"[]"); }catch(e){ return []; } }
   function merkeLokal(name, id){ const l=gelesenLokal(name); if(!l.includes(id)) l.push(id); try{ localStorage.setItem("post_gelesen_"+String(name).toLowerCase(), JSON.stringify(l.slice(-200))); }catch(e){} }
-  function meine(liste, name){ return (Array.isArray(liste)?liste:[]).filter(x=>x && Array.isArray(x.an) && x.an.some(n=>gleich(n,name))).sort((a,b)=>String(a.ts||a.am).localeCompare(String(b.ts||b.am))); }
+  // ===== Medaillen-Briefe (30.11.2026) =====
+  // Bei 10, 20, 30, 40, 50 Lernflammen schreibt die Lehrkraft automatisch einen Brief: 10 = Bronze + 2 Sterne, 20 = Silber + 4 … (Sterne = Flammen ÷ 5).
+  // Jede Stufe gibt es nur EINMAL: Wer 10 hatte, auf 8 fällt und wieder 10 erreicht, bekommt keinen zweiten Brief (sterne.js serie().stufen = erstes Erreichen).
+  // Nichts davon wird gespeichert außer „gelesen“ (wie bei jedem Brief); die Lehrerseite rechnet die Medaillen aus denselben Übungstagen nach.
+  const MED={10:["🥉","Bronze-Medaille"],20:["🥈","Silber-Medaille"],30:["🥇","Gold-Medaille"],40:["💎","Diamant-Medaille"],50:["👑","Königskrone"]};
+  const medInfo=k=>MED[k]||["👑","Königskrone"], medSterne=k=>Math.round(k/5);
+  function medaillenBriefe(serie){
+    const st=(serie && serie.stufen)||{};
+    return Object.keys(st).map(Number).filter(k=>k>=10 && k%10===0).sort((a,b)=>a-b).map(k=>{
+      const t=String(st[k]), am=t.slice(0,4)+"-"+t.slice(4,6)+"-"+t.slice(6,8), [ic,nm]=medInfo(k), z=medSterne(k);
+      return {id:"med"+k, medaille:k, an:[], am, ts:new Date(+t.slice(0,4), +t.slice(4,6)-1, +t.slice(6,8), 12).getTime(),
+        text:`Herzlichen Glückwunsch! Du hast ${k} Lernflammen gesammelt – du hast Tag für Tag geübt und bist drangeblieben. Dafür bekommst du die ${nm} ${ic} und ${z} Sterne ${"⭐".repeat(Math.min(z,10))} für unsere Klasse. Du kannst sie bei mir in der Klasse eintauschen. Ich bin stolz auf dich – weiter so!`};
+    });
+  }
+  const EXTRA={};
+  function setzeMedaillen(name, serie){ if(name) EXTRA[String(name).trim().toLowerCase()]=medaillenBriefe(serie); }
+  function meine(liste, name){ return (Array.isArray(liste)?liste:[]).filter(x=>x && Array.isArray(x.an) && x.an.some(n=>gleich(n,name))).concat(EXTRA[String(name||"").trim().toLowerCase()]||[]).sort((a,b)=>String(a.ts||a.am).localeCompare(String(b.ts||b.am))); }
   function vorlesen(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=.95; speechSynthesis.speak(u); }catch(e){} }
   let offen=false, nr=0, gesamt=0; const schonGezeigt=new Set();   // nr/gesamt: „Brief 1 von 3“
   function speichereGelesen(db, KEY, name, x){
@@ -74,7 +92,7 @@ window.Post=(function(){
       speichereGelesen(db, KEY, name, x);
       const vorname=String(name).trim().split(/\s+/)[0], auf=aufgabeText(x), z=ziel(x);
       h.innerHTML=`<div class="psBrief"><div class="psPap">
-        <h2>✉️ Ein Brief für dich, ${esc(vorname)}!</h2><div class="von">von deiner Lehrkraft · ${datum(x.am)}${gesamt>1?` · Brief ${nr} von ${gesamt}`:""}</div>
+        ${x.medaille?`<div class="psMed">${medInfo(x.medaille)[0]}</div>`:""}<h2>${x.medaille?"🎉 Herzlichen Glückwunsch":"✉️ Ein Brief für dich"}, ${esc(vorname)}!</h2><div class="von">von deiner Lehrkraft · ${datum(x.am)}${gesamt>1?` · Brief ${nr} von ${gesamt}`:""}</div>
         <div class="txt">${esc(x.text)}</div>
         ${auf?`<div class="psAuf">📝 <b>Deine Aufgabe:</b><br>${esc(auf)}</div>`:""}
         <div class="psBtns"><button type="button" class="psVor">🔈 Vorlesen</button>${z?`<button type="button" class="psLos">Los geht's! →</button>`:""}<button type="button" class="psOk">${z?"Gelesen ✓":"Danke! 😊"}</button></div></div></div>`;
@@ -97,5 +115,5 @@ window.Post=(function(){
           .then(()=>zeige(db, KEY, name, l)); }).catch(()=>{});
     }catch(e){}
   }
-  return {pruefe, zeige, meine, appName, appIc, aufgabeText, ziel, NAMEN};
+  return {pruefe, zeige, meine, appName, appIc, aufgabeText, ziel, NAMEN, setzeMedaillen, medaillenBriefe, medInfo, medSterne};
 })();

@@ -125,19 +125,19 @@ window.Sterne=(function(){
     const iso=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
     const heute=new Date(); heute.setHours(12,0,0,0);
     const heuteIso=iso(heute), heuteDa=tage.has(heuteIso);
-    let n=0;
+    let n=0, max=0; const stufen={};   // stufen: {10:"JJJJMMTT", 20:…} – Tag, an dem 10, 20, … Flammen ZUM ERSTEN MAL erreicht wurden (30.11.2026: Medaillen-Briefe)
     if(tage.size){
       const erster=[...tage].sort()[0];
       const d=new Date(+erster.slice(0,4), +erster.slice(4,6)-1, +erster.slice(6,8), 12);
       for(let i=0;i<1500 && iso(d)<=heuteIso;i++){
         const t=iso(d), wt=d.getDay();
-        if(tage.has(t)) n++;
+        if(tage.has(t)){ n++; if(n>max){ max=n; if(max%10===0) stufen[max]=t; } }
         else if(t!==heuteIso && wt!==0 && wt!==6) n=Math.max(0,n-1);      // der heutige Tag kostet erst morgen
         d.setDate(d.getDate()+1);
       }
     }
     const schultag=heute.getDay()!==0 && heute.getDay()!==6;
-    return {tage:n, heuteDa, lerntage:tage.size, verlustMorgen: !heuteDa && schultag && n>0};
+    return {tage:n, heuteDa, lerntage:tage.size, verlustMorgen: !heuteDa && schultag && n>0, max, stufen};
   }
   // 1 Flamme = 🔥 · 10 = 🥉 · 20 = 🥈 · 30 = 🥇 · 40 = 💎 · 50 = 👑 (darüber: Krone und wieder von vorn)
   const ZEHNER=["","🥉","🥈","🥇","💎"];

@@ -262,7 +262,7 @@
   </div>
 
   <div class="card noprint" id="lobCard">
-    <h2>🌟 Goldstern verleihen <small>das Kind sieht ihn beim nächsten Start groß auf dem Bildschirm – und kann ihn in der Klasse gegen Punkte eintauschen</small></h2>
+    <h2>🌟 Goldstern verleihen <small>das Kind sieht ihn beim nächsten Start groß auf dem Bildschirm – und kann ihn in der Klasse gegen Punkte eintauschen · unten auch die Medaillen-Sterne für Lernflammen (kommen automatisch)</small></h2>
     <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
       <div style="min-width:200px"><label class="kl">Kind</label><input type="text" id="lobName" list="lobNamen" placeholder="Name" autocomplete="off" style="width:100%"><datalist id="lobNamen"></datalist></div>
       <div style="flex:1;min-width:240px"><label class="kl">Wofür? (sieht das Kind)</label><input type="text" id="lobText" maxlength="120" placeholder="z. B. Du übst sogar am Wochenende – super!" autocomplete="off" style="width:100%"></div>
@@ -433,11 +433,11 @@
 <script src="sicher.js?v=20261125b"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
-<script src="sterne.js?v=20261129p"></script>
+<script src="sterne.js?v=20261130a"></script>
 <script src="zoo.js?v=20261126a"></script>
 <script src="turm.js"></script>
 <script src="lob.js?v=20261129c"></script>
-<script src="post.js?v=20261129d"></script>
+<script src="post.js?v=20261130a"></script>
 <script src="suchindex.js?v=20261129k"></script>
 <script src="hausaufgabe.js"></script>
 <script src="lernstand.js?v=20261129c"></script>
@@ -774,13 +774,38 @@ let LOB=[];
 const LOB_VORLAGEN=["Du übst sogar am Wochenende – super!","So viele Aufgaben – ich bin stolz auf dich!","Du bleibst jeden Tag dran – toll!","Du hast dich richtig verbessert!","Du hilfst anderen beim Rechnen – danke!"];
 $("lobVorlagen").innerHTML=LOB_VORLAGEN.map((v,i)=>`<button class="ghost klein" data-lv="${i}">${esc(v)}</button>`).join("");
 $("lobVorlagen").addEventListener("click",e=>{ const b=e.target.closest("[data-lv]"); if(b) $("lobText").value=LOB_VORLAGEN[+b.dataset.lv]; });
+// 30.11.2026: Medaillen für Lernflammen (10 = 🥉 + 2 Sterne, 20 = 🥈 + 4 …) – automatisch, jede Stufe nur einmal pro Kind.
+// Berechnet aus denselben Übungstagen wie beim Kind (sterne.js serie().stufen); „eingetauscht“ merkt sich freigabe.medEin {"Name|10":true}.
+let MED_EIN={};
+function medaillenAlle(){
+  if(!window.Post || !Post.medaillenBriefe) return [];
+  const namen=[...new Set(ALLE.map(e=>e.name))].filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n));
+  const l=[];
+  namen.forEach(n=>{ let s=null; try{ s=Sterne.serie(ALLE.filter(e=>e.name===n)); }catch(e){} if(!s) return;
+    Post.medaillenBriefe(s).forEach(b=>{ const k=b.medaille, [ic,nm]=Post.medInfo(k), z=Post.medSterne(k), sch=n+"|"+k;
+      const g=GESCHENKE.find(e=>e.app==="post" && String(e.postId)===b.id && e.name===n);
+      l.push({auto:true, id:sch, name:n, am:b.am, k, ic, nm, sterne:z, eingeloest:!!MED_EIN[sch], gelesen:g?(g.datum||"ja"):""}); }); });
+  return l;
+}
 function renderLob(){
   const namen=[...new Set((KLASSE||[]).concat(ALLE.map(e=>e.name)).filter(n=>n && !/^zz/i.test(n)))].sort((a,b)=>a.localeCompare(b,"de"));
   $("lobNamen").innerHTML=namen.map(n=>`<option value="${esc(n)}">`).join("");
-  const l=LOB.slice().sort((a,b)=>String(b.am).localeCompare(String(a.am))).slice(0,40);
-  $("lobListe").innerHTML = l.length ? `<table style="width:100%;border-collapse:collapse;font-size:14px">${l.map(x=>`<tr style="border-top:1px solid var(--card2)"><td style="padding:5px 4px;white-space:nowrap">${HA.schoen(x.am)}</td><td style="padding:5px 4px"><b>${esc(x.name)}</b></td><td style="padding:5px 4px">${esc(x.text||"")}</td>
+  const med=medaillenAlle();
+  const l=LOB.concat(med).sort((a,b)=>String(b.am).localeCompare(String(a.am)) || (b.k||0)-(a.k||0)).slice(0,60);
+  const mS=med.reduce((s,x)=>s+x.sterne,0), mO=med.filter(x=>!x.eingeloest).reduce((s,x)=>s+x.sterne,0), gO=LOB.filter(x=>!x.eingeloest).length;
+  const kopf=`<div class="status" style="margin-bottom:6px">🔥 <b>Automatisch für Lernflammen</b> (10 = 🥉 2 ⭐ · 20 = 🥈 4 ⭐ · 30 = 🥇 6 ⭐ · 40 = 💎 8 ⭐ · 50 = 👑 10 ⭐, jede Stufe nur einmal; das Kind bekommt dazu einen Brief):
+    ${med.length?`${med.length} Medaille${med.length===1?"":"n"} = <b>${mS} Sterne</b>, davon noch einzutauschen: <b>${mO}</b>`:"noch keine"} · 🌟 <b>Von dir verliehen:</b> ${LOB.length} Goldstern${LOB.length===1?"":"e"}, noch einzutauschen: <b>${gO}</b></div>`+(()=>{ const o={};
+      med.filter(x=>!x.eingeloest).forEach(x=>{ o[x.name]=o[x.name]||[0,0]; o[x.name][0]+=x.sterne; });
+      LOB.filter(x=>!x.eingeloest).forEach(x=>{ o[x.name]=o[x.name]||[0,0]; o[x.name][1]++; });
+      const z=Object.keys(o).sort((a,b)=>a.localeCompare(b,"de"));
+      return z.length ? `<div id="lobOffen" style="margin:0 0 8px;padding:8px 10px;border:2px solid #f59e0b;border-radius:12px;font-size:15px;line-height:1.6">📋 <b>Noch in der Klasse einzutragen:</b> ${z.map(n=>`<span style="white-space:nowrap"><b>${esc(n)}</b> ${o[n][0]?o[n][0]+" ⭐":""}${o[n][0]&&o[n][1]?" + ":""}${o[n][1]?o[n][1]+" 🌟":""}</span>`).join(" · ")}</div>` : ""; })();
+  $("lobListe").innerHTML = l.length ? kopf+`<table style="width:100%;border-collapse:collapse;font-size:14px">${l.map(x=>x.auto
+      ? `<tr style="border-top:1px solid var(--card2)"><td style="padding:5px 4px;white-space:nowrap">${HA.schoen(x.am)}</td><td style="padding:5px 4px"><b>${esc(x.name)}</b></td>
+      <td style="padding:5px 4px">${x.ic} ${esc(x.nm)} · ${x.k} Lernflammen · <b style="color:#fde68a">${"⭐".repeat(Math.min(x.sterne,10))} ${x.sterne} Sterne</b> <span style="color:var(--muted)">· 🤖 automatisch · ${x.gelesen?"👀 Brief gelesen "+esc(x.gelesen):"✉️ Brief noch nicht geöffnet"}</span></td>
+      <td style="padding:5px 4px;white-space:nowrap"><button class="ghost klein" data-mein="${esc(x.id)}">${x.eingeloest?"✓ eingetauscht":"Eintauschen"}</button></td></tr>`
+      : `<tr style="border-top:1px solid var(--card2)"><td style="padding:5px 4px;white-space:nowrap">${HA.schoen(x.am)}</td><td style="padding:5px 4px"><b>${esc(x.name)}</b></td><td style="padding:5px 4px">🌟 ${esc(x.text||"")} <span style="color:var(--muted)">· von dir</span></td>
       <td style="padding:5px 4px;white-space:nowrap"><button class="ghost klein" data-lein="${esc(x.id)}">${x.eingeloest?"✓ eingetauscht":"Eintauschen"}</button> <button class="ghost klein" data-lweg="${esc(x.id)}" title="zurücknehmen">✕</button></td></tr>`).join("")}</table>`
-    : '<div class="status">Noch keine Goldsterne verliehen.</div>';
+    : kopf;
 }
 async function sichereLob(neu){ try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, lob:neu}, {merge:true}); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); } }
 $("lobGeben").addEventListener("click",()=>{
@@ -793,6 +818,9 @@ $("lobListe").addEventListener("click",e=>{
   const ein=e.target.closest("[data-lein]"), weg=e.target.closest("[data-lweg]");
   if(ein) sichereLob(LOB.map(x=>x.id===ein.dataset.lein?Object.assign({},x,{eingeloest:!x.eingeloest}):x));
   if(weg && confirm("Diesen Goldstern zurücknehmen?")) sichereLob(LOB.filter(x=>x.id!==weg.dataset.lweg));
+  const me=e.target.closest("[data-mein]");
+  if(me){ const k=me.dataset.mein, neu=Object.assign({}, MED_EIN); if(neu[k]) delete neu[k]; else neu[k]=HA.heute();
+    db.collection("einstellungen").doc("freigabe").update({medEin:neu}).catch(err=>alert("⚠️ Fehler: "+(err.code||err))); }
 });
 
 //// ===== Brief an Kinder (29.11.2026) – einstellungen/freigabe.post =====
@@ -1884,7 +1912,7 @@ $("tSchlBtn").addEventListener("click",()=>{
                                     if(d.id==="freigabe"){ UHR_FREI=(d.data()||{}).uhr===true; RUF=String((d.data()||{}).ruf||""); ZU=(d.data()||{}).zu||{}; KLASSE=Array.isArray((d.data()||{}).klasse) && (d.data()||{}).klasse.length ? (d.data()||{}).klasse : null; zeigeFreigabe(); if(entsperrt){ try{ renderSterne(); renderTank(); }catch(e){} }
                                       AUFGABEN=Array.isArray((d.data()||{}).aufgaben) ? d.data().aufgaben : []; if(entsperrt) renderHA();
                                       MELD=(d.data()||{}).meldung||null; zeigeMeld();
-                                      LOB=Array.isArray((d.data()||{}).lob) ? d.data().lob : []; renderLob(); POST=Array.isArray((d.data()||{}).post) ? d.data().post : []; renderPost();
+                                      LOB=Array.isArray((d.data()||{}).lob) ? d.data().lob : []; MED_EIN=(d.data()||{}).medEin||{}; renderLob(); POST=Array.isArray((d.data()||{}).post) ? d.data().post : []; renderPost();
                                       T_ZU=Array.isArray((d.data()||{}).testMonateZu) ? d.data().testMonateZu : []; T_SCHL=Array.isArray((d.data()||{}).notenSchluessel) && d.data().notenSchluessel.length===5 ? d.data().notenSchluessel : null;
                                       if(entsperrt) renderTests(); } });
       if(entsperrt){ renderTiere(); try{ renderSterne(); renderTank(); }catch(e){} }
@@ -1905,7 +1933,7 @@ $("tSchlBtn").addEventListener("click",()=>{
       // Im Schulmodus melden die Geräte alle 30 s ihre Zeit – dafür nicht jedes Mal die ganze Seite neu zeichnen
       const s=ALLE.length+"|"+GESCHENKE.length+"|"+sig;
       if(entsperrt && s!==letzteSig) render();
-      DATEN_DA=true; letzteSig=s; renderSchul(); try{ renderPost(); }catch(e){}
+      DATEN_DA=true; letzteSig=s; renderSchul(); try{ renderPost(); renderLob(); }catch(e){}
     };
     const fehlt=err=>{ $("status").textContent="⚠️ Keine Verbindung: "+(err.code||err); };
     if(window.Vorrat && !window.__DEMO) Vorrat.beobachte(db, KEY, nimm, fehlt);   // Demo: nie in den echten Vorrat schreiben
