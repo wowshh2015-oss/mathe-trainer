@@ -232,6 +232,7 @@
     <label class="kl" style="margin-top:8px;display:block">Vorlagen – auch mehrere zusammen antippen (der Text lässt sich danach noch ändern)</label>
     <div class="row" id="postVorlagen" style="gap:6px;flex-wrap:wrap;margin:4px 0 8px"></div>
     <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="postLob"> 🌟 zusätzlich einen Goldstern verleihen (erscheint auch in der Goldstern-Liste)</label>
+    <label style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="postMin"> <span id="postMinText">⏱️ Minuten gleich im Schulmodus gutschreiben</span></label>
     <label class="kl">Aufgabe dazu (freiwillig): Übung suchen</label>
     <input type="search" id="postSuche" placeholder="z. B. 1000, Komma, Uhr, Spiegeln …" autocomplete="off" style="width:100%">
     <div id="postTreffer" style="display:grid;gap:4px;margin-top:4px;max-height:260px;overflow:auto"></div>
@@ -822,6 +823,7 @@ function postZusammen(){
     let s=v.t.replace("{N}", x.n); if(/^Dafür bekommst du/.test(s)){ if(belohnt) s=s.replace(/^Dafür bekommst du/, "Und dazu bekommst du"); belohnt=true; } out.push(s); });
   $("postText").value=out.join(" ");
   $("postLob").checked=postWahl.some(x=>POST_VORLAGEN[x.i].lob);
+  const pm=postMinuten(); $("postMin").checked=pm>0; $("postMinText").textContent=pm>0?`⏱️ ${pm} Minuten gleich im Schulmodus gutschreiben (gelten bis Sonntag)`:"⏱️ Minuten gleich im Schulmodus gutschreiben";
   $("postVorlagen").querySelectorAll("[data-pv]").forEach(x=>x.classList.toggle("sel", postWahl.some(y=>y.i===+x.dataset.pv)));
   postWerteZeigen();
 }
@@ -846,6 +848,8 @@ $("postKinder").addEventListener("click",e=>{ const c=e.target.closest("[data-pn
 $("postAlle").addEventListener("click",()=>{ postNamen().forEach(n=>postKinder.add(n)); renderPostKinder(); });
 $("postKeine").addEventListener("click",()=>{ postKinder.clear(); renderPostKinder(); });
 let NICHT_GEUEBT=[];
+// Minuten aus den gewählten Vorlagen (nur Vorlagen mit „Minuten am Tablet“)
+function postMinuten(){ return postWahl.filter(x=>POST_VORLAGEN[x.i].e==="Minuten").reduce((s,x)=>s+(+x.n||0),0); }
 // Kinder auswählen und zur Brief-Karte springen
 function postWaehle(namen, hinweis){ postKinder.clear(); (namen||[]).forEach(n=>postKinder.add(n)); renderPostKinder();
   $("postStand").textContent=hinweis||`${postKinder.size} ${postKinder.size===1?"Kind":"Kinder"} ausgewählt.`; try{ $("postCard").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} }
@@ -881,9 +885,11 @@ $("postSenden").addEventListener("click", async ()=>{
     let mitLob=false;
     if($("postLob").checked){ const z2=Date.now(); mitLob=true;
       await sichereLob(LOB.concat(an.map((n,i)=>({id:(z2+i).toString(36), name:n, text:"Fleißig geübt – diese Woche und am Wochenende!", am:HA.heute(), eingeloest:false})))); }
-    $("postText").value=""; postKinder.clear(); postAufgabe=null; postWahl=[]; $("postLob").checked=false; zeigePostWahl(); renderPostKinder(); postWerteZeigen();
+    let minGut=0; const pm=postMinuten();
+    if($("postMin").checked && pm>0){ if(await schulGibMehrere(an, pm)) minGut=pm; }
+    $("postText").value=""; postKinder.clear(); postAufgabe=null; postWahl=[]; $("postLob").checked=false; $("postMin").checked=false; $("postMinText").textContent="⏱️ Minuten gleich im Schulmodus gutschreiben"; zeigePostWahl(); renderPostKinder(); postWerteZeigen();
     $("postVorlagen").querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));
-    $("postStand").textContent=`✅ Abgeschickt an ${an.length===1?an[0]:an.length+" Kinder"}${mitLob?" – mit Goldstern":""}.`; setTimeout(()=>{ $("postStand").textContent=""; }, 6000); }
+    $("postStand").textContent=`✅ Abgeschickt an ${an.length===1?an[0]:an.length+" Kinder"}${mitLob?" – mit Goldstern":""}${minGut?` – je ${minGut} Minuten im Schulmodus gutgeschrieben`:""}.`; setTimeout(()=>{ $("postStand").textContent=""; }, 6000); }
 });
 // Stand je Kind: ✉️ noch nicht geöffnet · 👀 gelesen · ✅ Aufgabe geübt
 function postStatus(b, n){
@@ -1179,6 +1185,13 @@ async function schulGib(name, m, knopf){
   try{ await ref.set({key:KEY, typ:"schulzeit", an:!!S.an, tag:S.tag||"", klasse:Array.isArray(S.klasse)?S.klasse:(KLASSE||[]), woche:w, minuten:min}); }
   catch(err){ alert("⚠️ Nicht gespeichert: "+(err.code||err)); }
   if(knopf) knopf.disabled=false;
+}
+// (30.11.2026) aus dem Brief: mehreren Kindern auf einmal Minuten gutschreiben (ein Schreibvorgang, damit sich nichts überschreibt)
+async function schulGibMehrere(namen, m){
+  const w=schulWoche(), S=SCHUL||{}, min=Object.assign({}, S.woche===w ? (S.minuten||{}) : {});
+  namen.forEach(n=>{ min[n]=Math.max(0, (+min[n]||0)+m); });
+  try{ await db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", an:!!S.an, tag:S.tag||"", klasse:Array.isArray(S.klasse)?S.klasse:(KLASSE||[]), woche:w, minuten:min}); return true; }
+  catch(err){ alert("⚠️ Minuten nicht gutgeschrieben: "+(err.code||err)); return false; }
 }
 setInterval(()=>{ if(schulAn()) renderSchul(); }, 30000);
 
