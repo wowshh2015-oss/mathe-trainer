@@ -214,7 +214,7 @@
   </div>
 
   <div class="card noprint" id="schulCard">
-    <h2>🏫 Schulmodus · Zeit-Gutscheine <small>1 Sticker = 5 Minuten MatheEule · das Guthaben sammelt sich bis Sonntag, am Montag beginnt alles neu</small></h2>
+    <h2>🏫 Schulmodus · Zeit-Gutscheine <small>1 Sticker = 5 Minuten MatheEule · nicht verbrauchte Minuten bleiben erhalten und werden in die neue Woche mitgenommen</small></h2>
     <div id="schulKopf"></div>
     <div class="scroll"><div id="schulListe"></div></div>
     <div class="status">Nur im Schulmodus läuft die Zeit: Ein Kind übt nur so lange, wie es Minuten hat, und neue Namen gehen nicht. Ist die Zeit um, darf es die Runde fertig rechnen – was es dabei überzieht, geht vom nächsten Gutschein ab.
@@ -823,7 +823,7 @@ function postZusammen(){
     let s=v.t.replace("{N}", x.n); if(/^Dafür bekommst du/.test(s)){ if(belohnt) s=s.replace(/^Dafür bekommst du/, "Und dazu bekommst du"); belohnt=true; } out.push(s); });
   $("postText").value=out.join(" ");
   $("postLob").checked=postWahl.some(x=>POST_VORLAGEN[x.i].lob);
-  const pm=postMinuten(); $("postMin").checked=pm>0; $("postMinText").textContent=pm>0?`⏱️ ${pm} Minuten gleich im Schulmodus gutschreiben (gelten bis Sonntag)`:"⏱️ Minuten gleich im Schulmodus gutschreiben";
+  const pm=postMinuten(); $("postMin").checked=pm>0; $("postMinText").textContent=pm>0?`⏱️ ${pm} Minuten gleich im Schulmodus gutschreiben`:"⏱️ Minuten gleich im Schulmodus gutschreiben";
   $("postVorlagen").querySelectorAll("[data-pv]").forEach(x=>x.classList.toggle("sel", postWahl.some(y=>y.i===+x.dataset.pv)));
   postWerteZeigen();
 }
@@ -1149,8 +1149,22 @@ const schulAn=()=>!!(SCHUL && SCHUL.an && SCHUL.tag===schulHeute());
 function schulGut(n){ return (SCHUL && SCHUL.woche===schulWoche() && SCHUL.minuten && +SCHUL.minuten[n]>0) ? +SCHUL.minuten[n] : 0; }
 function schulVerbraucht(n){ const w=schulWoche(); return ZEIT.filter(e=>e.name===n && e.woche===w).reduce((s,e)=>s+(+e.sek||0),0); }
 const mmss=s=>{ const neg=s<0; s=Math.abs(Math.round(s)); return (neg?"−":"")+Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+// (30.11.2026, Wunsch der Lehrkraft) Minuten verfallen nicht mehr: in einer neuen Woche wird der Rest der alten Woche übernommen.
+// Das macht die Lehrkraft-Seite, sobald alle Durchgänge geladen sind (sie kennt den Verbrauch aller Geräte).
+let DATEN_DA=false, UEBERTRAG_LAEUFT=false;
+function schulRestAlt(){ const S=SCHUL||{}, min={}; if(!S.minuten || !S.woche) return min;
+  Object.keys(S.minuten).forEach(n=>{ const v=ZEIT.filter(e=>e.name===n && e.woche===S.woche).reduce((s,e)=>s+(+e.sek||0),0), r=(+S.minuten[n]||0)*60-v;
+    if(r>0) min[n]=Math.round(r/60*100)/100; }); return min; }
+function schulBasis(){ const S=SCHUL||{}; return S.woche===schulWoche() ? Object.assign({}, S.minuten||{}) : schulRestAlt(); }
+async function schulUebertrag(){
+  const S=SCHUL; if(!DATEN_DA || UEBERTRAG_LAEUFT || window.__DEMO || !S || !S.woche || S.woche===schulWoche() || !S.minuten) return;
+  UEBERTRAG_LAEUFT=true;
+  try{ await db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", an:!!S.an, tag:S.tag||"", klasse:Array.isArray(S.klasse)?S.klasse:(KLASSE||[]), woche:schulWoche(), minuten:schulRestAlt(), uebertragAus:S.woche}); }catch(e){}
+  UEBERTRAG_LAEUFT=false;
+}
 function renderSchul(){
   if(!entsperrt || !$("schulListe")) return;
+  schulUebertrag();
   const an=schulAn();
   $("schulKopf").innerHTML=`<div class="row" style="margin-bottom:12px;align-items:center;gap:12px">
       <span style="font-size:17px;font-weight:700" class="${an?"ok":""}">${an?"🟢 Schulmodus ist AN (heute)":"⚪ Schulmodus ist aus"}</span>
@@ -1171,24 +1185,24 @@ function renderSchul(){
   const kn=(n,m,t)=>`<button class="ghost" style="padding:6px 12px;font-size:14px" data-zk="${esc(n)}" data-zm="${m}">${t}</button>`;
   $("schulListe").innerHTML=`<table><thead><tr><th>Kind</th><th><span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span> diese Woche</th><th>verbraucht</th><th>übrig</th><th>Gutschein</th></tr></thead><tbody>`+
     namen.map(n=>{ const g=schulGut(n), v=schulVerbraucht(n), r=g*60-v;
-      return `<tr><td class="nm">${esc(n)}</td><td><b>${g}</b> Min${g?` <span style="color:var(--muted)">(${g/5} × <span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span>)</span>`:""}</td><td>${v?mmss(v):"–"}</td>
+      return `<tr><td class="nm">${esc(n)}</td><td><b>${String(Math.round(g*10)/10).replace(".",",")}</b> Min${g && g%5===0?` <span style="color:var(--muted)">(${g/5} × <span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span>)</span>`:""}</td><td>${v?mmss(v):"–"}</td>
         <td class="${!g&&!v?"":r<=0?"no":r<=120?"mid":"ok"}"><b>${g||v?mmss(r):"–"}</b></td>
         <td>${kn(n,5,"+5 Min")} ${kn(n,10,"+10")} ${kn(n,-5,"−5")}</td></tr>`; }).join("")+"</tbody></table>";
   $("schulListe").querySelectorAll("button[data-zk]").forEach(b=>b.addEventListener("click", ()=>schulGib(b.dataset.zk, +b.dataset.zm, b)));
 }
 async function schulGib(name, m, knopf){
-  const w=schulWoche(), alt=schulGut(name), neu=Math.max(0, alt+m); if(neu===alt) return;
+  const w=schulWoche(), basis=schulBasis(), alt=+basis[name]||0, neu=Math.max(0, alt+m); if(neu===alt) return;
   if(knopf) knopf.disabled=true;
   const ref=db.collection("einstellungen").doc("schulzeit");
   // Ganzes Dokument schreiben: in einer neuen Woche verfällt das alte Guthaben (bei „merge" bliebe es in der Liste stehen)
-  const S=SCHUL||{}, min=Object.assign({}, S.woche===w ? (S.minuten||{}) : {}); min[name]=neu;
+  const S=SCHUL||{}, min=basis; min[name]=neu;
   try{ await ref.set({key:KEY, typ:"schulzeit", an:!!S.an, tag:S.tag||"", klasse:Array.isArray(S.klasse)?S.klasse:(KLASSE||[]), woche:w, minuten:min}); }
   catch(err){ alert("⚠️ Nicht gespeichert: "+(err.code||err)); }
   if(knopf) knopf.disabled=false;
 }
 // (30.11.2026) aus dem Brief: mehreren Kindern auf einmal Minuten gutschreiben (ein Schreibvorgang, damit sich nichts überschreibt)
 async function schulGibMehrere(namen, m){
-  const w=schulWoche(), S=SCHUL||{}, min=Object.assign({}, S.woche===w ? (S.minuten||{}) : {});
+  const w=schulWoche(), S=SCHUL||{}, min=schulBasis();
   namen.forEach(n=>{ min[n]=Math.max(0, (+min[n]||0)+m); });
   try{ await db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", an:!!S.an, tag:S.tag||"", klasse:Array.isArray(S.klasse)?S.klasse:(KLASSE||[]), woche:w, minuten:min}); return true; }
   catch(err){ alert("⚠️ Minuten nicht gutgeschrieben: "+(err.code||err)); return false; }
@@ -1878,7 +1892,7 @@ $("tSchlBtn").addEventListener("click",()=>{
       // Im Schulmodus melden die Geräte alle 30 s ihre Zeit – dafür nicht jedes Mal die ganze Seite neu zeichnen
       const s=ALLE.length+"|"+GESCHENKE.length+"|"+sig;
       if(entsperrt && s!==letzteSig) render();
-      letzteSig=s; renderSchul(); try{ renderPost(); }catch(e){}
+      DATEN_DA=true; letzteSig=s; renderSchul(); try{ renderPost(); }catch(e){}
     };
     const fehlt=err=>{ $("status").textContent="⚠️ Keine Verbindung: "+(err.code||err); };
     if(window.Vorrat && !window.__DEMO) Vorrat.beobachte(db, KEY, nimm, fehlt);   // Demo: nie in den echten Vorrat schreiben

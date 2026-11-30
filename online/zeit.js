@@ -4,7 +4,8 @@
 //   einstellungen/schulzeit = {key, typ:"schulzeit", an, tag:"2026-11-27", woche:"2026-W48", minuten:{Name: 15, …}}  (schreibt nur die Lehrkraft)
 // Jedes Gerät zählt, wie lange ein Trainer offen und sichtbar ist, und schreibt es nach „ergebnisse":
 //   ergebnisse/zeit_<woche>_<name>_<uid> = {app:"zeit", name, woche, sek}   (kein Durchgang – wird überall herausgefiltert)
-// Übrig = gutgeschriebene Minuten der Woche − alles Verbrauchte der Woche (alle Geräte zusammen). Am Montag beginnt alles neu.
+// Übrig = gutgeschriebene Minuten der Woche − alles Verbrauchte der Woche (alle Geräte zusammen).
+// (30.11.2026) Der Rest verfällt nicht: zu Wochenbeginn übernimmt die Lehrkraft-Seite ihn als neues Guthaben (lehrer.html, schulUebertrag).
 // Ist die Zeit um: die laufende Runde darf fertig gespielt werden (bis das Ergebnis gespeichert ist, höchstens 4 Minuten),
 // dann „Deine Zeit ist um". Was darüber hinaus gespielt wurde, wird vom nächsten Gutschein abgezogen.
 // Ohne Schulmodus (zu Hause, am Nachmittag) ändert sich nichts. Startseite: zeigt nur die Restzeit, zählt nicht.
@@ -53,8 +54,19 @@
     #zeitSperre .zi{font-size:76px;line-height:1.1} #zeitSperre h3{font-size:26px;margin:8px 0} #zeitSperre p{font-size:17px;line-height:1.5;color:#44403c;margin:0 0 16px}
     #zeitSperre a{display:block;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#042433;font-weight:700;font-size:17px;border-radius:12px;padding:14px;text-decoration:none}`;
     D.head.appendChild(s); }
+  // (30.11.2026) Startseite: das gesammelte Guthaben immer zeigen – das Kind weiß, ob es sich in der Schule ans Tablet setzen darf
+  function konto(){ try{
+    const ort=D.getElementById("lobOrt"); if(!ort || !N) return; let k=D.getElementById("zeitKonto");
+    let ok=""; try{ ok=sessionStorage.getItem("mathe_ok")||""; }catch(e){}
+    const feld=D.getElementById("name"), gleich=cap(ok)===N && (!feld || cap(feld.value)===N);   // anderes Kind angemeldet? dann nichts zeigen
+    const g=gut(); if(!gleich || !bekannt || !g || !inKlasse()){ if(k) k.remove(); return; }
+    if(!k){ k=D.createElement("div"); k.id="zeitKonto"; ort.insertAdjacentElement("afterend", k);
+      k.style.cssText="display:block;box-sizing:border-box;width:100%;margin:10px 0 2px;padding:9px 14px;border-radius:16px;border:2px solid #0ea5e9;background:#e0f2fe;color:#075985;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums"; }
+    const r=Math.max(0, rest()), txt=r>0?`⏱️ Deine Tablet-Zeit in der Schule: <b>${fmt(r)} Min</b> gesammelt`:`⏱️ Deine Tablet-Zeit ist aufgebraucht – sammle neue Daumen-Gutscheine!`;
+    if(k.innerHTML!==txt) k.innerHTML=txt;
+  }catch(e){} }
   function zeige(){
-    if(!D.body) return; stil();
+    if(!D.body) return; stil(); konto();
     let pi=D.getElementById("zeitPille");
     if(!an()){ if(pi) pi.remove(); band(""); entsperre(); return; }
     if(!pi){ pi=D.createElement("div"); pi.id="zeitPille"; D.body.appendChild(pi); }
