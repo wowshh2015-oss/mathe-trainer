@@ -270,9 +270,9 @@
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
 <script src="lob.js?v=20261129c"></script>
-<script src="post.js?v=20261130a"></script>
+<script src="post.js?v=20261201a"></script>
 <script src="sterne.js?v=20261130a"></script>
-<script src="hausaufgabe.js?v=20261129h"></script>
+<script src="hausaufgabe.js?v=20261201a"></script>
 <script>
 const $=id=>document.getElementById(id);
 const KEYS=["einmaleins_log_v1","einsdurcheins_log_v1","plus_log_v1","minus_log_v1","zerlegen_log_v1"];
@@ -518,6 +518,8 @@ function zeigeHallo(rows, name){
   rows=rows.filter(e=>e.app!=="tankgeschenk" && e.app!=="sterngeschenk" && e.app!=="heft" && e.app!=="zoobau" && e.app!=="drache" && e.app!=="zeit" && e.app!=="post");   // Geschenke der Lehrkraft sind keine Durchgänge
   zeigeSchild(rows, name);
   // 30.11.2026: Medaillen-Brief bei 10, 20, 30 … Lernflammen (post.js) – kommt wie ein Brief der Lehrkraft
+  // 01.12.2026: Hausaufgabe als Brief – kommt bei jedem Start, bis sie erledigt ist; dann Dankesbrief + 1 ⭐ + 5 Minuten Tablet-Zeit
+  try{ if(window.Post && Post.setzeHausaufgaben) Post.setzeHausaufgaben(name, HAUSAUFGABEN, mitGeschenken); if(window.HA && HA.belohne) HA.belohne(hdb, KEY, name, HAUSAUFGABEN, mitGeschenken); }catch(e){}
   try{ if(window.Post && window.Sterne){ Post.setzeMedaillen(name, Sterne.serie(rows)); Post.pruefe(hdb, KEY, name, POST||null); } }catch(e){}
   STERN_HTML=Sterne.bandHTML(mitGeschenken, name);       // Sterne und Sticker-Album (sterne.js)
   const box=$("hallo");

@@ -149,5 +149,28 @@ window.HA=(function(){
           <span class="h2"><b>${esc(titel(a))}</b>${s.fertig?"Geschafft – super!":s.ueberfaellig?`war bis ${schoen(a.bis)} auf – hol es noch nach!`:`bis ${schoen(a.bis)}`}${a.text?` · ${esc(a.text)}`:""}</span>
           <span class="h3">${pille}</span></a>`; }).join("");
   }
-  return {BEREICHE, TEILE, teilName, bereich, titel, stand, gilt, aktuell, fuerKind, kastenHTML, oeffnen, schliessen, heute, plusTage, schoen};
+  // ===== Hausaufgabe als Brief mit Belohnung (01.12.2026, Wunsch der Lehrkraft) =====
+  // Aufgaben mit a.brief: solange offen, kommt bei jedem Start ein Brief „Bitte mach deine Hausaufgabe“ (post.js).
+  // Ist sie erledigt: Dankesbrief + 1 Stern ⭐ (steht bei der Lehrkraft unter „Noch in der Klasse einzutragen“) + 5 Minuten Tablet-Zeit.
+  // Die 5 Minuten: ein „zeit“-Eintrag mit −300 Sekunden (zeit.js und die Lehrerseite rechnen ihn als Gutschrift).
+  // Dokument-ID ohne Woche: pro Kind und Aufgabe genau einmal; ein zweites Gerät kann es nicht überschreiben.
+  const BONUS_SEK=300;
+  function woche(){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+3-(d.getDay()+6)%7);
+    const w1=new Date(d.getFullYear(),0,4); const n=1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7); return `${d.getFullYear()}-W${String(n).padStart(2,"0")}`; }
+  function belohne(db, KEY, name, liste, rows){
+    try{
+      if(!db || !name || /^gast-\d+$/i.test(name)) return;
+      fuerKind(liste, name).filter(a=>a.brief && stand(a, rows).fertig).forEach(a=>{
+        const lk="ha_bonus_"+a.id+"_"+String(name).toLowerCase(); try{ if(localStorage.getItem(lk)) return; }catch(e){}
+        const id=("zeit_ha_"+a.id+"_"+name).replace(/[\/\s.#\[\]]/g,"_"), ref=db.collection("ergebnisse").doc(id);
+        const d=new Date(), p=x=>String(x).padStart(2,"0"), merk=()=>{ try{ localStorage.setItem(lk,"1"); }catch(e){} };
+        // Kein get() vorher: ein fehlendes Dokument darf man nach den Regeln nicht lesen. Gibt es den Eintrag schon (anderes Gerät),
+        // lehnt die Datenbank das Überschreiben ab (kein uid) – dann ist ohnehin schon gutgeschrieben.
+        ref.set({key:KEY, app:"zeit", name, woche:woche(), sek:-BONUS_SEK, ha:a.id, haTitel:titel(a).slice(0,90),
+            datum:`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`, zeit:`${p(d.getHours())}:${p(d.getMinutes())}`})
+          .then(merk, err=>{ if(err && err.code==="permission-denied") merk(); });
+      });
+    }catch(e){}
+  }
+  return {belohne, BONUS_SEK, BEREICHE, TEILE, teilName, bereich, titel, stand, gilt, aktuell, fuerKind, kastenHTML, oeffnen, schliessen, heute, plusTage, schoen};
 })();

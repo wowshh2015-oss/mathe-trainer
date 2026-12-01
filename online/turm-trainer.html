@@ -235,9 +235,9 @@
 <script src="sicher.js?v=20261125b"></script>
 <script src="tank.js"></script>
 <script src="turm.js?v=20261128b"></script>
-<script src="post.js?v=20261130a"></script>
+<script src="post.js?v=20261201a"></script>
 <script src="turm-info.js"></script>
-<script src="hausaufgabe.js"></script>
+<script src="hausaufgabe.js?v=20261201a"></script>
 <script>window.GROESSE_NUR=true;</script>
 <script src="groessen.js?v=20261129m"></script>
 <script>
@@ -682,6 +682,8 @@ function fertig(ok){
   const dauer=Math.round((Date.now()-startZeit)/1000), e=etage;
   let sternVor=null; try{ sternVor=Sterne.stand(tankRows()); }catch(x){}
   const reise=ok && istReise(e), dachNeu = ok && e%DACH===0, angebot = ok && !reise ? dreiZimmer(besitz()) : null;
+  // 01.12.2026: Ist im Schulmodus die Zeit um, darf das Kind sein Zimmer trotzdem noch aussuchen (zeit.js wartet so lange)
+  if(angebot) try{ window.Zeit && Zeit.halten && Zeit.halten(true); }catch(x){}
   speichere(ok, dauer, angebot ? angebot[0][0] : null);       // erst einmal das erste Zimmer – die Wahl wird gleich nachgetragen
   try{ if(sternVor) Sterne.zeigeUnterschied(sternVor, Sterne.stand(tankRows()), playerName, true); }catch(x){}
   zeige("ergebnis"); $("ergOben").innerHTML=""; $("turm2").classList.add("hide");
@@ -714,6 +716,7 @@ function fertig(ok){
   $("ergOben").innerHTML=`<div class="wahl3">${angebot.map(z=>`<div class="zk s${z[3]}" data-z="${z[0]}">${BILD.zimmer.includes(z[0]) ? `<img class="bild" src="bilder/turm/zimmer_${z[0]}.webp" alt="">` : `<span class="ersatz">${z[1]}</span>`}${z[3]>1?`<span class="stern">${z[3]===3?"🌟🌟":"⭐"}</span>`:""}<span class="name">${z[1]} ${esc(z[2])}</span><span class="w">${z[3]>1?SW[z[3]]:(besitz()[z[0]]?"hast du schon":"neu")}</span></div>`).join("")}</div>`;
   $("ergOben").querySelectorAll(".zk").forEach(k=>k.addEventListener("click",()=>{
     const id=k.dataset.z, z=ZN[id]; waehleZimmer(e, id);
+    try{ window.Zeit && Zeit.halten && Zeit.halten(false); }catch(x){}
     $("ergOben").innerHTML=""; $("ergTitel").innerHTML=`${z[1]} ${esc(z[2])} zieht ein!`;
     $("ergText").innerHTML = (z[3]===3?"🌟 Ein <b>einzigartiges</b> Zimmer – das gibt es in deinem Turm nur einmal!<br>":z[3]===2?"⭐ Ein <b>seltenes</b> Zimmer!<br>":"")+
       (istReise(etage) ? `Die nächste Etage ist eine <b>Reise-Etage</b> – danach fliegst du nach <b>${esc(zielStadt(etage).name)}</b>! ✈️` : `Noch <b>${REISE-(e%REISE)-1}</b> ${REISE-(e%REISE)-1===1?"Etage":"Etagen"} bis zur nächsten Reise.`);

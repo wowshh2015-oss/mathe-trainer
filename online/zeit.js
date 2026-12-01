@@ -37,7 +37,8 @@
   // Hat die Lehrkraft ihre Klasse festgelegt, gilt der Schulmodus nur für diese Kinder
   const inKlasse=()=>!(ST && Array.isArray(ST.klasse) && ST.klasse.length) || ST.klasse.includes(N);
   const an=()=>!!(ST && ST.an && ST.tag===heute() && N && inKlasse());
-  const gut=()=>(ST && ST.woche===WO && ST.minuten && +ST.minuten[N]>0) ? Math.round(+ST.minuten[N]*60) : 0;
+  // Guthaben kann negativ sein (Lehrkraft setzt die Restzeit eines Kindes mit Hausaufgaben-Minuten auf 0)
+  const gut=()=>(ST && ST.woche===WO && ST.minuten && ST.minuten[N]!=null) ? Math.round((+ST.minuten[N]||0)*60) : 0;
   const rest=()=>gut()-andere-mein;
   const fmt=s=>{ const neg=s<0; s=Math.abs(Math.round(s)); return (neg?"−":"")+Math.floor(s/60)+":"+p2(s%60); };
 
@@ -59,7 +60,7 @@
     const ort=D.getElementById("lobOrt"); if(!ort || !N) return; let k=D.getElementById("zeitKonto");
     let ok=""; try{ ok=sessionStorage.getItem("mathe_ok")||""; }catch(e){}
     const feld=D.getElementById("name"), gleich=cap(ok)===N && (!feld || cap(feld.value)===N);   // anderes Kind angemeldet? dann nichts zeigen
-    const g=gut(); if(!gleich || !bekannt || !g || !inKlasse()){ if(k) k.remove(); return; }
+    const g=gut(); if(!gleich || !bekannt || (!g && rest()<=0) || !inKlasse()){ if(k) k.remove(); return; }
     if(!k){ k=D.createElement("div"); k.id="zeitKonto"; ort.insertAdjacentElement("afterend", k);
       k.style.cssText="display:block;box-sizing:border-box;width:100%;margin:10px 0 2px;padding:9px 14px;border-radius:16px;border:2px solid #0ea5e9;background:#e0f2fe;color:#075985;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums"; }
     const r=Math.max(0, rest()), txt=r>0?`⏱️ Deine Tablet-Zeit in der Schule: <b>${fmt(r)} Min</b> gesammelt`:`⏱️ Deine Tablet-Zeit ist aufgebraucht – sammle neue Daumen-Gutscheine!`;
@@ -78,11 +79,22 @@
     if(!hatteZeit){ if(bekannt) sperre(); return; }
     if(nachspielAb && amStart()){ sperre(); return; }   // zurück im Menü = Runde fertig
     if(!nachspielAb) nachspielAb=Date.now();
-    if(Date.now()-nachspielAb > NACHSPIEL*1000) sperre(); else band("⏰ Deine Zeit ist um – mach die Runde noch fertig!");
+    if(wartet && halt && Date.now()-halt<180000) return;   // Kind sucht noch sein Zimmer aus – Band bleibt stehen
+    if(wartet || Date.now()-nachspielAb > NACHSPIEL*1000) sperre(); else band("⏰ Deine Zeit ist um – mach die Runde noch fertig!");
   }
   function band(t){ let b=D.getElementById("zeitBand"); if(!t){ if(b) b.remove(); return; }
     if(!b){ b=D.createElement("div"); b.id="zeitBand"; D.body.appendChild(b); } if(b.textContent!==t) b.textContent=t; }
-  function sperre(){ if(gesperrt || !D.body) return; gesperrt=true; band(""); melde(true); stil();
+  // (01.12.2026, Wunsch der Lehrkraft) Ein Spiel kann die Sperre kurz aufhalten, solange das Kind noch etwas Gewonnenes aussucht
+  // (Wolkenkratzer: Zimmer für die fertige Etage). Ein Mädchen war fertig, durfte aber kein Zimmer mehr wählen – und war sehr traurig.
+  // Höchstens 3 Minuten; danach (oder gleich nach der Wahl, mit 3 s zum Anschauen) kommt „Zeit ist um".
+  let halt=0, wartet=false;
+  function halten(an){
+    if(an){ halt=Date.now(); return; }
+    halt=0; if(wartet){ wartet=false; setTimeout(sperre, 3000); }
+  }
+  function sperre(){ if(gesperrt || !D.body) return;
+    if(halt && Date.now()-halt<180000){ wartet=true; band("⏰ Deine Zeit ist um – such dir noch in Ruhe dein Zimmer aus!"); return; }
+    halt=0; wartet=false; gesperrt=true; band(""); melde(true); stil();
     const o=D.createElement("div"); o.id="zeitSperre";
     o.innerHTML=`<div class="zb"><div class="zi">⏰</div><h3>Deine Zeit ist um!</h3>
       <p>Toll gerechnet, ${N.replace(/[&<>"]/g,"")}! 🎉<br>Für mehr Zeit brauchst du einen neuen <b>Daumen-Gutschein</b>:<br><span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:#fde047;border:2px solid #a16207;font-size:36px;margin:4px 0 10px">👍</span><br><br>Sobald du ihn bekommst, geht es hier sofort weiter.</p>
@@ -168,5 +180,5 @@
   let versuche=0; (function warte(){ if(start()) return; if(versuche++<80) setTimeout(warte, 300); })();
   if(D.readyState==="loading") D.addEventListener("DOMContentLoaded", zeige); else zeige();
 
-  W.Zeit={ schulmodus:()=>!!(ST && ST.an && ST.tag===heute()), woche, heute, _test(st){ fest=true; ST=st; bekannt=true; zeige(); }, _S:()=>({amStart:amStart(), ST, andere, mein, rest:rest(), gesperrt, nachspielAb}) };
+  W.Zeit={ halten, schulmodus:()=>!!(ST && ST.an && ST.tag===heute()), woche, heute, _test(st){ fest=true; ST=st; bekannt=true; zeige(); }, _S:()=>({amStart:amStart(), ST, andere, mein, rest:rest(), gesperrt, nachspielAb, halt, wartet}) };
 })();

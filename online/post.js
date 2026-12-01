@@ -13,7 +13,7 @@ window.Post=(function(){
   const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const gleich=(a,b)=>String(a||"").trim().replace(/\s+/g," ").toLowerCase()===String(b||"").trim().replace(/\s+/g," ").toLowerCase();
   const appName=a=>(NAMEN[a]||["📘",a])[1], appIc=a=>(NAMEN[a]||["📘"])[0];
-  function ziel(x){ if(!x || !x.a) return ""; return x.a+"-trainer.html"+(x.s?"#stufe="+x.s:""); }
+  function ziel(x){ if(x && x.link) return x.link; if(!x || !x.a) return ""; return x.a+"-trainer.html"+(x.s?"#stufe="+x.s:""); }
   function aufgabeText(x){ return x && x.a ? `${appIc(x.a)} ${appName(x.a)}${x.titel && x.titel!==appName(x.a)?" · "+x.titel:""}` : ""; }
   // Umschlag mit Flügeln – gemalt von der Lehrkraft (bilder/post/umschlag.webp); der Name des Kindes steht in Schönschrift darauf
   function umschlag(name){ return `<span class="psBild"><img src="bilder/post/umschlag.webp" alt="" draggable="false"><span class="psFuer">für</span><span class="psName">${esc(name)}</span></span>`; }
@@ -66,9 +66,29 @@ window.Post=(function(){
         text:`Herzlichen Glückwunsch! Du hast ${k} Lernflammen gesammelt – du hast Tag für Tag geübt und bist drangeblieben. Dafür bekommst du die ${nm} ${ic} und ${z} Sterne ${"⭐".repeat(Math.min(z,10))} für unsere Klasse. Du kannst sie bei mir in der Klasse eintauschen. Ich bin stolz auf dich – weiter so!`};
     });
   }
-  const EXTRA={};
+  const EXTRA={}, EXTRA_HA={};
   function setzeMedaillen(name, serie){ if(name) EXTRA[String(name).trim().toLowerCase()]=medaillenBriefe(serie); }
-  function meine(liste, name){ return (Array.isArray(liste)?liste:[]).filter(x=>x && Array.isArray(x.an) && x.an.some(n=>gleich(n,name))).concat(EXTRA[String(name||"").trim().toLowerCase()]||[]).sort((a,b)=>String(a.ts||a.am).localeCompare(String(b.ts||b.am))); }
+  // ===== Hausaufgaben-Briefe (01.12.2026) =====
+  // Offen: Brief „immer“ – kommt bei jedem Start wieder (einmal pro Anmeldung und Tag), bis die Hausaufgabe erledigt ist.
+  // Erledigt: einmal ein Dankesbrief (1 Stern + 5 Minuten; gutgeschrieben wird in hausaufgabe.js belohne()).
+  function hausaufgabenBriefe(name, aufgaben, rows){
+    if(!window.HA) return [];
+    return HA.fuerKind(aufgaben, name).filter(a=>a.brief).map(a=>{
+      const s=HA.stand(a, rows), b=HA.bereich(a.app), ts=new Date(String(a.von||HA.heute())+"T07:00:00").getTime();
+      const aufg=`${b.ic} ${HA.titel(a)}${a.text?" · „"+a.text+"“":""}`, link=b.datei+"#name="+encodeURIComponent(name);
+      if(s.fertig) return {id:"hadank"+a.id, dank:true, an:[], am:HA.heute(), ts:Date.now(), haAufg:aufg,
+        text:`Danke! Du hast deine Hausaufgabe erledigt – super gemacht! 🎉\nWie versprochen bekommst du dafür 1 Stern ⭐ für unsere Klasse und 5 Minuten Tablet-Zeit in der Schule ⏱️. Die 5 Minuten sind schon auf deinem Konto. Den Stern kannst du bei mir in der Klasse eintauschen.`};
+      return {id:"ha"+a.id, immer:true, an:[], am:a.von||HA.heute(), ts, haAufg:aufg, link, haStand:s,
+        text:`Ich bitte dich ganz herzlich: Mach bitte deine Hausaufgabe${s.ueberfaellig?" – sie war schon bis "+HA.schoen(a.bis)+" auf, hol sie bitte schnell nach":" bis "+HA.schoen(a.bis)}!\nFür die erledigte Hausaufgabe bekommst du 1 Stern ⭐ für unsere Klasse und 5 Minuten Tablet-Zeit in der Schule ⏱️.`};
+    });
+  }
+  function setzeHausaufgaben(name, aufgaben, rows){ if(name) EXTRA_HA[String(name).trim().toLowerCase()]=hausaufgabenBriefe(name, aufgaben, rows); }
+  // „immer“-Briefe: einmal pro Anmeldung (Sitzung) und pro Tag zeigen
+  const immerKey=(name,id)=>"post_immer_"+String(name).toLowerCase()+"_"+id;
+  function immerFaellig(name, x){ try{ const k=immerKey(name,x.id); return sessionStorage.getItem(k)!=="1" || localStorage.getItem(k)!==new Date().toDateString(); }catch(e){ return true; } }
+  function immerGezeigt(name, x){ try{ const k=immerKey(name,x.id); sessionStorage.setItem(k,"1"); localStorage.setItem(k,new Date().toDateString()); }catch(e){} }
+  function meine(liste, name){ const nk=String(name||"").trim().toLowerCase();
+    return (Array.isArray(liste)?liste:[]).filter(x=>x && Array.isArray(x.an) && x.an.some(n=>gleich(n,name))).concat(EXTRA[nk]||[], EXTRA_HA[nk]||[]).sort((a,b)=>String(a.ts||a.am).localeCompare(String(b.ts||b.am))); }
   function vorlesen(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=.95; speechSynthesis.speak(u); }catch(e){} }
   let offen=false, nr=0, gesamt=0; const schonGezeigt=new Set();   // nr/gesamt: „Brief 1 von 3“
   function speichereGelesen(db, KEY, name, x){
@@ -81,22 +101,25 @@ window.Post=(function(){
   // Zeigt den ältesten ungelesenen Brief (danach den nächsten).
   function zeige(db, KEY, name, liste){
     if(offen || !name) return;
-    const lokal=gelesenLokal(name), neu=meine(liste,name).filter(x=>!lokal.includes(x.id) && !schonGezeigt.has(x.id));
+    const lokal=gelesenLokal(name), neu=meine(liste,name).filter(x=>(x.immer ? immerFaellig(name,x) : !lokal.includes(x.id)) && !schonGezeigt.has(x.id));
     if(!neu.length) return;
-    const x=neu[0]; schonGezeigt.add(x.id); offen=true; stil();
+    const x=neu[0]; schonGezeigt.add(x.id); if(x.immer) immerGezeigt(name, x); offen=true; stil();
     if(nr===0 || nr>=gesamt){ gesamt=neu.length; nr=0; } nr++; const rest=gesamt-nr+1;
     const h=document.createElement("div"); h.className="psHg bleibDunkel"; h.setAttribute("role","dialog"); h.setAttribute("aria-modal","true");
     h.innerHTML=`<button type="button" class="psFlieg" aria-label="Brief öffnen">${umschlag(name)}<span class="psT">✉️ ${rest>1?rest+" Briefe":"Post"} für dich! Tipp mich an!</span></button>`;
     document.body.appendChild(h); passeName(h); fliege(h); const im=h.querySelector(".psBild img"); if(im && !im.complete) im.addEventListener("load", ()=>{ passeName(h); h.querySelector(".psFlieg").getAnimations().forEach(a=>a.cancel()); fliege(h); });
     h.querySelector(".psFlieg").addEventListener("click", ()=>{
       speichereGelesen(db, KEY, name, x);
-      const vorname=String(name).trim().split(/\s+/)[0], auf=aufgabeText(x), z=ziel(x);
+      const vorname=String(name).trim().split(/\s+/)[0], auf=x.haAufg||aufgabeText(x), z=ziel(x);
+      const gross=x.medaille?medInfo(x.medaille)[0]:x.dank?"⭐":x.immer?"📌":"";
+      const kopf=x.medaille?"🎉 Herzlichen Glückwunsch":x.dank?"🎉 Danke":x.immer?"📌 Deine Hausaufgabe":"✉️ Ein Brief für dich";
+      const st=x.haStand, stTxt=st && st.noetig>1 ? `<br>Geschafft: <b>${st.gemacht} von ${st.noetig}</b>` : "";
       h.innerHTML=`<div class="psBrief"><div class="psPap">
-        ${x.medaille?`<div class="psMed">${medInfo(x.medaille)[0]}</div>`:""}<h2>${x.medaille?"🎉 Herzlichen Glückwunsch":"✉️ Ein Brief für dich"}, ${esc(vorname)}!</h2><div class="von">von deiner Lehrkraft · ${datum(x.am)}${gesamt>1?` · Brief ${nr} von ${gesamt}`:""}</div>
+        ${gross?`<div class="psMed">${gross}</div>`:""}<h2>${kopf}, ${esc(vorname)}!</h2><div class="von">von deiner Lehrkraft · ${datum(x.am)}${gesamt>1?` · Brief ${nr} von ${gesamt}`:""}</div>
         <div class="txt">${esc(x.text)}</div>
-        ${auf?`<div class="psAuf">📝 <b>Deine Aufgabe:</b><br>${esc(auf)}</div>`:""}
-        <div class="psBtns"><button type="button" class="psVor">🔈 Vorlesen</button>${z?`<button type="button" class="psLos">Los geht's! →</button>`:""}<button type="button" class="psOk">${z?"Gelesen ✓":"Danke! 😊"}</button></div></div></div>`;
-      h.querySelector(".psVor").addEventListener("click", ()=>vorlesen(`Ein Brief für dich, ${vorname}! ${x.text}${auf?". Deine Aufgabe: "+appName(x.a)+(x.titel?", "+x.titel:""):""}`));
+        ${auf?`<div class="psAuf">${x.dank?"✅ <b>Erledigt:</b>":"📝 <b>Deine Aufgabe:</b>"}<br>${esc(auf)}${stTxt}</div>`:""}
+        <div class="psBtns"><button type="button" class="psVor">🔈 Vorlesen</button>${z?`<button type="button" class="psLos">Los geht's! →</button>`:""}<button type="button" class="psOk">${x.immer?"Mach ich! 👍":z?"Gelesen ✓":"Danke! 😊"}</button></div></div></div>`;
+      h.querySelector(".psVor").addEventListener("click", ()=>vorlesen(`${x.immer?"Deine Hausaufgabe":x.dank?"Danke":"Ein Brief für dich"}, ${vorname}! ${x.text}${x.haAufg?(x.dank?". Erledigt: ":". Deine Aufgabe: ")+x.haAufg.replace(/^\S+\s/,""):auf?". Deine Aufgabe: "+appName(x.a)+(x.titel?", "+x.titel:""):""}`));
       const zu=()=>{ try{ speechSynthesis.cancel(); }catch(e){} h.remove(); offen=false; setTimeout(()=>zeige(db,KEY,name,liste), 400); };
       h.querySelector(".psOk").addEventListener("click", zu);
       const los=h.querySelector(".psLos"); if(los) los.addEventListener("click", ()=>{ try{ speechSynthesis.cancel(); }catch(e){} location.href=z; });
@@ -109,11 +132,11 @@ window.Post=(function(){
       let ok=""; try{ ok=sessionStorage.getItem("mathe_ok")||""; }catch(e){}
       if(!gleich(ok,name)) return;                                   // nur für das angemeldete Kind
       const hol = liste ? Promise.resolve(liste) : db.collection("einstellungen").doc("freigabe").get().then(d=>(d.exists && Array.isArray((d.data()||{}).post)) ? d.data().post : []);
-      hol.then(l=>{ if(!meine(l,name).some(x=>!gelesenLokal(name).includes(x.id))) return;
+      hol.then(l=>{ if(!meine(l,name).some(x=>x.immer ? immerFaellig(name,x) : !gelesenLokal(name).includes(x.id))) return;
         return db.collection("ergebnisse").where("key","==",KEY).where("app","==","post").where("name","==",name).get()
           .then(s=>{ s.forEach(d=>{ const id=(d.data()||{}).postId; if(id) merkeLokal(name, id); }); }).catch(()=>{})
           .then(()=>zeige(db, KEY, name, l)); }).catch(()=>{});
     }catch(e){}
   }
-  return {pruefe, zeige, meine, appName, appIc, aufgabeText, ziel, NAMEN, setzeMedaillen, medaillenBriefe, medInfo, medSterne};
+  return {pruefe, zeige, meine, appName, appIc, aufgabeText, ziel, NAMEN, setzeMedaillen, medaillenBriefe, medInfo, medSterne, setzeHausaufgaben, hausaufgabenBriefe};
 })();

@@ -255,6 +255,7 @@
     <div class="row" style="margin-top:10px">
       <label class="kl" style="margin:0">Für:</label>
       <select id="haFuer"><option value="alle">die ganze Klasse</option><option value="wahl">einzelne Kinder …</option></select>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:14.5px;cursor:pointer" title="Das Kind bekommt bei jedem Start einen Brief, bis die Hausaufgabe erledigt ist. Danach: Dankesbrief, 1 Stern (steht unten bei den Sternen) und automatisch 5 Minuten Tablet-Zeit."><input type="checkbox" id="haBrief" checked style="width:18px;height:18px"> 📬 als Brief · Belohnung 1 ⭐ + 5 Min</label>
       <span style="flex:1"></span><button id="haGeben">📌 Aufgeben</button>
     </div>
     <div class="chips hide" id="haKinder" style="margin-top:10px"></div>
@@ -437,9 +438,9 @@
 <script src="zoo.js?v=20261126a"></script>
 <script src="turm.js"></script>
 <script src="lob.js?v=20261129c"></script>
-<script src="post.js?v=20261130a"></script>
+<script src="post.js?v=20261201a"></script>
 <script src="suchindex.js?v=20261129k"></script>
-<script src="hausaufgabe.js"></script>
+<script src="hausaufgabe.js?v=20261201a"></script>
 <script src="lernstand.js?v=20261129c"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
@@ -776,7 +777,7 @@ $("lobVorlagen").innerHTML=LOB_VORLAGEN.map((v,i)=>`<button class="ghost klein" 
 $("lobVorlagen").addEventListener("click",e=>{ const b=e.target.closest("[data-lv]"); if(b) $("lobText").value=LOB_VORLAGEN[+b.dataset.lv]; });
 // 30.11.2026: Medaillen für Lernflammen (10 = 🥉 + 2 Sterne, 20 = 🥈 + 4 …) – automatisch, jede Stufe nur einmal pro Kind.
 // Berechnet aus denselben Übungstagen wie beim Kind (sterne.js serie().stufen); „eingetauscht“ merkt sich freigabe.medEin {"Name|10":true}.
-let MED_EIN={};
+let MED_EIN={}, LOB_ZEIG_EIN=false;
 function medaillenAlle(){
   if(!window.Post || !Post.medaillenBriefe) return [];
   const namen=[...new Set(ALLE.map(e=>e.name))].filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n));
@@ -785,16 +786,26 @@ function medaillenAlle(){
     Post.medaillenBriefe(s).forEach(b=>{ const k=b.medaille, [ic,nm]=Post.medInfo(k), z=Post.medSterne(k), sch=n+"|"+k;
       const g=GESCHENKE.find(e=>e.app==="post" && String(e.postId)===b.id && e.name===n);
       l.push({auto:true, id:sch, name:n, am:b.am, k, ic, nm, sterne:z, eingeloest:!!MED_EIN[sch], gelesen:g?(g.datum||"ja"):""}); }); });
+  // 01.12.2026: erledigte Hausaufgaben mit Brief → 1 Stern (das Kind hat dabei den 5-Minuten-Eintrag geschrieben, siehe hausaufgabe.js belohne)
+  const isoD=d=>{ const [t,m,j]=String(d||"").split("."); return j&&m&&t?`${j}-${m}-${t}`:""; };
+  ZEIT.filter(e=>e.ha && e.name && !/^zz/i.test(e.name) && !/^gast-\d+$/i.test(e.name)).forEach(e=>{ const sch=e.name+"|ha"+e.ha;
+    if(l.some(x=>x.id===sch)) return;
+    const g=GESCHENKE.find(x=>x.app==="post" && String(x.postId)==="hadank"+e.ha && x.name===e.name);
+    l.push({auto:true, ha:true, id:sch, name:e.name, am:isoD(e.datum), k:0, ic:"📌", nm:"Hausaufgabe erledigt: "+(e.haTitel||""), sterne:1, eingeloest:!!MED_EIN[sch], gelesen:g?(g.datum||"ja"):""}); });
   return l;
 }
 function renderLob(){
   const namen=[...new Set((KLASSE||[]).concat(ALLE.map(e=>e.name)).filter(n=>n && !/^zz/i.test(n)))].sort((a,b)=>a.localeCompare(b,"de"));
   $("lobNamen").innerHTML=namen.map(n=>`<option value="${esc(n)}">`).join("");
   const med=medaillenAlle();
-  const l=LOB.concat(med).sort((a,b)=>String(b.am).localeCompare(String(a.am)) || (b.k||0)-(a.k||0)).slice(0,60);
+  // 01.12.2026 (Wunsch der Lehrkraft): Eingetauschtes verschwindet sofort aus der Liste – kein zweites Wegklicken mit ✕.
+  // Wer sich vertippt hat: „eingetauschte anzeigen“ unten, dort lässt es sich zurückholen.
+  const alle=LOB.concat(med), nEin=alle.filter(x=>x.eingeloest).length;
+  const l=alle.filter(x=>LOB_ZEIG_EIN || !x.eingeloest).sort((a,b)=>String(b.am).localeCompare(String(a.am)) || (b.k||0)-(a.k||0)).slice(0,60);
+  const fuss=nEin?`<div style="margin-top:8px"><button class="ghost klein" id="lobZeigEin">${LOB_ZEIG_EIN?"▲ eingetauschte ausblenden":`📜 ${nEin} eingetauschte anzeigen`}</button></div>`:"";
   const mS=med.reduce((s,x)=>s+x.sterne,0), mO=med.filter(x=>!x.eingeloest).reduce((s,x)=>s+x.sterne,0), gO=LOB.filter(x=>!x.eingeloest).length;
-  const kopf=`<div class="status" style="margin-bottom:6px">🔥 <b>Automatisch für Lernflammen</b> (10 = 🥉 2 ⭐ · 20 = 🥈 4 ⭐ · 30 = 🥇 6 ⭐ · 40 = 💎 8 ⭐ · 50 = 👑 10 ⭐, jede Stufe nur einmal; das Kind bekommt dazu einen Brief):
-    ${med.length?`${med.length} Medaille${med.length===1?"":"n"} = <b>${mS} Sterne</b>, davon noch einzutauschen: <b>${mO}</b>`:"noch keine"} · 🌟 <b>Von dir verliehen:</b> ${LOB.length} Goldstern${LOB.length===1?"":"e"}, noch einzutauschen: <b>${gO}</b></div>`+(()=>{ const o={};
+  const kopf=`<div class="status" style="margin-bottom:6px">🔥 <b>Automatisch für Lernflammen</b> (10 = 🥉 2 ⭐ · 20 = 🥈 4 ⭐ · 30 = 🥇 6 ⭐ · 40 = 💎 8 ⭐ · 50 = 👑 10 ⭐, jede Stufe nur einmal; das Kind bekommt dazu einen Brief) und 📌 <b>für erledigte Hausaufgaben mit Brief</b> (1 ⭐ + 5 Min):
+    ${med.length?`${med.length} automatisch = <b>${mS} Sterne</b>, davon noch einzutauschen: <b>${mO}</b>`:"noch keine"} · 🌟 <b>Von dir verliehen:</b> ${LOB.length} Goldstern${LOB.length===1?"":"e"}, noch einzutauschen: <b>${gO}</b></div>`+(()=>{ const o={};
       med.filter(x=>!x.eingeloest).forEach(x=>{ o[x.name]=o[x.name]||[0,0]; o[x.name][0]+=x.sterne; });
       LOB.filter(x=>!x.eingeloest).forEach(x=>{ o[x.name]=o[x.name]||[0,0]; o[x.name][1]++; });
       const z=Object.keys(o).sort((a,b)=>a.localeCompare(b,"de"));
@@ -802,11 +813,11 @@ function renderLob(){
         <div style="margin-top:8px;text-align:right"><button class="ghost klein" id="lobAlleErl">✓ Alle eingetragen</button></div></div>` : ""; })();
   $("lobListe").innerHTML = l.length ? kopf+`<table style="width:100%;border-collapse:collapse;font-size:14px">${l.map(x=>x.auto
       ? `<tr style="border-top:1px solid var(--card2)"><td style="padding:5px 4px;white-space:nowrap">${HA.schoen(x.am)}</td><td style="padding:5px 4px"><b>${esc(x.name)}</b></td>
-      <td style="padding:5px 4px">${x.ic} ${esc(x.nm)} · ${x.k} Lernflammen · <b style="color:#fde68a">${"⭐".repeat(Math.min(x.sterne,10))} ${x.sterne} Sterne</b> <span style="color:var(--muted)">· 🤖 automatisch · ${x.gelesen?"👀 Brief gelesen "+esc(x.gelesen):"✉️ Brief noch nicht geöffnet"}</span></td>
+      <td style="padding:5px 4px">${x.ic} ${esc(x.nm)}${x.ha?" · +5 Min Tablet-Zeit":` · ${x.k} Lernflammen`} · <b style="color:#fde68a">${"⭐".repeat(Math.min(x.sterne,10))} ${x.sterne} ${x.sterne===1?"Stern":"Sterne"}</b> <span style="color:var(--muted)">· 🤖 automatisch · ${x.gelesen?"👀 Brief gelesen "+esc(x.gelesen):"✉️ Brief noch nicht geöffnet"}</span></td>
       <td style="padding:5px 4px;white-space:nowrap"><button class="ghost klein" data-mein="${esc(x.id)}">${x.eingeloest?"✓ eingetauscht":"Eintauschen"}</button></td></tr>`
       : `<tr style="border-top:1px solid var(--card2)"><td style="padding:5px 4px;white-space:nowrap">${HA.schoen(x.am)}</td><td style="padding:5px 4px"><b>${esc(x.name)}</b></td><td style="padding:5px 4px">🌟 ${esc(x.text||"")} <span style="color:var(--muted)">· von dir</span></td>
-      <td style="padding:5px 4px;white-space:nowrap"><button class="ghost klein" data-lein="${esc(x.id)}">${x.eingeloest?"✓ eingetauscht":"Eintauschen"}</button> <button class="ghost klein" data-lweg="${esc(x.id)}" title="zurücknehmen">✕</button></td></tr>`).join("")}</table>`
-    : kopf;
+      <td style="padding:5px 4px;white-space:nowrap"><button class="ghost klein" data-lein="${esc(x.id)}">${x.eingeloest?"✓ eingetauscht":"Eintauschen"}</button>${x.eingeloest?"":` <button class="ghost klein" data-lweg="${esc(x.id)}" title="aus Versehen verliehen – zurücknehmen">✕</button>`}</td></tr>`).join("")}</table>`+fuss
+    : kopf+(nEin?`<div class="status">Alles eingetauscht 👍</div>`:"")+fuss;
 }
 async function sichereLob(neu){ try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, lob:neu}, {merge:true}); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); } }
 $("lobGeben").addEventListener("click",()=>{
@@ -816,6 +827,7 @@ $("lobGeben").addEventListener("click",()=>{
   $("lobText").value=""; $("lobName").value="";
 });
 $("lobListe").addEventListener("click",e=>{
+  if(e.target.closest("#lobZeigEin")){ LOB_ZEIG_EIN=!LOB_ZEIG_EIN; renderLob(); return; }
   const ein=e.target.closest("[data-lein]"), weg=e.target.closest("[data-lweg]");
   if(ein) sichereLob(LOB.map(x=>x.id===ein.dataset.lein?Object.assign({},x,{eingeloest:!x.eingeloest}):x));
   if(weg && confirm("Diesen Goldstern zurücknehmen?")) sichereLob(LOB.filter(x=>x.id!==weg.dataset.lweg));
@@ -1132,7 +1144,7 @@ $("haGeben").addEventListener("click", ()=>{
   if(!bis){ alert("Bitte ein Datum wählen."); return; }
   const fuer = $("haFuer").value==="wahl" ? [...haGewaehlt] : [];
   if($("haFuer").value==="wahl" && !fuer.length){ alert("Bitte mindestens ein Kind anklicken."); return; }
-  const a={ id:Date.now().toString(36), app:$("haApp").value, art:$("haArt").value, anzahl:+$("haAnzahl").value, teil:$("haTeil").value, von:HA.heute(), bis:bis, fuer:fuer, text:$("haText").value.trim().slice(0,60) };
+  const a={ id:Date.now().toString(36), app:$("haApp").value, art:$("haArt").value, anzahl:+$("haAnzahl").value, teil:$("haTeil").value, von:HA.heute(), bis:bis, fuer:fuer, text:$("haText").value.trim().slice(0,60), brief:!!$("haBrief").checked };
   // abgelaufene Aufgaben (älter als 3 Tage nach Abgabe) fallen dabei aus der Liste
   speichereHA(AUFGABEN.filter(HA.aktuell).concat([a]));
   $("haText").value=""; haGewaehlt.clear();
@@ -1150,7 +1162,7 @@ function renderHA(){
       return `<span class="kd ${s.fertig?"ja":s.gemacht?"teil":"nein"}">${s.fertig?"✓ ":""}${esc(n)}${!s.fertig&&s.gemacht?` ${s.gemacht}/${s.noetig}`:""}</span>`; }).join("");
     const vorbei=HA.heute()>a.bis;
     return `<div class="haEin"><div class="kopf"><span style="font-size:22px">${b.ic}</span><b>${esc(HA.titel(a))}</b>
-        <span class="${vorbei?"mid":""}" style="font-size:13.5px;color:${vorbei?"":"var(--muted)"}">${vorbei?"war bis":"bis"} ${HA.schoen(a.bis)}${a.text?` · „${esc(a.text)}“`:""}</span>
+        <span class="${vorbei?"mid":""}" style="font-size:13.5px;color:${vorbei?"":"var(--muted)"}">${vorbei?"war bis":"bis"} ${HA.schoen(a.bis)}${a.text?` · „${esc(a.text)}“`:""}${a.brief?" · 📬 Brief · 1 ⭐ + 5 Min":""}</span>
         <span style="flex:1"></span><span class="pill ${fertig===kinder.length?"ok":""}" style="background:#1e293b">${fertig} von ${kinder.length} erledigt</span>
         <button class="ghost" style="padding:5px 10px;font-size:13px" data-weg="${a.id}">Löschen</button></div>
       <div class="kinder">${chips}</div></div>`;
@@ -1188,14 +1200,18 @@ function schulHeute(){ const d=new Date(), p=x=>String(x).padStart(2,"0"); retur
 function schulWoche(){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+3-(d.getDay()+6)%7);
   const w1=new Date(d.getFullYear(),0,4); const n=1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7); return `${d.getFullYear()}-W${String(n).padStart(2,"0")}`; }
 const schulAn=()=>!!(SCHUL && SCHUL.an && SCHUL.tag===schulHeute());
-function schulGut(n){ return (SCHUL && SCHUL.woche===schulWoche() && SCHUL.minuten && +SCHUL.minuten[n]>0) ? +SCHUL.minuten[n] : 0; }
+// (01.12.2026) Guthaben darf auch negativ sein: „Restzeit auf 0“ bei einem Kind mit Hausaufgaben-Minuten (die als −300 s im Verbrauch stecken)
+function schulGut(n){ return (SCHUL && SCHUL.woche===schulWoche() && SCHUL.minuten && SCHUL.minuten[n]!=null) ? (+SCHUL.minuten[n]||0) : 0; }
 function schulVerbraucht(n){ const w=schulWoche(); return ZEIT.filter(e=>e.name===n && e.woche===w).reduce((s,e)=>s+(+e.sek||0),0); }
+// 01.12.2026: Minuten für erledigte Hausaufgaben (zeit-Einträge mit „ha“ und −300 s) – nur für die Anzeige getrennt
+function schulBonus(n){ const w=schulWoche(); return ZEIT.filter(e=>e.name===n && e.woche===w && e.ha).reduce((s,e)=>s-(+e.sek||0),0); }
 const mmss=s=>{ const neg=s<0; s=Math.abs(Math.round(s)); return (neg?"−":"")+Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
 // (30.11.2026, Wunsch der Lehrkraft) Minuten verfallen nicht mehr: in einer neuen Woche wird der Rest der alten Woche übernommen.
 // Das macht die Lehrkraft-Seite, sobald alle Durchgänge geladen sind (sie kennt den Verbrauch aller Geräte).
 let DATEN_DA=false, UEBERTRAG_LAEUFT=false;
 function schulRestAlt(){ const S=SCHUL||{}, min={}; if(!S.minuten || !S.woche) return min;
-  Object.keys(S.minuten).forEach(n=>{ const v=ZEIT.filter(e=>e.name===n && e.woche===S.woche).reduce((s,e)=>s+(+e.sek||0),0), r=(+S.minuten[n]||0)*60-v;
+  const alleN=new Set(Object.keys(S.minuten).concat(ZEIT.filter(e=>e.ha && e.woche===S.woche).map(e=>e.name)));   // auch Kinder, die nur Hausaufgaben-Minuten haben
+  [...alleN].forEach(n=>{ const v=ZEIT.filter(e=>e.name===n && e.woche===S.woche).reduce((s,e)=>s+(+e.sek||0),0), r=(+S.minuten[n]||0)*60-v;
     if(r>0) min[n]=Math.round(r/60*100)/100; }); return min; }
 function schulBasis(){ const S=SCHUL||{}; return S.woche===schulWoche() ? Object.assign({}, S.minuten||{}) : schulRestAlt(); }
 async function schulUebertrag(){
@@ -1226,9 +1242,9 @@ function renderSchul(){
   if(!namen.length){ $("schulListe").innerHTML='<div class="empty">Noch keine Kinder.</div>'; return; }
   const kn=(n,m,t)=>`<button class="ghost" style="padding:6px 12px;font-size:14px" data-zk="${esc(n)}" data-zm="${m}">${t}</button>`;
   $("schulListe").innerHTML=`<table><thead><tr><th>Kind</th><th><span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span> diese Woche</th><th>verbraucht</th><th>übrig</th><th>Gutschein</th></tr></thead><tbody>`+
-    namen.map(n=>{ const g=schulGut(n), v=schulVerbraucht(n), r=g*60-v;
-      return `<tr><td class="nm">${esc(n)}</td><td><b>${String(Math.round(g*10)/10).replace(".",",")}</b> Min${g && g%5===0?` <span style="color:var(--muted)">(${g/5} × <span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span>)</span>`:""}</td><td>${v?mmss(v):"–"}</td>
-        <td class="${!g&&!v?"":r<=0?"no":r<=120?"mid":"ok"}"><b>${g||v?mmss(r):"–"}</b></td>
+    namen.map(n=>{ const g=schulGut(n), v=schulVerbraucht(n), r=g*60-v, bo=schulBonus(n), vb=v+bo;
+      return `<tr><td class="nm">${esc(n)}</td><td><b>${String(Math.round(g*10)/10).replace(".",",")}</b> Min${g && g%5===0?` <span style="color:var(--muted)">(${g/5} × <span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span>)</span>`:""}${bo?` <span title="automatisch für erledigte Hausaufgaben" style="white-space:nowrap">+ ${Math.round(bo/60)} Min 📌</span>`:""}</td><td>${vb?mmss(vb):"–"}</td>
+        <td class="${!g&&!v?"":r<=0?"no":r<=120?"mid":"ok"}"><b>${g||v?mmss(Math.max(0,r)):"–"}</b></td>
         <td>${kn(n,5,"+5 Min")} ${kn(n,10,"+10")} ${kn(n,-5,"−5")} <button class="ghost" style="padding:6px 10px;font-size:14px" data-znull="${esc(n)}" title="Restzeit dieses Kindes auf 0 setzen">0</button></td></tr>`; }).join("")+"</tbody></table>"+
     `<div class="row" style="margin-top:10px"><button class="ghost klein" id="schulAlleNull">⏹ Restzeit aller Kinder auf 0 setzen</button></div>`;
   $("schulListe").querySelectorAll("button[data-zk]").forEach(b=>b.addEventListener("click", ()=>schulGib(b.dataset.zk, +b.dataset.zm, b)));
@@ -1249,7 +1265,7 @@ async function schulGib(name, m, knopf){
 // Restzeit auf 0: Guthaben = bisher Verbrauchtes (so stimmen „verbraucht“ und „übrig“ weiter)
 async function schulNull(namen){
   const w=schulWoche(), S=SCHUL||{}, min=schulBasis();
-  namen.forEach(n=>{ const v=schulVerbraucht(n); if(v>0) min[n]=Math.round(v/60*100)/100; else delete min[n]; });
+  namen.forEach(n=>{ const v=schulVerbraucht(n); if(v) min[n]=Math.round(v/60*100)/100; else delete min[n]; });   // v < 0: nur Hausaufgaben-Minuten – dann negatives Guthaben, Rest = 0
   try{ await db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", an:!!S.an, tag:S.tag||"", klasse:Array.isArray(S.klasse)?S.klasse:(KLASSE||[]), woche:w, minuten:min}); }
   catch(err){ alert("⚠️ Nicht gespeichert: "+(err.code||err)); }
 }
