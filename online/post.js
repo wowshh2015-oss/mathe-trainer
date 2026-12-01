@@ -101,7 +101,7 @@ window.Post=(function(){
   // Zeigt den ältesten ungelesenen Brief (danach den nächsten).
   function zeige(db, KEY, name, liste){
     if(offen || !name) return;
-    const lokal=gelesenLokal(name), neu=meine(liste,name).filter(x=>(x.immer ? immerFaellig(name,x) : !lokal.includes(x.id)) && !schonGezeigt.has(x.id));
+    const lokal=gelesenLokal(name), neu=meine(liste,name).filter(x=>x.immer ? immerFaellig(name,x) : (!lokal.includes(x.id) && !schonGezeigt.has(x.id)));
     if(!neu.length) return;
     const x=neu[0]; schonGezeigt.add(x.id); if(x.immer) immerGezeigt(name, x); offen=true; stil();
     if(nr===0 || nr>=gesamt){ gesamt=neu.length; nr=0; } nr++; const rest=gesamt-nr+1;

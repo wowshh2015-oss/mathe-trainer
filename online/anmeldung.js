@@ -46,6 +46,8 @@
     const m=String(window.name||"").match(/^mathe_okg?:(.*)$/); return m?m[1]:"";
   }
   function setOk(n, geprueft){ n=cap(n);
+    // 01.12.2026: neue Anmeldung = Hausaufgaben-Brief kommt wieder (post.js „immer“-Briefe merken sich „schon gezeigt“ nur bis zur nächsten Anmeldung)
+    try{ Object.keys(sessionStorage).filter(k=>k.indexOf("post_immer_")===0).forEach(k=>sessionStorage.removeItem(k)); }catch(e){}
     try{ sessionStorage.setItem("mathe_ok",n); if(geprueft) sessionStorage.setItem("mathe_geprueft",n); else sessionStorage.removeItem("mathe_geprueft"); }catch(e){}
     window.name=(geprueft?"mathe_okg:":"mathe_ok:")+n; }
   function abmelden(){ try{ sessionStorage.removeItem("mathe_ok"); sessionStorage.removeItem("mathe_geprueft"); }catch(e){} window.name=""; }
@@ -370,5 +372,5 @@
     });
   }
 
-  window.Anmeldung={ ok, geprueft, darf, pruefe, abmelden, cap, TIERE, docId };
+  window.Anmeldung={ ok, geprueft, darf, pruefe, abmelden, cap, TIERE, docId, _setOk:setOk };
 })();
