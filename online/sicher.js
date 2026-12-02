@@ -73,9 +73,16 @@
     return idbP; }
   // Hängt der Gerätespeicher (iPad/Safari), nach kurzer Zeit ohne ihn weiter (25.11.2026)
   const mitFrist=(p,ms,ersatz)=>Promise.race([p, new Promise(r=>setTimeout(()=>r(ersatz),ms))]);
-  async function vLies(k){ const d=await idb(); if(!d) return null;
+  // (02.12.2026) Auf iPad/iPhone NICHT IndexedDB (25.11.: Schul-iPads hingen), sondern sessionStorage: gilt nur für diesen Tab,
+  // also für eine Anmeldung – reicht, weil ein Kind in einer Sitzung viele Seiten öffnet und jede sonst die ganze Geschichte holte.
+  // sessionStorage ist synchron und hängt nicht; ist er voll oder gesperrt, wird einfach wie früher geladen.
+  let SITZUNG=false;
+  async function vLies(k){ if(SITZUNG){ try{ const v=sessionStorage.getItem("vorrat|"+k); return v?JSON.parse(v):null; }catch(e){ return null; } }
+    const d=await idb(); if(!d) return null;
     return mitFrist(new Promise(res=>{ try{ const q=d.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }catch(e){ res(null); } }), 1500, null); }
-  async function vSchreib(k,v){ const d=await idb(); if(!d) return;
+  async function vSchreib(k,v){
+    if(SITZUNG){ try{ sessionStorage.setItem("vorrat|"+k, JSON.stringify(v)); }catch(e){ try{ sessionStorage.removeItem("vorrat|"+k); }catch(x){} } return; }
+    const d=await idb(); if(!d) return;
     return new Promise(res=>{ try{ const t=d.transaction(IDB_STORE,"readwrite"); t.objectStore(IDB_STORE).put(v,k); t.oncomplete=()=>res(); t.onerror=()=>res(); t.onabort=()=>res(); }catch(e){ res(); } }); }
   // Zeitstempel (Firestore-Timestamp) in Millisekunden umwandeln, damit alles speicherbar ist
   function flach(x){ const o={}; for(const k in x){ const v=x[k]; o[k]=(v && typeof v.toMillis==="function") ? v.toMillis() : v; } return o; }
@@ -138,5 +145,8 @@
   // Darum auf iPad/iPhone vorerst ohne Vorrat – die Seiten laden dann wieder genau wie vorher.
   // (iPads mit iPadOS melden sich als „Macintosh" mit Touch.) Zum Testen: ?vorrat=1 erzwingt ihn.
   try{ const ua=navigator.userAgent||"", ios=/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1);
-    if(ios && !/[?&]vorrat=1/.test(location.search)){ W._Vorrat=V; delete W.Vorrat; } }catch(e){}
+    // 02.12.2026: statt ganz ohne Vorrat jetzt mit dem Sitzungs-Vorrat (sessionStorage, s. o.) – spart die meisten Lesevorgänge.
+    // Notbremse: ?vorrat=0 oder localStorage „vorrat_aus“=1 schaltet ihn auf diesem Gerät ganz ab (wie bis 01.12.).
+    let aus=/[?&]vorrat=0/.test(location.search); try{ if(localStorage.getItem("vorrat_aus")==="1") aus=true; }catch(e){}
+    if(ios && !/[?&]vorrat=1/.test(location.search)){ if(aus){ W._Vorrat=V; delete W.Vorrat; } else SITZUNG=true; } }catch(e){}
 })();

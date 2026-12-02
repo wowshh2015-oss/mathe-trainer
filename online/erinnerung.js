@@ -32,7 +32,10 @@
       return db.collection("einstellungen").doc("freigabe").get().then(d=>{
         const l=(d.exists && Array.isArray((d.data()||{}).aufgaben)) ? d.data().aufgaben : [];
         const meine=HA.fuerKind(l, N).filter(a=>a.brief); if(!meine.length) return [];
-        return db.collection("ergebnisse").where("key","==",KEY).where("name","==",N).get().then(s=>{ const rows=[]; s.forEach(x=>rows.push(x.data()));
+        // nur die Durchgänge der Programme, um die es geht (nicht die ganze Geschichte) – spart Lesevorgänge
+        const apps=[...new Set(meine.map(a=>a.app))];
+        return Promise.all(apps.map(app=>db.collection("ergebnisse").where("key","==",KEY).where("app","==",app).where("name","==",N).get())).then(ss=>{
+          const rows=[]; ss.forEach(s=>s.forEach(x=>rows.push(x.data())));
           return meine.filter(a=>!HA.stand(a, rows).fertig).map(a=>({a, s:HA.stand(a, rows)})); }); }); }).catch(()=>[]);
   }
   function stil(){ if(D.getElementById("erinnStil")) return; const s=D.createElement("style"); s.id="erinnStil";
