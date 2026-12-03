@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Für Eltern</title>
-<script src="anmeldung.js?v=20261201a"></script>
-<script src="sterne.js?v=20261130a"></script>
+<script src="anmeldung.js?v=20261203a"></script>
+<script src="sterne.js?v=20261203a"></script>
 <style>
   *{box-sizing:border-box} html,body{margin:0}
   body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:#0f172a;color:#111;padding:18px 14px 30px;min-height:100vh}
@@ -56,7 +56,7 @@ const STATIONEN=[["zerlegen","🧩","Zerlegen","Zahlen zerlegen und ergänzen �
                  ["minus","➖","Minus","Subtrahieren bis 20, 100 und 1000"],
                  ["einmaleins","✖️","Einmaleins","Malaufgaben auswendig können"],
                  ["einsdurcheins","➗","Einsdurcheins","Geteiltaufgaben bis 100"]];
-const THEMEN=[["platz","🔍","Fachwörter und fehlende Zahl",6],["uhr","🕒","Uhr mit Zeigern",8],["sach","📖","Sachaufgaben",5],["geld","💶","Geld",11],["laengen","📏","Längen",6],["gewichte","⚖️","Gewichte und Liter",6],["zahlen","🔢","Zahlen (bis 1000 und bis 1 Million)",13],["geo","📐","Formen und Körper",10],["daten","📊","Daten und Zufall",8],["schrift","✍️","Schriftlich rechnen",11],["kalender","📅","Kalender und Zeit",10],["mix","🎲","Bunte Mischung",4],["sach2","📚","Sachaufgaben in zwei Schritten",5],["strahl","📍","Zahlenstrahl",8],["maldurch","✖️","Mal und Geteilt bis 1000",12],["stellen","🧱","Stellenwerte",8],["paeckchen","🕵️","Entdecker-Päckchen",10],["blitz","⚡","Blitzrechnen",41]];
+const THEMEN=[["platz","🔍","Fachwörter und fehlende Zahl",6],["uhr","🕒","Uhr mit Zeigern",8],["sach","📖","Sachaufgaben",5],["geld","💶","Geld",11],["laengen","📏","Längen",6],["gewichte","⚖️","Gewichte und Liter",6],["zahlen","🔢","Zahlen (bis 1000 und bis 1 Million)",13],["geo","📐","Formen und Körper",10],["daten","📊","Daten und Zufall",8],["schrift","✍️","Schriftlich rechnen",11],["kalender","📅","Kalender und Zeit",10],["mix","🎲","Bunte Mischung",4],["sach2","📚","Sachaufgaben in zwei Schritten",5],["strahl","📍","Zahlenstrahl",8],["strahl100","🐸","Zahlenstrahl bis 100",8],["maldurch","✖️","Mal und Geteilt bis 1000",12],["stellen","🧱","Stellenwerte",8],["paeckchen","🕵️","Entdecker-Päckchen",10],["blitz","⚡","Blitzrechnen",41]];
 // Aufgaben, die noch nicht dreimal hintereinander richtig waren (rows: neueste zuerst)
 function offeneFehler(rows){
   const facts=new Set(); rows.forEach(e=>(e.fehler||[]).forEach(f=>facts.add(f)));

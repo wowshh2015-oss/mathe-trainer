@@ -17,7 +17,7 @@
     const p=n=>String(n).padStart(2,"0"), heute=new Date(); const db={};
     const datum=d=>`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`, iso=d=>`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
     const ALT=[["plus",[20,100,1000],"+"],["minus",[20,100,1000],"-"],["einmaleins",[100],"x"],["einsdurcheins",[100],":"]];
-    const NEU=[["zahlen",22],["geo",18],["geld",14],["kalender",13],["schrift",18],["maldurch",15],["strahl",8],["stellen",8],["sach2",8],["paeckchen",13],["mix",8],["blitz",12]];
+    const NEU=[["zahlen",22],["geo",18],["geld",14],["kalender",13],["schrift",18],["maldurch",15],["strahl",8],["strahl100",8],["stellen",8],["sach2",8],["paeckchen",13],["mix",8],["blitz",12]];
     const tiere=(window.Zoo&&Zoo.TIERE||[["huhn"],["kuh"],["fuchs"],["zebra"],["affe"],["fisch"]]).filter(t=>(t[4]||1)<3).map(t=>t[0]);
     let n=0; const id=()=>"demo"+(++n);
     NAMEN.forEach((name,ki)=>{ const fleiss=0.25+((ki*37)%60)/100, stark=0.62+((ki*53)%35)/100; let etage=0;

@@ -7,7 +7,7 @@
 (function(){
   // Nur der Aufgaben-Motor (27.11.2026): der Wolkenkratzer holt sich ab Etage 51 Rechenaufgaben wie im Zoo – ohne Seite, ohne Datenbank
   const NUR = window.GROESSE_NUR===true;
-  const WAS=NUR ? "zoo" : ["laengen","gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch"].includes(window.GROESSE) ? window.GROESSE : "geld";
+  const WAS=NUR ? "zoo" : ["laengen","gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch","strahl100"].includes(window.GROESSE) ? window.GROESSE : "geld";
   const KEY="HL-GH7G-3T7W-N5S5-BV3C";
   const CONF={ apiKey:"AIzaSyC8EzUrPYV3j6tsgFIR3LQBlF5YLLZgkQI", authDomain:"mathe-trainer-5ad4f.firebaseapp.com",
                projectId:"mathe-trainer-5ad4f", appId:"1:322708616948:web:cafd973192eb25a459d0a1" };
@@ -24,8 +24,9 @@
     blitz:["⚡","Blitzrechnen","Kopfrechnen, bis es blitzschnell geht – jeden Tag ein, zwei Minuten."],
     stellen:["🧱","Stellenwerte","Mit Hundertern, Zehnern und Einern legen – und sehen, wie die Zahl entsteht."],
     paeckchen:["🕵️","Entdecker-Päckchen","Päckchen fortsetzen, Muster entdecken, begründen – und Zahlenmauern erforschen."],
-    maldurch:["✖️","Mal und Geteilt bis 1000","Mit Zehnern und Hundertern, Kettenaufgaben, Vielfache und Teiler, halbschriftlich teilen."] }[WAS];
-  const FARBE = { maldurch:["#f1cf23","#3f3400"], geld:["#facc15","#4a3a0c"], gewichte:["#2dd4bf","#0f3d3a"], laengen:["#60a5fa","#172554"], zahlen:["#a78bfa","#2e1065"], geo:["#38bdf8","#0c4a6e"], daten:["#fb923c","#431407"], schrift:["#f472b6","#500724"], kalender:["#4ade80","#14532d"], mix:["#f87171","#450a0a"], sach2:["#34d399","#064e3b"], strahl:["#22d3ee","#083344"], zoo:["#a3e635","#1a2e05"], blitz:["#fbbf24","#422006"], stellen:["#4ade80","#14532d"], paeckchen:["#c084fc","#3b0764"] }[WAS];
+    maldurch:["✖️","Mal und Geteilt bis 1000","Mit Zehnern und Hundertern, Kettenaufgaben, Vielfache und Teiler, halbschriftlich teilen."],
+    strahl100:["🐸","Zahlenstrahl bis 100","Zahlen ablesen und einzeichnen, Nachbarzahlen, 10er-Sprünge und bis 100 ergänzen."] }[WAS];
+  const FARBE = { strahl100:["#22d3ee","#083344"], maldurch:["#f1cf23","#3f3400"], geld:["#facc15","#4a3a0c"], gewichte:["#2dd4bf","#0f3d3a"], laengen:["#60a5fa","#172554"], zahlen:["#a78bfa","#2e1065"], geo:["#38bdf8","#0c4a6e"], daten:["#fb923c","#431407"], schrift:["#f472b6","#500724"], kalender:["#4ade80","#14532d"], mix:["#f87171","#450a0a"], sach2:["#34d399","#064e3b"], strahl:["#22d3ee","#083344"], zoo:["#a3e635","#1a2e05"], blitz:["#fbbf24","#422006"], stellen:["#4ade80","#14532d"], paeckchen:["#c084fc","#3b0764"] }[WAS];
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const capName=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s\-])(\S)/g,(m,p,c)=>p+c.toUpperCase());
@@ -133,6 +134,18 @@
   .soB svg{display:block} .soGeist{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%);opacity:.9}
   .entT{opacity:0;animation:entEin .35s forwards} @keyframes entEin{to{opacity:1}}
   .entSvg{display:block;width:100%;height:auto;touch-action:none;background:#0b1220;border:1px solid var(--card2);border-radius:14px;cursor:pointer}
+  .lkReihe{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:6px 4px;margin-top:14px;font-size:26px;font-weight:800}
+  .lkPaar{display:flex;align-items:flex-end;gap:4px;white-space:nowrap}
+  .lkZelle{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .lkVor{font-size:15px;color:#f87171;font-weight:800;line-height:1}
+  .lkZ{min-width:58px;text-align:center;padding:10px 4px;border:2px solid transparent}
+  .lkReihe input{width:66px;font-size:26px;text-align:center;padding:9px 2px;border:2px solid var(--accent);font-weight:800}
+  .lkReihe input.gut{border-color:var(--good);background:#052e16;color:#bbf7d0} .lkReihe input.nein{border-color:var(--bad);background:#450a0a;color:#fecaca}
+  .lkS{padding:0 2px 12px;color:#94a3b8}
+  .lkJ{display:flex;flex-direction:column;align-items:center;font-size:13px;color:#34d399;padding-bottom:30px;min-width:30px}
+  .lkJ i{display:block;width:30px;height:12px;border:2px solid #34d399;border-bottom:0;border-radius:16px 16px 0 0;margin-top:1px}
+  .feinKn{display:flex;gap:10px;justify-content:center;margin-top:8px} .feinKn button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;font-size:18px;padding:8px 18px}
+  @media (max-width:430px){ .lkReihe input{width:54px;font-size:22px} .lkZ{min-width:44px;font-size:22px} .lkJ{min-width:22px} .lkJ i{width:22px} }
   .entChips{display:flex;flex-direction:column;gap:6px} .entChips button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;font-size:14.5px;font-weight:600;text-align:left;padding:9px 12px}
   .entChips button b{color:#fde68a;margin-right:6px}
   .entStrich{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--card2)} .entStrich .ek{flex:none;width:96px;font-size:14px;font-weight:700}
@@ -404,6 +417,17 @@
     {id:12, name:"Tabellen geschickt ergänzen", kurz:"verdoppeln · halbieren · über 1 rechnen · Spalten addieren", typen:["zo_tabSprung","zo_tabSumme","zo_tabSprung"], sek:90},
     {id:13, name:"Regel finden", kurz:"Wie wird aus der oberen Zahl die untere? · Zahlenfolgen", typen:["zo_regel","zo_regelZahl","zo_folge","zo_regelZahl"], sek:70}
   ];
+  // 03.12.2026: eigener Trainer „Zahlenstrahl bis 100" für Klasse 2 – nach den Aufgaben im Zahlenbuch (Wunsch der Lehrkraft)
+  const STRAHL100K=[
+    {id:1, name:"Welche Zahl? Von 0 bis 50", kurz:"Klasse 2 · jeder Strich ist eine Zahl – die Zehner stehen dran", typen:["sh_lesenA","sh_lesenA","sh_dreiA"], sek:60},
+    {id:2, name:"Welche Zahl? Von 50 bis 100", kurz:"Klasse 2 · vom Zehner aus weiterzählen", typen:["sh_lesenB","sh_lesenB","sh_dreiB"], sek:60},
+    {id:3, name:"Verbinde: Wo liegt die Zahl?", kurz:"Klasse 2 · den richtigen Strich finden und den Pfeil hinziehen", typen:["sh_wo","sh_setze","sh_setze"], sek:60},
+    {id:4, name:"Nachbarzahlen", kurz:"Klasse 2 · 28, 29, 30 – eins weniger und eins mehr", typen:["sh_nachbar"], sek:45},
+    {id:5, name:"Zahlen ungefähr eintragen", kurz:"Klasse 2 · Wo ist die Mitte? Ungefähr reicht!", typen:["sh_ungefaehr"], sek:45},
+    {id:6, name:"Immer 10 vor und zurück", kurz:"Klasse 2 · 7, 17, 27 … · 91, 81, 71 …", typen:["sh_zehnVor","sh_zehnZurueck"], sek:70},
+    {id:7, name:"Ergänze bis 100", kurz:"Klasse 2 · 60 + 40 = 100 · 35 + 65 = 100", typen:["sh_erg100Z","sh_erg100","sh_erg100"], sek:45},
+    {id:8, name:"Zahlenstrahl bis 100 gemischt", kurz:"Klasse 2 · alle Aufgaben durcheinander", typen:["sh_lesenA","sh_lesenB","sh_dreiA","sh_dreiB","sh_wo","sh_setze","sh_nachbar","sh_ungefaehr","sh_zehnVor","sh_zehnZurueck","sh_erg100Z","sh_erg100"], sek:60}
+  ];
   // Bunte Mischung: jede Runde zieht 15 zufällige Aufgabenarten aus allen Themen der Klassenstufe (mix:true)
   // 29.11.2026: eigener Trainer für das gelbe Themenheft „Multiplizieren und Dividieren" (Klasse 3)
   const MALDURCH=[
@@ -509,7 +533,7 @@
   let BL=2; const BL_WAHL={}, LVN=["","Anfänger","Fortgeschritten","Profi"];
   function zielFuer(st, lv){ return lv===1 ? st.ziel+3 : lv===3 ? Math.max(6, st.ziel-3) : st.ziel; }
   let BLITZ_KL=0; try{ BLITZ_KL=+(localStorage.getItem("blitz_klasse") || localStorage.getItem("mathe_klasse") || 0) || 0; }catch(e){}
-  const STUFEN = {geld:GELD, gewichte:GEWICHTE, laengen:LAENGEN, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, mix:MIX, sach2:SACH2, strahl:STRAHL, zoo:ZOO, blitz:BLITZ, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH}[WAS];
+  const STUFEN = {geld:GELD, gewichte:GEWICHTE, laengen:LAENGEN, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, mix:MIX, sach2:SACH2, strahl:STRAHL, zoo:ZOO, blitz:BLITZ, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH, strahl100:STRAHL100K}[WAS];
   const stufe=id=>STUFEN.find(s=>s.id===id);
   // [wen/was kaufst du, Preis in Cent, wer/was kostet]
   const WAREN=[["ein Heft",120,"Ein Heft"],["einen Stift",80,"Ein Stift"],["einen Radiergummi",50,"Ein Radiergummi"],["ein Lineal",150,"Ein Lineal"],["einen Kleber",195,"Ein Kleber"],["eine Schere",260,"Eine Schere"],
@@ -2140,6 +2164,10 @@
     st_plus3(){ return stPlus(aus(["+1","-1","+10","-10","+100","-100","+1","-1"]), ST3); },
     // ===== Punkt 4 (24.11.2026): Aufgaben zum Ziehen und Fehler-Detektiv =====
     s_setze(){ return setzeStrahl(aus(STRAHL100)); }, t_setze(){ return setzeStrahl(aus(STRAHL1000)); },
+    // ===== Zahlenstrahl bis 100 (Klasse 2, 03.12.2026) =====
+    sh_lesenA(){ return shLesen(0); }, sh_lesenB(){ return shLesen(50); }, sh_dreiA(){ return shDrei(0); }, sh_dreiB(){ return shDrei(50); },
+    sh_wo(){ return shWo(); }, sh_setze(){ return shSetze(); }, sh_nachbar(){ return shNachbar(); }, sh_ungefaehr(){ return shUngefaehr(); },
+    sh_zehnVor(){ return shZehn(true); }, sh_zehnZurueck(){ return shZehn(false); }, sh_erg100Z(){ return shErg(true); }, sh_erg100(){ return shErg(false); },
     l_zeichneCm(){ const cm=rnd(3,11); return {art:"ziehen", zieh:"lineal", soll:cm*10, raster:10, frage:`Zieh den Stift: Er soll genau <span class="ziel">${cm} cm</span> lang sein.`, tag:"messen", sollText:`${cm} cm`,
       erkl:`Der Stift beginnt bei der <b>0</b>. Er muss genau bis zur <b>${cm}</b> reichen.`}; },
     l_zeichneMm(){ let mm; do{ mm=rnd(25,115); }while(mm%10===0); const c=Math.floor(mm/10), r=mm%10;
@@ -2324,6 +2352,78 @@
   function setzeStrahl(z){ const [von,bis,n]=z, s=(bis-von)/n, k=rnd(1,n-1), ziel=von+k*s;
     return {art:"ziehen", zieh:"strahl", von, bis, n, soll:ziel, frage:`Zieh den Pfeil auf die <span class="ziel">${ziel}</span>.`, tag:"strahl", sollText:String(ziel),
       erkl:`<b>1.</b> Von ${von} bis ${bis} sind es ${bis-von}. <b>2.</b> Es sind ${n} Schritte. <b>3.</b> Ein Schritt ist ${bis-von} : ${n} = <b>${s}</b>.<br><b>4.</b> Bis zur ${ziel} sind es (${ziel} − ${von}) : ${s} = <b>${k} Schritte</b> vom Anfang.`}; }
+  // ---------- Zahlenstrahl bis 100 (Klasse 2): feiner Strahl wie im Zahlenbuch – jeder Strich eine Zahl, Fünfer länger, Zehner beschriftet ----------
+  // o: {pfeile:[{w, t:Beschriftung, f:Farbe}], marken:[Zahlen, nur diese Striche + Zahlen] (für „ungefähr"), alle:true (jede Zahl beschriften)}
+  function feinStrahl(von, bis, o){
+    o=o||{}; const X=w=>16+(w-von)*288/(bis-von); let s=`<line x1="8" y1="46" x2="314" y2="46" stroke="#e2e8f0" stroke-width="2"/><path d="M314 41 L320 46 L314 51 Z" fill="#e2e8f0"/>`;
+    if(o.marken) o.marken.forEach(m=>{ s+=`<line x1="${X(m)}" y1="33" x2="${X(m)}" y2="59" stroke="#e2e8f0" stroke-width="2.2"/><text x="${X(m)}" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="#fde68a">${m}</text>`; });
+    else for(let w=von; w<=bis; w++){ const l=w%10===0?13:w%5===0?9:5;
+      s+=`<line x1="${X(w)}" y1="${46-l}" x2="${X(w)}" y2="${46+l}" stroke="#e2e8f0" stroke-width="${w%10===0?1.8:w%5===0?1.2:0.8}"/>`;
+      if(w%10===0 || (o.alle && bis-von<=20)) s+=`<text x="${X(w)}" y="76" text-anchor="middle" font-size="${w%10===0?12:10}" font-weight="${w%10===0?800:600}" fill="${w%10===0?"#fde68a":"#93c5fd"}">${w}</text>`; }
+    (o.pfeile||[]).forEach(p=>{ const x=X(p.w), f=p.f||"#f87171";
+      s+=`<path d="M${x} 32 l-5 -11 h10 z" fill="${f}"/><line x1="${x}" y1="13" x2="${x}" y2="22" stroke="${f}" stroke-width="2.6"/>`;
+      if(p.t!==undefined && p.t!=="") s+=`<text x="${x}" y="10" text-anchor="middle" font-size="12" font-weight="800" fill="${f}">${p.t}</text>`; });
+    return `<svg viewBox="0 0 322 82" role="img" aria-label="Zahlenstrahl von ${von} bis ${bis}" style="width:100%;height:auto;display:block">${s}</svg>`;
+  }
+  // So liest man ab: vom Zehner aus, der lange Strich in der Mitte ist die 5
+  const shWeg=w=>{ const Z=Math.floor(w/10)*10, e=w-Z;
+    return e===0 ? `Am langen Strich steht die Zahl schon dran: <b>${w}</b>.`
+      : e===5 ? `Geh zum Zehner <b>${Z}</b>. Der mittlere lange Strich danach ist immer die <b>${Z+5}</b>.`
+      : e<5 ? `Geh zum Zehner <b>${Z}</b> und zähle die kleinen Striche weiter: ${Array.from({length:e},(_,k)=>Z+k+1).join(", ")} → <b>${w}</b>.`
+      : `Geh zum mittleren langen Strich – das ist die <b>${Z+5}</b>. Dann zähle weiter: ${Array.from({length:e-5},(_,k)=>Z+6+k).join(", ")} → <b>${w}</b>. (Oder vom nächsten Zehner ${Z+10} rückwärts.)`; };
+  const shZahl=(von,bis,nichtZehner)=>{ let w; do{ w=rnd(von+1,bis-1); }while(nichtZehner && w%10===0); return w; };
+  function shLesen(von){ const bis=von+50, w=shZahl(von,bis,Math.random()<0.85);
+    return eingabe("Welche Zahl zeigt der Pfeil?", [F.zahl], w, {bild:feinStrahl(von,bis,{pfeile:[{w}]}), lineal:true, tag:"strahl", sollText:String(w),
+      falle:w%10>5?w-1:w+1, falleArt:"ablesen", erkl:shWeg(w)+feinStrahl(von,bis,{pfeile:[{w,t:w,f:"#34d399"}]})}); }
+  // Drei Pfeile auf einem Strahl – wie „Welche Zahlen?" im Buch
+  function shDrei(von){ const bis=von+50; let z;
+    do{ z=[shZahl(von,bis,true),shZahl(von,bis,true),shZahl(von,bis,true)].sort((a,b)=>a-b); }while(z[1]-z[0]<5 || z[2]-z[1]<5);
+    const P=z.map((w,i)=>({w,t:"ABC"[i]}));
+    return {art:"luecken", frage:"Welche Zahlen zeigen die Pfeile?", bild:feinStrahl(von,bis,{pfeile:P}), lineal:true, tag:"strahl",
+      teile:z.map((w,i)=>({z:w, frei:true, vor:"ABC"[i]})), sollText:z.map((w,i)=>`${"ABC"[i]} = ${w}`).join(", "),
+      erkl:z.map((w,i)=>`<b>${"ABC"[i]}:</b> ${shWeg(w)}`).join("<br>")+feinStrahl(von,bis,{pfeile:z.map(w=>({w,t:w,f:"#34d399"}))})}; }
+  // Verbinde: bei welchem Pfeil steht die Zahl? (Nachbarstriche als Falle – nicht zu eng, damit man die Buchstaben lesen kann)
+  function shWo(){ const von=aus([0,50]), bis=von+50; let z, t;
+    const lage=rnd(0,2);      // 0: richtiger Pfeil links (A), 1: Mitte (B), 2: rechts (C) – gleich oft
+    for(let v=0; v<300; v++){ t=shZahl(von,bis,true); const d1=rnd(3,6), d2=rnd(3,6);
+      z = lage===0 ? [t, t+d1, t+d1+d2] : lage===2 ? [t-d1-d2, t-d1, t] : [t-d1, t, t+d2];
+      if(z.every(w=>w>von && w<bis)) break; }
+    z.sort((a,b)=>a-b); const b={}; z.forEach((w,i)=>b[w]="ABC"[i]);
+    return {art:"wahl", frage:`Bei welchem Pfeil steht die <span class="ziel">${t}</span>?`, bild:feinStrahl(von,bis,{pfeile:z.map(w=>({w,t:b[w]}))}), lineal:true,
+      optionen:["A","B","C"], ok:b[t], tag:"strahl", sollText:b[t], spalten:3,
+      erkl:shWeg(t)+` Dort steht <b>${b[t]}</b>.`+feinStrahl(von,bis,{pfeile:z.map(w=>({w,t:w,f:w===t?"#34d399":"#94a3b8"}))})}; }
+  function shSetze(){ const von=aus([0,50]), bis=von+50, w=shZahl(von,bis,true);
+    return {art:"ziehen", zieh:"strahl", fein:true, von, bis, n:bis-von, soll:w, frage:`Zieh den Pfeil auf die <span class="ziel">${w}</span>.`, tag:"strahl", sollText:String(w),
+      erkl:shWeg(w)+feinStrahl(von,bis,{pfeile:[{w,t:w,f:"#34d399"}]})}; }
+  // Nachbarzahlen: oft genau am Zehner (29 → 28, 30 · 40 → 39, 41) – da passieren die meisten Fehler
+  function shNachbar(){ let n; const r=Math.random();
+    if(r<0.3) n=rnd(1,9)*10+9; else if(r<0.55) n=rnd(1,9)*10; else if(r<0.65) n=rnd(1,9)*10+1; else n=rnd(2,98);
+    n=Math.max(2,Math.min(98,n)); const von=Math.max(0,Math.min(80,Math.floor((n-5)/10)*10)), bis=von+20;
+    return {art:"luecken", frage:`Schreib die <span class="ziel">Nachbarzahlen</span> dazu.`, tag:"vorNach",
+      teile:[{z:n-1,frei:true},{z:n},{z:n+1,frei:true}], trenn:",", sollText:`${n-1}, ${n}, ${n+1}`,
+      erkl:`<b>Vorgänger</b> = 1 weniger: ${n} − 1 = <b>${n-1}</b>.<br><b>Nachfolger</b> = 1 mehr: ${n} + 1 = <b>${n+1}</b>.${n%10===9?`<br>Nach der ${n} kommt ein neuer Zehner: <b>${n+1}</b>.`:n%10===0?`<br>Vor der ${n} endet der alte Zehner: <b>${n-1}</b>.`:""}`+
+        feinStrahl(von,bis,{alle:true, pfeile:[{w:n-1,f:"#34d399"},{w:n,f:"#f87171"},{w:n+1,f:"#34d399"}]})}; }
+  // Ungefähr eintragen: nur Anfang, Mitte, Ende stehen da – bis zu tol daneben zählt als richtig
+  function shUngefaehr(){ const [von,bis,marken,tol]=aus([[0,100,[0,50,100],5],[0,100,[0,50,100],5],[50,100,[50,100],3]]); let w;
+    do{ w=rnd(von+2,bis-2); }while(marken.includes(w));
+    const m=(von+bis)/2, v1=(von+m)/2, v2=(m+bis)/2, punkte=[von,v1,m,v2,bis], i=punkte.findIndex((p,k)=>w>=p && w<=punkte[k+1]), a=punkte[i], b=punkte[i+1];
+    const lage = w===m ? `genau in der <b>Mitte</b>` : w===v1||w===v2 ? `genau in der Mitte zwischen ${w===v1?von:m} und ${w===v1?m:bis}` : `zwischen ${a} und ${b} – näher an der <b>${w-a<b-w?a:b}</b>`;
+    return {art:"ziehen", zieh:"strahl", marken, von, bis, n:bis-von, soll:w, tol, frage:`Wo liegt ungefähr die <span class="ziel">${w}</span>? Zieh den Pfeil hin.`, tag:"strahl", sollText:String(w),
+      okText:"Gut geschätzt! 👍",
+      erkl:`Die Mitte zwischen ${von} und ${bis} ist <b>${m}</b>. Die Mitte zwischen ${von} und ${m} ist ${v1}, zwischen ${m} und ${bis} ist ${v2}.<br>Die <b>${w}</b> liegt ${lage}. Ungefähr reicht – bis zu ${tol} daneben ist richtig.`}; }
+  // Immer 10 vor oder zurück: die Einer bleiben gleich, nur der Zehner ändert sich
+  function shZehn(vor){ const L=6; let s=vor ? rnd(1,99-10*(L-1)) : rnd(1+10*(L-1),99); const z=Array.from({length:L},(_,k)=>vor?s+10*k:s-10*k);
+    const geg=new Set([0]); if(Math.random()<0.6) geg.add(1); else geg.add(rnd(2,L-1));
+    return {art:"luecken", frage:`Immer <span class="ziel">10 ${vor?"vor":"zurück"}</span>.`, tag:"zehner", sprung:vor?"+10":"−10",
+      teile:z.map((w,i)=>({z:w, frei:!geg.has(i)})), sollText:z.join(", "),
+      erkl:`Bei ${vor?"+":"−"}10 bleibt der <b>Einer</b> gleich (${z[0]%10}), nur der <b>Zehner</b> wird ${vor?"größer":"kleiner"}: ${z.join(" → ")}.`+
+        feinStrahl(0,100,{pfeile:z.map(w=>({w,f:"#34d399"}))})}; }
+  // Ergänze bis 100: erst Zehnerzahlen, dann gemischte – über den nächsten Zehner
+  function shErg(zehner){ const n=zehner ? rnd(1,9)*10 : (()=>{ let x; do{ x=rnd(11,89); }while(x%10===0); return x; })(), d=100-n;
+    const Z=Math.ceil(n/10)*10, e=Z-n, falsch=(10-Math.floor(n/10))*10+(10-n%10);
+    return eingabe(`<span class="ziel" style="font-size:32px">${n} + ? = 100</span>`, [F.zahl], d, {tag:"ergaenzen", sollText:String(d), falle:zehner?0:falsch, falleArt:"zehnerZuViel",
+      erkl: zehner ? `${n/10} Zehner + <b>${d/10} Zehner</b> = 10 Zehner = 100. Also ${n} + <b>${d}</b> = 100.`
+        : `<b>1.</b> Erst bis zum nächsten Zehner: ${n} + ${e} = ${Z}.<br><b>2.</b> Dann bis 100: ${Z} + ${100-Z} = 100.<br><b>3.</b> Zusammen: ${e} + ${100-Z} = <b>${d}</b>. Also ${n} + <b>${d}</b> = 100.${falsch===d+10?`<br>Achtung: Nicht ${falsch} – die Einer nehmen schon einen Zehner mit!`:""}`}); }
   function sortierAufgabe(frage, boxen, items, erkl){ return {art:"sortieren", frage, boxen, items, tag:"form", sollText:"so wie im Bild", erkl}; }
   function schriftDetektiv(op){
     const FEHLER={ueb:"Die gemerkte Zahl (der Übertrag) wurde vergessen.", kg:"Es wurde „unten minus oben“ gerechnet, weil oben die kleinere Zahl stand.",
@@ -2352,6 +2452,13 @@
     return s; }
   function strahlZiehSvg(a, v){ const X0=16, X1=304, X=w=>X0+(X1-X0)*(w-a.von)/(a.bis-a.von), s=(a.bis-a.von)/a.n;
     let o=`<line x1="${X0-6}" y1="46" x2="${X1+8}" y2="46" stroke="#e2e8f0" stroke-width="2"/><path d="M${X1+8} 41 L${X1+14} 46 L${X1+8} 51 Z" fill="#e2e8f0"/>`;
+    // Zahlenstrahl bis 100: jeder Strich eine Zahl (fein) oder nur einzelne Marken (ungefähr)
+    if(a.fein || a.marken){
+      if(a.marken) a.marken.forEach(m=>{ o+=`<line x1="${X(m)}" y1="33" x2="${X(m)}" y2="59" stroke="#e2e8f0" stroke-width="2.2"/><text x="${X(m)}" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="#fde68a">${m}</text>`; });
+      else for(let w=a.von; w<=a.bis; w++){ const l=w%10===0?13:w%5===0?9:5; o+=`<line x1="${X(w)}" y1="${46-l}" x2="${X(w)}" y2="${46+l}" stroke="#e2e8f0" stroke-width="${w%10===0?1.8:w%5===0?1.2:0.8}"/>`;
+        if(w%10===0) o+=`<text x="${X(w)}" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#fde68a">${w}</text>`; }
+      if(v!==null){ const x=X(v); o+=`<path d="M${x} 33 L${x-6} 19 L${x+6} 19 Z" fill="#ef4444"/><rect x="${x-1.2}" y="8" width="2.4" height="12" fill="#ef4444"/><circle cx="${x}" cy="10" r="9" fill="rgba(239,68,68,.18)" stroke="#ef4444" stroke-width="1.5"/>`; }
+      return o; }
     for(let k=0;k<=a.n;k++){ const x=X(a.von+k*s); o+=`<line x1="${x}" y1="38" x2="${x}" y2="54" stroke="#94a3b8" stroke-width="1.4"/>`; }
     o+=`<text x="${X0}" y="74" text-anchor="middle" font-size="13" font-weight="800" fill="#e2e8f0">${a.von}</text><text x="${X1}" y="74" text-anchor="middle" font-size="13" font-weight="800" fill="#e2e8f0">${a.bis}</text>`;
     if(v!==null){ const x=X(v); o+=`<path d="M${x} 34 L${x-7} 18 L${x+7} 18 Z" fill="#ef4444"/><rect x="${x-1.5}" y="18" width="3" height="28" fill="#ef4444"/><circle cx="${x}" cy="12" r="10" fill="rgba(239,68,68,.18)" stroke="#ef4444" stroke-width="1.5"/>`; }
@@ -2574,9 +2681,12 @@
       const zeichne=()=>{ $("ziehSvg").innerHTML = a.zieh==="lineal" ? linealSvg(v) : a.zieh==="strahl" ? strahlZiehSvg(a, v) : saeuleSvg(a, v); };
       $("buehne").innerHTML=(a.zieh==="saeule"?`<div class="bild">${a.th[a.i][0]} ${a.th[a.i][1]}: ${strichSvg(a.soll)}</div>`:"")+
         `<svg class="entSvg" id="ziehSvg" viewBox="0 0 ${VB[0]} ${VB[1]}" role="img" aria-label="zum Ziehen" style="margin-top:8px"></svg>
-        <div class="stTipp">${a.zieh==="saeule"?"Zieh die gestrichelte Säule nach oben oder unten.":a.zieh==="lineal"?"Zieh die Spitze des Stifts.":"Tippe auf den Zahlenstrahl oder zieh den Pfeil."}</div>
+        <div class="stTipp">${a.zieh==="saeule"?"Zieh die gestrichelte Säule nach oben oder unten.":a.zieh==="lineal"?"Zieh die Spitze des Stifts.":a.fein?"Tippe auf den Zahlenstrahl oder zieh den Pfeil – mit ◀ ▶ geht er einen Strich weiter.":"Tippe auf den Zahlenstrahl oder zieh den Pfeil."}</div>
+        ${a.fein?`<div class="feinKn"><button type="button" id="feinL" aria-label="einen Strich nach links">◀</button><button type="button" id="feinR" aria-label="einen Strich nach rechts">▶</button></div>`:""}
         <div class="reihe"><button id="okBtn">Fertig ✓</button></div>`;
       const svg=$("ziehSvg"); zeichne();
+      if(a.fein){ const schieb=d=>{ if(wartet) return; v = v===null ? Math.round((a.von+a.bis)/2) : Math.max(a.von, Math.min(a.bis, v+d)); zeichne(); };
+        $("feinL").addEventListener("click",()=>schieb(-1)); $("feinR").addEventListener("click",()=>schieb(1)); }
       if(a.zieh==="saeule"){
         const y=ev=>{ const r=svg.getBoundingClientRect(); return (ev.clientY-r.top)/r.height*VB[1]; };
         const setz=ev=>{ const w=Math.max(0,Math.min(12,Math.round((162-y(ev))/(150/12)))); if(w!==v){ v=w; zeichne(); } };
@@ -2588,8 +2698,28 @@
         else { const s=(a.bis-a.von)/a.n, k=Math.max(0,Math.min(a.n,Math.round((x-16)/(288)*a.n))), w=a.von+k*s; if(w!==v){ v=w; zeichne(); } } });
       $("okBtn").addEventListener("click",()=>{ if(wartet || v===null) return; $("okBtn").disabled=true;
         const text = a.zieh==="lineal" ? (v%10?`${Math.floor(v/10)} cm ${v%10} mm`:`${v/10} cm`) : String(v);
-        if(v!==a.soll){ if(a.zieh==="lineal") a.zusatz2=` Dein Stift ist ${text} lang.`; else if(a.zieh==="strahl") a.zusatz2=` Dein Pfeil steht bei ${v}.`; else a.zusatz2=` Deine Säule geht bis ${v}.`; }
-        auswerten(a, v===a.soll, text, v, false); });
+        const gut = a.tol ? Math.abs(v-a.soll)<=a.tol : v===a.soll;
+        if(!gut){ if(a.zieh==="lineal") a.zusatz2=` Dein Stift ist ${text} lang.`; else if(a.zieh==="strahl") a.zusatz2=` Dein Pfeil steht bei ${v}.`+((a.fein||a.marken) ? `<div style="margin-top:6px;color:#94a3b8;font-size:13px">grün = richtig · rot = dein Pfeil</div>`+feinStrahl(a.von, a.bis, {pfeile:[{w:a.soll,t:a.soll,f:"#34d399"},{w:v,f:"#f87171"}]}) : ""); else a.zusatz2=` Deine Säule geht bis ${v}.`; }
+        auswerten(a, gut, text, v, false); });
+    }else if(a.art==="luecken"){
+      // Zahlenreihe mit Lücken (Nachbarzahlen, 10er-Sprünge, mehrere Pfeile): jedes Feld wird einzeln geprüft
+      const zw = a.sprung ? `<span class="lkJ">${a.sprung}<i></i></span>` : a.trenn ? `<span class="lkS">${a.trenn}</span>` : "";
+      $("buehne").innerHTML=bild+`<div class="lkReihe">${a.teile.map((t,i)=>`<span class="lkPaar">`+(i&&zw?zw:"")+`<span class="lkZelle">${t.vor?`<span class="lkVor">${t.vor}</span>`:""}${t.frei
+          ? `<input type="text" data-l="${i}" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="?" aria-label="${t.vor||"Lücke"}">` : `<span class="lkZ">${t.z}</span>`}</span></span>`).join("")}</div>
+        <div class="reihe"><button id="okBtn">OK</button></div>`;
+      const felder=[...$("buehne").querySelectorAll("input[data-l]")];
+      const pruef=()=>{
+        if(wartet) return;
+        if(felder.some(x=>x.value.trim()==="")){ const leer=felder.find(x=>x.value.trim()===""); try{ leer.focus({preventScroll:true}); }catch(e){} return; }
+        const werte=felder.map(x=>parseInt(x.value.replace(/\D/g,""),10)), soll=felder.map(x=>a.teile[+x.dataset.l].z);
+        felder.forEach((x,i)=>{ x.disabled=true; x.classList.add(werte[i]===soll[i]?"gut":"nein"); }); $("okBtn").disabled=true;
+        const ok=werte.every((w,i)=>w===soll[i]);
+        if(!ok){ const f=felder.map((x,i)=>werte[i]===soll[i]?null:`${a.teile[+x.dataset.l].vor?a.teile[+x.dataset.l].vor+": ":""}${werte[i]} → ${soll[i]}`).filter(Boolean); a.zusatz2=`<div style="margin-top:6px">Bei dir: ${f.join(" · ")}</div>`; }
+        auswerten(a, ok, werte.join(", "), null, false);
+      };
+      $("okBtn").addEventListener("click", pruef);
+      felder.forEach((x,i)=>x.addEventListener("keydown", e=>{ if(e.key!=="Enter") return; if(i<felder.length-1 && x.value.trim()!=="" ) felder[i+1].focus(); else pruef(); }));
+      try{ felder[0].focus({preventScroll:true}); }catch(e){}
     }else if(a.art==="sortieren"){
       // Sortieren: Karten in zwei Kästen ziehen (oder antippen und dann den Kasten antippen)
       const ort=a.items.map(()=>-1); let gewaehlt=null;
@@ -2895,6 +3025,8 @@
     ZooBau.laden(db,KEY,wer).then(b=>{ if(wer!==playerName) return; BAU_STAND=b; if(!$("start").classList.contains("hide")) zeigeMenue(); }); }
   function oeffneBau(){ if(!window.ZooBau || !MEINE_DA) return; ZooBau.oeffnen({db, key:KEY, name:playerName, besitz:Zoo.zaehle(MEINE), rows:MEINE, zu:()=>{ ladeBau(); }}); }
   function oeffneHeft(){ if(!window.Heft || !MEINE_DA) return; Heft.oeffnen({db, key:KEY, name:playerName, besitz:Zoo.zaehle(MEINE), zu:()=>{ ladeHeft(); }}); }
+  // Test-Haken (nur lesen): die gerade gestellte Aufgabe – für die automatischen Tests des Zahlenstrahls bis 100
+  if(WAS==="strahl100") window.StrahlTest={ aufgabe:()=>runde && runde.aufgaben[runde.i] ? JSON.parse(JSON.stringify(runde.aufgaben[runde.i], (k,v)=>k==="st"?undefined:v)) : null, baue:t=>JSON.parse(JSON.stringify(BAU[t](), (k,v)=>k==="st"?undefined:v)) };
   if(WAS==="zoo") window.ZooTest={ stufe:()=>zooStufeId(), name:id=>zooStufenName(id), fehler:()=>fremdeFehler(), geladen:()=>!!ALLE,
     runde:()=>baueRunde(stufe(zooStufeId())).map(a=>a.key), rundeAuf:id=>baueRunde(stufe(id)).map(a=>a.typ),
     klasse:()=>({inKlasse:inKlasse(), start:zooStartKlasse(), liste:KLASSEN_LISTE?KLASSEN_LISTE.length:null}) };   // nur zum Prüfen (liest, speichert nichts)
@@ -2931,6 +3063,7 @@
     laengen:{text:"Zieh den Stift am Lineal länger oder kürzer – du siehst sofort, wie lang er ist: in Zentimetern und Millimetern.", baue:entdeckeLaengen},
     strahl:{text:"Schieb den roten Pfeil über den Zahlenstrahl – du siehst die Zahl, ihre Nachbarn und die Nachbarzehner.", baue:entdeckeStrahl},
     zahlen:{text:"Schieb den roten Pfeil über den Zahlenstrahl – du siehst die Zahl, ihre Nachbarn und die Nachbarzehner.", baue:entdeckeStrahl},
+    strahl100:{text:"Schieb den roten Pfeil über den Zahlenstrahl – du siehst die Zahl, ihre Nachbarn und die Nachbarzehner.", baue:entdeckeStrahl},
     daten:{text:"Mach eine Strichliste: Mit jedem Strich wächst die Säule im Diagramm mit.", baue:entdeckeDaten},
     gewichte:{text:"Leg einen Gegenstand auf die Waage und such passende Gewichtsstücke – bis die Waage gerade steht.", baue:entdeckeWaage},
     schrift:{text:"Schau zu, wie man untereinander rechnet – Schritt für Schritt, Stelle für Stelle. Plus, Minus und Mal.", baue:entdeckeSchrift},

@@ -229,6 +229,15 @@
     "Zahlen legen bis 1000":"Jetzt mit Hunderterplatten. Bei 305 liegt an der Zehnerstelle nichts – trotzdem schreibt man die 0. <b>Klasse 3.</b>",
     "Bis 1000: lesen und bündeln":"Hunderter, Zehner, Einer zählen – auch wenn es mehr als 9 Zehner sind: 10 Zehner sind 1 Hunderter. <b>Klasse 3.</b>",
     "Plus und minus 1, 10 und 100":"299 + 1, 400 − 1, 305 − 10: Hier wird gebündelt und entbündelt – manchmal sogar zweimal. <b>Klasse 3.</b>",
+    // Zahlenstrahl bis 100 (eigene Kachel für Klasse 2, 03.12.2026)
+    "Welche Zahl? Von 0 bis 50":"Jeder kleine Strich ist eine Zahl, der mittlere lange Strich ist die 5, die Zehner stehen dran. Geh vom Zehner aus und zähl weiter. <b>Klasse 2.</b>",
+    "Welche Zahl? Von 50 bis 100":"Genauso von 50 bis 100: erst den Zehner suchen, dann die kleinen Striche weiterzählen. <b>Klasse 2.</b>",
+    "Verbinde: Wo liegt die Zahl?":"Welcher Pfeil zeigt auf die Zahl? Und: Zieh den Pfeil selbst an die richtige Stelle. <b>Klasse 2.</b>",
+    "Nachbarzahlen":"Vorgänger = 1 weniger, Nachfolger = 1 mehr: 28, 29, 30. Aufpassen am Zehner! <b>Klasse 2.</b>",
+    "Zahlen ungefähr eintragen":"Nur Anfang, Mitte und Ende stehen da. Wo liegt die Zahl ungefähr? Die Mitte hilft. <b>Klasse 2.</b>",
+    "Immer 10 vor und zurück":"Bei +10 und −10 bleibt der Einer gleich, nur der Zehner ändert sich: 7, 17, 27 … <b>Klasse 2.</b>",
+    "Ergänze bis 100":"Wie viel fehlt bis 100? Erst bis zum nächsten Zehner, dann bis 100: 35 + 5 = 40, 40 + 60 = 100 → 65. <b>Klasse 2.</b>",
+    "Zahlenstrahl bis 100 gemischt":"Alle Aufgaben vom Zahlenstrahl bis 100 durcheinander. <b>Klasse 2.</b>",
     // Zahlenstrahl (eigene Kachel)
     "Zahlenstrahl bis 100 ablesen":"Jeder Zehner ist beschriftet, die kleinen Striche sind Einer. Such den Zehner davor und zähl weiter. <b>Klasse 2.</b>",
     "Wie viele Schritte sind es?":"Zähle die Sprünge von Strich zu Strich – nicht die Striche selbst. Den ersten Strich zählst du nicht mit. <b>Klasse 2.</b>",
@@ -301,6 +310,7 @@
     kalender:"<b>Kalender und Zeit:</b> Wochentage und Monate, wie viele Tage ein Monat hat, und Stunden, Minuten, Sekunden umrechnen. <b>Klasse 1 bis 3.</b>",
     paeckchen:"<b>Entdecker-Päckchen:</b> Aufgaben mit einem Muster. Du setzt fort, erklärst, was dir auffällt, und findest Fehler. Dazu Zahlenmauern. <b>Klasse 1 bis 3.</b>",
     stellen:"<b>Stellenwerte:</b> Lege Zahlen mit Hunderterplatten, Zehnerstangen und Einerwürfeln. Die Stellentafel und die Zahl ändern sich mit. Unter „Entdecken“ darfst du alles frei ausprobieren. <b>Klasse 2 und 3.</b>",
+    strahl100:"<b>Zahlenstrahl bis 100:</b> Zahlen am Zahlenstrahl ablesen und einzeichnen, Nachbarzahlen, ungefähr eintragen, immer 10 vor und zurück und bis 100 ergänzen – wie im Zahlenbuch. <b>Klasse 2.</b>",
     strahl:"<b>Zahlenstrahl:</b> Am Zahlenstrahl stehen nur der Anfang und das Ende. Du zählst die Schritte, rechnest aus, wie groß ein Schritt ist, und findest dann die Zahl. <b>Klasse 2 bis 4.</b>",
     zahlen:"<b>Zahlen bis 1000:</b> wie Zahlen aufgebaut sind – Zehner und Einer, der Zahlenstrahl, größer und kleiner, runden und Teilen mit Rest. <b>Klasse 2:</b> bis 100. <b>Klasse 3:</b> bis 1000.",
     geo:"<b>Formen und Körper:</b> Kreis, Dreieck, Würfel, Kugel … erkennen, Ecken und Kanten zählen, Spiegelachsen finden, Umfang und Fläche. <b>Klasse 1 bis 3.</b>",
@@ -403,6 +413,7 @@
     mix:[["#menue > h3, #start h3", "<b>Bunte Mischung – dein Check:</b> Such dir deine Klasse aus. Jede Runde hat 15 Aufgaben aus ganz verschiedenen Themen – jedes Mal andere. Danach siehst du Thema für Thema, was sitzt und was du noch üben kannst. <b>Üben:</b> ohne Zeit, mit Erklärung. <b>Check:</b> auf Zeit. Der erste Check am Tag bringt <b>doppelte Sterne und doppelt Sprit</b> – schon ab der Hälfte richtiger Aufgaben."]],
     paeckchen:[["#menue > h3, #start h3", T.stufen+" <b>Tipp:</b> Schau bei jedem Päckchen zuerst: Was ändert sich von Zeile zu Zeile?"]],
     stellen:[["#menue > h3, #start h3", T.stufen], ["#zooFeld .stufe .tx b", "<b>Entdecken:</b> Hier gibt es keine Aufgaben und keine Fehler. Zieh Teile auf das Brett oder tippe sie an – die Zahl wächst mit. Probier aus: Was passiert, wenn du 10 Einer bündelst?"]],
+    strahl100:[["#menue > h3, #start h3", T.stufen+" <b>So liest du ab:</b> Such den Zehner davor. Der mittlere lange Strich ist die 5. Dann zähl die kleinen Striche weiter."]],
     strahl:[["#menue > h3, #start h3", T.stufen+" <b>So geht jeder Zahlenstrahl:</b> 1. Wie weit ist es vom Anfang bis zum Ende? 2. Schritte zählen. 3. Teilen – so groß ist ein Schritt."]],
     zahlen:[["#menue > h3, #start h3", T.stufen]], geo:[["#menue > h3, #start h3", T.stufen]], daten:[["#menue > h3, #start h3", T.stufen]],
     rallye:[
