@@ -7,7 +7,7 @@
 (function(){
   // Nur der Aufgaben-Motor (27.11.2026): der Wolkenkratzer holt sich ab Etage 51 Rechenaufgaben wie im Zoo – ohne Seite, ohne Datenbank
   const NUR = window.GROESSE_NUR===true;
-  const WAS=NUR ? "zoo" : ["laengen","gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch","strahl100"].includes(window.GROESSE) ? window.GROESSE : "geld";
+  const WAS=NUR ? "zoo" : ["laengen","gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch"].includes(window.GROESSE) ? window.GROESSE : "geld";
   const KEY="HL-GH7G-3T7W-N5S5-BV3C";
   const CONF={ apiKey:"AIzaSyC8EzUrPYV3j6tsgFIR3LQBlF5YLLZgkQI", authDomain:"mathe-trainer-5ad4f.firebaseapp.com",
                projectId:"mathe-trainer-5ad4f", appId:"1:322708616948:web:cafd973192eb25a459d0a1" };
@@ -19,14 +19,13 @@
     kalender:["📅","Kalender und Zeit","Wochentage, Monate, Stunden, Minuten und Sekunden."],
     mix:["🎲","Bunte Mischung","Aufgaben aus allen Themen – passend zu deiner Klasse."],
     sach2:["📚","Sachaufgaben in zwei Schritten","Erst überlegen, was zuerst gerechnet wird – dann der zweite Schritt."],
-    strahl:["📍","Zahlenstrahl","Erst den Schritt finden – dann die Zahl."],
+    strahl:["📍","Zahlenstrahl","Klasse 2: ablesen, Nachbarzahlen, 10er-Sprünge, bis 100 ergänzen · Klasse 3 und 4: erst den Schritt finden – dann die Zahl."],
     zoo:["🦁","Mein Zoo","Löse Aufgaben aus allen Themen – wer gut rechnet, bekommt neue Tiere."],
     blitz:["⚡","Blitzrechnen","Kopfrechnen, bis es blitzschnell geht – jeden Tag ein, zwei Minuten."],
     stellen:["🧱","Stellenwerte","Mit Hundertern, Zehnern und Einern legen – und sehen, wie die Zahl entsteht."],
     paeckchen:["🕵️","Entdecker-Päckchen","Päckchen fortsetzen, Muster entdecken, begründen – und Zahlenmauern erforschen."],
-    maldurch:["✖️","Mal und Geteilt bis 1000","Mit Zehnern und Hundertern, Kettenaufgaben, Vielfache und Teiler, halbschriftlich teilen."],
-    strahl100:["🐸","Zahlenstrahl bis 100","Zahlen ablesen und einzeichnen, Nachbarzahlen, 10er-Sprünge und bis 100 ergänzen."] }[WAS];
-  const FARBE = { strahl100:["#22d3ee","#083344"], maldurch:["#f1cf23","#3f3400"], geld:["#facc15","#4a3a0c"], gewichte:["#2dd4bf","#0f3d3a"], laengen:["#60a5fa","#172554"], zahlen:["#a78bfa","#2e1065"], geo:["#38bdf8","#0c4a6e"], daten:["#fb923c","#431407"], schrift:["#f472b6","#500724"], kalender:["#4ade80","#14532d"], mix:["#f87171","#450a0a"], sach2:["#34d399","#064e3b"], strahl:["#22d3ee","#083344"], zoo:["#a3e635","#1a2e05"], blitz:["#fbbf24","#422006"], stellen:["#4ade80","#14532d"], paeckchen:["#c084fc","#3b0764"] }[WAS];
+    maldurch:["✖️","Mal und Geteilt bis 1000","Mit Zehnern und Hundertern, Kettenaufgaben, Vielfache und Teiler, halbschriftlich teilen."], }[WAS];
+  const FARBE = { maldurch:["#f1cf23","#3f3400"], geld:["#facc15","#4a3a0c"], gewichte:["#2dd4bf","#0f3d3a"], laengen:["#60a5fa","#172554"], zahlen:["#a78bfa","#2e1065"], geo:["#38bdf8","#0c4a6e"], daten:["#fb923c","#431407"], schrift:["#f472b6","#500724"], kalender:["#4ade80","#14532d"], mix:["#f87171","#450a0a"], sach2:["#34d399","#064e3b"], strahl:["#22d3ee","#083344"], zoo:["#a3e635","#1a2e05"], blitz:["#fbbf24","#422006"], stellen:["#4ade80","#14532d"], paeckchen:["#c084fc","#3b0764"] }[WAS];
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const capName=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s\-])(\S)/g,(m,p,c)=>p+c.toUpperCase());
@@ -134,6 +133,7 @@
   .soB svg{display:block} .soGeist{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%);opacity:.9}
   .entT{opacity:0;animation:entEin .35s forwards} @keyframes entEin{to{opacity:1}}
   .entSvg{display:block;width:100%;height:auto;touch-action:none;background:#0b1220;border:1px solid var(--card2);border-radius:14px;cursor:pointer}
+  .stKopf{font-weight:800;font-size:15px;color:var(--accent);margin:14px 2px 6px} .stKopf:first-child{margin-top:2px}
   .lkReihe{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:6px 4px;margin-top:14px;font-size:26px;font-weight:800}
   .lkPaar{display:flex;align-items:flex-end;gap:4px;white-space:nowrap}
   .lkZelle{display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -381,15 +381,25 @@
   ];
   // Zahlenstrahl als eigene Kachel (dieselben Aufgaben stecken auch in „Zahlen") – so lässt er sich einzeln als Hausaufgabe aufgeben
   const STRAHL=[
-    {id:1, name:"Zahlenstrahl bis 100 ablesen", kurz:"jeder Zehner ist beschriftet", typen:["z_strahl"]},
+    // 03.12.2026: alles zum Zahlenstrahl in EINER Kachel (Wunsch der Lehrkraft) – Klasse 2 zuerst. Stufen-ids nie ändern, nur die Reihenfolge.
+    {id:1, kopf:"🐸 Klasse 2 · Zahlenstrahl bis 100", name:"Zahlenstrahl bis 100 ablesen", kurz:"jeder Zehner ist beschriftet", typen:["z_strahl"]},
+    {id:9, name:"Welche Zahl? Von 0 bis 50", kurz:"jeder Strich ist eine Zahl – die Zehner stehen dran", typen:["sh_lesenA","sh_lesenA","sh_dreiA"], sek:60},
+    {id:10, name:"Welche Zahl? Von 50 bis 100", kurz:"vom Zehner aus weiterzählen", typen:["sh_lesenB","sh_lesenB","sh_dreiB"], sek:60},
+    {id:11, name:"Verbinde: Wo liegt die Zahl?", kurz:"den richtigen Strich finden und den Pfeil hinziehen", typen:["sh_wo","sh_setze","sh_setze"], sek:60},
+    {id:12, name:"Nachbarzahlen", kurz:"28, 29, 30 – eins weniger und eins mehr", typen:["sh_nachbar"], sek:45},
+    {id:13, name:"Zahlen ungefähr eintragen", kurz:"Wo ist die Mitte? Ungefähr reicht!", typen:["sh_ungefaehr"], sek:45},
+    {id:14, name:"Immer 10 vor und zurück", kurz:"7, 17, 27 … · 91, 81, 71 …", typen:["sh_zehnVor","sh_zehnZurueck"], sek:70},
+    {id:15, name:"Ergänze bis 100", kurz:"60 + 40 = 100 · 35 + 65 = 100", typen:["sh_erg100Z","sh_erg100","sh_erg100"], sek:45},
     {id:2, name:"Wie viele Schritte sind es?", kurz:"die Sprünge zählen – nicht die Striche", typen:["s_schritte"]},
     {id:3, name:"Wie groß ist ein Schritt?", kurz:"nur Anfang und Ende stehen da", typen:["s_schritt","s_schritt","s_schritte"]},
     {id:4, name:"Die Zahl am Pfeil finden", kurz:"erst den Schritt, dann die Zahl", typen:["s_pfeil","s_pfeil","s_wo"]},
-    {id:5, name:"Zahlenstrahl bis 1000 ablesen", kurz:"jeder Hunderter ist beschriftet", typen:["z_strahl1000"]},
+    {id:16, name:"Zahlenstrahl bis 100 gemischt", kurz:"alle Aufgaben der 2. Klasse durcheinander", typen:["sh_lesenA","sh_lesenB","sh_dreiA","sh_dreiB","sh_wo","sh_setze","sh_nachbar","sh_ungefaehr","sh_zehnVor","sh_zehnZurueck","sh_erg100Z","sh_erg100","s_pfeil","s_schritt"], sek:60},
+    {id:5, kopf:"Klasse 3 · Zahlenstrahl bis 1000", name:"Zahlenstrahl bis 1000 ablesen", kurz:"jeder Hunderter ist beschriftet", typen:["z_strahl1000"]},
     {id:6, name:"Schritt finden bis 1000", kurz:"10er, 20er, 25er, 50er, 100er", typen:["t_schritt","t_pfeil","t_pfeil","t_wo"]},
-    {id:7, name:"Zahlenstrahl bis 1 Million", kurz:"Klasse 4 · große Schritte", typen:["m_strahl"], sek:70},
-    {id:8, name:"Zahlen einzeichnen", kurz:"Schritt finden – dann den Pfeil an die richtige Stelle ziehen", typen:["s_setze","s_setze","t_setze"], sek:70}
+    {id:8, name:"Zahlen einzeichnen", kurz:"Schritt finden – dann den Pfeil an die richtige Stelle ziehen", typen:["s_setze","s_setze","t_setze"], sek:70},
+    {id:7, kopf:"Klasse 4 · bis 1 Million", name:"Zahlenstrahl bis 1 Million", kurz:"Klasse 4 · große Schritte", typen:["m_strahl"], sek:70}
   ];
+  STRAHL.forEach((s,i)=>{ s.nr=String(i+1); });      // Nummern auf der Seite der Reihe nach
   // Stellenwerte (23.11.2026, nach den Kriterien von Walter & Schwätzer): Zahlen mit Material legen – Handlung, Stellentafel und Zahl hängen zusammen
   const STELLENWERTE=[
     {id:1, name:"Zahlen legen bis 100", kurz:"Lege 47 mit Zehnerstangen und Einerwürfeln", typen:["st_legen2","st_legen2","st_wortLegen2"], sek:60},
@@ -416,17 +426,6 @@
     {id:11, name:"Tabellen: Preise und Mengen", kurz:"1 Heft kostet 3 € – was kosten 4 Hefte?", typen:["zo_tab","zo_tab","zo_tabRueck"], sek:70},
     {id:12, name:"Tabellen geschickt ergänzen", kurz:"verdoppeln · halbieren · über 1 rechnen · Spalten addieren", typen:["zo_tabSprung","zo_tabSumme","zo_tabSprung"], sek:90},
     {id:13, name:"Regel finden", kurz:"Wie wird aus der oberen Zahl die untere? · Zahlenfolgen", typen:["zo_regel","zo_regelZahl","zo_folge","zo_regelZahl"], sek:70}
-  ];
-  // 03.12.2026: eigener Trainer „Zahlenstrahl bis 100" für Klasse 2 – nach den Aufgaben im Zahlenbuch (Wunsch der Lehrkraft)
-  const STRAHL100K=[
-    {id:1, name:"Welche Zahl? Von 0 bis 50", kurz:"Klasse 2 · jeder Strich ist eine Zahl – die Zehner stehen dran", typen:["sh_lesenA","sh_lesenA","sh_dreiA"], sek:60},
-    {id:2, name:"Welche Zahl? Von 50 bis 100", kurz:"Klasse 2 · vom Zehner aus weiterzählen", typen:["sh_lesenB","sh_lesenB","sh_dreiB"], sek:60},
-    {id:3, name:"Verbinde: Wo liegt die Zahl?", kurz:"Klasse 2 · den richtigen Strich finden und den Pfeil hinziehen", typen:["sh_wo","sh_setze","sh_setze"], sek:60},
-    {id:4, name:"Nachbarzahlen", kurz:"Klasse 2 · 28, 29, 30 – eins weniger und eins mehr", typen:["sh_nachbar"], sek:45},
-    {id:5, name:"Zahlen ungefähr eintragen", kurz:"Klasse 2 · Wo ist die Mitte? Ungefähr reicht!", typen:["sh_ungefaehr"], sek:45},
-    {id:6, name:"Immer 10 vor und zurück", kurz:"Klasse 2 · 7, 17, 27 … · 91, 81, 71 …", typen:["sh_zehnVor","sh_zehnZurueck"], sek:70},
-    {id:7, name:"Ergänze bis 100", kurz:"Klasse 2 · 60 + 40 = 100 · 35 + 65 = 100", typen:["sh_erg100Z","sh_erg100","sh_erg100"], sek:45},
-    {id:8, name:"Zahlenstrahl bis 100 gemischt", kurz:"Klasse 2 · alle Aufgaben durcheinander", typen:["sh_lesenA","sh_lesenB","sh_dreiA","sh_dreiB","sh_wo","sh_setze","sh_nachbar","sh_ungefaehr","sh_zehnVor","sh_zehnZurueck","sh_erg100Z","sh_erg100"], sek:60}
   ];
   // Bunte Mischung: jede Runde zieht 15 zufällige Aufgabenarten aus allen Themen der Klassenstufe (mix:true)
   // 29.11.2026: eigener Trainer für das gelbe Themenheft „Multiplizieren und Dividieren" (Klasse 3)
@@ -533,7 +532,7 @@
   let BL=2; const BL_WAHL={}, LVN=["","Anfänger","Fortgeschritten","Profi"];
   function zielFuer(st, lv){ return lv===1 ? st.ziel+3 : lv===3 ? Math.max(6, st.ziel-3) : st.ziel; }
   let BLITZ_KL=0; try{ BLITZ_KL=+(localStorage.getItem("blitz_klasse") || localStorage.getItem("mathe_klasse") || 0) || 0; }catch(e){}
-  const STUFEN = {geld:GELD, gewichte:GEWICHTE, laengen:LAENGEN, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, mix:MIX, sach2:SACH2, strahl:STRAHL, zoo:ZOO, blitz:BLITZ, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH, strahl100:STRAHL100K}[WAS];
+  const STUFEN = {geld:GELD, gewichte:GEWICHTE, laengen:LAENGEN, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, mix:MIX, sach2:SACH2, strahl:STRAHL, zoo:ZOO, blitz:BLITZ, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH}[WAS];
   const stufe=id=>STUFEN.find(s=>s.id===id);
   // [wen/was kaufst du, Preis in Cent, wer/was kostet]
   const WAREN=[["ein Heft",120,"Ein Heft"],["einen Stift",80,"Ein Stift"],["einen Radiergummi",50,"Ein Radiergummi"],["ein Lineal",150,"Ein Lineal"],["einen Kleber",195,"Ein Kleber"],["eine Schere",260,"Eine Schere"],
@@ -3026,7 +3025,7 @@
   function oeffneBau(){ if(!window.ZooBau || !MEINE_DA) return; ZooBau.oeffnen({db, key:KEY, name:playerName, besitz:Zoo.zaehle(MEINE), rows:MEINE, zu:()=>{ ladeBau(); }}); }
   function oeffneHeft(){ if(!window.Heft || !MEINE_DA) return; Heft.oeffnen({db, key:KEY, name:playerName, besitz:Zoo.zaehle(MEINE), zu:()=>{ ladeHeft(); }}); }
   // Test-Haken (nur lesen): die gerade gestellte Aufgabe – für die automatischen Tests des Zahlenstrahls bis 100
-  if(WAS==="strahl100") window.StrahlTest={ aufgabe:()=>runde && runde.aufgaben[runde.i] ? JSON.parse(JSON.stringify(runde.aufgaben[runde.i], (k,v)=>k==="st"?undefined:v)) : null, baue:t=>JSON.parse(JSON.stringify(BAU[t](), (k,v)=>k==="st"?undefined:v)) };
+  if(WAS==="strahl") window.StrahlTest={ aufgabe:()=>runde && runde.aufgaben[runde.i] ? JSON.parse(JSON.stringify(runde.aufgaben[runde.i], (k,v)=>k==="st"?undefined:v)) : null, baue:t=>JSON.parse(JSON.stringify(BAU[t](), (k,v)=>k==="st"?undefined:v)) };
   if(WAS==="zoo") window.ZooTest={ stufe:()=>zooStufeId(), name:id=>zooStufenName(id), fehler:()=>fremdeFehler(), geladen:()=>!!ALLE,
     runde:()=>baueRunde(stufe(zooStufeId())).map(a=>a.key), rundeAuf:id=>baueRunde(stufe(id)).map(a=>a.typ),
     klasse:()=>({inKlasse:inKlasse(), start:zooStartKlasse(), liste:KLASSEN_LISTE?KLASSEN_LISTE.length:null}) };   // nur zum Prüfen (liest, speichert nichts)
@@ -3063,7 +3062,6 @@
     laengen:{text:"Zieh den Stift am Lineal länger oder kürzer – du siehst sofort, wie lang er ist: in Zentimetern und Millimetern.", baue:entdeckeLaengen},
     strahl:{text:"Schieb den roten Pfeil über den Zahlenstrahl – du siehst die Zahl, ihre Nachbarn und die Nachbarzehner.", baue:entdeckeStrahl},
     zahlen:{text:"Schieb den roten Pfeil über den Zahlenstrahl – du siehst die Zahl, ihre Nachbarn und die Nachbarzehner.", baue:entdeckeStrahl},
-    strahl100:{text:"Schieb den roten Pfeil über den Zahlenstrahl – du siehst die Zahl, ihre Nachbarn und die Nachbarzehner.", baue:entdeckeStrahl},
     daten:{text:"Mach eine Strichliste: Mit jedem Strich wächst die Säule im Diagramm mit.", baue:entdeckeDaten},
     gewichte:{text:"Leg einen Gegenstand auf die Waage und such passende Gewichtsstücke – bis die Waage gerade steht.", baue:entdeckeWaage},
     schrift:{text:"Schau zu, wie man untereinander rechnet – Schritt für Schritt, Stelle für Stelle. Plus, Minus und Mal.", baue:entdeckeSchrift},
@@ -3382,7 +3380,7 @@
       const lv = WAS==="blitz" ? stufeWahl(s.id) : 0, rk = WAS==="blitz" ? rekord(s.id, lv) : 0;
       const info = WAS==="blitz" ? `${s.kurz} · ${rk ? `Rekord ⚡ ${rk} · ` : ""}Ziel ${zielFuer(s,lv)}` : z.bestanden ? `✓ Test bestanden · ${z.geuebt}× geübt` : z.tests ? `${z.geuebt}× geübt · bester Test ${z.besterTest} %` : z.geuebt ? `${z.geuebt}× geübt · noch kein Test` : s.kurz;
       if(WAS==="blitz" && BLITZ_KL && s.kl!==BLITZ_KL) return "";
-      return `<div class="stufe${z.bestanden?" fertig":""}${dran&&dran.id===s.id?" dran":""}" data-sid="${s.id}"><span class="nr">${z.bestanden?"✓":(s.nr||s.id)}</span><span class="tx"><b>${s.name}</b><span>${info}</span>${WAS==="blitz"?lvKnoepfe(s):""}</span>
+      return (s.kopf?`<div class="stKopf">${s.kopf}</div>`:"")+`<div class="stufe${z.bestanden?" fertig":""}${dran&&dran.id===s.id?" dran":""}" data-sid="${s.id}"><span class="nr">${z.bestanden?"✓":(s.nr||s.id)}</span><span class="tx"><b>${s.name}</b><span>${info}</span>${WAS==="blitz"?lvKnoepfe(s):""}</span>
         <span class="kn"><button class="klein" data-ueben="${s.id}">Üben</button><button class="ghost klein" data-test="${s.id}"${WAS==="mix"?' style="border-color:#f59e0b;color:#fde68a"':""}>${WAS==="mix"?"Check ⭐×2":WAS==="blitz"?"⚡ Blitz":"Test"}</button></span></div>`; }).join("")+
 
       (WAS==="mix" ? `<div class="info" style="margin-bottom:8px;border:1px solid rgba(245,158,11,.5)">📝 <b>Der Check</b> zeigt dir, was du schon sicher kannst und was du vergessen hast. Der <b>erste Check am Tag</b> bringt <b>doppelte Sterne und doppelt Sprit</b> – auch wenn nicht alles richtig ist (ab der Hälfte richtiger Aufgaben).</div>` : "");

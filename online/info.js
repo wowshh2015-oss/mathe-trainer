@@ -310,8 +310,7 @@
     kalender:"<b>Kalender und Zeit:</b> Wochentage und Monate, wie viele Tage ein Monat hat, und Stunden, Minuten, Sekunden umrechnen. <b>Klasse 1 bis 3.</b>",
     paeckchen:"<b>Entdecker-Päckchen:</b> Aufgaben mit einem Muster. Du setzt fort, erklärst, was dir auffällt, und findest Fehler. Dazu Zahlenmauern. <b>Klasse 1 bis 3.</b>",
     stellen:"<b>Stellenwerte:</b> Lege Zahlen mit Hunderterplatten, Zehnerstangen und Einerwürfeln. Die Stellentafel und die Zahl ändern sich mit. Unter „Entdecken“ darfst du alles frei ausprobieren. <b>Klasse 2 und 3.</b>",
-    strahl100:"<b>Zahlenstrahl bis 100:</b> Zahlen am Zahlenstrahl ablesen und einzeichnen, Nachbarzahlen, ungefähr eintragen, immer 10 vor und zurück und bis 100 ergänzen – wie im Zahlenbuch. <b>Klasse 2.</b>",
-    strahl:"<b>Zahlenstrahl:</b> Am Zahlenstrahl stehen nur der Anfang und das Ende. Du zählst die Schritte, rechnest aus, wie groß ein Schritt ist, und findest dann die Zahl. <b>Klasse 2 bis 4.</b>",
+    strahl:"<b>Zahlenstrahl:</b> Klasse 2: Zahlen bis 100 ablesen und einzeichnen, Nachbarzahlen, immer 10 vor und zurück, bis 100 ergänzen. Später stehen nur der Anfang und das Ende da: Du zählst die Schritte, rechnest aus, wie groß ein Schritt ist, und findest dann die Zahl. <b>Klasse 2 bis 4.</b>",
     zahlen:"<b>Zahlen bis 1000:</b> wie Zahlen aufgebaut sind – Zehner und Einer, der Zahlenstrahl, größer und kleiner, runden und Teilen mit Rest. <b>Klasse 2:</b> bis 100. <b>Klasse 3:</b> bis 1000.",
     geo:"<b>Formen und Körper:</b> Kreis, Dreieck, Würfel, Kugel … erkennen, Ecken und Kanten zählen, Spiegelachsen finden, Umfang und Fläche. <b>Klasse 1 bis 3.</b>",
     daten:"<b>Daten und Zufall:</b> Strichlisten und Diagramme lesen – und überlegen, was sicher, möglich oder unmöglich ist. <b>Klasse 2 und 3.</b>",
@@ -413,7 +412,6 @@
     mix:[["#menue > h3, #start h3", "<b>Bunte Mischung – dein Check:</b> Such dir deine Klasse aus. Jede Runde hat 15 Aufgaben aus ganz verschiedenen Themen – jedes Mal andere. Danach siehst du Thema für Thema, was sitzt und was du noch üben kannst. <b>Üben:</b> ohne Zeit, mit Erklärung. <b>Check:</b> auf Zeit. Der erste Check am Tag bringt <b>doppelte Sterne und doppelt Sprit</b> – schon ab der Hälfte richtiger Aufgaben."]],
     paeckchen:[["#menue > h3, #start h3", T.stufen+" <b>Tipp:</b> Schau bei jedem Päckchen zuerst: Was ändert sich von Zeile zu Zeile?"]],
     stellen:[["#menue > h3, #start h3", T.stufen], ["#zooFeld .stufe .tx b", "<b>Entdecken:</b> Hier gibt es keine Aufgaben und keine Fehler. Zieh Teile auf das Brett oder tippe sie an – die Zahl wächst mit. Probier aus: Was passiert, wenn du 10 Einer bündelst?"]],
-    strahl100:[["#menue > h3, #start h3", T.stufen+" <b>So liest du ab:</b> Such den Zehner davor. Der mittlere lange Strich ist die 5. Dann zähl die kleinen Striche weiter."]],
     strahl:[["#menue > h3, #start h3", T.stufen+" <b>So geht jeder Zahlenstrahl:</b> 1. Wie weit ist es vom Anfang bis zum Ende? 2. Schritte zählen. 3. Teilen – so groß ist ein Schritt."]],
     zahlen:[["#menue > h3, #start h3", T.stufen]], geo:[["#menue > h3, #start h3", T.stufen]], daten:[["#menue > h3, #start h3", T.stufen]],
     rallye:[
