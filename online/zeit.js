@@ -40,13 +40,35 @@
   // Guthaben kann negativ sein (Lehrkraft setzt die Restzeit eines Kindes mit Hausaufgaben-Minuten auf 0)
   const gut=()=>(ST && ST.woche===WO && ST.minuten && ST.minuten[N]!=null) ? Math.round((+ST.minuten[N]||0)*60) : 0;
   const rest=()=>gut()-andere-mein;
+  // ----- 04.12.2026: Schulaufgabe des Tages (Wunsch der Lehrkraft) -----
+  // Die Lehrkraft wählt im Schulmodus 1–2 Übungen: ST.auftrag=[{app, teil}], ST.auftragTag = heute.
+  // Solange das Kind genau diese Übung macht, läuft seine Zeit NICHT ab – auch mit 0 Minuten darf es sie machen.
+  const APP=seite.replace("-trainer.html","").replace(".html","");
+  const auftrag=()=>(an() && ST.auftragTag===heute() && Array.isArray(ST.auftrag)) ? ST.auftrag.filter(a=>a && a.app) : [];
+  const auftragHier=()=>auftrag().filter(a=>a.app===APP);
+  // Welche Übung hat das Kind zuletzt gestartet? (aus dem angetippten Knopf; null = noch keine)
+  let letzt=null;
+  function welcheUebung(el){
+    if(!el || !el.closest) return undefined;
+    if(el.closest("#meineBtn")) return "mine";
+    const s=el.closest("[data-ueben],[data-test]"); if(s) return s.dataset.ueben||s.dataset.test;
+    const u=el.closest(".uebbtn[data-reihe]"); if(u) return u.dataset.reihe.split("-")[0];
+    if(el.closest("#startTestBtn")){ const l=D.querySelector("#zrgrid .level.sel"); return l ? l.dataset.zr : ""; }
+    const v=el.closest("#training [data-v20]"); if(v) return v.dataset.v20;
+    const r=el.closest("#training .reihen[data-verfahren] button"); if(r) return r.closest(".reihen").dataset.verfahren;
+    if(el.closest("#testStart")){ const a=D.querySelector("#testVerfahren .an"); return a ? a.dataset.v : ""; }
+    if(el.closest(".zooLos2")) return "zoo";
+    return undefined;
+  }
+  D.addEventListener("click", e=>{ const w=welcheUebung(e.target); if(w!==undefined) letzt=w; }, true);
+  const frei=()=>letzt!==null && letzt!=="mine" && auftragHier().some(a=>!a.teil || String(a.teil)===String(letzt));
   const fmt=s=>{ const neg=s<0; s=Math.abs(Math.round(s)); return (neg?"−":"")+Math.floor(s/60)+":"+p2(s%60); };
 
   // ---------- Anzeige ----------
   function stil(){ if(D.getElementById("zeitStil")) return; const s=D.createElement("style"); s.id="zeitStil"; s.textContent=`
     #zeitPille{position:fixed;left:10px;bottom:10px;z-index:1950;background:#1f2937;color:#fff;font:700 16px/1 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;
       padding:9px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none;font-variant-numeric:tabular-nums}
-    #zeitPille.knapp{background:#b45309} #zeitPille.um{background:#b91c1c}
+    #zeitPille.knapp{background:#b45309} #zeitPille.um{background:#b91c1c} #zeitPille.frei{background:#15803d}
     #zeitBand{position:fixed;left:50%;transform:translateX(-50%);bottom:58px;z-index:1950;background:#b45309;color:#fff;font:700 17px/1.35 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;
       padding:11px 18px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:92vw;text-align:center}
     #zeitSperre{position:fixed;inset:0;z-index:2400;background:rgba(15,23,42,.94);display:flex;align-items:center;justify-content:center;padding:18px;
@@ -71,8 +93,12 @@
     let pi=D.getElementById("zeitPille");
     if(!an()){ if(pi) pi.remove(); band(""); entsperre(); return; }
     if(!pi){ pi=D.createElement("div"); pi.id="zeitPille"; D.body.appendChild(pi); }
-    const r=rest(), pause=zaehlt && amStart(); pi.textContent=(pause&&r>0?"⏸ ":"⏱ ")+(r>0?fmt(r):"0:00"); pi.className=r<=0?"um":r<=60?"knapp":"";
+    const r=rest(), pause=zaehlt && amStart(), fr=zaehlt && !pause && frei();
+    pi.textContent=fr ? "🎁 Schulaufgabe – deine Zeit läuft nicht" : (pause&&r>0?"⏸ ":"⏱ ")+(r>0?fmt(r):"0:00"); pi.className=fr?"frei":r<=0?"um":r<=60?"knapp":"";
     if(!zaehlt) return;
+    if(fr){ nachspielAb=0; entsperre(); band(""); return; }
+    // Zeit um, aber hier gibt es die Schulaufgabe: im Menü nicht sperren – die Schulaufgabe darf das Kind immer machen
+    if(r<=0 && amStart() && auftragHier().length){ nachspielAb=0; entsperre(); band("⏰ Deine Zeit ist um – aber deine Schulaufgabe 🎁 kannst du weiter machen!"); return; }
     if(r>0){ if(bekannt) hatteZeit=true; nachspielAb=0; entsperre(); band(r<=60?"⏳ Noch 1 Minute!":""); return; }
     if(gesperrt) return;
     // Nachspiel nur für eine Runde, die mit Zeit angefangen hat – wer ohne Minuten einen Trainer öffnet, sieht sofort „Zeit ist um"
@@ -98,8 +124,13 @@
     const o=D.createElement("div"); o.id="zeitSperre";
     o.innerHTML=`<div class="zb"><div class="zi">⏰</div><h3>Deine Zeit ist um!</h3>
       <p>Toll gerechnet, ${N.replace(/[&<>"]/g,"")}! 🎉<br>Für mehr Zeit brauchst du einen neuen <b>Daumen-Gutschein</b>:<br><span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:#fde047;border:2px solid #a16207;font-size:36px;margin:4px 0 10px">👍</span><br><br>Sobald du ihn bekommst, geht es hier sofort weiter.</p>
+      ${auftrag().map(x=>`<a class="zSa" style="background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16;margin-bottom:10px" href="${x.app}-trainer.html#name=${encodeURIComponent(N)}${x.teil?"&ha="+encodeURIComponent(x.teil):""}">🎁 Zur Schulaufgabe – da läuft keine Zeit</a>`).join("")}
       <a href="index.html">← Zur Startseite</a></div>`;
-    D.body.appendChild(o); try{ D.activeElement && D.activeElement.blur(); }catch(e){} }
+    D.body.appendChild(o);
+    // 04.12.2026: dieselbe Seite? Dann ändert sich nur das #… – neu laden, damit die Übung startet (anmeldung.js)
+    o.querySelectorAll(".zSa").forEach(l=>l.addEventListener("click", e=>{ try{ const u=new URL(l.getAttribute("href"), location.href);
+      if(u.pathname===location.pathname && u.search===location.search){ e.preventDefault(); location.replace(u.href); location.reload(); } }catch(err){} }));
+    try{ D.activeElement && D.activeElement.blur(); }catch(e){} }
   function entsperre(){ if(!gesperrt) return; gesperrt=false; const o=D.getElementById("zeitSperre"); if(o) o.remove(); }
 
   // (27.11.2026) Die Uhr läuft nur bei der Arbeit, nicht auf dem Startbildschirm des Trainers (#start bzw. #home):
@@ -111,7 +142,7 @@
   // Gutschein = der runde gelbe Daumen-Sticker aus der Klasse (1 Sticker = 5 Minuten)
   // ---------- Zählen ----------
   setInterval(()=>{
-    if(zaehlt && an() && !gesperrt && D.visibilityState==="visible" && !lehrerGeraet() && !amStart()){
+    if(zaehlt && an() && !gesperrt && D.visibilityState==="visible" && !lehrerGeraet() && !amStart() && !frei()){
       mein++; if(mein%5===0) merk(MK, mein); if(mein%SCHREIB===0) melde(); }
     zeige();
   }, 1000);
@@ -171,7 +202,7 @@
       if(fest) return; let n=null; s.forEach(d=>{ if(d.id==="schulzeit") n=d.data(); });
       const vorher=gut(); ST=n; merk("zeit_st", n);
       if(gerade && gut()>vorher && an()) band("🎉 Neue Zeit: +"+Math.round((gut()-vorher)/60)+" Minuten!"), setTimeout(()=>band(""), 3500);
-      gerade=true; zeige(); }, ()=>{});
+      gerade=true; zeige(); try{ D.dispatchEvent(new CustomEvent("zeit-st")); }catch(e){} }, ()=>{});
     const weiter=()=>{ uid=(W.Sicher && Sicher.uid()) || ""; andereHolen(); };
     if(W.Sicher && Sicher.bereit) Promise.race([Sicher.bereit, new Promise(r=>setTimeout(r,9000))]).then(weiter); else weiter();
     setInterval(()=>{ if(an()) andereHolen(); }, 60000);
@@ -180,5 +211,5 @@
   let versuche=0; (function warte(){ if(start()) return; if(versuche++<80) setTimeout(warte, 300); })();
   if(D.readyState==="loading") D.addEventListener("DOMContentLoaded", zeige); else zeige();
 
-  W.Zeit={ halten, schulmodus:()=>!!(ST && ST.an && ST.tag===heute()), woche, heute, _test(st){ fest=true; ST=st; bekannt=true; zeige(); }, _S:()=>({amStart:amStart(), ST, andere, mein, rest:rest(), gesperrt, nachspielAb, halt, wartet}) };
+  W.Zeit={ halten, auftrag, von:()=>(ST && ST.von) || "", frei, schulmodus:()=>!!(ST && ST.an && ST.tag===heute()), woche, heute, _test(st){ fest=true; ST=st; bekannt=true; zeige(); }, _S:()=>({amStart:amStart(), letzt, frei:frei(), ST, andere, mein, rest:rest(), gesperrt, nachspielAb, halt, wartet}) };
 })();

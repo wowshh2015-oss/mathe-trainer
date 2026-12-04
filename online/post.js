@@ -66,7 +66,7 @@ window.Post=(function(){
         text:`Herzlichen Glückwunsch! Du hast ${k} Lernflammen gesammelt – du hast Tag für Tag geübt und bist drangeblieben. Dafür bekommst du die ${nm} ${ic} und ${z} Sterne ${"⭐".repeat(Math.min(z,10))} für unsere Klasse. Du kannst sie bei mir in der Klasse eintauschen. Ich bin stolz auf dich – weiter so!`};
     });
   }
-  const EXTRA={}, EXTRA_HA={};
+  const EXTRA={}, EXTRA_HA={}, EXTRA_SA={};
   function setzeMedaillen(name, serie){ if(name) EXTRA[String(name).trim().toLowerCase()]=medaillenBriefe(serie); }
   // ===== Hausaufgaben-Briefe (01.12.2026) =====
   // Offen: Brief „immer“ – kommt bei jedem Start wieder (einmal pro Anmeldung und Tag), bis die Hausaufgabe erledigt ist.
@@ -82,13 +82,22 @@ window.Post=(function(){
         text:`Ich bitte dich ganz herzlich: Mach bitte deine Hausaufgabe${s.ueberfaellig?" – sie war schon bis "+HA.schoen(a.bis)+" auf, hol sie bitte schnell nach":" bis "+HA.schoen(a.bis)}!\nFür die erledigte Hausaufgabe bekommst du 1 Stern ⭐ für unsere Klasse und 5 Minuten Tablet-Zeit in der Schule ⏱️.`};
     });
   }
+  // 04.12.2026: Schulaufgabe des Tages im Schulmodus (zeit.js: Zeit.auftrag()). Ein Brief pro Übung, bei jeder Anmeldung,
+  // „Los geht's" öffnet die Übung direkt. Bei dieser Übung läuft die Tablet-Zeit nicht ab.
+  function setzeSchulauftrag(name, liste, von){
+    if(!name || !window.HA) return; const nk=String(name).trim().toLowerCase(), heute=HA.heute(), wer=String(von||"").trim()||"Deine Lehrkraft";
+    EXTRA_SA[nk]=(liste||[]).map(a=>{ const b=HA.bereich(a.app), tn=HA.teilName(a);
+      return {id:"sa"+heute+"_"+a.app+"_"+(a.teil||""), immer:true, schule:true, an:[], am:heute, ts:"0", link:HA.link({app:a.app, teil:a.teil, art:"ueben"}, name),
+        haAufg:`${b.ic} ${tn ? b.name+": "+tn : b.name}`,
+        text:`Heute ist Schulmodus! ${wer} bittet dich: Mach bitte zuerst diese Aufgabe.\n🎁 Das Beste: Bei dieser Aufgabe läuft deine Tablet-Zeit NICHT ab. Du kannst sie so lange üben, wie du willst – auch wenn deine Minuten schon aufgebraucht sind.`}; });
+  }
   function setzeHausaufgaben(name, aufgaben, rows){ if(name) EXTRA_HA[String(name).trim().toLowerCase()]=hausaufgabenBriefe(name, aufgaben, rows); }
   // „immer“-Briefe: einmal pro Anmeldung (Sitzung) und pro Tag zeigen
   const immerKey=(name,id)=>"post_immer_"+String(name).toLowerCase()+"_"+id;
   function immerFaellig(name, x){ try{ const k=immerKey(name,x.id); return sessionStorage.getItem(k)!=="1" || localStorage.getItem(k)!==new Date().toDateString(); }catch(e){ return true; } }
   function immerGezeigt(name, x){ try{ const k=immerKey(name,x.id); sessionStorage.setItem(k,"1"); localStorage.setItem(k,new Date().toDateString()); }catch(e){} }
   function meine(liste, name){ const nk=String(name||"").trim().toLowerCase();
-    return (Array.isArray(liste)?liste:[]).filter(x=>x && Array.isArray(x.an) && x.an.some(n=>gleich(n,name))).concat(EXTRA[nk]||[], EXTRA_HA[nk]||[]).sort((a,b)=>String(a.ts||a.am).localeCompare(String(b.ts||b.am))); }
+    return (Array.isArray(liste)?liste:[]).filter(x=>x && Array.isArray(x.an) && x.an.some(n=>gleich(n,name))).concat(EXTRA_SA[nk]||[], EXTRA[nk]||[], EXTRA_HA[nk]||[]).sort((a,b)=>String(a.ts||a.am).localeCompare(String(b.ts||b.am))); }
   function vorlesen(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="de-DE"; u.rate=.95; speechSynthesis.speak(u); }catch(e){} }
   let offen=false, nr=0, gesamt=0; const schonGezeigt=new Set();   // nr/gesamt: „Brief 1 von 3“
   function speichereGelesen(db, KEY, name, x){
@@ -111,15 +120,15 @@ window.Post=(function(){
     h.querySelector(".psFlieg").addEventListener("click", ()=>{
       speichereGelesen(db, KEY, name, x);
       const vorname=String(name).trim().split(/\s+/)[0], auf=x.haAufg||aufgabeText(x), z=ziel(x);
-      const gross=x.medaille?medInfo(x.medaille)[0]:x.dank?"⭐":x.immer?"📌":"";
-      const kopf=x.medaille?"🎉 Herzlichen Glückwunsch":x.dank?"🎉 Danke":x.immer?"📌 Deine Hausaufgabe":"✉️ Ein Brief für dich";
+      const gross=x.medaille?medInfo(x.medaille)[0]:x.dank?"⭐":x.schule?"🏫":x.immer?"📌":"";
+      const kopf=x.medaille?"🎉 Herzlichen Glückwunsch":x.dank?"🎉 Danke":x.schule?"🏫 Heute in der Schule":x.immer?"📌 Deine Hausaufgabe":"✉️ Ein Brief für dich";
       const st=x.haStand, stTxt=st && st.noetig>1 ? `<br>Geschafft: <b>${st.gemacht} von ${st.noetig}</b>` : "";
       h.innerHTML=`<div class="psBrief"><div class="psPap">
         ${gross?`<div class="psMed">${gross}</div>`:""}<h2>${kopf}, ${esc(vorname)}!</h2><div class="von">von deiner Lehrkraft · ${datum(x.am)}${gesamt>1?` · Brief ${nr} von ${gesamt}`:""}</div>
         <div class="txt">${esc(x.text)}</div>
         ${auf?`<div class="psAuf">${x.dank?"✅ <b>Erledigt:</b>":"📝 <b>Deine Aufgabe:</b>"}<br>${esc(auf)}${stTxt}</div>`:""}
-        <div class="psBtns"><button type="button" class="psVor">🔈 Vorlesen</button>${z?`<button type="button" class="psLos">Los geht's! →</button>`:""}<button type="button" class="psOk">${x.immer?"Mach ich! 👍":z?"Gelesen ✓":"Danke! 😊"}</button></div></div></div>`;
-      h.querySelector(".psVor").addEventListener("click", ()=>vorlesen(`${x.immer?"Deine Hausaufgabe":x.dank?"Danke":"Ein Brief für dich"}, ${vorname}! ${x.text}${x.haAufg?(x.dank?". Erledigt: ":". Deine Aufgabe: ")+x.haAufg.replace(/^\S+\s/,""):auf?". Deine Aufgabe: "+appName(x.a)+(x.titel?", "+x.titel:""):""}`));
+        <div class="psBtns"><button type="button" class="psVor">🔈 Vorlesen</button>${z?`<button type="button" class="psLos">Los geht's! →</button>`:""}<button type="button" class="psOk">${x.schule?"Später":x.immer?"Mach ich! 👍":z?"Gelesen ✓":"Danke! 😊"}</button></div></div></div>`;
+      h.querySelector(".psVor").addEventListener("click", ()=>vorlesen(`${x.schule?"Heute in der Schule":x.immer?"Deine Hausaufgabe":x.dank?"Danke":"Ein Brief für dich"}, ${vorname}! ${x.text}${x.haAufg?(x.dank?". Erledigt: ":". Deine Aufgabe: ")+x.haAufg.replace(/^\S+\s/,""):auf?". Deine Aufgabe: "+appName(x.a)+(x.titel?", "+x.titel:""):""}`));
       const zu=()=>{ try{ speechSynthesis.cancel(); }catch(e){} h.remove(); offen=false; setTimeout(()=>zeige(db,KEY,name,liste), 400); };
       h.querySelector(".psOk").addEventListener("click", zu);
       const los=h.querySelector(".psLos"); if(los) los.addEventListener("click", ()=>{ try{ speechSynthesis.cancel(); }catch(e){} location.href=z; });
@@ -138,5 +147,5 @@ window.Post=(function(){
           .then(()=>zeige(db, KEY, name, l)); }).catch(()=>{});
     }catch(e){}
   }
-  return {pruefe, zeige, meine, appName, appIc, aufgabeText, ziel, NAMEN, setzeMedaillen, medaillenBriefe, medInfo, medSterne, setzeHausaufgaben, hausaufgabenBriefe};
+  return {pruefe, zeige, meine, appName, appIc, aufgabeText, ziel, NAMEN, setzeMedaillen, medaillenBriefe, medInfo, medSterne, setzeHausaufgaben, hausaufgabenBriefe, setzeSchulauftrag};
 })();

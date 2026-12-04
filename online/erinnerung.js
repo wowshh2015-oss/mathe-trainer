@@ -60,7 +60,7 @@
     D.body.appendChild(h); try{ D.activeElement && D.activeElement.blur(); }catch(e){}
     const zu=()=>{ h.remove(); offen=false; }; h.querySelector(".es").addEventListener("click", zu); h.querySelector(".ej").addEventListener("click", e=>{ zu();
       // 04.12.2026: direkt in die Übung. Ist es dieselbe Seite, ändert sich nur das #… – dann neu laden, damit anmeldung.js startet
-      try{ const u=new URL(e.currentTarget.getAttribute("href"), location.href); if(u.pathname===location.pathname){ e.preventDefault(); location.replace(u.href); location.reload(); } }catch(err){} });
+      try{ const u=new URL(e.currentTarget.getAttribute("href"), location.href); if(u.pathname===location.pathname && u.search===location.search){ e.preventDefault(); location.replace(u.href); location.reload(); } }catch(err){} });
   }
   // Prüfen, ob jetzt eine gute Gelegenheit ist (Runde fertig oder Startbildschirm), und dann zeigen
   // Im Wolkenkratzer erst nach der Zimmerwahl (sonst läge die Erinnerung über den Zimmerkarten)

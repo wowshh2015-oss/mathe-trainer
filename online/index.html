@@ -265,12 +265,12 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="sicher.js?v=20261202a"></script>
 <script src="anmeldung.js?v=20261204a"></script>
-<script src="komfort.js?v=20261204a"></script>
+<script src="komfort.js?v=20261204c"></script>
 <script src="anleitung.js"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
 <script src="lob.js?v=20261129c"></script>
-<script src="post.js?v=20261204a"></script>
+<script src="post.js?v=20261204b"></script>
 <script src="sterne.js?v=20261203b"></script>
 <script src="hausaufgabe.js?v=20261204a"></script>
 <script>
@@ -520,7 +520,12 @@ function zeigeHallo(rows, name){
   // 30.11.2026: Medaillen-Brief bei 10, 20, 30 … Lernflammen (post.js) – kommt wie ein Brief der Lehrkraft
   // 01.12.2026: Hausaufgabe als Brief – kommt bei jedem Start, bis sie erledigt ist; dann Dankesbrief + 1 ⭐ + 5 Minuten Tablet-Zeit
   try{ if(window.Post && Post.setzeHausaufgaben) Post.setzeHausaufgaben(name, HAUSAUFGABEN, mitGeschenken); if(window.HA && HA.belohne) HA.belohne(hdb, KEY, name, HAUSAUFGABEN, mitGeschenken); }catch(e){}
+  try{ if(window.Post && Post.setzeSchulauftrag && window.Zeit && Zeit.auftrag) Post.setzeSchulauftrag(name, Zeit.auftrag(), Zeit.von()); }catch(e){}
   try{ if(window.Post && window.Sterne){ Post.setzeMedaillen(name, Sterne.serie(rows)); Post.pruefe(hdb, KEY, name, POST||null); } }catch(e){}
+  // 04.12.2026: Schulmodus/Schulaufgabe kommt evtl. erst nach dem Anmelden an – dann den Brief nachreichen
+  if(!window.__saHorcht){ window.__saHorcht=true; document.addEventListener("zeit-st", ()=>{ try{
+    const n=capName($("name").value||""); if(!n || !window.Post || !Post.setzeSchulauftrag || !Zeit.auftrag().length) return;
+    Post.setzeSchulauftrag(n, Zeit.auftrag(), Zeit.von()); Post.pruefe(hdb, KEY, n, POST||null); }catch(e){} }); }
   STERN_HTML=Sterne.bandHTML(mitGeschenken, name);       // Sterne und Sticker-Album (sterne.js)
   const box=$("hallo");
   box.classList.remove("hide");
