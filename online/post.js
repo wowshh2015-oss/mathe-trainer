@@ -75,7 +75,7 @@ window.Post=(function(){
     if(!window.HA) return [];
     return HA.fuerKind(aufgaben, name).filter(a=>a.brief).map(a=>{
       const s=HA.stand(a, rows), b=HA.bereich(a.app), ts=new Date(String(a.von||HA.heute())+"T07:00:00").getTime();
-      const aufg=`${b.ic} ${HA.titel(a)}${a.text?" · „"+a.text+"“":""}`, link=b.datei+"#name="+encodeURIComponent(name);
+      const aufg=`${b.ic} ${HA.titel(a)}${a.text?" · „"+a.text+"“":""}`, link=HA.link(a, name);
       if(s.fertig) return {id:"hadank"+a.id, dank:true, an:[], am:HA.heute(), ts:Date.now(), haAufg:aufg,
         text:`Danke! Du hast deine Hausaufgabe erledigt – super gemacht! 🎉\nWie versprochen bekommst du dafür 1 Stern ⭐ für unsere Klasse und 5 Minuten Tablet-Zeit in der Schule ⏱️. Die 5 Minuten sind schon auf deinem Konto. Den Stern kannst du bei mir in der Klasse eintauschen.`};
       return {id:"ha"+a.id, immer:true, an:[], am:a.von||HA.heute(), ts, haAufg:aufg, link, haStand:s,

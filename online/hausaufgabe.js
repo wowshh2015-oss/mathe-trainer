@@ -59,6 +59,10 @@ window.HA=(function(){
   };
   function teilName(a){ const t=TEILE[a.app]; if(!t || !a.teil) return ""; const x=t.liste.find(y=>y[0]===String(a.teil)); return x ? x[1] : ""; }
   const bereich=app=>BEREICHE.find(b=>b.app===app) || {app, ic:"📌", name:app, datei:"index.html"};
+  // 04.12.2026: Link führt direkt in die aufgegebene Übung (anmeldung.js tippt sie an), nicht nur auf die Kachel
+  function link(a, name){ let h="#name="+encodeURIComponent(name);
+    if(a.teil && a.art!=="mine" && TEILE[a.app]) h+="&ha="+encodeURIComponent(a.teil)+(a.art==="test"?"&hm=t":"");
+    return bereich(a.app).datei+h; }
   const iso=datum=>{ const [t,m,j]=String(datum||"").split("."); return j&&m&&t ? `${j}-${m}-${t}` : ""; };
   function heute(){ const d=new Date(), p=x=>String(x).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
   function plusTage(isoTag, n){ const d=new Date(isoTag+"T12:00:00"); d.setDate(d.getDate()+n); const p=x=>String(x).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
@@ -144,7 +148,7 @@ window.HA=(function(){
   function listeHTML(l, name, rows){
     return l.map(a=>{ const b=bereich(a.app), s=stand(a,rows);
         const pille = s.fertig ? "✅ erledigt" : s.ueberfaellig ? `⏰ ${s.gemacht} von ${s.noetig}` : `${s.gemacht} von ${s.noetig}`;
-        return `<a class="haP${s.fertig?" fertig":s.ueberfaellig?" spaet":""}" data-emp="${b.app}" href="${b.datei}#name=${encodeURIComponent(name)}">
+        return `<a class="haP${s.fertig?" fertig":s.ueberfaellig?" spaet":""}" data-emp="${b.app}" href="${link(a,name)}">
           <span class="h1">${b.ic}</span>
           <span class="h2"><b>${esc(titel(a))}</b>${s.fertig?"Geschafft – super!":s.ueberfaellig?`war bis ${schoen(a.bis)} auf – hol es noch nach!`:`bis ${schoen(a.bis)}`}${a.text?` · ${esc(a.text)}`:""}</span>
           <span class="h3">${pille}</span></a>`; }).join("");
@@ -172,5 +176,5 @@ window.HA=(function(){
       });
     }catch(e){}
   }
-  return {belohne, BONUS_SEK, BEREICHE, TEILE, teilName, bereich, titel, stand, gilt, aktuell, fuerKind, kastenHTML, oeffnen, schliessen, heute, plusTage, schoen};
+  return {link, belohne, BONUS_SEK, BEREICHE, TEILE, teilName, bereich, titel, stand, gilt, aktuell, fuerKind, kastenHTML, oeffnen, schliessen, heute, plusTage, schoen};
 })();

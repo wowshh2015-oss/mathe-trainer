@@ -81,6 +81,38 @@
     // (Der Uhr-Trainer bringt seine eigene Baustelle mit.) Auf einem Gerät, auf dem die Lehrkraft einmal ihre PIN
     // eingegeben hat, bleibt alles offen – so kann sie die Programme am Beamer zeigen.
     const APP = seite.replace("-trainer.html","").replace(".html","");
+    // ----- 04.12.2026: Aus der Hausaufgabe (Brief / Liste) direkt in die richtige Übung (#ha=<Teil>&hm=t für Test) -----
+    // Das Kind soll nicht im Menü suchen müssen. Wir tippen für es die Knöpfe an, die es sonst selbst antippen würde.
+    (function(){
+      const m=location.hash.match(/[#&]ha=([^&]+)/); if(!m) return;
+      let teil=""; try{ teil=decodeURIComponent(m[1]); }catch(e){ return; }
+      const test=/[#&]hm=t(&|$)/.test(location.hash);
+      // aus der Adresse nehmen: „Zurück" oder Neuladen startet die Runde nicht noch einmal
+      try{ history.replaceState(null,"",location.pathname+location.search+location.hash.replace(/&(ha|hm)=[^&]*/g,"")); }catch(e){}
+      const q=s=>typeof s==="function" ? s() : document.querySelector(s);
+      const bereit=el=>!!el && el.offsetParent!==null && !el.classList.contains("dis") && !el.disabled && !document.getElementById("anmSperre");
+      let schritte;
+      if(APP==="plus"||APP==="minus"||APP==="zerlegen")
+        schritte = test ? ["#modeTest", `#zrgrid .level[data-zr="${teil}"]`] : ["#modeTrain", `.uebbtn[data-reihe="${teil}-mix"]`];
+      else if(APP==="halbschriftlich")
+        schritte = test ? ["#zumTest", `#testVerfahren button[data-v="${teil}"]`]
+                        : ["#zumTraining", `#training button[data-v20="${teil}"], #training .reihen[data-verfahren="${teil}"] button[data-ueb="mix"]`];
+      else {
+        const ziel=`#stufen [data-${test?"test":"ueben"}="${teil}"]`;
+        // Blitzrechnen zeigt evtl. nur eine Klasse – dann erst „Alle"
+        schritte=[()=>{ const z=document.querySelector(ziel); if(z) return z; const a=document.querySelector('#stufen [data-bkl="0"]'); if(a) a.click(); return null; }];
+      }
+      let i=0, seit=0; const ende=Date.now()+20000;
+      const t=setInterval(()=>{
+        if(Date.now()>ende){ clearInterval(t); return; }
+        const el=q(schritte[i]); if(!bereit(el)){ seit=0; return; }
+        if(!seit){ seit=Date.now(); return; }
+        if(Date.now()-seit < (i===0 ? 700 : 250)) return;        // erst kurz ruhig dastehen lassen (Seite lädt noch)
+        el.click(); i++; seit=0;
+        if(i>=schritte.length){ clearInterval(t);
+          if(test) try{ el.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} }    // Test: Schwierigkeit wählt das Kind selbst
+      }, 120);
+    })();
     const NAMEN={plus:"Plus-Trainer",minus:"Minus-Trainer",einmaleins:"Einmaleins-Trainer",einsdurcheins:"Einsdurcheins-Trainer",zerlegen:"Zerlegen-Trainer",
                  halbschriftlich:"Rechenwege",maldurch:"Mal und Geteilt bis 1000",marathon:"Rechen-Marathon",turm:"Mein Wolkenkratzer",rallye:"Rechen-Rallye",sach:"Sachaufgaben",geld:"Geld",laengen:"Längen",einstufung:"Einstufung",eltern:"Elternseite",platz:"Fehlende Zahl",gewichte:"Gewichte",zahlen:"Zahlen bis 1000",geo:"Formen und Körper",daten:"Daten und Zufall",schrift:"Schriftlich rechnen",kalender:"Kalender und Zeit",mix:"Bunte Mischung",sach2:"Sachaufgaben in zwei Schritten",strahl:"Zahlenstrahl",stellen:"Stellenwerte",paeckchen:"Entdecker-Päckchen",zoo:"Mein Zoo",blitz:"Blitzrechnen"};
     if(NAMEN[APP]){
