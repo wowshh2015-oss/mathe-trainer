@@ -117,7 +117,32 @@ if(!window.Erinnerung){ try{ const s=document.createElement("script"); s.src="er
     pad=document.createElement("div"); pad.className="kfPad"; pad.setAttribute("aria-label","Zahlentasten");
     pad.innerHTML=["1","2","3","4","5","6","7","8","9","weg","0","ok"].map(t=>
       `<button type="button" data-t="${t}" class="${t==="ok"?"ok":t==="weg"?"weg":""}">${t==="ok"?"OK":t==="weg"?"⌫":t}</button>`).join("");
-    pad.addEventListener("pointerdown", e=>{ const b=e.target.closest("button"); if(!b) return; e.preventDefault(); tippe(b.dataset.t); });
+    // 04.12.2026 (Rückmeldung der Lehrkraft, Samsung Fold): Eine Taste zählt erst beim Loslassen und nur, wenn der Finger
+    // nicht gewandert ist. Vorher zählte schon das Aufsetzen – wer die Seite mit dem Finger blätterte, tippte dabei aus Versehen eine Zahl.
+    let druck=null;
+    const los=()=>{ if(druck) druck.b.classList.remove("druck"); druck=null; };
+    pad.addEventListener("pointerdown", e=>{ const b=e.target.closest("button"); if(!b) return; e.preventDefault();   // Fokus bleibt im Eingabefeld
+      los(); druck={b, x:e.clientX, y:e.clientY, sy:scrollY, id:e.pointerId}; b.classList.add("druck"); });
+    pad.addEventListener("pointermove", e=>{ if(druck && druck.id===e.pointerId && (Math.abs(e.clientX-druck.x)>12 || Math.abs(e.clientY-druck.y)>12)) los(); });
+    pad.addEventListener("pointerup", e=>{ if(!druck || druck.id!==e.pointerId) return; const d=druck; los();
+      const b=e.target.closest ? e.target.closest("button") : null;
+      if(b===d.b && Math.abs(scrollY-d.sy)<4 && Math.abs(e.clientX-d.x)<=12 && Math.abs(e.clientY-d.y)<=12) tippe(d.b.dataset.t); });
+    pad.addEventListener("pointercancel", los); pad.addEventListener("pointerleave", los);
+    addEventListener("scroll", los, {passive:true});
+  }
+  // 04.12.2026: Passen Aufgabe und Tasten nicht zusammen auf den Bildschirm (z. B. aufgeklapptes Samsung, kleine Höhe),
+  // werden die Tasten flacher (breit: 2 Reihen à 6) bzw. kleiner, und bei jeder neuen Aufgabe wird so geblättert,
+  // dass Aufgabe UND unterste Tastenreihe zu sehen sind.
+  let padFeld=null, padWert="";
+  function passePad(feld, neu){
+    const r=pad.getBoundingClientRect(), f=feld.getBoundingClientRect(), H=innerHeight;
+    if(!pad.classList.contains("eng") && (r.bottom-f.top)+170 > H){ pad.classList.add("eng", innerWidth>=560 ? "flach" : "klein"); }
+    if(!neu) return;
+    requestAnimationFrame(()=>{ const r2=pad.getBoundingClientRect(), f2=feld.getBoundingClientRect();
+      let dy=0;
+      if(r2.bottom > H-6) dy=Math.min(r2.bottom-H+10, f2.top-150);    // nach unten – aber das Feld und die Aufgabe darüber bleiben sichtbar (nicht unter der Leiste oben rechts)
+      else if(f2.top < 110) dy=f2.top-150;                              // Feld oben verschwunden: zurückholen
+      if(Math.abs(dy)>4) try{ scrollBy({top:dy, behavior:"smooth"}); }catch(e){ scrollBy(0,dy); } });
   }
   // Die Tasten stehen direkt unter der Zeile mit dem Eingabefeld – nicht am Bildschirmrand kleben.
   // (Am unteren Rand verschwanden sie auf Handys hinter der Leiste des Browsers.)
@@ -139,8 +164,9 @@ if(!window.Erinnerung){ try{ const s=document.createElement("script"); s.src="er
     if(zeigen) setzePad(feld);
     const warAn = pad && pad.classList.contains("an");
     if(pad) pad.classList.toggle("an", zeigen);
+    if(zeigen){ const neu = feld!==padFeld || (padWert!=="" && feld.value==="") || !warAn; padFeld=feld; padWert=feld.value; passePad(feld, neu); }
     // Beim Erscheinen so weit blättern, dass auch die unterste Reihe (0 und OK) zu sehen ist
-    if(zeigen && !warAn) setTimeout(()=>{ try{ pad.scrollIntoView({block:"nearest", behavior:"smooth"}); }catch(e){} }, 120);
+    // (Das Blättern beim Erscheinen und bei jeder neuen Aufgabe macht jetzt passePad.)
   }
   document.addEventListener("focusin", e=>{ if(e.target && e.target.matches && e.target.matches("input[data-zahl]")) aktiv=e.target; });
 
@@ -161,7 +187,10 @@ if(!window.Erinnerung){ try{ const s=document.createElement("script"); s.src="er
     .kfPad.an{display:grid}
     .kfPad button{font-family:inherit;font-size:26px;font-weight:800;height:52px;padding:0;border-radius:13px;border:1px solid #475569;background:#1e293b;color:#f1f5f9;cursor:pointer;
       touch-action:manipulation;-webkit-user-select:none;user-select:none}
-    .kfPad button:active{background:#38bdf8;color:#042433}
+    .kfPad button:active,.kfPad button.druck{background:#38bdf8;color:#042433}
+    .kfPad.klein{gap:5px;margin:8px auto 4px}.kfPad.klein button{height:42px;font-size:23px}
+    .kfPad.flach{grid-template-columns:repeat(6,1fr);max-width:640px;gap:6px;margin:10px auto 4px}.kfPad.flach button{height:48px}
+    .kfPad.flach button[data-t="0"]{order:1}.kfPad.flach button[data-t="weg"]{order:2}.kfPad.flach button[data-t="ok"]{order:3}
     .kfPad button.ok{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#042433;border:none}
     .kfPad button.weg{background:#0b1220;color:#fca5a5}
     .card{max-width:100%;overflow-x:auto}                 /* breite Tabellen blättern in ihrer Karte, statt die ganze Seite breiter als den Bildschirm zu machen */
