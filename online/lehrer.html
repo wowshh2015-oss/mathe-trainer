@@ -191,6 +191,7 @@
       <button class="ghost" data-tage="-1">Alles</button>
       <span style="flex:1"></span>
       <button id="zooBtn" class="ghost" title="Alle Tiere, die die Klasse gemeinsam gesammelt hat – für den Beamer">🦁 Klassen-Zoo</button>
+      <button id="adventBtn" class="ghost" title="Der Weihnachtsbaum der Klasse: jedes geöffnete Türchen im Adventskalender ist ein Licht – für den Beamer">🎄 Klassen-Baum</button>
       <button id="projBtn" title="Große Übersicht für den Beamer: wer hat diese Woche geübt, wer steht wo?">📽️ Projektor</button>
       <button class="ghost" id="wocheBtn" title="Die letzten 7 Tage auf einer Seite zum Ausdrucken">🗓️ Wochenblatt</button>
       <button class="ghost" id="monatBtn" title="Die letzten 30 Tage auf einer Seite – mit Tabelle für jedes Kind">📆 Monatsblatt</button>
@@ -436,6 +437,7 @@
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
 <script src="sterne.js?v=20261203b"></script>
+<script src="advent.js?v=20261204a"></script>
 <script src="zoo.js?v=20261126a"></script>
 <script src="turm.js"></script>
 <script src="lob.js?v=20261129c"></script>
@@ -1060,6 +1062,16 @@ function zeigeKlassenZoo(){
   try{ if(box.requestFullscreen && !document.fullscreenElement) box.requestFullscreen().catch(()=>{}); }catch(e){}
 }
 $("zooBtn").addEventListener("click", zeigeKlassenZoo);
+//// ===== 04.12.2026: Klassen-Weihnachtsbaum (advent.js) – jedes geöffnete Türchen ein Licht, ohne Namen =====
+function zeigeKlassenBaum(){
+  const box=$("projektor");
+  box.innerHTML=`<div class="pKopf"><h2>🎄 Unser Klassen-Weihnachtsbaum</h2><span>Adventskalender: jeden Tag ${Advent.PRO_TUER} Übungsrunden = 1 Türchen</span><button id="projZu">✕ Schließen</button></div>`+
+    Advent.klasseHTML(ALLE, KLASSE);
+  box.classList.remove("hide"); document.body.style.overflow="hidden";
+  $("projZu").addEventListener("click", ()=>{ box.classList.add("hide"); document.body.style.overflow=""; try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} });
+  try{ if(box.requestFullscreen && !document.fullscreenElement) box.requestFullscreen().catch(()=>{}); }catch(e){}
+}
+$("adventBtn").addEventListener("click", zeigeKlassenBaum);
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("projektor").classList.contains("hide")){ $("projektor").classList.add("hide"); document.body.style.overflow=""; } });
 //// ===== Wochenblatt: die letzten 7 Tage auf einer Seite =====
 function zeigeWoche(tage){
@@ -1180,7 +1192,7 @@ let UHR_FREI=false, ZU={};
 let KLASSE=null;       // Namen der eigenen Klasse für den Projektor (einstellungen/freigabe.klasse) – gilt auf jedem Gerät
 const PROGRAMME=[["zerlegen","🧩 Zerlegen"],["halbschriftlich","🪜 Rechenwege"],["plus","➕ Plus"],["minus","➖ Minus"],["einmaleins","✖️ Einmaleins"],["einsdurcheins","➗ Einsdurcheins"],
                  ["platz","🔍 Fehlende Zahl (Fachwörter)"],["maldurch","✖️ Mal und Geteilt bis 1000"],["sach","📖 Sachaufgaben"],["uhr","🕒 Uhr-Trainer"],["geld","💶 Geld"],["laengen","📏 Längen"],["gewichte","⚖️ Gewichte"],["schrift","✍️ Schriftlich rechnen"],["kalender","📅 Kalender und Zeit"],["mix","🎲 Bunte Mischung (alle Themen gemischt)"],["zoo","🦁 Mein Zoo (Spiel)"],["blitz","⚡ Blitzrechnen"],["sach2","📚 Sachaufgaben in zwei Schritten"],["zahlen","🔢 Zahlen bis 1000"],["strahl","📍 Zahlenstrahl"],["stellen","🧱 Stellenwerte"],["paeckchen","🕵️ Entdecker-Päckchen"],["geo","📐 Formen und Körper"],["daten","📊 Daten und Zufall"],["turm","🏙️ Mein Wolkenkratzer (Spiel)"],["rallye","🏎️ Rechen-Rallye"],
-                 ["einstufung","🧪 Einstufung (Eingangstest)"],["eltern","👨‍👩‍👧 Elternseite"]];
+                 ["einstufung","🧪 Einstufung (Eingangstest)"],["eltern","👨‍👩‍👧 Elternseite"],["advent","🎄 Adventskalender (Dezember)"]];
 function istGesperrt(app){ return app==="uhr" ? !UHR_FREI : ZU[app]===true; }
 function zeigeFreigabe(){
   $("sperrListe").innerHTML=`<table><tbody>`+PROGRAMME.map(([app,name])=>{ const zu=istGesperrt(app);

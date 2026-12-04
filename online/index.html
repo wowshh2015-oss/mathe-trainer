@@ -272,6 +272,7 @@
 <script src="lob.js?v=20261129c"></script>
 <script src="post.js?v=20261204b"></script>
 <script src="sterne.js?v=20261203b"></script>
+<script src="advent.js?v=20261204a"></script>
 <script src="hausaufgabe.js?v=20261204a"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -527,6 +528,8 @@ function zeigeHallo(rows, name){
     const n=capName($("name").value||""); if(!n || !window.Post || !Post.setzeSchulauftrag || !Zeit.auftrag().length) return;
     Post.setzeSchulauftrag(n, Zeit.auftrag(), Zeit.von()); Post.pruefe(hdb, KEY, n, POST||null); }catch(e){} }); }
   STERN_HTML=Sterne.bandHTML(mitGeschenken, name);       // Sterne und Sticker-Album (sterne.js)
+  // 04.12.2026: Adventskalender (advent.js) – 1. Dezember bis 6. Januar, 3 Runden = 1 Türchen; Lehrkraft kann ihn sperren (freigabe.zu.advent)
+  try{ if(window.Advent && !istZu("advent")) STERN_HTML+=Advent.bandHTML(rows, name); }catch(e){}
   const box=$("hallo");
   box.classList.remove("hide");
   if(!rows.length){
@@ -536,7 +539,7 @@ function zeigeHallo(rows, name){
       <div class="seit">Das ist dein erstes Mal hier. Ich zeige dir, womit du am besten anfängst.</div>
       <span class="lwLink" id="lwOeffnen">🧭 Mein Lernweg anzeigen</span>`;
     $("lwOeffnen").addEventListener("click", zeigeLernweg);
-    Sterne.verbinde(box);
+    Sterne.verbinde(box); if(window.Advent) Advent.verbinde(box);
     lernwegVorbereiten(rows, name);
     return;
   }
@@ -649,7 +652,7 @@ function zeigeHallo(rows, name){
     `<div class="wusst" id="wusst"></div><span class="lwLink" id="lwOeffnen">🧭 Mein Lernweg anzeigen</span>`;
   zeigeWusstest(rows, name, false);
   $("lwOeffnen").addEventListener("click", zeigeLernweg);
-  Sterne.verbinde(box);
+  Sterne.verbinde(box); if(window.Advent) Advent.verbinde(box);
   lernwegVorbereiten(rows, name);
   zeigeNeues(name, rows);
 }
@@ -717,6 +720,7 @@ const NEUES=[
   {d:"2026-11-20", ic:"🏙️", t:"Mein Wolkenkratzer",            x:"Der Rechen-Marathon wird umgebaut! Neu: Bau dein eigenes Hochhaus, such dir für jede Etage ein Zimmer aus – und reise dabei um die Welt.", app:"turm"},
   {d:"2026-11-19", ic:"⚡", t:"Blitzrechnen",                  x:"Eine Minute – wie viele Aufgaben schaffst du? Zählen in Schritten, ergänzen, verdoppeln, Einmaleins. Jeden Tag ein Blitz, und du wirst immer schneller!", app:"blitz"},
   {d:"2026-11-18", ic:"🦁", t:"Mein Zoo – ein neues Spiel",   x:"Löse Aufgaben und sammle Tiere für deinen eigenen Zoo. Es gibt häufige, seltene und legendäre Tiere!", app:"zoo"},
+  {d:"2026-12-04", ic:"🎄", t:"Dein Adventskalender",          x:"Bis Weihnachten öffnen jeden Tag 3 Übungsrunden ein Türchen. Dahinter wartet Schmuck für deinen eigenen Weihnachtsbaum – und ein kleines Rätsel. Verpasste Türchen kannst du nachholen!"},
   {d:"2026-12-03", ic:"🐸", t:"Zahlenstrahl bis 100",          x:"Neu im Zahlenstrahl für die 2. Klasse: Zahlen ablesen und einzeichnen, Nachbarzahlen, ungefähr eintragen, immer 10 vor und zurück und bis 100 ergänzen.", app:"strahl"},
   {d:"2026-11-24", ic:"🕵️", t:"Entdecker-Päckchen",            x:"Päckchen fortsetzen, Muster entdecken und erklären, Fehler finden – und Zahlenmauern erforschen.", app:"paeckchen"},
   {d:"2026-11-24", ic:"🧱", t:"Stellenwerte",                  x:"Lege Zahlen mit Hunderterplatten, Zehnerstangen und Einerwürfeln – und sieh zu, wie die Zahl entsteht. Mit Bündeln und Entbündeln.", app:"stellen"},
@@ -913,7 +917,7 @@ function zeigeLernweg(){
      <div class="lwEmpf">${empf}</div>
      <div class="lwBtns">${knopf}<button class="spaeter" id="lwZu">Später</button></div>`;
   $("lwZu").addEventListener("click", ()=>{ $("lwOverlay").classList.add("hide"); document.body.classList.remove("lwOffen"); });
-  Sterne.verbinde(box);
+  Sterne.verbinde(box); if(window.Advent) Advent.verbinde(box);
   $("lwOverlay").classList.remove("hide");
   document.body.classList.add("lwOffen");
   $("lwOverlay").scrollTop=0;
