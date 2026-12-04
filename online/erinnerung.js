@@ -25,7 +25,7 @@
   const amStart=()=>sichtbar(D.getElementById("start")) || sichtbar(D.getElementById("home"));
   const gesperrt=()=>!!D.getElementById("zeitSperre") || !!D.querySelector(".psHg");
 
-  function haLaden(){ return W.HA ? Promise.resolve() : new Promise(r=>{ const s=D.createElement("script"); s.src="hausaufgabe.js?v=20261203b"; s.onload=r; s.onerror=r; D.head.appendChild(s); }); }
+  function haLaden(){ return W.HA ? Promise.resolve() : new Promise(r=>{ const s=D.createElement("script"); s.src="hausaufgabe.js?v=20261204a"; s.onload=r; s.onerror=r; D.head.appendChild(s); }); }
   // Offene Brief-Hausaufgaben des Kindes holen
   function offene(){
     return haLaden().then(()=>{ if(!W.HA || !db) return [];
@@ -56,9 +56,11 @@
     h.innerHTML=`<div class="eb"><div class="ei">📌</div><h3>Denk an deine Hausaufgabe, ${esc(vor)}!</h3>
       <p>Du hast sie noch nicht fertig.${schon} Mach sie doch jetzt – dann bekommst du <b>1 Stern ⭐</b> und <b>5 Minuten Tablet-Zeit</b> in der Schule ⏱️!</p>
       <div class="ea">${b.ic} <b>${esc(HA.titel(x.a))}</b>${x.a.text?" · „"+esc(x.a.text)+"“":""}<br>${x.s.ueberfaellig?"war bis "+HA.schoen(x.a.bis)+" auf – hol sie schnell nach!":"bis "+HA.schoen(x.a.bis)}${liste.length>1?`<br>und noch ${liste.length-1} ${liste.length===2?"Hausaufgabe":"Hausaufgaben"}`:""}</div>
-      <div class="ek"><a class="ej" href="${b.datei}#name=${encodeURIComponent(N)}">Jetzt machen →</a><button type="button" class="es">Später</button></div></div>`;
+      <div class="ek"><a class="ej" href="${HA.link ? HA.link(x.a, N) : b.datei+"#name="+encodeURIComponent(N)}">Jetzt machen →</a><button type="button" class="es">Später</button></div></div>`;
     D.body.appendChild(h); try{ D.activeElement && D.activeElement.blur(); }catch(e){}
-    const zu=()=>{ h.remove(); offen=false; }; h.querySelector(".es").addEventListener("click", zu); h.querySelector(".ej").addEventListener("click", zu);
+    const zu=()=>{ h.remove(); offen=false; }; h.querySelector(".es").addEventListener("click", zu); h.querySelector(".ej").addEventListener("click", e=>{ zu();
+      // 04.12.2026: direkt in die Übung. Ist es dieselbe Seite, ändert sich nur das #… – dann neu laden, damit anmeldung.js startet
+      try{ const u=new URL(e.currentTarget.getAttribute("href"), location.href); if(u.pathname===location.pathname){ e.preventDefault(); location.replace(u.href); location.reload(); } }catch(err){} });
   }
   // Prüfen, ob jetzt eine gute Gelegenheit ist (Runde fertig oder Startbildschirm), und dann zeigen
   // Im Wolkenkratzer erst nach der Zimmerwahl (sonst läge die Erinnerung über den Zimmerkarten)
