@@ -10,13 +10,16 @@ window.Advent=(function(){
   // Schmuck: k = Kugelfarbe (SVG), e = Emoji. 23 = Lichterkette, 24 = Stern auf der Spitze.
   const SCHMUCK=[null,
     {k:"#dc2626", n:"eine rote Kugel"}, {e:"🔔", n:"ein Glöckchen"}, {e:"⛄", n:"ein Schneemann"}, {e:"🍬", n:"ein Bonbon"},
-    {k:"#f59e0b", n:"eine goldene Kugel"}, {e:"🧦", n:"ein Nikolaus-Strumpf"}, {e:"🎀", n:"eine Schleife"}, {e:"🍪", n:"ein Plätzchen"},
+    {k:"#f59e0b", n:"eine goldene Kugel"}, {e:"🧦", n:"ein Nikolaus-Strumpf"}, {e:"🎀", n:"eine Schleife"}, {e:"🍪", n:"ein Lebkuchenmann"},
     {k:"#2563eb", n:"eine blaue Kugel"}, {e:"🍭", n:"ein Lolli"}, {e:"🦌", n:"ein Rentier"}, {e:"🎁", n:"ein Geschenk"},
     {k:"#a855f7", n:"eine lila Kugel"}, {e:"❄️", n:"eine Schneeflocke"}, {e:"🍎", n:"ein roter Apfel"}, {e:"🕯️", n:"eine Kerze"},
     {k:"#e2e8f0", n:"eine Silberkugel"}, {e:"🧤", n:"warme Handschuhe"}, {e:"🎶", n:"Weihnachtsmusik"}, {k:"#ea580c", n:"eine orange Kugel"},
     {e:"🛷", n:"ein Schlitten"}, {e:"🍫", n:"ein Stück Schokolade"}, {e:"💡", n:"die Lichterkette"}, {e:"⭐", n:"der Stern für die Spitze"}];
+  // Gemalter Schmuck der Lehrkraft (bilder/advent/s<n>.webp, 04.12.2026): Breite und Höhe der Bilder
+  const BILD={1:[155,200],2:[155,200],3:[129,200],4:[200,129],5:[151,200],6:[143,200],7:[189,200],8:[155,200],9:[153,200],10:[126,200],11:[146,200],12:[164,200],13:[154,200],14:[165,200],15:[160,200],16:[95,200],17:[155,200],18:[200,200],19:[171,200],20:[156,200],21:[200,150],22:[147,200],24:[197,200]};
+  const bildSrc=n=>"bilder/advent/s"+n+".webp";
   // Platz am Baum für Schmuck 1–22 (viewBox 200 × 240)
-  const PLATZ=[null,[100,141],[91,72],[100,164],[70,118],[52,186],[130,118],[109,72],[140,141],[100,95],[148,186],[60,141],[90,118],[52,164],[80,95],[148,164],[80,141],[120,95],[76,164],[110,118],[100,186],[120,141],[124,164]];   // passend zum gemalten Baum (bilder/advent/baum.webp)
+  const PLATZ=[null,[100,141],[86,76],[100,164],[70,118],[52,186],[130,118],[114,76],[140,141],[100,95],[148,186],[60,141],[90,118],[52,164],[80,95],[148,164],[80,141],[120,95],[76,164],[110,118],[100,186],[120,141],[124,164]];   // passend zum gemalten Baum (bilder/advent/baum.webp)
   // Reihenfolge der Türchen im Kalender (wie bei einem echten Kalender durcheinander)
   const ORDNUNG=[7,15,2,20,11,4,18,9,23,1,13,6,21,16,3,10,24,8,14,19,5,12,22,17];
   // Rätsel des Tages: [Frage, richtige Antwort, falsch, falsch]
@@ -91,13 +94,15 @@ window.Advent=(function(){
         for(let i=0;i<=8;i++){ const t=i/8, x=(1-t)*(1-t)*x1+2*(1-t)*t*100+t*t*x2, y=(1-t)*(1-t)*y1+2*(1-t)*t*(Math.max(y1,y2)+14)+t*t*y2;
           s+=`<circle class="avLampe" style="animation-delay:${((i+j*3)%5)*.3}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${["#fde047","#fca5a5","#93c5fd","#86efac"][(i+j)%4]}"/>`; } }); }
     for(let n=1;n<=22;n++){ if(!h.has(n)) continue; const [x,y]=PLATZ[n], o=SCHMUCK[n], kl=n===neu?' class="avNeu"':"";
+      if(BILD[n]){ const [bw,bh]=BILD[n], f=Math.min(23/bh, 26/bw), w=bw*f, hh=bh*f;
+        s+=`<image${kl} href="${bildSrc(n)}" xlink:href="${bildSrc(n)}" x="${(x-w/2).toFixed(1)}" y="${(y-hh*0.42).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}"/>`; continue; }
       if(o.k) s+=`<g${kl}><line x1="${x}" y1="${y-11}" x2="${x}" y2="${y-7}" stroke="#a16207" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="8" fill="${o.k}" stroke="rgba(0,0,0,.25)" stroke-width=".8"/><circle cx="${x-2.5}" cy="${y-2.6}" r="2.2" fill="#fff" opacity=".55"/></g>`;
       else s+=`<text${kl} x="${x}" y="${y+1}" font-size="15" text-anchor="middle" dominant-baseline="central">${o.e}</text>`; }
-    s+= stern ? `<g${neu===24?' class="avNeu"':""}><polygon class="avStern" points="100,12.0 105.9,25.5 120.5,26.6 109.4,36.0 112.9,50.3 100,42.6 87.1,50.3 90.6,36.0 79.5,26.6 94.1,25.5" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/></g>`
+    s+= stern ? (()=>{ const [bw,bh]=BILD[24], w=38, hh=bh*38/bw; return `<image class="avSternBild${neu===24?' avNeu':''}" href="${bildSrc(24)}" xlink:href="${bildSrc(24)}" x="${100-w/2}" y="${(46-hh).toFixed(1)}" width="${w}" height="${hh.toFixed(1)}"/>`; })()
               : `<polygon points="100,16.0 104.7,26.8 116.4,27.7 107.5,35.2 110.3,46.6 100,40.5 89.7,46.6 92.5,35.2 83.6,27.7 95.3,26.8" fill="none" stroke="#fde68a" stroke-width="1.3" stroke-dasharray="3 2" opacity=".7"/>`;
     return s+`</svg>`;
   }
-  function schmuckIcon(n){ const o=SCHMUCK[n]; return o.k ? `<span class="avKugel" style="background:${o.k}"></span>` : `<span>${o.e}</span>`; }
+  function schmuckIcon(n){ const o=SCHMUCK[n]; return BILD[n] ? `<img class="avBild" src="${bildSrc(n)}" alt="">` : o.k ? `<span class="avKugel" style="background:${o.k}"></span>` : `<span>${o.e}</span>`; }
 
   // ===== Stil =====
   let stilDa=false;
@@ -153,6 +158,7 @@ window.Advent=(function(){
     .avLampe{animation:avBlink 1.5s ease-in-out infinite alternate}
     @keyframes avBlink{from{opacity:.35}to{opacity:1}}
     .avBaum.leuchtet .avStern{filter:drop-shadow(0 0 6px #fde047)}
+    .avTuer .avBild{height:70%;width:auto;max-width:80%;object-fit:contain}
     @media (prefers-reduced-motion:reduce){.avBand.warte,.avTuer.bereit,.avLampe,.avNeu{animation:none}}`;
     // Das helle Design (hell.js) soll den Kalender nicht umfärben: alle Regeln tragen .bleibDunkel, die Wurzeln die Klasse
     st.textContent=st.textContent.replace(/(^|[{}])(\s*)([^{}@]+?)\{/g, (m,a,ws,sel)=>{
@@ -216,7 +222,7 @@ window.Advent=(function(){
     const o=SCHMUCK[n], r=RAETSEL[n], wahl=[r[1],r[2],r[3]].sort(()=>Math.random()-.5);
     const a=document.createElement("div"); a.className="avAuf bleibDunkel";
     a.innerHTML=`<div class="avKarte"><h4>${frisch?"🎉 ":""}Türchen ${n}</h4>
-      <div class="avGross">${o.k?`<span class="avKugel" style="background:${o.k}"></span>`:o.e}</div>
+      <div class="avGross">${BILD[n]?`<img src="${bildSrc(n)}" alt="" style="height:110px;width:auto">`:o.k?`<span class="avKugel" style="background:${o.k}"></span>`:o.e}</div>
       <div style="font-size:17px">${frisch?"Für deinen Baum: ":""}<b>${esc(o.n.charAt(0).toUpperCase()+o.n.slice(1))}</b>${n===24?" – jetzt leuchtet dein Baum! 🌟":n===23?" – sie blinkt in vielen Farben!":""}</div>
       <div class="avR"><p>🧩 <b>Rätsel des Tages:</b> ${esc(r[0])}</p><div class="avWahl">${wahl.map(w=>`<button>${esc(w)}</button>`).join("")}</div><div class="avRx"></div></div>
       <button class="avOk">${frisch?"Aufhängen! 🎄":"Schließen"}</button></div>`;
