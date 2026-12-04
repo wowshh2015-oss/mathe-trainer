@@ -16,8 +16,7 @@ window.Advent=(function(){
     {k:"#e2e8f0", n:"eine Silberkugel"}, {e:"🧤", n:"warme Handschuhe"}, {e:"🎶", n:"Weihnachtsmusik"}, {k:"#ea580c", n:"eine orange Kugel"},
     {e:"🛷", n:"ein Schlitten"}, {e:"🍫", n:"ein Stück Schokolade"}, {e:"💡", n:"die Lichterkette"}, {e:"⭐", n:"der Stern für die Spitze"}];
   // Platz am Baum für Schmuck 1–22 (viewBox 200 × 240)
-  const PLATZ=[null,[100,130],[88,58],[138,155],[68,105],[122,180],[79,130],[112,58],[58,155],[120,80],[142,130],[98,155],
-    [80,80],[132,105],[58,130],[78,155],[100,80],[88,105],[118,155],[45,180],[112,105],[155,180],[121,130]];
+  const PLATZ=[null,[100,141],[91,72],[100,164],[70,118],[52,186],[130,118],[109,72],[140,141],[100,95],[148,186],[60,141],[90,118],[52,164],[80,95],[148,164],[80,141],[120,95],[76,164],[110,118],[100,186],[120,141],[124,164]];   // passend zum gemalten Baum (bilder/advent/baum.webp)
   // Reihenfolge der Türchen im Kalender (wie bei einem echten Kalender durcheinander)
   const ORDNUNG=[7,15,2,20,11,4,18,9,23,1,13,6,21,16,3,10,24,8,14,19,5,12,22,17];
   // Rätsel des Tages: [Frage, richtige Antwort, falsch, falsch]
@@ -85,20 +84,17 @@ window.Advent=(function(){
   // haengt: Liste der Türchen-Nummern, deren Schmuck hängt; neu: Nummer, die gerade dazukommt (hüpft)
   function baumSVG(haengt, neu, gross){
     const h=new Set(haengt), licht=h.has(23), stern=h.has(24);
-    let s=`<svg class="avBaum${stern?" leuchtet":""}" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Weihnachtsbaum">
-      <rect x="88" y="196" width="24" height="30" rx="3" fill="#7c4a1e"/>
-      <polygon points="100,22 140,85 60,85" fill="#15803d"/><polygon points="100,50 160,140 40,140" fill="#16a34a"/>
-      <polygon points="100,90 182,200 18,200" fill="#15803d"/>
-      <polygon points="100,22 140,85 120,85 100,40" fill="#166534" opacity=".5"/><polygon points="100,90 182,200 150,200 100,112" fill="#14532d" opacity=".45"/>`;
-    if(licht){ const kette=[[[78,72],[122,62]],[[57,118],[134,102]],[[44,172],[142,150]]];
-      kette.forEach(([[x1,y1],[x2,y2]],j)=>{ s+=`<path d="M${x1} ${y1} Q100 ${Math.max(y1,y2)+16} ${x2} ${y2}" stroke="#78350f" stroke-width="1.2" fill="none"/>`;
-        for(let i=0;i<=8;i++){ const t=i/8, x=(1-t)*(1-t)*x1+2*(1-t)*t*100+t*t*x2, y=(1-t)*(1-t)*y1+2*(1-t)*t*(Math.max(y1,y2)+16)+t*t*y2;
+    let s=`<svg class="avBaum${stern?" leuchtet":""}" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Weihnachtsbaum">
+      <image href="bilder/advent/baum.webp" xlink:href="bilder/advent/baum.webp" x="0" y="0" width="200" height="240" preserveAspectRatio="xMidYMid meet"/>`;
+    if(licht){ const kette=[[[80,84],[122,76]],[[62,128],[140,116]],[[45,176],[158,164]]];
+      kette.forEach(([[x1,y1],[x2,y2]],j)=>{ s+=`<path d="M${x1} ${y1} Q100 ${Math.max(y1,y2)+14} ${x2} ${y2}" stroke="#78350f" stroke-width="1.2" fill="none"/>`;
+        for(let i=0;i<=8;i++){ const t=i/8, x=(1-t)*(1-t)*x1+2*(1-t)*t*100+t*t*x2, y=(1-t)*(1-t)*y1+2*(1-t)*t*(Math.max(y1,y2)+14)+t*t*y2;
           s+=`<circle class="avLampe" style="animation-delay:${((i+j*3)%5)*.3}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${["#fde047","#fca5a5","#93c5fd","#86efac"][(i+j)%4]}"/>`; } }); }
     for(let n=1;n<=22;n++){ if(!h.has(n)) continue; const [x,y]=PLATZ[n], o=SCHMUCK[n], kl=n===neu?' class="avNeu"':"";
-      if(o.k) s+=`<g${kl}><line x1="${x}" y1="${y-11}" x2="${x}" y2="${y-7}" stroke="#a16207" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="7.5" fill="${o.k}" stroke="rgba(0,0,0,.25)" stroke-width=".8"/><circle cx="${x-2.5}" cy="${y-2.6}" r="2.2" fill="#fff" opacity=".55"/></g>`;
+      if(o.k) s+=`<g${kl}><line x1="${x}" y1="${y-11}" x2="${x}" y2="${y-7}" stroke="#a16207" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="8" fill="${o.k}" stroke="rgba(0,0,0,.25)" stroke-width=".8"/><circle cx="${x-2.5}" cy="${y-2.6}" r="2.2" fill="#fff" opacity=".55"/></g>`;
       else s+=`<text${kl} x="${x}" y="${y+1}" font-size="15" text-anchor="middle" dominant-baseline="central">${o.e}</text>`; }
-    s+= stern ? `<g${neu===24?' class="avNeu"':""}><polygon class="avStern" points="100,2 105.9,15.5 120.5,16.6 109.4,26 112.9,40.3 100,32.6 87.1,40.3 90.6,26 79.5,16.6 94.1,15.5" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/></g>`
-              : `<polygon points="100,6 104.7,16.8 116.4,17.7 107.5,25.2 110.3,36.6 100,30.5 89.7,36.6 92.5,25.2 83.6,17.7 95.3,16.8" fill="none" stroke="#fde68a" stroke-width="1.3" stroke-dasharray="3 2" opacity=".7"/>`;
+    s+= stern ? `<g${neu===24?' class="avNeu"':""}><polygon class="avStern" points="100,12.0 105.9,25.5 120.5,26.6 109.4,36.0 112.9,50.3 100,42.6 87.1,50.3 90.6,36.0 79.5,26.6 94.1,25.5" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/></g>`
+              : `<polygon points="100,16.0 104.7,26.8 116.4,27.7 107.5,35.2 110.3,46.6 100,40.5 89.7,46.6 92.5,35.2 83.6,27.7 95.3,26.8" fill="none" stroke="#fde68a" stroke-width="1.3" stroke-dasharray="3 2" opacity=".7"/>`;
     return s+`</svg>`;
   }
   function schmuckIcon(n){ const o=SCHMUCK[n]; return o.k ? `<span class="avKugel" style="background:${o.k}"></span>` : `<span>${o.e}</span>`; }
@@ -252,17 +248,16 @@ window.Advent=(function(){
   }
   function klassenBaumSVG(summe, ziel){
     const n=Math.min(summe, 600), voll=summe>=ziel;
-    let s=`<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
-      <rect x="88" y="196" width="24" height="30" rx="3" fill="#7c4a1e"/>
-      <polygon points="100,22 140,85 60,85" fill="#15803d"/><polygon points="100,50 160,140 40,140" fill="#16a34a"/><polygon points="100,90 182,200 18,200" fill="#15803d"/>`;
+    let s=`<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="width:100%;height:100%">
+      <image href="bilder/advent/baum.webp" xlink:href="bilder/advent/baum.webp" x="0" y="0" width="200" height="240" preserveAspectRatio="xMidYMid meet"/>`;
     let z=12345; const rnd=()=>{ z=(z*1103515245+12345)%2147483648; return z/2147483648; };
     const farben=["#fde047","#fca5a5","#93c5fd","#86efac","#f0abfc","#fdba74"];
     for(let i=0, v=0; i<n && v<20000; v++){
-      const x=18+rnd()*164, y=26+rnd()*172;
-      const innen=(y<=85 && Math.abs(x-100)<(y-22)*40/63-2) || (y>=50 && y<=140 && Math.abs(x-100)<(y-50)*60/90-2) || (y>=90 && Math.abs(x-100)<(y-90)*82/110-2);
+      const x=20+rnd()*160, y=38+rnd()*160;
+      const innen=y>=40 && y<=196 && Math.abs(x-100)<(y-30)*0.45;
       if(!innen) continue;
       s+=`<circle class="avLampe" style="animation-delay:${(i%7)*.25}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${summe>300?2:2.6}" fill="${farben[i%6]}"/>`; i++; }
-    s+=`<polygon class="avStern" points="100,2 105.9,15.5 120.5,16.6 109.4,26 112.9,40.3 100,32.6 87.1,40.3 90.6,26 79.5,16.6 94.1,15.5" fill="${voll?"#fde047":"none"}" stroke="#fde047" stroke-width="1.5" ${voll?'style="filter:drop-shadow(0 0 6px #fde047)"':'stroke-dasharray="3 2"'}/>`;
+    s+=`<polygon class="avStern" points="100,12.0 105.9,25.5 120.5,26.6 109.4,36.0 112.9,50.3 100,42.6 87.1,50.3 90.6,36.0 79.5,26.6 94.1,25.5" fill="${voll?"#fde047":"none"}" stroke="#fde047" stroke-width="1.5" ${voll?'style="filter:drop-shadow(0 0 6px #fde047)"':'stroke-dasharray="3 2"'}/>`;
     return s+"</svg>";
   }
   function klasseHTML(alle, namen){

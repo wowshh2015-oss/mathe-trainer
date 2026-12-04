@@ -18,6 +18,8 @@ New-Item -ItemType Directory -Force (Join-Path $dst "online\bilder\turm") | Out-
 Copy-Item (Join-Path $src "mathe-trainer-online\bilder\turm\*.webp") (Join-Path $dst "online\bilder\turm") -Force
 New-Item -ItemType Directory -Force (Join-Path $dst "online\bilder\logo") | Out-Null
 Copy-Item (Join-Path $src "mathe-trainer-online\bilder\logo\*") (Join-Path $dst "online\bilder\logo") -Force
+New-Item -ItemType Directory -Force (Join-Path $dst "online\bilder\advent") | Out-Null
+Copy-Item (Join-Path $src "mathe-trainer-online\bilder\advent\*.webp") (Join-Path $dst "online\bilder\advent") -Force
 New-Item -ItemType Directory -Force (Join-Path $dst "online\bilder\post") | Out-Null
 Copy-Item (Join-Path $src "mathe-trainer-online\bilder\post\*.webp") (Join-Path $dst "online\bilder\post") -Force
 # Bilder (Rechen-Rallye): gemalte Modelle
