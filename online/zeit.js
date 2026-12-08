@@ -62,6 +62,69 @@
   }
   D.addEventListener("click", e=>{ const w=welcheUebung(e.target); if(w!==undefined) letzt=w; }, true);
   const frei=()=>letzt!==null && letzt!=="mine" && auftragHier().some(a=>!a.teil || String(a.teil)===String(letzt));
+  // ----- 08.12.2026: „Erst die Schulaufgabe" (Wunsch der Lehrkraft) -----
+  // ST.pflicht=true: Solange die Schulaufgabe(n) nicht geschafft sind, geht im Unterricht NUR diese Übung (ohne Zeit).
+  // Geschafft = eine Runde mit mindestens 8 richtigen (halbschriftlich 5) oder ein bestandener Test – wie bei den Hausaufgaben.
+  // Danach ist alles offen und die Tablet-Zeit läuft wie immer. Gemerkt pro Tag und Kind (localStorage) + aus der Datenbank geprüft.
+  const FELD=app=>app==="halbschriftlich"?"verfahren":"zr";
+  const kk=a=>a.app+"|"+(a.teil||"");
+  const DK="zeit_pflicht_"+heute()+"_"+N;
+  let erledigt=lies(DK,{}), pflichtGesperrt=false, geprueft={};
+  const pflicht=()=>an() && !!ST.pflicht && auftrag().length>0 && !lehrerGeraet();
+  const offen=()=>pflicht() ? auftrag().filter(a=>!erledigt[kk(a)]) : [];
+  const zaehltE=e=>(e.modus==="Test" && e.bestanden==="Ja") || (+e.richtig||0)>=(e.app==="halbschriftlich"?5:8);
+  const heuteDE=()=>{ const d=new Date(); return `${p2(d.getDate())}.${p2(d.getMonth()+1)}.${d.getFullYear()}`; };
+  function pruefeEintrag(d){
+    if(!d || !d.app || cap(d.name)!==N || d.datum!==heuteDE() || !zaehltE(d)) return;
+    let neu=false;
+    auftrag().forEach(a=>{ if(!erledigt[kk(a)] && d.app===a.app && (!a.teil || String(d[FELD(a.app)])===String(a.teil))){ erledigt[kk(a)]=true; neu=true; } });
+    if(!neu) return; merk(DK, erledigt); zeige();
+    if(pflicht()){ if(!offen().length){ band("✅ Schulaufgabe geschafft! Jetzt ist alles offen – ab jetzt läuft deine Tablet-Zeit.", 6000); setTimeout(()=>band(""), 6100); }
+      else { band("✅ Eine Schulaufgabe geschafft – noch "+offen().length+" 🎁", 5000); setTimeout(()=>band(""), 5100); } }
+  }
+  // Was schon geschafft ist, auch von einem anderen Tablet: einmal pro Seite in der Datenbank nachsehen
+  function pflichtHolen(){
+    if(!db || !N || !pflicht()) return;
+    offen().forEach(a=>{ if(geprueft[a.app]) return; geprueft[a.app]=true;
+      db.collection("ergebnisse").where("key","==",KEY).where("app","==",a.app).where("name","==",N).get()
+        .then(s=>s.forEach(d=>pruefeEintrag(d.data()))).catch(()=>{ geprueft[a.app]=false; }); });
+  }
+  // Andere Übung im selben Trainer antippen? Nicht starten, sondern zur Schulaufgabe schicken
+  D.addEventListener("click", e=>{
+    if(!zaehlt || !pflicht()) return; const o=offen(); if(!o.length) return;
+    const w=welcheUebung(e.target); if(w===undefined) return;
+    const ok=o.some(a=>a.app===APP && (!a.teil || String(a.teil)===String(w)));
+    if(ok) return;
+    e.preventDefault(); e.stopImmediatePropagation(); letzt=null;
+    band("🎁 Zuerst deine Schulaufgabe! Der grün umrandete Knopf ist dran.", 3500); setTimeout(()=>band(""), 3600);
+  }, true);
+  function markiere(){ try{
+    D.querySelectorAll(".zPflichtKnopf").forEach(x=>{ x.classList.remove("zPflichtKnopf"); });
+    offen().filter(a=>a.app===APP).forEach(a=>{ const sel=a.teil ? `[data-ueben="${a.teil}"],.uebbtn[data-reihe^="${a.teil}-"]` : "[data-ueben],.uebbtn";
+      D.querySelectorAll(sel).forEach(x=>x.classList.add("zPflichtKnopf")); }); }catch(e){} }
+  function pflichtSperre(){
+    if(pflichtGesperrt || !D.body) return; pflichtGesperrt=true; stil();
+    const o=D.createElement("div"); o.id="zeitSperre"; o.className="zPflicht";
+    o.innerHTML=`<div class="zb"><div class="zi">🎁</div><h3>Zuerst deine Schulaufgabe!</h3>
+      <p>Mach erst die Aufgabe von ${(ST&&ST.von||"deiner Lehrkraft").replace(/[&<>"]/g,"").replace(/\.$/,"")}.<br>Dabei läuft deine Zeit <b>nicht</b> ab.<br>Danach sind alle anderen Übungen wieder offen.</p>
+      ${offen().map(x=>`<a class="zSa" style="background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16;margin-bottom:10px" href="${x.app}-trainer.html#name=${encodeURIComponent(N)}${x.teil?"&ha="+encodeURIComponent(x.teil):""}">🎁 ${x.app==="halbschriftlich"?"Halbschriftlich":x.app.charAt(0).toUpperCase()+x.app.slice(1)} – los geht's</a>`).join("")}
+      <a href="index.html">← Zur Startseite</a></div>`;
+    D.body.appendChild(o);
+    o.querySelectorAll(".zSa").forEach(l=>l.addEventListener("click", e=>{ try{ const u=new URL(l.getAttribute("href"), location.href);
+      if(u.pathname===location.pathname && u.search===location.search){ e.preventDefault(); location.replace(u.href); location.reload(); } }catch(err){} }));
+    try{ D.activeElement && D.activeElement.blur(); }catch(e){} }
+  function pflichtFrei(){ if(!pflichtGesperrt) return; pflichtGesperrt=false; const o=D.querySelector("#zeitSperre.zPflicht"); if(o) o.remove(); }
+  // true = die Pflicht bestimmt gerade alles (zeige() macht dann nichts weiter)
+  function pflichtZeige(pi){
+    const o=offen(); if(!o.length){ pflichtFrei(); markiere(); return false; }
+    pi.textContent=`🎁 Erst die Schulaufgabe${o.length>1?" ("+o.length+")":""} – keine Zeit läuft`; pi.className="frei";
+    if(!zaehlt) return true;
+    if(!o.some(a=>a.app===APP)){ entsperre(); band(""); pflichtSperre(); return true; }
+    pflichtFrei(); entsperre(); markiere(); nachspielAb=0;
+    // In einer anderen Übung dieses Trainers (z. B. über „Meine Aufgaben“)? Dann ebenfalls sperren
+    if(!amStart() && letzt!==null && !frei()){ pflichtSperre(); return true; }
+    return true;
+  }
   const fmt=s=>{ const neg=s<0; s=Math.abs(Math.round(s)); return (neg?"−":"")+Math.floor(s/60)+":"+p2(s%60); };
 
   // ---------- Anzeige ----------
@@ -75,6 +138,7 @@
       font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
     #zeitSperre .zb{background:#fffaf0;color:#1f2937;border-radius:22px;padding:28px 24px;max-width:440px;width:100%;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.45)}
     #zeitSperre .zi{font-size:76px;line-height:1.1} #zeitSperre h3{font-size:26px;margin:8px 0} #zeitSperre p{font-size:17px;line-height:1.5;color:#44403c;margin:0 0 16px}
+    .zPflichtKnopf{outline:4px solid #22c55e!important;outline-offset:3px;box-shadow:0 0 0 8px rgba(34,197,94,.25)!important}
     #zeitSperre a{display:block;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#042433;font-weight:700;font-size:17px;border-radius:12px;padding:14px;text-decoration:none}`;
     D.head.appendChild(s); }
   // (30.11.2026) Startseite: das gesammelte Guthaben immer zeigen – das Kind weiß, ob es sich in der Schule ans Tablet setzen darf
@@ -91,8 +155,9 @@
   function zeige(){
     if(!D.body) return; stil(); konto();
     let pi=D.getElementById("zeitPille");
-    if(!an()){ if(pi) pi.remove(); band(""); entsperre(); return; }
+    if(!an()){ if(pi) pi.remove(); band(""); entsperre(); pflichtFrei(); return; }
     if(!pi){ pi=D.createElement("div"); pi.id="zeitPille"; D.body.appendChild(pi); }
+    if(pflichtZeige(pi)) return;
     const r=rest(), pause=zaehlt && amStart(), fr=zaehlt && !pause && frei();
     pi.textContent=fr ? "🎁 Schulaufgabe – deine Zeit läuft nicht" : (pause&&r>0?"⏸ ":"⏱ ")+(r>0?fmt(r):"0:00"); pi.className=fr?"frei":r<=0?"um":r<=60?"knapp":"";
     if(!zaehlt) return;
@@ -108,7 +173,9 @@
     if(wartet && halt && Date.now()-halt<180000) return;   // Kind sucht noch sein Zimmer aus – Band bleibt stehen
     if(wartet || Date.now()-nachspielAb > NACHSPIEL*1000) sperre(); else band("⏰ Deine Zeit ist um – mach die Runde noch fertig!");
   }
-  function band(t){ let b=D.getElementById("zeitBand"); if(!t){ if(b) b.remove(); return; }
+  let bandBis=0;   // wichtige Meldungen (Schulaufgabe) eine Weile stehen lassen
+  function band(t, halte){ if(halte) bandBis=Date.now()+halte; else if(Date.now()<bandBis) return;
+    let b=D.getElementById("zeitBand"); if(!t){ if(b) b.remove(); return; }
     if(!b){ b=D.createElement("div"); b.id="zeitBand"; D.body.appendChild(b); } if(b.textContent!==t) b.textContent=t; }
   // (01.12.2026, Wunsch der Lehrkraft) Ein Spiel kann die Sperre kurz aufhalten, solange das Kind noch etwas Gewonnenes aussucht
   // (Wolkenkratzer: Zimmer für die fertige Etage). Ein Mädchen war fertig, durfte aber kein Zimmer mehr wählen – und war sehr traurig.
@@ -142,7 +209,7 @@
   // Gutschein = der runde gelbe Daumen-Sticker aus der Klasse (1 Sticker = 5 Minuten)
   // ---------- Zählen ----------
   setInterval(()=>{
-    if(zaehlt && an() && !gesperrt && D.visibilityState==="visible" && !lehrerGeraet() && !amStart() && !frei()){
+    if(zaehlt && an() && !gesperrt && !pflichtGesperrt && !offen().length && D.visibilityState==="visible" && !lehrerGeraet() && !amStart() && !frei()){
       mein++; if(mein%5===0) merk(MK, mein); if(mein%SCHREIB===0) melde(); }
     zeige();
   }, 1000);
@@ -179,7 +246,7 @@
   // Runde fertig = ein Ergebnis wird gespeichert. Im Nachspiel danach kurz das Ergebnis zeigen, dann Schluss.
   function horcheErgebnis(){ try{
     const DR=firebase.firestore.DocumentReference, CR=firebase.firestore.CollectionReference;
-    const fertig=(ref,d)=>{ try{ if(!nachspielAb || !d || ["zeit","zoobau","heft","drache","post"].includes(d.app)) return;
+    const fertig=(ref,d)=>{ try{ pruefeEintrag(d); }catch(e){} try{ if(!nachspielAb || !d || ["zeit","zoobau","heft","drache","post"].includes(d.app)) return;
         if(String((ref&&ref.path)||"").split("/")[0]!=="ergebnisse" && String((ref&&ref.parent&&ref.parent.path)||"")!=="ergebnisse") return;
         setTimeout(sperre, 4000); }catch(e){} };
     const set=DR.prototype.set; DR.prototype.set=function(d,o){ fertig(this,d); return set.apply(this, arguments); };
@@ -202,7 +269,7 @@
       if(fest) return; let n=null; s.forEach(d=>{ if(d.id==="schulzeit") n=d.data(); });
       const vorher=gut(); ST=n; merk("zeit_st", n);
       if(gerade && gut()>vorher && an()) band("🎉 Neue Zeit: +"+Math.round((gut()-vorher)/60)+" Minuten!"), setTimeout(()=>band(""), 3500);
-      gerade=true; zeige(); try{ D.dispatchEvent(new CustomEvent("zeit-st")); }catch(e){} }, ()=>{});
+      gerade=true; zeige(); pflichtHolen(); try{ D.dispatchEvent(new CustomEvent("zeit-st")); }catch(e){} }, ()=>{});
     const weiter=()=>{ uid=(W.Sicher && Sicher.uid()) || ""; andereHolen(); };
     if(W.Sicher && Sicher.bereit) Promise.race([Sicher.bereit, new Promise(r=>setTimeout(r,9000))]).then(weiter); else weiter();
     setInterval(()=>{ if(an()) andereHolen(); }, 60000);
@@ -211,5 +278,5 @@
   let versuche=0; (function warte(){ if(start()) return; if(versuche++<80) setTimeout(warte, 300); })();
   if(D.readyState==="loading") D.addEventListener("DOMContentLoaded", zeige); else zeige();
 
-  W.Zeit={ halten, auftrag, von:()=>(ST && ST.von) || "", frei, schulmodus:()=>!!(ST && ST.an && ST.tag===heute()), woche, heute, _test(st){ fest=true; ST=st; bekannt=true; zeige(); }, _S:()=>({amStart:amStart(), letzt, frei:frei(), ST, andere, mein, rest:rest(), gesperrt, nachspielAb, halt, wartet}) };
+  W.Zeit={ halten, auftrag, offen, pflicht, von:()=>(ST && ST.von) || "", frei, schulmodus:()=>!!(ST && ST.an && ST.tag===heute()), woche, heute, _test(st){ fest=true; ST=st; bekannt=true; zeige(); }, _pruefe:d=>pruefeEintrag(d), _S:()=>({amStart:amStart(), letzt, offen:offen(), erledigt, pflichtGesperrt, frei:frei(), ST, andere, mein, rest:rest(), gesperrt, nachspielAb, halt, wartet}) };
 })();

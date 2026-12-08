@@ -264,6 +264,13 @@
     <div id="haListe" style="margin-top:16px"></div>
   </div>
 
+  <!-- 08.12.2026 (Wunsch der Lehrkraft): Fehler und Förderblatt sind wichtiger als die Sterne – deshalb weiter oben -->
+  <div class="card" id="artenCard">
+    <h2>📄 Förderblatt · 🔎 Fehlerarten <small>wo „schwimmt“ ein Kind? · eigenes Arbeitsblatt zum Ausdrucken · Fehlerarten werden seit dem 12.11.2026 mitgeschrieben</small></h2>
+    <div id="foerder" style="margin-bottom:12px"></div>
+    <div class="scroll"><div id="arten"></div></div>
+  </div>
+
   <div class="card noprint" id="lobCard">
     <h2>🌟 Goldstern verleihen <small>das Kind sieht ihn beim nächsten Start groß auf dem Bildschirm – und kann ihn in der Klasse gegen Punkte eintauschen · unten auch die Medaillen-Sterne für Lernflammen (kommen automatisch)</small></h2>
     <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
@@ -346,12 +353,6 @@
   <div class="card">
     <h2>🧨 Schwierige Aufgaben der Klasse <small id="schwerLabel"></small></h2>
     <div id="schwer"></div>
-  </div>
-
-  <div class="card" id="artenCard">
-    <h2>🔎 Fehlerarten <small>was steckt hinter den falschen Antworten? · wird seit dem 12.11.2026 mitgeschrieben</small></h2>
-    <div id="foerder" style="margin-bottom:12px"></div>
-    <div class="scroll"><div id="arten"></div></div>
   </div>
 
   <div class="card" id="hochhausCard">
@@ -1293,11 +1294,14 @@ function renderSchul(){
   const namen=[...new Set(KLASSE || kinderNamen().concat(Object.keys((SCHUL&&SCHUL.woche===schulWoche()&&SCHUL.minuten)||{})))]
     .filter(n=>n && !/^zz/i.test(n)).sort((a,b)=>a.localeCompare(b,"de"));
   if(!namen.length){ $("schulListe").innerHTML='<div class="empty">Noch keine Kinder.</div>'; return; }
+  const SA_HEUTE=schulAuftrag();
+  const saStand=n=>{ const rows=ALLE.filter(e=>e.name===n), f=SA_HEUTE.map(a=>HA.stand({app:a.app, teil:a.teil||"", art:"ueben", anzahl:1, von:schulHeute(), bis:schulHeute()}, rows).fertig);
+    return f.every(Boolean) ? '<b class="ok">✅ geschafft</b>' : f.map(x=>x?"✅":"⬜").join(" "); };
   const kn=(n,m,t)=>`<button class="ghost" style="padding:6px 12px;font-size:14px" data-zk="${esc(n)}" data-zm="${m}">${t}</button>`;
-  $("schulListe").innerHTML=`<table><thead><tr><th>Kind</th><th><span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span> diese Woche</th><th>verbraucht</th><th>übrig</th><th>Gutschein</th></tr></thead><tbody>`+
+  $("schulListe").innerHTML=`<table><thead><tr><th>Kind</th><th><span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span> diese Woche</th><th>verbraucht</th><th>übrig</th>${SA_HEUTE.length?"<th>🎁 Schulaufgabe</th>":""}<th>Gutschein</th></tr></thead><tbody>`+
     namen.map(n=>{ const g=schulGut(n), v=schulVerbraucht(n), r=g*60-v, bo=schulBonus(n), vb=v+bo;
       return `<tr><td class="nm">${esc(n)}</td><td><b>${String(Math.round(g*10)/10).replace(".",",")}</b> Min${g && g%5===0?` <span style="color:var(--muted)">(${g/5} × <span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span>)</span>`:""}${bo?` <span title="automatisch für erledigte Hausaufgaben" style="white-space:nowrap">+ ${Math.round(bo/60)} Min 📌</span>`:""}</td><td>${vb?mmss(vb):"–"}</td>
-        <td class="${!g&&!v?"":r<=0?"no":r<=120?"mid":"ok"}"><b>${g||v?mmss(Math.max(0,r)):"–"}</b></td>
+        <td class="${!g&&!v?"":r<=0?"no":r<=120?"mid":"ok"}"><b>${g||v?mmss(Math.max(0,r)):"–"}</b></td>${SA_HEUTE.length?`<td>${saStand(n)}</td>`:""}
         <td>${kn(n,5,"+5 Min")} ${kn(n,10,"+10")} ${kn(n,-5,"−5")} <button class="ghost" style="padding:6px 10px;font-size:14px" data-znull="${esc(n)}" title="Restzeit dieses Kindes auf 0 setzen">0</button></td></tr>`; }).join("")+"</tbody></table>"+
     `<div class="row" style="margin-top:10px"><button class="ghost klein" id="schulAlleNull">⏹ Restzeit aller Kinder auf 0 setzen</button></div>`;
   $("schulListe").querySelectorAll("button[data-zk]").forEach(b=>b.addEventListener("click", ()=>schulGib(b.dataset.zk, +b.dataset.zm, b)));
@@ -1326,6 +1330,7 @@ function renderSchulAuftrag(){
       <div><label class="kl">Bereich</label><select id="saApp">${HA.BEREICHE.filter(b=>b.app!=="zoo").map(b=>`<option value="${b.app}"${b.app===SA_APP?" selected":""}>${b.ic} ${b.name}</option>`).join("")}</select></div>
       <div><label class="kl">Welche Übung?</label><select id="saTeil"${t?"":" disabled"}><option value="">der ganze Bereich</option>${t?t.liste.map(x=>`<option value="${x[0]}"${String(x[0])===String(SA_TEIL)?" selected":""}>${esc(x[1])}</option>`).join(""):""}</select></div>
       <button id="saDazu" style="padding:9px 16px">➕ ${A.length?"Zweite Aufgabe dazu":"Als Aufgabe für heute"}</button></div>`:""}
+    <label style="display:flex;gap:9px;align-items:center;margin-top:10px;font-size:15px;cursor:pointer;font-weight:700"><input type="checkbox" id="saPflicht"${SCHUL&&SCHUL.pflicht?" checked":""} style="width:20px;height:20px"> 🔒 Erst die Schulaufgabe – alle anderen Übungen erst danach <small style="font-weight:400;color:var(--muted)">(bis dahin läuft keine Zeit; geschafft = eine Runde mit mind. 8 richtigen bzw. bestandener Test, danach läuft die Tablet-Zeit)</small></label>
     <div class="row" style="gap:8px;align-items:center;margin-top:10px;font-size:14px"><label for="saVon">Unterschrift im Brief:</label>
       <input id="saVon" value="${esc((SCHUL&&SCHUL.von)||"Herr Svyetnyenko")}" maxlength="40" style="max-width:220px"></div>
     ${an?"":`<div class="status" style="color:#f59e0b;margin-top:6px">Gilt, sobald der Schulmodus an ist (oben einschalten).</div>`}</div>`;
@@ -1337,6 +1342,7 @@ function renderSchulAuftrag(){
     if(A.some(a=>a.app===neu.app && String(a.teil||"")===String(neu.teil))) return;
     const v=$("saVon").value.trim().slice(0,40);
     saSpeichern(A.concat([neu]).slice(0,2), {von:v||"Herr Svyetnyenko"}); });
+  const pf=$("saPflicht"); pf.addEventListener("change", ()=>{ db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", pflicht:pf.checked}, {merge:true}).catch(err=>alert("⚠️ Nicht gespeichert: "+(err.code||err))); });
   const vo=$("saVon"); vo.addEventListener("change", ()=>{ db.collection("einstellungen").doc("schulzeit").set({von:vo.value.trim().slice(0,40)}, {merge:true}).catch(()=>{}); });
 }
 // 04.12.2026 (Wunsch der Lehrkraft): Beim Einschalten des Schulmodus gleich fragen, welche Aufgabe die Kinder heute zuerst machen.
@@ -1359,6 +1365,7 @@ function saFrage(){
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <select id="sfApp"><option value="">– nichts –</option>${HA.BEREICHE.filter(b=>b.app!=="zoo").map(b=>`<option value="${b.app}"${b.app===app?" selected":""}>${b.ic} ${b.name}</option>`).join("")}</select>
         <select id="sfTeil"${tl?"":" disabled"}><option value="">der ganze Bereich</option>${tl?tl.liste.map(x=>`<option value="${x[0]}"${String(x[0])===String(teil)?" selected":""}>${esc(x[1])}</option>`).join(""):""}</select></div>
+      <label style="display:flex;gap:9px;align-items:center;margin-top:14px;font-size:15.5px;cursor:pointer;font-weight:700"><input type="checkbox" id="sfPflicht"${!SCHUL||SCHUL.pflicht!==false?" checked":""} style="width:20px;height:20px"> 🔒 Erst die Schulaufgabe – andere Übungen erst danach (dann läuft die Zeit)</label>
       <div class="row" style="gap:10px;margin-top:16px;flex-wrap:wrap"><button id="sfOk" style="padding:10px 18px">✔ Übernehmen</button><button id="sfNein" class="ghost" style="padding:10px 18px">Heute ohne Aufgabe</button></div>
       <div id="sfHinweis" class="status" style="color:#f59e0b;margin-top:8px"></div></div>`;
     o.querySelector("#sfApp").addEventListener("change", e=>{ app=e.target.value; teil=""; zeichne(); });
@@ -1369,7 +1376,9 @@ function saFrage(){
       o.querySelectorAll("[data-saha]").forEach(c=>{ if(c.checked) neu.push(ha[+c.dataset.saha]); });
       if(app && !neu.some(a=>key(a)===app+"|"+teil)) neu.push({app, teil});
       if(neu.length>2){ o.querySelector("#sfHinweis").textContent="Bitte höchstens 2 Aufgaben auswählen."; return; }
-      if(neu.length>schon.length) saSpeichern(neu, (SCHUL&&SCHUL.von)?{}:{von:"Herr Svyetnyenko"});
+      const pfl={pflicht:o.querySelector("#sfPflicht").checked};
+      if(neu.length>schon.length) saSpeichern(neu, Object.assign(pfl, (SCHUL&&SCHUL.von)?{}:{von:"Herr Svyetnyenko"}));
+      else db.collection("einstellungen").doc("schulzeit").set(pfl, {merge:true}).catch(()=>{});
       o.remove(); });
   };
   app=""; teil="";                                      // freie Auswahl erst leer: „Übernehmen“ ohne Wahl speichert nichts
