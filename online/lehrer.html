@@ -447,7 +447,7 @@
 <script src="suchindex.js?v=20261203b"></script>
 <script src="hausaufgabe.js?v=20261204a"></script>
 <script src="lernstand.js?v=20261129c"></script>
-<script src="foerder.js?v=20261208b"></script>
+<script src="foerder.js?v=20261208c"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -785,7 +785,9 @@ const FOERDER_TAGE=28, FOERDER_LABEL="letzten 4 Wochen";
 function renderFoerder(){
   const el=$("foerder"); if(!el || !window.Foerder) return;
   const grenze=Date.now()-FOERDER_TAGE*864e5, ms=e=>{ const [d,m,y]=String(e.datum||"").split(".").map(Number); return y?new Date(y,m-1,d).getTime():0; };
-  const rows=ALLE.filter(e=>ms(e)>=grenze);
+  // Lernstandstest „Wo stehe ich?“ wird nur etwa einmal im Monat geschrieben – darum 6 Wochen zurück
+  const grenzeLern=Date.now()-42*864e5;
+  const rows=ALLE.filter(e=>ms(e)>=grenze || (e.app==="standort" && ms(e)>=grenzeLern));
   FOERDER_ROWS=rows;
   const namen=[...new Set(rows.map(e=>e.name))].filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n)).sort((a,b)=>a.localeCompare(b,"de"));
   const mit=namen.map(n=>({n, g:Foerder.bedarf(rows.filter(e=>e.name===n))})).filter(x=>x.g.length);

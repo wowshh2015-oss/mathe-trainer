@@ -17,7 +17,17 @@ window.Foerder=(function(){
   function themen(rows){
     const m={};
     rows.slice().sort((a,b)=>zeitKey(a).localeCompare(zeitKey(b))).forEach(e=>{
-      const app=e.app, basis=!!BASIS[app], gr=GR.includes(app); if(!basis && !gr) return;
+      const app=e.app, basis=!!BASIS[app], gr=GR.includes(app);
+      // 08.12.2026: Lernstandstest „Wo stehe ich?“ – der gründlichste Blick, was ein Kind kann. Jede Aufgabenart (x.k) ist ein eigenes Thema, Fehler zählen wie Testfehler doppelt.
+      if(app==="standort" && Array.isArray(e.aufgaben)){
+        const z={}, f={}; e.aufgaben.forEach(x=>{ if(!x || !x.k) return; const i="standort|"+x.k; z[i]=(z[i]||0)+1; if(!x.ok) f[i]=(f[i]||0)+1; });
+        Object.keys(z).forEach(i=>{ const x=m[i]||(m[i]={id:i, app, k:i.slice(9), gestellt:0, falsch:0, test:0, gew:0, folge:[], letzt:"", lern:true});
+          const fa=f[i]||0; x.gestellt+=z[i]; x.falsch+=fa;
+          if(fa){ x.gew+=fa*2; x.test+=fa; x.letzt=e.datum||""; x.lernTest=e.stufe||"";
+            const a=e.aufgaben.find(y=>y && "standort|"+y.k===i && !y.ok); if(a) x.bsp=`${a.f}: „${a.a}“ statt ${a.s}`; }
+          x.folge.push(fa?0:1); });
+        return; }
+      if(!basis && !gr) return;
       const id=k=>{ k=String(k);
         if(basis){ k=k.split("|")[0].replace(/x/g,"×").replace(/:/g,"÷").replace(/(\d)-(\d)/g,"$1−$2"); return /^\d+\s*[×÷+−=]\s*\d+/.test(k) ? app+"|"+k : null; }
         const t=k.split("|")[1]; return t ? app+"|"+t : null; };
@@ -90,6 +100,29 @@ window.Foerder=(function(){
     return {titel:`${APPNAME[t.app]||t.app}: ${b.name}`, tipp:b.tipp, aufgaben:b.aufgaben};
   }
 
+  // Lernstand-Aufgaben: dieselben Aufgaben-Bauer wie im Test „Wo stehe ich?“ (standort-trainer.html), neue Zahlen
+  let LERN=null;
+  function lernThema(t, n){
+    if(!LERN || !LERN.GEN[t.k]) return null;
+    const F=(window.Lernstand && Lernstand.FERTIGKEITEN)||{}, name=(F[t.k]&&F[t.k][1]) || t.k;
+    const l=[], seen=new Set(); let v=0;
+    while(l.length<n && v++<80){ let a; try{ a=LERN.GEN[t.k](); }catch(e){ break; } if(!a) continue; const key=a.druck+"|"+a.f+"|"+(a.opt?a.opt.map(o=>o.w+o.h).sort().join():""); if( seen.has(key)) continue; seen.add(key); l.push(a); }
+    const B="ABCDEFGH";
+    return {titel:`${name} (aus „Wo stehe ich?“)`, tipp:"", lern:true,
+      aufgaben:l.map(a=>{ const ein=a.einheit?` ${esc(a.einheit)}`:"";
+        if(a.typ==="wahl"){ const i=a.opt.findIndex(o=>String(o.w)===String(a.soll)), kurz=s=>String(s).replace(/<[^>]+>/g,"").trim();
+          return {html:`${a.f}<div class="fbWahl">${a.opt.map((o,j)=>`<span><b>${B[j]}</b> ${o.h}</span>`).join("")}</div>`,
+                  loes:`${a.druck||LERN.nurText(a.f)} → ${B[i]||"?"}${kurz(a.opt[i]&&a.opt[i].h)?" ("+kurz(a.opt[i].h)+")":""}`}; }
+        return {html:/class="blank"/.test(a.f) ? a.f : `${a.f} <div class="fbAntw">Antwort: <span class="fbLinie"></span>${ein}</div>`, loes:`${a.druck} → ${a.soll}${a.einheit?" "+a.einheit:""}`}; })};
+  }
+  async function ladeLern(){
+    if(LERN) return;
+    try{ const txt=await (await fetch("standort-trainer.html?v=20261208a")).text();
+      const s=txt.indexOf("function rnd("), g=txt.indexOf("const GEN={"), e=txt.indexOf("\n};", g);
+      if(s<0 || g<0 || e<0) return;
+      LERN=new Function(txt.slice(s, e+3)+"\nreturn {GEN, nurText};")(); }catch(err){ console.warn("Lernstand-Aufgaben nicht geladen", err); }
+  }
+
   // ---------- 3. Motor laden (nur beim ersten Förderblatt) ----------
   let laden=null;
   function lade(){
@@ -101,6 +134,7 @@ window.Foerder=(function(){
       if(!window.Hilfe) await datei("hilfe.js?v=20261208b");
       if(!window.ZooKopf) await datei("groessen.js?v=20261208c");
       try{ Hilfe.kasten("2+2"); }catch(e){}          // legt die Bild-Stile der Hilfe an
+      await ladeLern();
     })();
     return laden;
   }
@@ -116,6 +150,15 @@ window.Foerder=(function(){
     .fbSeite h4{margin:18px 0 6px!important;font-size:16px!important}
     .fbSeite .tipp{font-size:13.5px;margin:4px 0 8px!important;overflow:hidden}
     .fbSeite .tipp svg{max-width:100%;height:auto}
+    .fbSeite .gross{font-size:20px;font-weight:700;white-space:nowrap} .fbSeite .mittel{font-weight:700}
+    .fbSeite .blank{display:inline-block;min-width:54px;border-bottom:2px solid #334155;color:transparent}
+    .fbSeite .muenze,.fbSeite .schein{display:inline-flex;align-items:center;justify-content:center;border:2px solid #334155;font-weight:800;margin:2px;color:#111;background:#fff}
+    .fbSeite .muenze{width:46px;height:46px;border-radius:50%;font-size:11px;white-space:nowrap} .fbSeite .schein{width:70px;height:38px;border-radius:5px;font-size:15px}
+    .fbSeite .schr{display:inline-block;font-family:Consolas,"Courier New",monospace;font-size:20px;white-space:pre;text-align:right;background:#fff;color:#111;padding:4px 10px;border:1px solid #cbd5e1;border-radius:6px}
+    .fbSeite .schr u{text-decoration:none;border-bottom:2px solid #334155;display:inline-block}
+    .fbSeite ol.fbAufg li svg{max-width:170px;height:auto;display:block;margin:4px 0}
+    .fbWahl{display:flex;flex-wrap:wrap;gap:8px 18px;margin:4px 0} .fbWahl span{display:inline-flex;align-items:center;gap:6px} .fbWahl svg{max-width:90px!important;display:inline-block!important}
+    .fbAntw{margin-top:4px}
     .fbAufg{margin:0;padding-left:26px} .fbAufg>li{margin:0 0 12px;font-size:15px;line-height:1.5;page-break-inside:avoid;break-inside:avoid}
     .fbAufg.pk{display:grid;grid-template-columns:repeat(2,1fr);column-gap:24px} .fbAufg.pk>li{margin-bottom:10px;font-size:17px}
     .fbLinie{display:inline-block;min-width:64px;border-bottom:1.5px solid #333;height:1.1em;vertical-align:baseline}
@@ -160,14 +203,14 @@ window.Foerder=(function(){
     const g=bedarf(rows).slice(0,4); if(!g.length) return null;
     const vorherThema=window.Thema; window.Thema={hell:true};          // Zeichnungen in Papierfarben bauen
     const teile=[];
-    try{ g.forEach((t,i)=>{ const n=i<2?5:4; const th=t.basis ? basisThema(t) : grThema(t, n); if(th && th.aufgaben.length) teile.push(Object.assign(th,{t})); }); }
+    try{ g.forEach((t,i)=>{ const n=i<2?5:4; const th=t.basis ? basisThema(t) : t.lern ? lernThema(t, n) : grThema(t, n); if(th && th.aufgaben.length) teile.push(Object.assign(th,{t})); }); }
     finally{ window.Thema=vorherThema; }
     if(!teile.length) return null;
     const ART=window.Wdh ? Wdh.ART : {};
     let nr=0;
     const kind=`<div class="seite fbSeite">
       <div class="fbKopf"><h3>📄 Mein Übungsblatt</h3><div class="nm">Name: <b>${esc(name)}</b> &nbsp; · &nbsp; Datum: ${datum()}</div></div>
-      <div class="fbIntro">Das übst du heute: ${teile.map(x=>`<b>${esc(x.titel.split(": ")[0])}</b>`).join(" · ")}</div>
+      <div class="fbIntro">Das übst du heute: ${teile.map(x=>`<b>${esc(x.titel.split(": ")[0].replace(/ \(aus .*\)$/,""))}</b>`).join(" · ")}</div>
       ${teile.map((x,i)=>`<h4>${i+1}. ${x.titel}</h4>${x.tipp?`<div class="tipp"><b>💡 So geht es:</b> ${x.tipp}</div>`:""}
         <ol class="fbAufg${x.paeckchen?" pk":""}" start="${nr+1}">${x.aufgaben.map(a=>{ nr++; return `<li>${a.html}</li>`; }).join("")}</ol>`).join("")}
       <h4>✍️ Erklär mal</h4>
@@ -183,7 +226,7 @@ window.Foerder=(function(){
         was nach dem letzten Fehler dreimal richtig war, gilt als gefestigt. ${opt.zeitraum?`Zeitraum: ${esc(opt.zeitraum)}.`:""}</div>
       ${teile.map((x,i)=>{ const t=x.t, art=Object.entries(t.arten||{}).sort((a,b)=>b[1]-a[1])[0];
         return `<h4>${i+1}. ${x.titel}</h4>
-        <div class="fbWarum">${t.falsch}× falsch${t.test?`, davon ${t.test}× im Test`:""}${t.basis?"":` (von ${t.gestellt} Aufgaben)`}${t.letzt?` · zuletzt am ${esc(t.letzt)}`:""}
+        <div class="fbWarum">${t.lern?`Aus dem Lernstandstest „Wo stehe ich?“${t.lernTest?" ("+esc(t.lernTest)+")":""}: `:""}${t.falsch}× falsch${t.test&&!t.lern?`, davon ${t.test}× im Test`:""}${t.basis?"":` (von ${t.gestellt} Aufgaben)`}${t.letzt?` · zuletzt am ${esc(t.letzt)}`:""}
           ${art&&ART[art[0]]?`<br>Typischer Fehler: <b>${ART[art[0]]}</b> (${art[1]}×)`:""}${t.bsp?` · Beispiel: ${esc(t.bsp)}`:""}</div>
         <ol start="${nr+1}">${x.aufgaben.map(a=>{ nr++; return `<li>${esc(a.loes)}</li>`; }).join("")}</ol>`; }).join("")}
       <div class="fbFuss">Aufgaben neu erzeugt – jedes Blatt ist anders. Noch einmal erstellen ergibt neue Zahlen.</div></div>`;
