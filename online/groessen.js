@@ -2623,7 +2623,7 @@
     if(runde.i>=runde.aufgaben.length){ fertig(); return; }
     wartet=false;
     const a=runde.aufgaben[runde.i];
-    runde.gestellt.push(a.key);
+    if(!a.wiederholt) runde.gestellt.push(a.key);
     $("rueck").textContent=""; $("erkl").innerHTML="";
     const luecke = WAS==="blitz" && a.art==="eingabe" && a.felder.length===1;
     $("frage").innerHTML = luecke ? mitLuecke(a) : a.frage;
@@ -2744,11 +2744,12 @@
     }else if(a.art==="stellen"){
       // Zahl mit Material legen: Hunderterplatten, Zehnerstangen, Einerwürfel. Die Stellentafel erscheint erst nach „Fertig" – sonst legt man nur, bis die Zahl passt.
       $("buehne").innerHTML=`<div id="stHier"></div><div class="reihe"><button class="ghost klein" id="leerBtn">${a.start?"Von vorn":"Alles zurück"}</button><button id="okBtn">Fertig ✓</button></div>`;
-      const br=Stellen.brett($("stHier"), {spalten:a.sp, start:a.start, live:false});
+      const br=Stellen.brett($("stHier"), {spalten:a.sp, start:a.wiederStart||a.start, live:false});
       $("leerBtn").addEventListener("click",()=>{ if(!wartet) br.setze(a.start||{}); });
       $("okBtn").addEventListener("click",()=>{
         if(wartet) return;
         const s=br.stand, w=br.wert(); if(!w && !a.start) return;
+        a.gelegt=JSON.parse(JSON.stringify(s));           // für „Nochmal versuchen": dort weiterlegen, wo das Kind war
         const nurOk=!a.nur || Object.keys(a.nur).every(k=>s[k]===a.nur[k]), ok=w===a.soll && nurOk;
         a.zusatz=""; a.artFehler=""; a.okText="";
         if(ok && !Stellen.gebuendelt(s)) a.okText=`Richtig, das ist ${w}! In der Stellentafel steht an jeder Stelle nur eine Ziffer – so sieht es gebündelt aus: ${Stellen.kurz(stTeile(w),a.sp)}.`;
@@ -2830,6 +2831,14 @@
       try{ $("feld0").focus({preventScroll:true}); }catch(e){}
       return;
     }
+    // 08.12.2026 (Wunsch der Lehrkraft): Nach „Nochmal versuchen" legt das Kind dieselbe Zahl selbst fertig.
+    // Gewertet ist schon der erste Versuch (Fehler steht in der Wiederholung) – jetzt nur Lob oder noch einmal die Erklärung.
+    if(a.wiederholt){
+      runde.i++; const r=$("rueck");
+      if(ok){ r.style.color="var(--good)"; r.textContent=a.okText || `Richtig! Jetzt hast du ${a.sollText} selbst gelegt. 👍`; wartet=false; spaeter(a.okText?3200:2000); return; }
+      r.style.color="var(--bad)"; r.textContent=`Noch nicht ganz. Richtig ist ${a.sollText}.`;
+      erklZeigen(a, a.zusatz2 || a.zusatz || ""); return;
+    }
     if(lk){ lk.classList.add(ok?"ok":"nein"); if(!ok) lk.textContent=a.sollText; }
     runde.verlauf[runde.i]=ok; zeichneFortschritt(); runde.i++;
     const r=$("rueck");
@@ -2852,9 +2861,19 @@
     runde.antworten.push(`${a.typ.slice(2)}|${a.sollText}|${gegebenText}|${art}`);
     r.style.color="var(--bad)"; r.textContent=`Das stimmt noch nicht. Richtig ist ${a.sollText}.`;
     if(runde.modus==="Test"){ wartet=false; spaeter(runde.blitz?1300:1700); return; }
-    $("erkl").innerHTML=`<div class="erkl"><div class="t">💡 So geht es</div>${a.erkl}${zusatz}<div class="reihe"><button id="weiterBtn">Weiter ▶</button></div></div>`;
+    erklZeigen(a, zusatz);
+  }
+  // Erklärung nach einem Fehler. Beim Legen mit Material zusätzlich „Nochmal versuchen": dieselbe Zahl, die eigenen Teile liegen noch da.
+  function erklZeigen(a, zusatz){
+    const nochmal = a.art==="stellen" && runde.modus!=="Test";
+    $("erkl").innerHTML=`<div class="erkl"><div class="t">💡 So geht es</div>${a.erkl}${zusatz}<div class="reihe">${nochmal?`<button id="nochmalVersuch">🔁 Nochmal versuchen</button><button class="ghost" id="weiterBtn">Weiter ▶</button>`:`<button id="weiterBtn">Weiter ▶</button>`}</div></div>`;
     $("weiterBtn").addEventListener("click",()=>{ wartet=false; naechste(); });
-    setTimeout(()=>{ try{ $("weiterBtn").focus({preventScroll:true}); $("erkl").scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} }, 300);
+    const nv=$("nochmalVersuch");
+    if(nv) nv.addEventListener("click",()=>{
+      runde.i--; a.wiederholt=true; a.wiederStart=a.gelegt||a.start; wartet=false; naechste();
+      const r=$("rueck"); r.style.color="#fb923c"; r.textContent="Deine Teile liegen noch da. Verändere sie so, dass die Zahl stimmt – dann „Fertig“.";
+      try{ $("frage").scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} });
+    setTimeout(()=>{ try{ (nv||$("weiterBtn")).focus({preventScroll:true}); $("erkl").scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} }, 300);
   }
   function starteZeit(){
     if(runde && runde.blitz) return;      // im Blitz läuft eine Uhr für die ganze Minute
