@@ -25,7 +25,7 @@
   const amStart=()=>sichtbar(D.getElementById("start")) || sichtbar(D.getElementById("home"));
   const gesperrt=()=>!!D.getElementById("zeitSperre") || !!D.querySelector(".psHg");
 
-  function haLaden(){ return W.HA ? Promise.resolve() : new Promise(r=>{ const s=D.createElement("script"); s.src="hausaufgabe.js?v=20261204a"; s.onload=r; s.onerror=r; D.head.appendChild(s); }); }
+  function haLaden(){ return W.HA ? Promise.resolve() : new Promise(r=>{ const s=D.createElement("script"); s.src="hausaufgabe.js?v=20261208a"; s.onload=r; s.onerror=r; D.head.appendChild(s); }); }
   // Offene Brief-Hausaufgaben des Kindes holen
   function offene(){
     return haLaden().then(()=>{ if(!W.HA || !db) return [];

@@ -140,12 +140,13 @@
   .lkVor{font-size:15px;color:#f87171;font-weight:800;line-height:1}
   .lkZ{min-width:58px;text-align:center;padding:10px 4px;border:2px solid transparent}
   .lkReihe input{width:66px;font-size:26px;text-align:center;padding:9px 2px;border:2px solid var(--accent);font-weight:800}
+  .lkReihe input[maxlength="4"]{width:82px}
   .lkReihe input.gut{border-color:var(--good);background:#052e16;color:#bbf7d0} .lkReihe input.nein{border-color:var(--bad);background:#450a0a;color:#fecaca}
   .lkS{padding:0 2px 12px;color:#94a3b8}
   .lkJ{display:flex;flex-direction:column;align-items:center;font-size:13px;color:#34d399;padding-bottom:30px;min-width:30px}
   .lkJ i{display:block;width:30px;height:12px;border:2px solid #34d399;border-bottom:0;border-radius:16px 16px 0 0;margin-top:1px}
   .feinKn{display:flex;gap:10px;justify-content:center;margin-top:8px} .feinKn button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;font-size:18px;padding:8px 18px}
-  @media (max-width:430px){ .lkReihe input{width:54px;font-size:22px} .lkZ{min-width:44px;font-size:22px} .lkJ{min-width:22px} .lkJ i{width:22px} }
+  @media (max-width:430px){ .lkReihe input[maxlength="4"]{width:66px} .lkReihe input{width:54px;font-size:22px} .lkZ{min-width:44px;font-size:22px} .lkJ{min-width:22px} .lkJ i{width:22px} }
   .entChips{display:flex;flex-direction:column;gap:6px} .entChips button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;font-size:14.5px;font-weight:600;text-align:left;padding:9px 12px}
   .entChips button b{color:#fde68a;margin-right:6px}
   .entStrich{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--card2)} .entStrich .ek{flex:none;width:96px;font-size:14px;font-weight:700}
@@ -300,7 +301,11 @@
     {id:19, name:"Geschickt rechnen: Hilfsaufgabe", kurz:"298 + 145: erst 300 + 145, dann 2 zurück · 523 − 198", typen:["gr_hilf"], sek:60},
     {id:20, name:"Geschickt rechnen: verändern", kurz:"398 + 245 = 400 + ☐ · 523 − 198 = ☐ − 200", typen:["gr_veraendern","gr_veraendern","gr_hilf"], sek:70},
     {id:21, name:"Ergänzen und vermindern", kurz:"360 + ☐ = 500 · 1000 − ☐ = 470", typen:["er_ergaenzen"], sek:60},
-    {id:22, name:"Römische Zahlen", kurz:"Klasse 4 · I, V, X, L, C, D, M – XIV = 14", typen:["z_roem"], sek:60}
+    {id:22, name:"Römische Zahlen", kurz:"Klasse 4 · I, V, X, L, C, D, M – XIV = 14", typen:["z_roem"], sek:60},
+    {id:23, name:"Vergleichen und ordnen bis 1000", kurz:"683 ◯ 638 · 6H 8Z 3E ◯ 683 · der Größe nach · 729 < ☐ < 737", typen:["z3_vergleich","z3_vergleichHZE","z3_ordnen","z3_zwischen","z3_vergleich","z3_vergleichHZE"], sek:70},
+    {id:24, name:"Zahlenstrahl bis 1000: Mitte und ungefähr", kurz:"Welche Zahl liegt genau in der Mitte? · Wo liegt ungefähr die 775?", typen:["z3_mitte","z3_ungefaehr","z3_mitte","z3_ungefaehr"], sek:60},
+    {id:25, name:"Nachbarzehner und Nachbarhunderter bis 1000", kurz:"370 < 376 < 380 · Welcher liegt näher? · 613 + ☐ = 620", typen:["z3_nachbarZ","z3_naeher","z3_sprung","z3_nachbarH","z3_sprung","z3_naeher"], sek:60},
+    {id:26, name:"Zählen in Schritten und Zahlenrätsel", kurz:"in 20er-, 25er-, 50er-Schritten vor und zurück · Wie heißt die Zahl?", typen:["z3_schritte","z3_raetsel","z3_schritte","z3_raetsel"], sek:70}
   ];
   const GEO=[
     {id:1, name:"Flächen erkennen", kurz:"Kreis · Dreieck · Quadrat · Rechteck", typen:["f_form","f_form","f_form2"]},
@@ -1661,6 +1666,77 @@
     z_rundeH(){ let n; do{ n=rnd(101,949); }while(n%100===0); const r=Math.round(n/100)*100, z=Math.floor(n/10)%10;
       return eingabe(`Runde <span class="ziel">${n}</span> auf <span class="ziel">Hunderter</span>.`, [F.zahl], r, {tag:"runden", sollText:String(r),
         erkl:`Schau auf die <b>Zehner</b>: ${z}. Bei 0 bis 4 wird <b>ab</b>gerundet, bei 5 bis 9 <b>auf</b>gerundet. ${n} ≈ <b>${r}</b>.`}); },
+    // ===== 08.12.2026: Zahlen bis 1000 – Lücken aus dem Abgleich mit dem Arbeitsheft (Zahlenstrahl, Vergleichen, Nachbarzehner) =====
+    z3_vergleich(){ let a,b; const f=rnd(0,4);
+      if(f===0){ do{ a=rnd(102,987); b=+String(a).split("").reverse().join(""); }while(a===b || b<100); }          // Zahlendreher 683 / 386
+      else if(f===1){ const h=rnd(1,9); a=h*100+rnd(0,99); do{ b=h*100+rnd(0,99); }while(b===a); }                  // gleiche Hunderter
+      else if(f===2){ a=rnd(100,999); const s=String(a); b=+(s[0]+s[2]+s[1]); if(b===a) b=a+10; }                   // Zehner und Einer vertauscht
+      else if(f===3){ a=rnd(100,999); b=a; }
+      else { a=rnd(10,999); b=rnd(100,999); if(Math.random()<0.5) [a,b]=[b,a]; }
+      const ok=a<b?"<":a>b?">":"=";
+      return {art:"wahl", frage:`Welches Zeichen passt?<br><span class="ziel">${a} ◯ ${b}</span>`, optionen:["<","=",">"], ok, tag:"zvergleich", sollText:`${a} ${ok} ${b}`, spalten:3,
+        erkl:`Vergleiche von vorn: zuerst die <b>Hunderter</b>, sind sie gleich, dann die <b>Zehner</b>, dann die Einer.${String(a).length!==String(b).length?" Eine Zahl mit weniger Stellen ist immer kleiner.":""} Das Zeichen öffnet sich zur größeren Zahl: <b>${a} ${ok} ${b}</b>`}; },
+    z3_vergleichHZE(){ const h=rnd(1,9), z=aus([0,rnd(1,9),rnd(1,9)]), e=aus([0,rnd(1,9),rnd(1,9)]), n=h*100+z*10+e;
+      const teile=[[h,"H"],[z,"Z"],[e,"E"]].filter(x=>x[0]>0); if(teile.length<2) return BAU.z3_vergleichHZE(); const ord=Math.random()<0.4 ? mische(teile) : teile, txt=ord.map(x=>x[0]+x[1]).join(" ");
+      const fall=rnd(0,2), m = fall===0 ? n : fall===1 ? +String(n).split("").reverse().join("") || n+1 : n+aus([1,10,100,-1,-10])*(Math.random()<.5?1:-1);
+      const b = (m<1 || m>999 || (fall===1 && m===n)) ? n+10 : m, ok=n<b?"<":n>b?">":"=";
+      return {art:"wahl", frage:`Aufgepasst! Welches Zeichen passt?<br><span class="ziel">${txt} ◯ ${b}</span>`, optionen:["<","=",">"], ok, tag:"zvergleich", sollText:`${txt} ${ok} ${b}`, spalten:3,
+        erkl:`Erst die Zahl bilden: ${ord.map(x=>x[0]+" "+({H:"Hunderter",Z:"Zehner",E:"Einer"})[x[1]]).join(", ")} = <b>${n}</b>${!z||!e?" (eine fehlende Stelle wird zur 0)":""}. Dann vergleichen: <b>${n} ${ok} ${b}</b>.`}; },
+    z3_ordnen(){ const s=new Set(), art=rnd(0,2), h=rnd(2,8);
+      while(s.size<5){ s.add(art===0 ? h*100+rnd(0,99) : art===1 ? aus([rnd(100,999), +String(rnd(102,987)).split("").reverse().join("")]) : aus([rnd(10,99), rnd(100,999), h*100+rnd(0,99)])); }
+      const z=[...s].filter(x=>x>=10).sort((a,b)=>a-b); if(z.length<5) return BAU.z3_ordnen();
+      return {art:"luecken", frage:`Ordne der Größe nach. Beginne mit der <span class="ziel">kleinsten</span> Zahl:<br><span class="ziel">${mische(z).join(", ")}</span>`, tag:"zvergleich",
+        teile:z.map(w=>({z:w, frei:true})), trenn:"&lt;", sollText:z.join(" < "),
+        erkl:`Schau zuerst auf die Anzahl der Stellen, dann auf die Hunderter, dann auf die Zehner und Einer: <b>${z.join(" &lt; ")}</b>.`}; },
+    z3_zwischen(){ const d=rnd(4,8), hoch=Math.random()<0.4; let a; do{ a=rnd(hoch?100:20,990-d); }while(Math.floor(a/10)===Math.floor((a+d)/10) && Math.random()<0.7);
+      const b=a+d, l=Array.from({length:d-1},(_,k)=>a+k+1), umg=Math.random()<0.5;
+      return {art:"luecken", frage:`Welche Zahlen passen? Schreib <span class="ziel">alle</span> auf.<br><span class="ziel">${umg?`${b} &gt; ☐ &gt; ${a}`:`${a} &lt; ☐ &lt; ${b}`}</span>`, tag:"zvergleich",
+        teile:l.map(w=>({z:w, frei:true})), trenn:",", sollText:l.join(", "),
+        erkl:`${umg?`${b} &gt; ☐ &gt; ${a} heißt: kleiner als ${b} und größer als ${a}.`:`${a} &lt; ☐ &lt; ${b} heißt: größer als ${a} und kleiner als ${b}.`} Die Zahlen <b>${a}</b> und <b>${b}</b> selbst gehören nicht dazu: <b>${l.join(", ")}</b>.`}; },
+    z3_mitte(){ const d=aus([20,40,50,100,200,10,60,80,100,200]), a=rnd(0,Math.floor((1000-d)/10))*10, b=a+d, m=a+d/2;
+      return eingabe(`Welche Zahl liegt <span class="ziel">genau in der Mitte</span> zwischen <span class="ziel">${a}</span> und <span class="ziel">${b}</span>?`, [F.zahl], m,
+        {bild:feinStrahl(a,b,{marken:[a,b], pfeile:[{w:m,t:"?"}]}), lineal:true, tag:"strahl", sollText:String(m), falle:d/2, falleArt:"ablesen",
+         erkl:`Von ${a} bis ${b} sind es ${d}. Die Hälfte davon ist ${d/2}. ${a} + ${d/2} = <b>${m}</b>.`+feinStrahl(a,b,{marken:[a,m,b], pfeile:[{w:m,t:m,f:"#34d399"}]})}); },
+    z3_ungefaehr(){ const [von,bis]=aus([[200,400],[700,1000],[0,1000],[500,1000],[0,500],[300,600]]), sp=bis-von, raster=sp>=500?25:10, tol=Math.round(sp*0.04);
+      let w; do{ w=von+rnd(1,sp/raster-1)*raster; }while(w===(von+bis)/2);
+      const m=(von+bis)/2;
+      return {art:"ziehen", zieh:"strahl", marken:[von,bis], von, bis, n:sp, soll:w, tol, frage:`Wo liegt ungefähr die <span class="ziel">${w}</span>? Zieh den Pfeil hin.`, tag:"strahl", sollText:String(w),
+        okText:"Gut geschätzt! 👍",
+        erkl:`Die Mitte zwischen ${von} und ${bis} ist <b>${m}</b>. Die <b>${w}</b> liegt ${w<m?"links":"rechts"} davon, ${Math.abs(w-m)<=sp/8?"nah an der Mitte":Math.abs(w-m)>=sp*3/8?"nah am "+(w<m?"Anfang":"Ende"):"etwa in der Mitte zwischen "+(w<m?von+" und "+m:m+" und "+bis)}. Ungefähr reicht – bis zu ${tol} daneben ist richtig.`+
+          feinStrahl(von,bis,{marken:[von,m,bis], pfeile:[{w,t:w,f:"#34d399"}]})}; },
+    z3_nachbarZ(){ let n; do{ n=rnd(101,998); }while(n%10===0); const lo=Math.floor(n/10)*10, hi=lo+10;
+      return {art:"luecken", frage:`Schreib die beiden <span class="ziel">Nachbarzehner</span> von <span class="ziel">${n}</span> auf.`, tag:"nachbar",
+        teile:[{z:lo,frei:true},{z:n},{z:hi,frei:true}], trenn:"&lt;", sollText:`${lo} < ${n} < ${hi}`,
+        erkl:`Die Nachbarzehner sind der Zehner <b>davor</b> und der Zehner <b>danach</b>: Einer weg → <b>${lo}</b>, dann 10 mehr → <b>${hi}</b>.${hi%100===0?` Achtung: Nach ${hi-10} kommt der neue Hunderter <b>${hi}</b>.`:""}`}; },
+    z3_nachbarH(){ let n; do{ n=rnd(101,998); }while(n%100===0); const lo=Math.floor(n/100)*100, hi=lo+100;
+      return {art:"luecken", frage:`Schreib die beiden <span class="ziel">Nachbarhunderter</span> von <span class="ziel">${n}</span> auf.`, tag:"nachbar",
+        teile:[{z:lo,frei:true},{z:n},{z:hi,frei:true}], trenn:"&lt;", sollText:`${lo} < ${n} < ${hi}`,
+        erkl:`Die Nachbarhunderter sind der Hunderter <b>davor</b> (${lo}) und der Hunderter <b>danach</b> (${hi}): <b>${lo} &lt; ${n} &lt; ${hi}</b>.`}; },
+    z3_naeher(){ const H=Math.random()<0.5, p=H?100:10; let n; do{ n=rnd(101,998); }while(n%p===0 || (H ? Math.floor(n/10)%10===5 && n%10===0 : n%10===5) || (H && n%100===50));
+      const lo=Math.floor(n/p)*p, hi=lo+p, r=n-lo<hi-n?lo:hi, w=H?"Nachbarhunderter":"Nachbarzehner";
+      return {art:"wahl", frage:`Welcher <span class="ziel">${w}</span> liegt näher an <span class="ziel">${n}</span>?`, optionen:[String(lo),String(hi)], ok:String(r), tag:"runden", sollText:String(r), spalten:2,
+        erkl:`${n} liegt zwischen ${lo} und ${hi}. Bis ${lo} sind es ${n-lo}, bis ${hi} sind es ${hi-n}. Näher ist <b>${r}</b>. (Das ist auch das Runden auf ${H?"Hunderter":"Zehner"}.)`}; },
+    z3_sprung(){ const H=Math.random()<0.45, p=H?100:10, plus=Math.random()<0.5; let n; do{ n=rnd(101,989); }while(n%p===0);
+      const lo=Math.floor(n/p)*p, hi=lo+p, ziel=plus?hi:lo, d=Math.abs(ziel-n), w=H?"Nachbarhunderter":"Nachbarzehner";
+      return eingabe(`Spring zum <span class="ziel">${w}</span>:<br><span class="ziel" style="font-size:30px">${n} ${plus?"+":"−"} ? = ${ziel}</span>`, [F.zahl], d,
+        {tag:"ergaenzen", sollText:String(d), erkl:`${plus?`Von ${n} bis zum nächsten ${H?"Hunderter":"Zehner"} ${hi}`:`Von ${n} zurück zum ${H?"Hunderter":"Zehner"} ${lo}`}: <b>${d}</b>. ${n} ${plus?"+":"−"} ${d} = ${ziel}.`+
+          (H?``:` Schau nur auf die Einer: ${plus?`${n%10} + ${d} = 10`:`${n%10} − ${d} = 0`}.`)}); },
+    z3_schritte(){ const s=aus([20,50,25,20,50,10,100,5]), vor=Math.random()<0.55, L=7;
+      const max=1000-(L-1)*s; let a=rnd(0,Math.floor(max/s))*s + (s<=20 && Math.random()<0.4 ? aus([10,20,30,40].filter(x=>x%s!==0 && x<s*1)) || 0 : 0);
+      if(a>max) a=max; let z=Array.from({length:L},(_,k)=>a+k*s); if(!vor) z=z.reverse();
+      return {art:"luecken", frage:`Zähle in <span class="ziel">${s}er-Schritten</span> ${vor?"vorwärts":"rückwärts"}.`, tag:"zehner", sprung:(vor?"+":"−")+s,
+        teile:z.map((w,i)=>({z:w, frei:!(i<2 || i===L-1)})), sollText:z.join(", "),
+        erkl:`Immer ${vor?"+":"−"} ${s}: ${z.join(" → ")}.${s===25?" Tipp: 25, 50, 75, 100 – wie beim Geld.":s===50?" Tipp: Zwei 50er-Schritte sind ein Hunderter.":s===20?" Tipp: Fünf 20er-Schritte sind ein Hunderter.":""}`}; },
+    z3_raetsel(){ const f=rnd(0,6); let txt, r, erk;
+      if(f===0){ const h=rnd(1,9); r=h*111; txt=`Die Zahl hat <b>drei gleiche Ziffern</b>. Sie liegt zwischen <b>${h*100}</b> und <b>${h*100+100}</b>.`; erk=`Zwischen ${h*100} und ${h*100+100} beginnt jede Zahl mit ${h}. Drei gleiche Ziffern: <b>${r}</b>.`; }
+      else if(f===1){ const n=aus([rnd(101,999),rnd(1,9)*100,rnd(10,99)*10,1000]); r=n-1; txt=`Der <b>Nachfolger</b> der Zahl ist <b>${n}</b>.`; erk=`Der Nachfolger ist 1 größer. Also ist die Zahl 1 kleiner: ${n} − 1 = <b>${r}</b>.`; }
+      else if(f===2){ const n=aus([rnd(100,998),rnd(1,9)*100+99,rnd(10,98)*10+9]); r=n+1; txt=`Der <b>Vorgänger</b> der Zahl ist <b>${n}</b>.`; erk=`Der Vorgänger ist 1 kleiner. Also ist die Zahl 1 größer: ${n} + 1 = <b>${r}</b>.`; }
+      else if(f===3){ const h=rnd(1,9), e=rnd(1,9); r=h*100+e; txt=`Die Zahl hat <b>${h} Hunderter</b>, <b>keine Zehner</b> und <b>${e} Einer</b>.`; erk=`H ${h} · Z 0 · E ${e} – die fehlenden Zehner werden zur 0: <b>${r}</b>.`; }
+      else if(f===4){ const a=rnd(1,8)*100, d=aus([100,200]); r=a+d/2; txt=`Die Zahl liegt <b>genau in der Mitte</b> zwischen <b>${a}</b> und <b>${a+d}</b>.`; erk=`Von ${a} bis ${a+d} sind es ${d}, die Hälfte ist ${d/2}: ${a} + ${d/2} = <b>${r}</b>.`; }
+      else if(f===5){ const n=rnd(150,890), d=aus([10,100]), gr=Math.random()<0.5; r=gr?n+d:n-d; txt=`Die Zahl ist <b>${d} ${gr?"größer":"kleiner"}</b> als <b>${n}</b>.`; erk=`${n} ${gr?"+":"−"} ${d} = <b>${r}</b>.`; }
+      else { const t=aus([["größte","dreistellige",999],["kleinste","dreistellige",100],["größte","zweistellige",99],["kleinste","dreistellige Zahl mit lauter gleichen Ziffern",111],["größte","dreistellige Zahl mit lauter verschiedenen Ziffern",987]]); r=t[2];
+        txt=`Es ist die <b>${t[0]} ${t[1]}${t[1].includes("Zahl")?"":" Zahl"}</b>.`; erk=`Die Antwort ist <b>${r}</b>.`; }
+      return eingabe(`🔍 Wie heißt die Zahl?<br>${txt}`, [F.zahl], r, {tag:"stelle", sollText:String(r), erkl:erk}); },
     z_doppelt(){ const n=aus([rnd(6,25),rnd(11,49),rnd(3,24)*5]);
       return eingabe(`Das <span class="ziel">Doppelte von ${n}</span> ist …`, [F.zahl], n*2, {tag:"doppelt", sollText:String(n*2), erkl:`Verdoppeln heißt: die Zahl zweimal nehmen. ${n} + ${n} = <b>${n*2}</b>.`}); },
     z_haelfte(){ const n=aus([rnd(6,25),rnd(11,49),rnd(3,24)*5])*2;
@@ -2707,7 +2783,7 @@
       // Zahlenreihe mit Lücken (Nachbarzahlen, 10er-Sprünge, mehrere Pfeile): jedes Feld wird einzeln geprüft
       const zw = a.sprung ? `<span class="lkJ">${a.sprung}<i></i></span>` : a.trenn ? `<span class="lkS">${a.trenn}</span>` : "";
       $("buehne").innerHTML=bild+`<div class="lkReihe">${a.teile.map((t,i)=>`<span class="lkPaar">`+(i&&zw?zw:"")+`<span class="lkZelle">${t.vor?`<span class="lkVor">${t.vor}</span>`:""}${t.frei
-          ? `<input type="text" data-l="${i}" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="?" aria-label="${t.vor||"Lücke"}">` : `<span class="lkZ">${t.z}</span>`}</span></span>`).join("")}</div>
+          ? `<input type="text" data-l="${i}" inputmode="numeric" autocomplete="off" maxlength="${Math.max(3,String(t.z).length)}" placeholder="?" aria-label="${t.vor||"Lücke"}">` : `<span class="lkZ">${t.z}</span>`}</span></span>`).join("")}</div>
         <div class="reihe"><button id="okBtn">OK</button></div>`;
       const felder=[...$("buehne").querySelectorAll("input[data-l]")];
       if(a.wiederholt && a.vorher) felder.forEach((x,i)=>{ if(a.vorher[i]!=null){ x.value=a.vorher[i]; x.classList.add("gut"); } });
