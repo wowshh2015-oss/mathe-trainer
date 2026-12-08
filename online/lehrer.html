@@ -1318,6 +1318,26 @@ async function saSpeichern(liste, extra){
   try{ await db.collection("einstellungen").doc("schulzeit").set(Object.assign({key:KEY, typ:"schulzeit", auftrag:liste, auftragTag:schulHeute()}, extra||{}), {merge:true}); }
   catch(err){ alert("⚠️ Nicht gespeichert: "+(err.code||err)); }
 }
+// 08.12.2026 (Wunsch der Lehrkraft): Übung per Suchwort finden, ohne zu wissen, in welchem Trainer sie steckt
+// („100 tafel wander“, „wander“, „runden“ …). Sucht in allen Bereichen und Übungen; Umlaute und 100/hundert egal.
+function saNorm(s){ return String(s||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
+  .replace(/\b100\b/g,"hundert").replace(/\b1\s*[x×]\s*1\b/g,"einmaleins").replace(/\b1\s*[:÷]\s*1\b/g,"einsdurcheins").replace(/[^a-z0-9]+/g," ").trim(); }
+function saTreffer(q){
+  const w=saNorm(q).split(" ").filter(Boolean); if(!w.length) return [];
+  const alle=[];
+  HA.BEREICHE.filter(b=>b.app!=="zoo").forEach(b=>{ const t=HA.TEILE[b.app];
+    alle.push({app:b.app, teil:"", txt:saNorm(b.name+" "+b.app)});
+    if(t) t.liste.forEach(x=>alle.push({app:b.app, teil:String(x[0]), txt:saNorm(b.name+" "+b.app+" "+x[1])})); });
+  return alle.filter(a=>w.every(x=>a.txt.includes(x)))
+    .sort((a,b)=>(!!b.teil)-(!!a.teil)).slice(0,14);
+}
+function saSucheBau(wo, waehle){
+  const inp=wo.querySelector(".saSuche"), out=wo.querySelector(".saTreffer"); if(!inp||!out) return;
+  const zeig=()=>{ const r=saTreffer(inp.value);
+    out.innerHTML=!inp.value.trim()?"":r.length?r.map((a,i)=>`<button type="button" class="ghost" data-st="${i}" style="display:block;width:100%;text-align:left;padding:8px 12px;margin:3px 0;font-size:15px">${esc(saName(a))}</button>`).join("")
+      :`<div class="status">Nichts gefunden – anderes Wort probieren (z. B. nur „wander“).</div>`;
+    out.querySelectorAll("[data-st]").forEach(b=>b.addEventListener("click", ()=>waehle(r[+b.dataset.st]))); };
+  inp.addEventListener("input", zeig); zeig(); }
 function renderSchulAuftrag(){
   const box=$("schulAuftrag"); if(!box) return;
   if(box.contains(document.activeElement) && document.activeElement.tagName==="INPUT") return;   // gerade beim Tippen der Unterschrift: nicht neu zeichnen
@@ -1326,7 +1346,9 @@ function renderSchulAuftrag(){
     <div style="font-weight:800;font-size:16px;margin-bottom:4px">🎁 Aufgabe für heute <small style="font-weight:400;color:var(--muted)">– die Kinder bekommen beim Start einen Brief, „Los geht's“ öffnet die Übung sofort. Bei dieser Übung läuft ihre Zeit nicht ab, auch mit 0 Minuten.</small></div>
     ${A.length?A.map((a,i)=>`<div class="row" style="align-items:center;gap:10px;margin:6px 0"><span style="font-size:15.5px"><b>${i+1}.</b> ${esc(saName(a))}</span><button class="ghost klein" data-saweg="${i}" title="entfernen">✕</button></div>`).join("")
       :`<div class="status" style="margin:4px 0 8px">Noch keine Aufgabe für heute – die Kinder üben frei mit ihren Minuten.</div>`}
-    ${A.length<2?`<div class="row" style="gap:8px;align-items:end;flex-wrap:wrap;margin-top:6px">
+    ${A.length<2?`<div style="margin-top:8px"><label class="kl">🔎 Übung suchen <span style="font-weight:400;color:var(--muted)">(Antippen = als Aufgabe für heute)</span></label>
+      <input class="saSuche" placeholder="z. B. hundertertafel wandern, runden, uhr viertel …" style="max-width:460px;width:100%;padding:9px 12px;font-size:16px;border-radius:10px"><div class="saTreffer" style="max-width:560px"></div></div>
+      <div class="row" style="gap:8px;align-items:end;flex-wrap:wrap;margin-top:6px">
       <div><label class="kl">Bereich</label><select id="saApp">${HA.BEREICHE.filter(b=>b.app!=="zoo").map(b=>`<option value="${b.app}"${b.app===SA_APP?" selected":""}>${b.ic} ${b.name}</option>`).join("")}</select></div>
       <div><label class="kl">Welche Übung?</label><select id="saTeil"${t?"":" disabled"}><option value="">der ganze Bereich</option>${t?t.liste.map(x=>`<option value="${x[0]}"${String(x[0])===String(SA_TEIL)?" selected":""}>${esc(x[1])}</option>`).join(""):""}</select></div>
       <button id="saDazu" style="padding:9px 16px">➕ ${A.length?"Zweite Aufgabe dazu":"Als Aufgabe für heute"}</button></div>`:""}
@@ -1343,6 +1365,8 @@ function renderSchulAuftrag(){
     const v=$("saVon").value.trim().slice(0,40);
     saSpeichern(A.concat([neu]).slice(0,2), {von:v||"Herr Svyetnyenko"}); });
   const pf=$("saPflicht"); pf.addEventListener("change", ()=>{ db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", pflicht:pf.checked}, {merge:true}).catch(err=>alert("⚠️ Nicht gespeichert: "+(err.code||err))); });
+  saSucheBau(box, a=>{ if(A.some(x=>x.app===a.app && String(x.teil||"")===String(a.teil))) return;
+    saSpeichern(A.concat([{app:a.app, teil:a.teil}]).slice(0,2), {von:($("saVon").value.trim().slice(0,40))||"Herr Svyetnyenko"}); });
   const vo=$("saVon"); vo.addEventListener("change", ()=>{ db.collection("einstellungen").doc("schulzeit").set({von:vo.value.trim().slice(0,40)}, {merge:true}).catch(()=>{}); });
 }
 // 04.12.2026 (Wunsch der Lehrkraft): Beim Einschalten des Schulmodus gleich fragen, welche Aufgabe die Kinder heute zuerst machen.
@@ -1352,7 +1376,7 @@ function saFrage(){
   const schon=schulAuftrag(), key=a=>a.app+"|"+(a.teil||""); if(schon.length>=2) return;
   const ha=[], gesehen=new Set(schon.map(key));
   (AUFGABEN||[]).filter(a=>HA.aktuell(a) && a.app && a.art!=="mine").forEach(a=>{ const x={app:a.app, teil:a.teil||""}; if(!gesehen.has(key(x))){ gesehen.add(key(x)); ha.push(x); } });
-  let app=SA_APP, teil=SA_TEIL;
+  let app=SA_APP, teil=SA_TEIL, such="";
   const o=document.createElement("div"); o.id="saFrage";
   o.style.cssText="position:fixed;inset:0;z-index:5000;background:rgba(2,6,23,.75);display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;overflow:auto";
   const zeichne=()=>{ const tl=HA.TEILE[app];
@@ -1362,7 +1386,8 @@ function saFrage(){
       ${schon.length?`<div style="margin-bottom:10px">${schon.map(a=>`<div>✅ ${esc(saName(a))}</div>`).join("")}</div>`:""}
       ${ha.length?`<div style="font-weight:700;margin:6px 0">📌 Aus den Hausaufgaben:</div>${ha.map((a,i)=>`<label style="display:flex;gap:9px;align-items:center;padding:7px 0;font-size:15.5px;cursor:pointer"><input type="checkbox" data-saha="${i}"${!schon.length&&i===0?" checked":""} style="width:20px;height:20px"> ${esc(saName(a))}</label>`).join("")}`:""}
       <div style="font-weight:700;margin:10px 0 6px">${ha.length?"…oder etwas anderes:":"Welche Übung?"}</div>
-      <div class="row" style="gap:8px;flex-wrap:wrap">
+      <input class="saSuche" placeholder="🔎 suchen, z. B. hundertertafel wandern" value="${esc(such)}" style="width:100%;margin-bottom:4px"><div class="saTreffer"></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">
         <select id="sfApp"><option value="">– nichts –</option>${HA.BEREICHE.filter(b=>b.app!=="zoo").map(b=>`<option value="${b.app}"${b.app===app?" selected":""}>${b.ic} ${b.name}</option>`).join("")}</select>
         <select id="sfTeil"${tl?"":" disabled"}><option value="">der ganze Bereich</option>${tl?tl.liste.map(x=>`<option value="${x[0]}"${String(x[0])===String(teil)?" selected":""}>${esc(x[1])}</option>`).join(""):""}</select></div>
       <label style="display:flex;gap:9px;align-items:center;margin-top:14px;font-size:15.5px;cursor:pointer;font-weight:700"><input type="checkbox" id="sfPflicht"${!SCHUL||SCHUL.pflicht!==false?" checked":""} style="width:20px;height:20px"> 🔒 Erst die Schulaufgabe – andere Übungen erst danach (dann läuft die Zeit)</label>
@@ -1371,6 +1396,8 @@ function saFrage(){
     o.querySelector("#sfApp").addEventListener("change", e=>{ app=e.target.value; teil=""; zeichne(); });
     o.querySelector("#sfTeil").addEventListener("change", e=>{ teil=e.target.value; });
     o.querySelector("#sfNein").addEventListener("click", ()=>o.remove());
+    saSucheBau(o, a=>{ app=a.app; teil=a.teil; such=""; zeichne(); });
+    o.querySelector(".saSuche").addEventListener("input", e=>{ such=e.target.value; });
     o.querySelector("#sfOk").addEventListener("click", ()=>{
       const neu=schon.slice();
       o.querySelectorAll("[data-saha]").forEach(c=>{ if(c.checked) neu.push(ha[+c.dataset.saha]); });
