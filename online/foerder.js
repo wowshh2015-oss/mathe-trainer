@@ -74,12 +74,13 @@ window.Foerder=(function(){
   }
   function basisThema(t){
     const items=t.items.slice(0,3), l=[], seen=new Set();
-    items.forEach(x=>basisAufgaben(t.app, x.k).forEach(a=>{ const k=a[0].trim(); if(!seen.has(k)){ seen.add(k); l.push(a); } }));
-    const auf=l.slice(0, 8);
+    const drin=[];      // je Aufgabe höchstens 4 Päckchen-Aufgaben, zusammen höchstens 10 – im Titel nur, was wirklich auf dem Blatt steht
+    items.forEach(x=>{ if(l.length>=10) return; let n=0; basisAufgaben(t.app, x.k).forEach(a=>{ const k=a[0].trim(); if(n<4 && l.length<10 && !seen.has(k)){ seen.add(k); l.push(a); n++; } }); if(n) drin.push(x); });
+    const auf=l;
     let tipp=""; try{ const m=items[0].k.match(/^(\d+)\s*([+−×÷=])\s*(\d+)$/);
       const art={"+":"plus","−":"minus","×":"mal","÷":"geteilt","=":"zerlegen"}[m&&m[2]];
       const h=art && window.Hilfe && Hilfe.baue ? Hilfe.baue(art, +m[1], +m[3]) : null; if(h) tipp=`<div class="fbHilfe">${h.bild}</div>${h.text}`; }catch(e){}
-    return {titel:`${BASIS[t.app]}: ${items.map(x=>x.k.replace(/×/g," · ").replace(/÷/g," : ").replace(/^(\d+)=(\d+)$/,"$1 = $2 + ?")).join(", ")}`,
+    return {titel:`${BASIS[t.app]}: ${drin.map(x=>x.k.replace(/×/g," · ").replace(/÷/g," : ").replace(/^(\d+)=(\d+)$/,"$1 = $2 + ?")).join(", ")}`,
       tipp, paeckchen:true,
       aufgaben:auf.map(a=>({html:a[2] ? `<b>${a[0]}</b>` : `<b>${a[0]} =</b> <span class="fbLinie"></span>`, loes:a[0].replace(/\s+/g," ").trim()+" → "+a[1]}))};
   }
