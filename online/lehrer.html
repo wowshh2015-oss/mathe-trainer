@@ -350,6 +350,7 @@
 
   <div class="card" id="artenCard">
     <h2>🔎 Fehlerarten <small>was steckt hinter den falschen Antworten? · wird seit dem 12.11.2026 mitgeschrieben</small></h2>
+    <div id="foerder" style="margin-bottom:12px"></div>
     <div class="scroll"><div id="arten"></div></div>
   </div>
 
@@ -432,7 +433,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script>if(/[?&]demo/.test(location.search)) document.write('<script src="demo-lehrer.js?v=20261129b"><\/script>');</script>
+<script>if(/[?&]demo/.test(location.search)) document.write('<script src="demo-lehrer.js?v=20261208a"><\/script>');</script>
 <script src="sicher.js?v=20261202a"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
@@ -445,6 +446,7 @@
 <script src="suchindex.js?v=20261203b"></script>
 <script src="hausaufgabe.js?v=20261204a"></script>
 <script src="lernstand.js?v=20261129c"></script>
+<script src="foerder.js?v=20261208a"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -593,6 +595,7 @@ function render(){
   renderSterne();
   renderHA();
   renderArten(rows);
+  renderFoerder();
   renderHochhaus();
   renderRallye();
   renderWege();
@@ -772,6 +775,40 @@ function renderArten(rows){
     <div class="status">Lesehilfe: „±1 – verzählt“ deutet auf zählendes Rechnen · „Übertrag vergessen“ und „Zehner nicht entbündelt“ auf den Zehnerübergang ·
       „Nachbaraufgabe“ heißt: die richtige Reihe, aber eine Aufgabe daneben · „⏱ zu langsam“ kommt nur im Test vor.</div>`;
   $("arten").innerHTML=h;
+}
+
+//// ===== 📄 Förderblatt (08.12.2026): individuelles Arbeitsblatt aus den eigenen Fehlern (foerder.js) =====
+let FOERDER_ROWS=[];
+// Unabhängig vom Zeitfilter oben: immer die letzten 4 Wochen (sonst sähe das Blatt bei „Heute" nur einen Tag)
+const FOERDER_TAGE=28, FOERDER_LABEL="letzten 4 Wochen";
+function renderFoerder(){
+  const el=$("foerder"); if(!el || !window.Foerder) return;
+  const grenze=Date.now()-FOERDER_TAGE*864e5, ms=e=>{ const [d,m,y]=String(e.datum||"").split(".").map(Number); return y?new Date(y,m-1,d).getTime():0; };
+  const rows=ALLE.filter(e=>ms(e)>=grenze);
+  FOERDER_ROWS=rows;
+  const namen=[...new Set(rows.map(e=>e.name))].filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n)).sort((a,b)=>a.localeCompare(b,"de"));
+  const mit=namen.map(n=>({n, g:Foerder.bedarf(rows.filter(e=>e.name===n))})).filter(x=>x.g.length);
+  if(!mit.length){ el.innerHTML=`<div class="klein" style="color:var(--muted)">📄 Förderblatt: In den ${FOERDER_LABEL} „schwimmt“ kein Kind bei einem Thema – oder es gibt noch zu wenig Daten.</div>`; return; }
+  el.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:10px 12px">
+    <b>📄 Förderblatt</b><span class="klein" style="color:var(--muted)">eigenes Arbeitsblatt aus den wiederkehrenden Fehlern der ${FOERDER_LABEL} · neue, ähnliche Aufgaben · mit Lösungsseite</span>
+    <select id="foerderKind" style="margin-left:auto">${mit.map(x=>`<option value="${esc(x.n)}">${esc(x.n)} – ${x.g.length} ${x.g.length===1?"Thema":"Themen"}</option>`).join("")}</select>
+    <button id="foerderEins">Erstellen</button><button class="ghost" id="foerderAlle">Für alle (${mit.length})</button></div>`;
+  $("foerderEins").addEventListener("click",()=>zeigeFoerder([$("foerderKind").value]));
+  $("foerderAlle").addEventListener("click",()=>zeigeFoerder(mit.map(x=>x.n)));
+}
+async function zeigeFoerder(namen){
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div><div class="seite">Blatt wird erstellt …</div>`;
+  $("blatt").classList.remove("hide"); document.body.classList.add("blattOffen"); $("blatt").scrollTop=0;
+  const zu=()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); };
+  $("blattZu").addEventListener("click",zu);
+  let html="", leer=[];
+  for(const n of namen){ let h=null; try{ h=await Foerder.blattHTML(n, FOERDER_ROWS.filter(e=>e.name===n), {zeitraum:"die "+FOERDER_LABEL}); }catch(e){ console.error(e); } if(h) html+=h; else leer.push(n); }
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken / als PDF</button>${namen.length===1?`<button class="ghost" id="blattNeu" style="color:#fff">🔄 Neue Zahlen</button>`:""}<button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>`+
+    (leer.length?`<div class="seite noprint klein">Ohne Blatt (zu wenig passende Aufgaben): ${leer.map(esc).join(", ")}</div>`:"")+(html||`<div class="seite">Für diese Auswahl gibt es kein Förderblatt.</div>`);
+  Foerder.tinte($("blatt"));
+  $("blattDruck").addEventListener("click",()=>window.print());
+  $("blattZu").addEventListener("click",zu);
+  const neu=$("blattNeu"); if(neu) neu.addEventListener("click",()=>zeigeFoerder(namen));
 }
 
 //// ===== Goldstern verleihen (29.11.2026) =====

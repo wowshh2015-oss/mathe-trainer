@@ -3487,6 +3487,35 @@
       if(a.art==="wahl" && Array.isArray(a.optionen) && a.optionen.every(o=>typeof o==="string" && !/[<>]/.test(o)) && typeof a.ok==="string")
         return {html:a.frage+bild, text:klar(a.frage), ok:a.ok, optionen:a.optionen.slice(), key:a.key, erkl:klar(a.erkl)||a.ok, rechnen:true};
       return null; };
+    // ===== Förderblatt (08.12.2026): dieselben Aufgaben-Bauer, aber als Papier-Aufgabe (lehrer.html, foerder.js) =====
+    const LISTEN={geld:GELD, laengen:LAENGEN, gewichte:GEWICHTE, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, sach2:SACH2,
+      strahl:STRAHL, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH, mix:MIX, zoo:MIX, blitz:BLITZ};
+    const stufeMit=(app,typ)=>{ for(const l of [LISTEN[app]].concat(Object.values(LISTEN))){ const s=(l||[]).find(s=>(s.typen||[]).includes(typ)); if(s) return s; } return null; };
+    const strich=(e,breit)=>`<span class="fbLinie${breit?" breit":""}"></span>${e?` ${e}`:""}`;
+    function papier(a){
+      const bild = a.bild ? `<div class="fbBild">${a.bild}</div>` : "";
+      const loes = klar(a.sollText!=null ? a.sollText : a.soll);
+      if(a.art==="eingabe") return {html:a.frage+bild+`<div class="fbAntw">${a.felder.map(f=>strich(f.e, f.max>6)).join(" &nbsp; ")}</div>`, loes};
+      if(a.art==="wahl"){ const ok=a.optionen.indexOf(a.ok);
+        return {html:a.frage+bild+`<div class="fbWahl">${a.optionen.map(o=>`<span>◯ ${o}</span>`).join("")}</div>`, loes: ok>=0 && a.optText ? a.optText[ok] : klar(a.ok)}; }
+      if(a.art==="schrift"){ const W=a.breite, z=n=>String(n).padStart(a.komma?3:1,"0").padStart(W," ").split("");
+        const zeile=(n,zei)=>`<tr><td class="fbOp">${zei||""}</td>${z(n).map((c,i)=>`<td>${c.trim()}${a.komma&&i===W-3?",":""}</td>`).join("")}${a.komma?"<td>€</td>":""}</tr>`;
+        return {html:a.frage+`<table class="fbSchrift">${a.zeilen.map((n,k)=>zeile(n,k?a.zeichen:"")).join("")}<tr class="fbUeb"><td class="fbOp"></td>${"<td></td>".repeat(W)}${a.komma?"<td></td>":""}</tr><tr class="fbErg"><td class="fbOp">=</td>${"<td></td>".repeat(W)}${a.komma?"<td>€</td>":""}</tr></table>`, loes}; }
+      if(a.art==="luecken"){ const zw=a.sprung?` <small>${a.sprung}</small> `:a.trenn?` ${a.trenn} `:" ";
+        return {html:a.frage+bild+`<div class="fbReihe">${a.teile.map(x=>(x.vor?`<small>${x.vor}</small> `:"")+(x.frei?strich(""):`<b>${x.z}</b>`)).join(zw)}</div>`,
+          loes:a.teile.filter(x=>x.frei).map(x=>(x.vor?x.vor+": ":"")+x.z).join(" · ")}; }
+      if(a.art==="ziehen"){
+        if(a.zieh==="strahl") return {html:a.frage.replace(/^Zieh[^:]*:\s*/,"")+`<div class="fbBild"><svg viewBox="0 0 320 84" class="fbSvg">${strahlZiehSvg(a,null)}</svg></div><div class="klein">Mach einen Pfeil an die richtige Stelle.</div>`, loes};
+        if(a.zieh==="lineal") return {html:a.frage.replace(/Zieh den Stift: Er soll/,"Zeichne mit dem Lineal eine Linie. Sie soll")+`<div class="fbFrei"></div>`, loes};
+        return null; }
+      if(a.art==="stellen") return {html:a.frage+`<table class="fbStellen"><tr>${(a.sp||["H","Z","E"]).map(s=>`<th>${s}</th>`).join("")}</tr><tr>${(a.sp||["H","Z","E"]).map(()=>"<td></td>").join("")}</tr></table><div class="klein">Male die Teile (▢ Hunderter, | Zehner, · Einer) oder schreibe die Anzahl in die Tafel.</div>`, loes};
+      if(a.art==="legen") return {html:a.frage+`<div class="klein">Male die Münzen und Scheine – oder schreibe sie auf.</div><div class="fbFrei"></div>`,
+        loes:loes+(a.anzahl?` (genau ${a.anzahl} Stück)`:"")+(a.wenig?` (mit ${a.wenig} Stück)`:"")};
+      if(a.art==="spiegeln") return {html:a.frage.replace(/<br>.*$/,"")+`<div class="fbBild"><svg viewBox="-6 -6 ${a.fig.C*24+12} ${a.fig.R*24+12}" class="fbSvg" style="max-width:${a.fig.C*24+12}px">${spiegelSvg(a.fig,[],false,24)}</svg></div><div class="klein">Male die Spiegelfigur auf der anderen Seite der Achse.</div>`, loes:"siehe Gitter"};
+      if(a.art==="sortieren") return {html:a.frage+`<div class="fbWahl">${a.items.map(it=>`<span>${it[0]}: ${a.boxen.map(b=>"◯ "+b).join(" &nbsp; ")}</span>`).join("")}</div>`,
+        loes:a.items.map(it=>`${it[0]} → ${a.boxen[it[2]]}`).join(" · ")};
+      return null;
+    }
     window.ZooKopf={
       // zoo = Zoo-Runden des Kindes, alle = alle Einträge des Kindes, klasse/klassenstufe aus einstellungen/freigabe
       setze(o){ o=o||{}; playerName=o.name||""; MEINE=(o.zoo||[]).slice().sort((a,b)=>tsKey(b).localeCompare(tsKey(a))); ALLE=o.alle||[];
@@ -3510,7 +3539,17 @@
           try{ const a=fuerTurm(baueAufgabe(st,typ)); if(a && !seen.has(a.text)){ seen.add(a.text); raus.push(a); } }catch(e){} }
         return raus; },
       istRechnen,
-      hat:t=>!!BAU[t]
+      hat:t=>!!BAU[t],
+      // n verschiedene Papier-Aufgaben derselben Art: {name (Stufe), tipp (Erklärung der ersten Aufgabe), aufgaben:[{html, loes}]}
+      blatt(app, typ, n){
+        const st=stufeMit(app,typ); if(!st || !BAU[typ]) return null;
+        const raus=[], seen=new Set(); let tipp="", versuch=0;
+        while(raus.length<n && versuch++<n*8){ let a=null; try{ a=baueAufgabe(st,typ); }catch(e){ continue; }
+          const k=klar(a.frage)+"|"+klar(a.sollText||a.soll)+"|"+(a.bild||"").length; if(seen.has(k)) continue; seen.add(k);
+          let pa=null; try{ pa=papier(a); }catch(e){} if(!pa) continue;
+          if(!tipp && a.erkl) tipp=a.erkl; raus.push(pa); }
+        return raus.length ? {name:st.name, tipp, aufgaben:raus} : null; },
+      stufenName:(app,typ)=>{ const s=stufeMit(app,typ); return s?s.name:""; }
     };
     return;
   }
