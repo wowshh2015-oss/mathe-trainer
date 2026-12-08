@@ -149,24 +149,29 @@ window.Hilfe=(function(){
     .hfBox .hfTx b{color:#fff}
     .hfBox button{margin-top:12px;font-family:inherit;font-size:17px;font-weight:700;border:none;border-radius:12px;padding:12px 26px;cursor:pointer;
       background:linear-gradient(180deg,#38bdf8,#0284c7);color:#042433}
+    .hfKn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .hfBox button.hfNochmal{background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16}
+    .hfBox button.hfGhost{background:transparent;color:inherit;border:2px solid currentColor;opacity:.85}
     @keyframes hfRein{ from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }`;
     document.head.appendChild(s);
   }
   // Zeigt die Hilfe unter der Rückmeldung. weiter() wird beim Tippen auf „Weiter" aufgerufen.
   // Rückgabe true = Hilfe wird gezeigt (der Trainer wartet), false = keine Hilfe für diese Aufgabe.
-  function zeige(art, a, b, weiter){
+  // nochmal (optional, 08.12.2026): Funktion für „Nochmal versuchen" – dieselbe Aufgabe sofort noch einmal.
+  function zeige(art, a, b, weiter, nochmal){
     let h=null; try{ h=baue(art, +a, +b); }catch(e){}
     const anker=document.getElementById("feedback");
     if(!h || !anker) return false;
     stil();
     document.querySelectorAll(".hfBox").forEach(x=>x.remove());
     const box=document.createElement("div"); box.className="hfBox";
-    box.innerHTML=`<div class="hfT">💡 So kannst du es sehen</div>${h.bild}<div class="hfTx">${h.text}</div><button type="button">Weiter ▶</button>`;
+    box.innerHTML=`<div class="hfT">💡 So kannst du es sehen</div>${h.bild}<div class="hfTx">${h.text}</div><div class="hfKn">${nochmal?'<button type="button" class="hfNochmal">🔁 Nochmal versuchen</button>':""}<button type="button" class="hfWeiter${nochmal?" hfGhost":""}">Weiter ▶</button></div>`;
     anker.insertAdjacentElement("afterend", box);
-    const knopf=box.querySelector("button");
+    const knopf=box.querySelector(".hfNochmal") || box.querySelector(".hfWeiter");
     let fertig=false;
     const los=()=>{ if(fertig) return; fertig=true; box.remove(); weiter(); };
-    knopf.addEventListener("click", los);
+    box.querySelector(".hfWeiter").addEventListener("click", los);
+    if(nochmal) box.querySelector(".hfNochmal").addEventListener("click", ()=>{ if(fertig) return; fertig=true; box.remove(); nochmal(); });
     setTimeout(()=>{ try{ knopf.focus({preventScroll:true}); }catch(e){} box.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 350);   // Enter = Weiter
     return true;
   }

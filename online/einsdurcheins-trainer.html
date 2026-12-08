@@ -8,7 +8,7 @@
 <script src="komfort.js?v=20261204d"></script>
 <script src="wiederholung.js"></script>
 <script src="sterne.js?v=20261203b"></script>
-<script src="hilfe.js"></script>
+<script src="hilfe.js?v=20261208b"></script>
 <script src="entdecken.js?v=20261124d"></script>
 <style>
   :root{
@@ -685,6 +685,11 @@ function startTimer(){
 $("okBtn").addEventListener("click",()=>submit(false));
 $("answer").addEventListener("keydown",e=>{ if(e.key==="Enter") submit(false); });
 
+// 08.12.2026 (Wunsch der Lehrkraft): „Nochmal versuchen" nach der Hilfe – dieselbe Aufgabe sofort noch einmal, ohne Lösung auf dem Schirm.
+// Gewertet bleibt der erste Versuch; der zweite bringt nur Lob (oder noch einmal die Hilfe).
+let nochmalLaeuft=false;
+function nochmalFrage(){ idx--; nochmalLaeuft=true; nextQuestion(); const fb=$("feedback"); fb.style.color="#fb923c"; fb.textContent="Probier es noch einmal – du weißt jetzt, wie es geht."; }
+
 function submit(timeout){
   if(mode==="test") clearInterval(timer);
   $("answer").disabled=true; $("okBtn").disabled=true;
@@ -693,6 +698,12 @@ function submit(timeout){
   const given=parseInt($("answer").value,10);
   const isCorrect = !timeout && given===right;
   const key=factKey(a,b);
+  if(nochmalLaeuft){ nochmalLaeuft=false; idx++; const fb=$("feedback");
+    if(isCorrect){ fb.style.color="var(--good)"; fb.textContent="Richtig! Diesmal hast du es selbst geschafft. 👍"; setTimeout(nextQuestion, 1400); return; }
+    fb.style.color="var(--bad)"; fb.textContent=`Noch nicht. Richtig ist ${right}.`;
+    if(window.Hilfe && Hilfe.zeige("geteilt", a, b, nextQuestion, nochmalFrage)) return;
+    setTimeout(nextQuestion, 1600); return;
+  }
   askedFacts.push(key);
   if(!isCorrect){ wrongFacts.push(key); (window.falschGegeben=window.falschGegeben||[]).push(key+"|"+right+"|"+(timeout?"zeit":(isNaN(given)?"leer":given))); }
   const fb=$("feedback");
@@ -713,7 +724,7 @@ function submit(timeout){
   if(mode==="test") $("livescore").textContent=`Punkte: ${score}`;
   idx++;
   // Im Trainingsraum nach einem Fehler: anschauliche Hilfe zeigen und auf „Weiter“ warten (hilfe.js)
-  if(!isCorrect && mode!=="test" && window.Hilfe && Hilfe.zeige("geteilt", a, b, nextQuestion)) return;
+  if(!isCorrect && mode!=="test" && window.Hilfe && Hilfe.zeige("geteilt", a, b, nextQuestion, nochmalFrage)) return;
   setTimeout(nextQuestion, mode==="test" ? 1100 : 900);
 }
 

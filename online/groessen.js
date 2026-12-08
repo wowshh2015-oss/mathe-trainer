@@ -2624,6 +2624,7 @@
     wartet=false;
     const a=runde.aufgaben[runde.i];
     if(!a.wiederholt) runde.gestellt.push(a.key);
+    try{ if(localStorage.getItem("uhr_test_frei")==="1") window.__aufgabe=a; }catch(e){}      // nur für automatische Tests (Lehrer-Testschalter)
     $("rueck").textContent=""; $("erkl").innerHTML="";
     const luecke = WAS==="blitz" && a.art==="eingabe" && a.felder.length===1;
     $("frage").innerHTML = luecke ? mitLuecke(a) : a.frage;
@@ -2662,10 +2663,12 @@
     }else if(a.art==="schrift"){
       $("buehne").innerHTML=schriftGitter(a,false)+`<div class="schriftTipp">${a.uebertrag?"Die kleinen Kästchen sind für die gemerkten Zahlen – du darfst sie benutzen.":"Fang rechts bei den Einern an."}</div><div class="reihe"><button id="okBtn">OK</button></div>`;
       const erg=[...$("buehne").querySelectorAll("input[data-e]")], alle=[...$("buehne").querySelectorAll("input")];
+      if(a.wiederholt && a.vorher) alle.forEach((x,i)=>{ x.value=a.vorher[i]||""; });
       const pruef=()=>{
         if(wartet) return;
         const s=erg.map(x=>x.value.trim()).join(""); if(s==="") return;
         const luecke=/\S\s+\S/.test(erg.map(x=>x.value.trim()||" ").join("")), wert=/^\d+$/.test(s)&&!luecke ? parseInt(s,10) : NaN;
+        a.vorher=alle.map(x=>x.value);
         alle.forEach(x=>x.disabled=true); $("okBtn").disabled=true;
         auswerten(a, wert===a.soll, s, isNaN(wert)?null:wert, false);
       };
@@ -2675,7 +2678,7 @@
       try{ erg[erg.length-1].focus({preventScroll:true}); }catch(e){}
     }else if(a.art==="ziehen"){
       // Ziehen: Pfeil am Zahlenstrahl, Stift am Lineal, Säule im Diagramm
-      let v = a.zieh==="lineal" ? 10 : a.zieh==="strahl" ? null : 0;
+      let v = a.wiederholt && a.vorher!=null ? a.vorher : a.zieh==="lineal" ? 10 : a.zieh==="strahl" ? null : 0;
       const VB = a.zieh==="saeule" ? [300,200] : a.zieh==="lineal" ? [316,92] : [320,84];
       const zeichne=()=>{ $("ziehSvg").innerHTML = a.zieh==="lineal" ? linealSvg(v) : a.zieh==="strahl" ? strahlZiehSvg(a, v) : saeuleSvg(a, v); };
       $("buehne").innerHTML=(a.zieh==="saeule"?`<div class="bild">${a.th[a.i][0]} ${a.th[a.i][1]}: ${strichSvg(a.soll)}</div>`:"")+
@@ -2697,7 +2700,7 @@
         else { const s=(a.bis-a.von)/a.n, k=Math.max(0,Math.min(a.n,Math.round((x-16)/(288)*a.n))), w=a.von+k*s; if(w!==v){ v=w; zeichne(); } } });
       $("okBtn").addEventListener("click",()=>{ if(wartet || v===null) return; $("okBtn").disabled=true;
         const text = a.zieh==="lineal" ? (v%10?`${Math.floor(v/10)} cm ${v%10} mm`:`${v/10} cm`) : String(v);
-        const gut = a.tol ? Math.abs(v-a.soll)<=a.tol : v===a.soll;
+        const gut = a.tol ? Math.abs(v-a.soll)<=a.tol : v===a.soll; a.vorher=v;
         if(!gut){ if(a.zieh==="lineal") a.zusatz2=` Dein Stift ist ${text} lang.`; else if(a.zieh==="strahl") a.zusatz2=` Dein Pfeil steht bei ${v}.`+((a.fein||a.marken) ? `<div style="margin-top:6px;color:#94a3b8;font-size:13px">grün = richtig · rot = dein Pfeil</div>`+feinStrahl(a.von, a.bis, {pfeile:[{w:a.soll,t:a.soll,f:"#34d399"},{w:v,f:"#f87171"}]}) : ""); else a.zusatz2=` Deine Säule geht bis ${v}.`; }
         auswerten(a, gut, text, v, false); });
     }else if(a.art==="luecken"){
@@ -2707,12 +2710,13 @@
           ? `<input type="text" data-l="${i}" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="?" aria-label="${t.vor||"Lücke"}">` : `<span class="lkZ">${t.z}</span>`}</span></span>`).join("")}</div>
         <div class="reihe"><button id="okBtn">OK</button></div>`;
       const felder=[...$("buehne").querySelectorAll("input[data-l]")];
+      if(a.wiederholt && a.vorher) felder.forEach((x,i)=>{ if(a.vorher[i]!=null){ x.value=a.vorher[i]; x.classList.add("gut"); } });
       const pruef=()=>{
         if(wartet) return;
         if(felder.some(x=>x.value.trim()==="")){ const leer=felder.find(x=>x.value.trim()===""); try{ leer.focus({preventScroll:true}); }catch(e){} return; }
         const werte=felder.map(x=>parseInt(x.value.replace(/\D/g,""),10)), soll=felder.map(x=>a.teile[+x.dataset.l].z);
         felder.forEach((x,i)=>{ x.disabled=true; x.classList.add(werte[i]===soll[i]?"gut":"nein"); }); $("okBtn").disabled=true;
-        const ok=werte.every((w,i)=>w===soll[i]);
+        const ok=werte.every((w,i)=>w===soll[i]); a.vorher=werte.map((w,i)=>w===soll[i]?String(w):null);
         if(!ok){ const f=felder.map((x,i)=>werte[i]===soll[i]?null:`${a.teile[+x.dataset.l].vor?a.teile[+x.dataset.l].vor+": ":""}${werte[i]} → ${soll[i]}`).filter(Boolean); a.zusatz2=`<div style="margin-top:6px">Bei dir: ${f.join(" · ")}</div>`; }
         auswerten(a, ok, werte.join(", "), null, false);
       };
@@ -2721,7 +2725,7 @@
       try{ felder[0].focus({preventScroll:true}); }catch(e){}
     }else if(a.art==="sortieren"){
       // Sortieren: Karten in zwei Kästen ziehen (oder antippen und dann den Kasten antippen)
-      const ort=a.items.map(()=>-1); let gewaehlt=null;
+      const ort = a.wiederholt && a.vorher ? a.vorher.slice() : a.items.map(()=>-1); let gewaehlt=null;
       const karte=(it,i,kl)=>`<button class="soK${gewaehlt===i?" an":""}${kl||""}" data-k="${i}" aria-label="${it[0]}"><span class="soB">${it[1].replace(/width="\d+" height="\d+"/,'width="56" height="56"')}</span><span>${it[0]}</span></button>`;
       const mal=(pruef)=>{
         $("buehne").innerHTML=`<div class="soPool" data-box="-1">${a.items.map((it,i)=>ort[i]===-1?karte(it,i):"").join("")||'<span class="stTipp">Alles einsortiert.</span>'}</div>
@@ -2737,7 +2741,7 @@
               else { gewaehlt = gewaehlt===i ? null : i; mal(); } };
             document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); }); });
         $("buehne").querySelectorAll("[data-box]").forEach(b=>b.addEventListener("click",ev=>{ if(gewaehlt===null || ev.target.closest("[data-k]")) return; ort[gewaehlt]=+b.dataset.box; gewaehlt=null; mal(); }));
-        $("okBtn").addEventListener("click",()=>{ if(wartet || ort.includes(-1)) return; const falsch=a.items.filter((it,i)=>ort[i]!==it[2]).map(it=>it[0]);
+        $("okBtn").addEventListener("click",()=>{ if(wartet || ort.includes(-1)) return; const falsch=a.items.filter((it,i)=>ort[i]!==it[2]).map(it=>it[0]); a.vorher=ort.slice();
           mal(true); if(falsch.length) a.zusatz2=` Nicht richtig: ${[...new Set(falsch)].join(", ")}.`; auswerten(a, !falsch.length, falsch.length?`falsch: ${falsch.join(", ")}`:"alles richtig", null, false); });
       };
       mal();
@@ -2765,7 +2769,7 @@
       });
     }else if(a.art==="spiegeln"){
       // 28.11.2026: Figur an der Achse spiegeln – Kästchen antippen oder darüberwischen
-      const f=a.fig, S=30, mein=new Set();
+      const f=a.fig, S=30, mein=new Set(a.wiederholt && a.vorher ? a.vorher : []);
       $("buehne").innerHTML=`<svg class="entSvg" id="spSvg" viewBox="-6 -6 ${f.C*S+12} ${f.R*S+12}" role="img" aria-label="Kästchengitter zum Spiegeln" style="max-width:${f.C*S+12}px;touch-action:none;display:block;margin:0 auto"></svg>
         <div class="stTipp">Tippe ein Kästchen an, um es anzumalen – noch einmal tippen macht es wieder leer.</div>
         <div class="reihe"><button class="ghost klein" id="leerBtn">Alles leer</button><button id="okBtn">Fertig ✓</button></div>`;
@@ -2780,11 +2784,11 @@
       const los=()=>{ modus=null; }; svg.addEventListener("pointerup", los); svg.addEventListener("pointercancel", los);
       $("leerBtn").addEventListener("click",()=>{ if(!wartet){ mein.clear(); mal(false); } });
       $("okBtn").addEventListener("click",()=>{ if(wartet || !mein.size) return; $("okBtn").disabled=true; $("leerBtn").disabled=true;
-        const fehlt=f.ziel.filter(k=>!mein.has(k)).length, zuviel=[...mein].filter(k=>!f.ziel.includes(k)).length, ok=!fehlt && !zuviel;
+        a.vorher=[...mein]; const fehlt=f.ziel.filter(k=>!mein.has(k)).length, zuviel=[...mein].filter(k=>!f.ziel.includes(k)).length, ok=!fehlt && !zuviel;
         mal(true); a.zusatz2 = ok ? "" : ` ${fehlt?`${fehlt} ${fehlt===1?"Kästchen fehlt":"Kästchen fehlen"} (grün gestrichelt)`:""}${fehlt&&zuviel?", ":""}${zuviel?`${zuviel} ${zuviel===1?"Kästchen ist":"Kästchen sind"} zu viel (rot)`:""}.`;
         auswerten(a, ok, ok?"richtig gespiegelt":`${fehlt} fehlen, ${zuviel} zu viel`, null, false); });
     }else{   // legen
-      haufen=[];
+      haufen = a.wiederholt && a.vorher ? a.vorher.slice() : [];
       $("buehne").innerHTML=`<div class="haufen" id="haufen">Tippe unten auf Münzen und Scheine.</div>
         <div class="kasse">${a.kasse.map(v=>`<button data-v="${v}" aria-label="${stueckName(v)}">${geldBild(v,true)}</button>`).join("")}</div>
         <div class="reihe"><button class="ghost klein" id="leerBtn">Alles zurück</button><button id="okBtn">Fertig ✓</button></div>`;
@@ -2792,9 +2796,10 @@
         $("haufen").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ if(wartet) return; haufen.splice(+b.dataset.i,1); mal(); })); };
       $("buehne").querySelectorAll(".kasse button").forEach(b=>b.addEventListener("click",()=>{ if(wartet || haufen.length>=14) return; haufen.push(+b.dataset.v); mal(); }));
       $("leerBtn").addEventListener("click",()=>{ if(!wartet){ haufen=[]; mal(); } });
+      if(haufen.length) mal();
       $("okBtn").addEventListener("click",()=>{ if(wartet || !haufen.length) return; const s=haufen.reduce((x,y)=>x+y,0); $("okBtn").disabled=true;
         // 28.11.2026: Bedingungen – genau n Stück, ohne ein bestimmtes Stück, möglichst wenige
-        let ok=s===a.soll, txt=komma(s); a.zusatz2="";
+        let ok=s===a.soll, txt=komma(s); a.zusatz2=""; a.vorher=haufen.slice();
         if(ok && a.anzahl && haufen.length!==a.anzahl){ ok=false; a.zusatz2=` Der Betrag stimmt – aber du hast ${haufen.length} Münzen genommen, nicht ${a.anzahl}.`; }
         if(ok && a.ohne && haufen.includes(a.ohne)){ ok=false; a.zusatz2=` Der Betrag stimmt – aber du hast ${stueckName(a.ohne)} benutzt.`; }
         if(ok && a.wenig && haufen.length>a.wenig){ ok=false; a.zusatz2=` Der Betrag stimmt – aber es geht mit weniger: nur ${a.wenig} Stück statt ${haufen.length}.`; }
@@ -2835,7 +2840,7 @@
     // Gewertet ist schon der erste Versuch (Fehler steht in der Wiederholung) – jetzt nur Lob oder noch einmal die Erklärung.
     if(a.wiederholt){
       runde.i++; const r=$("rueck");
-      if(ok){ r.style.color="var(--good)"; r.textContent=a.okText || `Richtig! Jetzt hast du ${a.sollText} selbst gelegt. 👍`; wartet=false; spaeter(a.okText?3200:2000); return; }
+      if(ok){ r.style.color="var(--good)"; r.textContent=a.okText || (a.art==="stellen" ? `Richtig! Jetzt hast du ${a.sollText} selbst gelegt. 👍` : "Richtig! Diesmal hast du es selbst geschafft. 👍"); wartet=false; spaeter(a.okText?3200:2000); return; }
       r.style.color="var(--bad)"; r.textContent=`Noch nicht ganz. Richtig ist ${a.sollText}.`;
       erklZeigen(a, a.zusatz2 || a.zusatz || ""); return;
     }
@@ -2863,15 +2868,27 @@
     if(runde.modus==="Test"){ wartet=false; spaeter(runde.blitz?1300:1700); return; }
     erklZeigen(a, zusatz);
   }
-  // Erklärung nach einem Fehler. Beim Legen mit Material zusätzlich „Nochmal versuchen": dieselbe Zahl, die eigenen Teile liegen noch da.
+  // Erklärung nach einem Fehler, dazu „Nochmal versuchen" (08.12.2026, Wunsch der Lehrkraft): dieselbe Aufgabe sofort noch einmal.
+  // Was das Kind gelegt/gezogen/angemalt hat, bleibt liegen; die Lösung steht dann nicht mehr da. Nur im Üben – nie im Test.
+  const NOCHMAL_TIPP={stellen:"Deine Teile liegen noch da. Verändere sie so, dass die Zahl stimmt – dann „Fertig“.",
+    legen:"Dein Geld liegt noch da. Verändere es so, dass es stimmt – dann „Fertig“.",
+    ziehen:"Verschiebe es so, dass es stimmt – dann „Fertig“.",
+    spiegeln:"Deine Kästchen sind noch da. Verbessere sie – dann „Fertig“.",
+    sortieren:"Deine Karten liegen noch da. Leg die falschen um – dann „Fertig“.",
+    luecken:"Die richtigen Zahlen bleiben stehen. Füll die anderen noch einmal aus.",
+    schrift:"Deine Ziffern stehen noch da. Verbessere die falschen – dann „OK“.",
+    wahl:"Probier es noch einmal.",
+    eingabe:"Probier es noch einmal – du weißt jetzt, wie es geht."};
   function erklZeigen(a, zusatz){
-    const nochmal = a.art==="stellen" && runde.modus!=="Test";
+    const nochmal = runde.modus!=="Test" && !runde.blitz;
     $("erkl").innerHTML=`<div class="erkl"><div class="t">💡 So geht es</div>${a.erkl}${zusatz}<div class="reihe">${nochmal?`<button id="nochmalVersuch">🔁 Nochmal versuchen</button><button class="ghost" id="weiterBtn">Weiter ▶</button>`:`<button id="weiterBtn">Weiter ▶</button>`}</div></div>`;
     $("weiterBtn").addEventListener("click",()=>{ wartet=false; naechste(); });
     const nv=$("nochmalVersuch");
     if(nv) nv.addEventListener("click",()=>{
-      runde.i--; a.wiederholt=true; a.wiederStart=a.gelegt||a.start; wartet=false; naechste();
-      const r=$("rueck"); r.style.color="#fb923c"; r.textContent="Deine Teile liegen noch da. Verändere sie so, dass die Zahl stimmt – dann „Fertig“.";
+      runde.i--; a.wiederholt=true; a.wiederStart=a.gelegt||a.start;
+      if(a.art==="wahl"){ const ix=mische(a.optionen.map((_,i)=>i)); a.optionen=ix.map(i=>a.optionen[i]); if(a.optText) a.optText=ix.map(i=>a.optText[i]); }   // neu mischen
+      wartet=false; naechste();
+      const r=$("rueck"); r.style.color="#fb923c"; r.textContent=NOCHMAL_TIPP[a.art] || NOCHMAL_TIPP.legen;
       try{ $("frage").scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} });
     setTimeout(()=>{ try{ (nv||$("weiterBtn")).focus({preventScroll:true}); $("erkl").scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} }, 300);
   }
