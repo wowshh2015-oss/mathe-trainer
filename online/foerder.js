@@ -132,7 +132,7 @@ window.Foerder=(function(){
     laden=(async()=>{
       if(!window.Stellen) await datei("stellen.js?v=20261125b");
       if(!window.Hilfe) await datei("hilfe.js?v=20261208b");
-      if(!window.ZooKopf) await datei("groessen.js?v=20261208d");
+      if(!window.ZooKopf) await datei("groessen.js?v=20261209b");
       try{ Hilfe.kasten("2+2"); }catch(e){}          // legt die Bild-Stile der Hilfe an
       await ladeLern();
     })();
@@ -149,7 +149,7 @@ window.Foerder=(function(){
     .fbIntro{font-size:15px;margin:4px 0 2px}
     .fbSeite h4{margin:18px 0 6px!important;font-size:16px!important}
     .fbSeite .tipp{font-size:13.5px;margin:4px 0 8px!important;overflow:hidden}
-    .fbSeite .tipp svg{max-width:100%;height:auto}
+    .fbSeite .tipp svg{max-width:300px;height:auto;display:block}
     .fbSeite .gross{font-size:20px;font-weight:700;white-space:nowrap} .fbSeite .mittel{font-weight:700}
     .fbSeite .blank{display:inline-block;min-width:54px;border-bottom:2px solid #334155;color:transparent}
     .fbSeite .muenze,.fbSeite .schein{display:inline-flex;align-items:center;justify-content:center;border:2px solid #334155;font-weight:800;margin:2px;color:#111;background:#fff}
@@ -157,6 +157,7 @@ window.Foerder=(function(){
     .fbSeite .schr{display:inline-block;font-family:Consolas,"Courier New",monospace;font-size:20px;white-space:pre;text-align:right;background:#fff;color:#111;padding:4px 10px;border:1px solid #cbd5e1;border-radius:6px}
     .fbSeite .schr u{text-decoration:none;border-bottom:2px solid #334155;display:inline-block}
     .fbSeite ol.fbAufg li svg{max-width:170px;height:auto;display:block;margin:4px 0}
+    .fbSeite ol.fbAufg li svg[viewBox^="0 0 32"]{max-width:440px!important;width:100%!important}  /* Zahlenstrahl: breit genug zum Einzeichnen */
     .fbWahl{display:flex;flex-wrap:wrap;gap:8px 18px;margin:4px 0} .fbWahl span{display:inline-flex;align-items:center;gap:6px} .fbWahl svg{max-width:90px!important;display:inline-block!important}
     .fbAntw{margin-top:4px}
     .fbAufg{margin:0;padding-left:26px} .fbAufg>li{margin:0 0 12px;font-size:15px;line-height:1.5;page-break-inside:avoid;break-inside:avoid}
@@ -232,5 +233,28 @@ window.Foerder=(function(){
       <div class="fbFuss">Aufgaben neu erzeugt – jedes Blatt ist anders. Noch einmal erstellen ergibt neue Zahlen.</div></div>`;
     return kind+loes;
   }
-  return {bedarf, blattHTML, lade, tinte};
+  // ===== 09.12.2026: 🖨️ Arbeitsblatt für die ganze Klasse aus einer Übung (nur Themen-Trainer nach den Arbeitsheften, keine Spiele) =====
+  const DRUCK_APPS=["zahlen","strahl","stellen","schrift","maldurch","paeckchen","geld","laengen","gewichte","kalender","geo","daten","sach2"];
+  async function klassenBlatt(app, id, opt){
+    opt=opt||{}; await lade(); stil();
+    const n=Math.max(4, Math.min(30, +opt.anzahl||12)), V=Math.max(1, Math.min(4, +opt.varianten||1)), mitTipp=opt.tipp!==false;
+    const vorher=window.Thema; window.Thema={hell:true}; const blaetter=[];
+    try{ for(let v=0; v<V; v++){ const b=window.ZooKopf && ZooKopf.stufeBlatt ? ZooKopf.stufeBlatt(app, id, n) : null; if(b) blaetter.push(b); } }
+    finally{ window.Thema=vorher; }
+    if(!blaetter.length) return null;
+    const titel=`${APPNAME[app]||app}: ${blaetter[0].name}`, VN="ABCD";
+    let kind="", loes="";
+    blaetter.forEach((b,v)=>{ let nr=0; const var_=V>1?` · Blatt ${VN[v]}`:"";
+      kind+=`<div class="seite fbSeite">
+        <div class="fbKopf"><h3>✏️ ${esc(titel)}${var_}</h3><div class="nm">Name: <span class="fbLinie breit"></span> &nbsp; Datum: <span class="fbLinie"></span></div></div>
+        ${b.teile.map(x=>`${mitTipp&&x.tipp?`<div class="tipp"><b>💡 So geht es:</b> ${x.tipp}</div>`:""}
+          <ol class="fbAufg" start="${nr+1}">${x.aufgaben.map(a=>{ nr++; return `<li>${a.html}</li>`; }).join("")}</ol>`).join("")}
+        <div class="fbSelbst">So sicher bin ich: <span>😀</span><span>🙂</span><span>😐</span></div>
+        <div class="fbFuss">MatheEule · Arbeitsblatt${var_}</div></div>`;
+      nr=0;
+      loes+=`<h4>${esc(titel)}${var_}</h4><ol start="1">${b.teile.map(x=>x.aufgaben.map(a=>{ nr++; return `<li>${esc(a.loes)}</li>`; }).join("")).join("")}</ol>`; });
+    return kind+`<div class="seite fbSeite fbLoes"><div class="fbKopf"><h3>🔑 Lösungen</h3><div class="nm">für die Lehrkraft · ${datum()}</div></div>${loes}
+      <div class="fbFuss">Aufgaben neu erzeugt – „Neue Zahlen“ ergibt ein anderes Blatt.</div></div>`;
+  }
+  return {bedarf, blattHTML, lade, tinte, klassenBlatt, DRUCK_APPS};
 })();

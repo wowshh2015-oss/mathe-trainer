@@ -675,7 +675,7 @@
     return stange.repeat(z)+(e?`<span style="display:inline-grid;grid-template-columns:repeat(${Math.min(e,5)},14px);gap:3px;margin-left:8px">${wuerfel.repeat(e)}</span>`:"");
   }
   function strahlBild(max, wert){
-    const X=v=>12+v*(296/max), schritt=max/100; let s=`<line x1="6" y1="40" x2="314" y2="40" stroke="#e2e8f0" stroke-width="2"/>`;
+    const X=v=>Math.round((12+v*(296/max))*100)/100, schritt=max/100; let s=`<line x1="6" y1="40" x2="314" y2="40" stroke="#e2e8f0" stroke-width="2"/>`;
     for(let i=0;i<=100;i++){ const v=i*schritt, lang=i%10===0?13:i%5===0?9:5;
       s+=`<line x1="${X(v)}" y1="${40-lang}" x2="${X(v)}" y2="${40+lang}" stroke="#e2e8f0" stroke-width="${i%10===0?1.8:0.8}"/>`;
       if(i%10===0) s+=`<text x="${X(v)}" y="68" text-anchor="middle" font-size="${max>100?9:11}" font-weight="700" fill="#e2e8f0">${v}</text>`; }
@@ -684,7 +684,7 @@
   }
   // Zahlenstrahl, bei dem nur Anfang und Ende beschriftet sind. o: {pfeil:Strich-Nr., buchstaben:{Strich-Nr.:"A"}, alle:true (jeden Strich beschriften)}
   function leerStrahl(von, bis, n, o){
-    o=o||{}; const X=i=>16+i*(288/n), schritt=(bis-von)/n; let s=`<line x1="8" y1="46" x2="312" y2="46" stroke="#e2e8f0" stroke-width="2"/>`;
+    o=o||{}; const X=i=>Math.round((16+i*(288/n))*100)/100, schritt=(bis-von)/n; let s=`<line x1="8" y1="46" x2="312" y2="46" stroke="#e2e8f0" stroke-width="2"/>`;
     for(let i=0;i<=n;i++){ const rand=i===0||i===n;
       s+=`<line x1="${X(i)}" y1="${rand?32:36}" x2="${X(i)}" y2="${rand?60:56}" stroke="#e2e8f0" stroke-width="${rand?2.4:1.4}"/>`;
       const lang=bis>=10000;
@@ -3581,7 +3581,7 @@
         return {html:a.frage+bild+`<div class="fbReihe">${a.teile.map(x=>(x.vor?`<small>${x.vor}</small> `:"")+(x.frei?strich(""):`<b>${x.z}</b>`)).join(zw)}</div>`,
           loes:a.teile.filter(x=>x.frei).map(x=>(x.vor?x.vor+": ":"")+x.z).join(" · ")}; }
       if(a.art==="ziehen"){
-        if(a.zieh==="strahl") return {html:a.frage.replace(/^Zieh[^:]*:\s*/,"")+`<div class="fbBild"><svg viewBox="0 0 320 84" class="fbSvg">${strahlZiehSvg(a,null)}</svg></div><div class="klein">Mach einen Pfeil an die richtige Stelle.</div>`, loes};
+        if(a.zieh==="strahl") return {html:a.frage.replace(/^Zieh[^:]*:\s*/,"").replace(/\s*Zieh den Pfeil hin\.?/,"")+`<div class="fbBild"><svg viewBox="0 0 320 84" class="fbSvg">${strahlZiehSvg(a,null)}</svg></div><div class="klein">Mach einen Pfeil an die richtige Stelle.</div>`, loes};
         if(a.zieh==="lineal") return {html:a.frage.replace(/Zieh den Stift: Er soll/,"Zeichne mit dem Lineal eine Linie. Sie soll")+`<div class="fbFrei"></div>`, loes};
         return null; }
       if(a.art==="stellen") return {html:a.frage+`<table class="fbStellen"><tr>${(a.sp||["H","Z","E"]).map(s=>`<th>${s}</th>`).join("")}</tr><tr>${(a.sp||["H","Z","E"]).map(()=>"<td></td>").join("")}</tr></table><div class="klein">Male die Teile (▢ Hunderter, | Zehner, · Einer) oder schreibe die Anzahl in die Tafel.</div>`, loes};
@@ -3620,12 +3620,31 @@
       blatt(app, typ, n){
         const st=stufeMit(app,typ); if(!st || !BAU[typ]) return null;
         const raus=[], seen=new Set(); let tipp="", versuch=0;
+        try{ const b=baueAufgabe(st,typ); tipp=b.erkl||""; seen.add(klar(b.frage)+"|"+klar(b.sollText||b.soll)+"|"+(b.bild||"").length); }catch(e){}
         while(raus.length<n && versuch++<n*8){ let a=null; try{ a=baueAufgabe(st,typ); }catch(e){ continue; }
           const k=klar(a.frage)+"|"+klar(a.sollText||a.soll)+"|"+(a.bild||"").length; if(seen.has(k)) continue; seen.add(k);
           let pa=null; try{ pa=papier(a); }catch(e){} if(!pa) continue;
           if(!tipp && a.erkl) tipp=a.erkl; raus.push(pa); }
         return raus.length ? {name:st.name, tipp, aufgaben:raus} : null; },
-      stufenName:(app,typ)=>{ const s=stufeMit(app,typ); return s?s.name:""; }
+      stufenName:(app,typ)=>{ const s=stufeMit(app,typ); return s?s.name:""; },
+      // 09.12.2026: Arbeitsblatt für die ganze Klasse aus einer Übung (lehrer.html „🖨️ Arbeitsblatt aus einem Trainer“)
+      // Aufgaben nach Art gruppiert, in der Reihenfolge der Übung; je Art eine Erklärung („So geht es“)
+      stufeBlatt(app, id, n){
+        const st=(LISTEN[app]||[]).find(s=>String(s.id)===String(id)); if(!st) return null;
+        const arten=[...new Set(st.typen||[])].filter(t=>BAU[t]); if(!arten.length) return null;
+        const key=a=>klar(a.frage)+"|"+klar(a.sollText||a.soll)+"|"+(a.bild||"").length;
+        const T={}, seen=new Set();
+        const eine=typ=>{ for(let v=0; v<12; v++){ let a=null; try{ a=baueAufgabe(st,typ); }catch(e){ continue; }
+            if(seen.has(key(a))) continue; let pa=null; try{ pa=papier(a); }catch(e){} if(!pa) return false;
+            seen.add(key(a)); T[typ].aufgaben.push(pa); return true; } return null; };
+        // je Art: erst eine Beispielaufgabe für „So geht es“ (kommt nicht aufs Blatt, verrät also keine Lösung)
+        const gute=arten.filter(typ=>{ T[typ]={typ, tipp:"", aufgaben:[]}; try{ const b=baueAufgabe(st,typ); if(!papier(b)) return false; T[typ].tipp=b.erkl||""; seen.add(key(b)); return true; }catch(e){ return false; } });
+        if(!gute.length) return null;
+        let zahl=0, leer=0; const voll=new Set();
+        for(let i=0; zahl<n && voll.size<gute.length && i<n*20; i++){ const typ=gute[i%gute.length]; if(voll.has(typ)) continue;
+          const r=eine(typ); if(r) zahl++; else voll.add(typ); }
+        const teile=gute.map(typ=>T[typ]).filter(x=>x.aufgaben.length);
+        return teile.length ? {name:st.name, kurz:st.kurz||"", teile} : null; }
     };
     return;
   }

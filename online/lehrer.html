@@ -270,6 +270,10 @@
     <div id="foerder" style="margin-bottom:12px"></div>
     <div class="scroll"><div id="arten"></div></div>
   </div>
+  <div class="card" id="druckCard">
+    <h2>🖨️ Arbeitsblatt aus einem Trainer <small>für die ganze Klasse · gleiche Aufgabenarten wie im Trainer, immer neue Zahlen · mit Lösungsseite</small></h2>
+    <div id="druckBox"></div>
+  </div>
 
   <div class="card noprint" id="lobCard">
     <h2>🌟 Goldstern verleihen <small>das Kind sieht ihn beim nächsten Start groß auf dem Bildschirm – und kann ihn in der Klasse gegen Punkte eintauschen · unten auch die Medaillen-Sterne für Lernflammen (kommen automatisch)</small></h2>
@@ -447,7 +451,7 @@
 <script src="suchindex.js?v=20261208a"></script>
 <script src="hausaufgabe.js?v=20261208a"></script>
 <script src="lernstand.js?v=20261129c"></script>
-<script src="foerder.js?v=20261208d"></script>
+<script src="foerder.js?v=20261209c"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -597,6 +601,7 @@ function render(){
   renderHA();
   renderArten(rows);
   renderFoerder();
+  if($("druckBox") && !$("druckBox").innerHTML) renderDruck();
   renderHochhaus();
   renderRallye();
   renderWege();
@@ -812,6 +817,50 @@ async function zeigeFoerder(namen){
   $("blattDruck").addEventListener("click",()=>window.print());
   $("blattZu").addEventListener("click",zu);
   const neu=$("blattNeu"); if(neu) neu.addEventListener("click",()=>zeigeFoerder(namen));
+}
+
+//// ===== 09.12.2026: 🖨️ Arbeitsblatt aus einem Trainer (Wunsch der Lehrkraft) =====
+// Nur die Themen-Trainer nach den Arbeitsheften (keine Spiele). Übung wählen oder suchen → Blatt mit Lösungen, auf Wunsch in Varianten A/B.
+let DR_APP="zahlen", DR_TEIL="", DR_OK={}, DR_LAED=false;
+// Übung taugt fürs Papier, wenn mindestens 4 Aufgaben entstehen (Spiegeln am Bildschirm, Säulen zeichnen u. Ä. fallen weg)
+const drTaugt=(app,id)=>{ const k=app+"|"+id; if(!(k in DR_OK)){ let n=0; try{ const b=ZooKopf.stufeBlatt(app,id,6); n=b?b.teile.reduce((s,x)=>s+x.aufgaben.length,0):0; }catch(e){} DR_OK[k]=n>=4; } return DR_OK[k]; };
+function renderDruck(){
+  const box=$("druckBox"); if(!box || !window.Foerder || !Foerder.klassenBlatt || !window.HA) return;
+  if(!window.ZooKopf || !ZooKopf.stufeBlatt){ box.innerHTML=`<div class="klein">Übungen werden geladen …</div>`;
+    if(!DR_LAED){ DR_LAED=true; Foerder.lade().then(()=>renderDruck()).catch(e=>console.error(e)); } return; }
+  if(box.contains(document.activeElement) && document.activeElement.tagName==="INPUT") return;
+  const apps=HA.BEREICHE.filter(b=>Foerder.DRUCK_APPS.includes(b.app)), tl0=HA.TEILE[DR_APP];
+  const tl=tl0 && {liste:tl0.liste.filter(x=>drTaugt(DR_APP,x[0]))};
+  if(tl && !tl.liste.some(x=>String(x[0])===String(DR_TEIL))) DR_TEIL=String(tl.liste[0][0]);
+  box.innerHTML=`<div><label class="kl">🔎 Übung suchen</label>
+      <input class="saSuche" placeholder="z. B. nachbarzehner, ordnen, zahlenstrahl mitte, runden …" style="max-width:460px;width:100%;padding:9px 12px;font-size:16px;border-radius:10px"><div class="saTreffer" style="max-width:560px"></div></div>
+    <div class="row" style="gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px">
+      <div><label class="kl">Bereich</label><select id="drApp">${apps.map(b=>`<option value="${b.app}"${b.app===DR_APP?" selected":""}>${b.ic} ${b.name}</option>`).join("")}</select></div>
+      <div><label class="kl">Übung</label><select id="drTeil">${tl?tl.liste.map(x=>`<option value="${x[0]}"${String(x[0])===String(DR_TEIL)?" selected":""}>${x[0]}. ${esc(x[1])}</option>`).join(""):""}</select></div>
+      <div><label class="kl">Aufgaben</label><select id="drAnz">${[6,8,10,12,16,20].map(k=>`<option${k===10?" selected":""}>${k}</option>`).join("")}</select></div>
+      <div><label class="kl">Verschiedene Blätter</label><select id="drVar"><option value="1">1 (alle gleich)</option><option value="2">2 (A und B)</option><option value="3">3 (A, B, C)</option></select></div>
+      <label style="display:flex;gap:7px;align-items:center;font-size:14.5px;cursor:pointer"><input type="checkbox" id="drTipp" checked style="width:18px;height:18px"> mit „So geht es“</label>
+      <button id="drLos" style="padding:9px 16px">🖨️ Blatt erstellen</button></div>
+    <div class="klein" style="color:var(--muted);margin-top:6px">A und B: Nachbarn haben andere Zahlen. Zum Kopieren für alle: 1 Blatt erstellen und am Kopierer vervielfältigen.</div>`;
+  $("drApp").addEventListener("change", e=>{ DR_APP=e.target.value; DR_TEIL=""; renderDruck(); });
+  $("drTeil").addEventListener("change", e=>{ DR_TEIL=e.target.value; });
+  $("drLos").addEventListener("click", ()=>zeigeDruck());
+  saSucheBau(box, a=>{ if(!Foerder.DRUCK_APPS.includes(a.app)) return; DR_APP=a.app; DR_TEIL=a.teil||""; renderDruck();
+    const b=$("drLos"); if(b){ b.scrollIntoView({block:"center"}); b.focus(); } }, a=>Foerder.DRUCK_APPS.includes(a.app) && !!a.teil && drTaugt(a.app,a.teil));
+}
+async function zeigeDruck(){
+  const app=DR_APP, teil=DR_TEIL, anz=+$("drAnz").value, v=+$("drVar").value, tipp=$("drTipp").checked;
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div><div class="seite">Blatt wird erstellt …</div>`;
+  $("blatt").classList.remove("hide"); document.body.classList.add("blattOffen"); $("blatt").scrollTop=0;
+  const zu=()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); };
+  $("blattZu").addEventListener("click",zu);
+  let h=null; try{ h=await Foerder.klassenBlatt(app, teil, {anzahl:anz, varianten:v, tipp}); }catch(e){ console.error(e); }
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken / als PDF</button><button class="ghost" id="blattNeu" style="color:#fff">🔄 Neue Zahlen</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>`+
+    (h||`<div class="seite">Für diese Übung lässt sich (noch) kein Papierblatt erstellen.</div>`);
+  Foerder.tinte($("blatt"));
+  $("blattDruck").addEventListener("click",()=>window.print());
+  $("blattZu").addEventListener("click",zu);
+  $("blattNeu").addEventListener("click",()=>zeigeDruck());
 }
 
 //// ===== Goldstern verleihen (29.11.2026) =====
@@ -1324,18 +1373,18 @@ async function saSpeichern(liste, extra){
 // („100 tafel wander“, „wander“, „runden“ …). Sucht in allen Bereichen und Übungen; Umlaute und 100/hundert egal.
 function saNorm(s){ return String(s||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
   .replace(/\b100\b/g,"hundert").replace(/\b1\s*[x×]\s*1\b/g,"einmaleins").replace(/\b1\s*[:÷]\s*1\b/g,"einsdurcheins").replace(/[^a-z0-9]+/g," ").trim(); }
-function saTreffer(q){
+function saTreffer(q, nur){
   const w=saNorm(q).split(" ").filter(Boolean); if(!w.length) return [];
   const alle=[];
   HA.BEREICHE.filter(b=>b.app!=="zoo").forEach(b=>{ const t=HA.TEILE[b.app];
     alle.push({app:b.app, teil:"", txt:saNorm(b.name+" "+b.app)});
     if(t) t.liste.forEach(x=>alle.push({app:b.app, teil:String(x[0]), txt:saNorm(b.name+" "+b.app+" "+x[1])})); });
-  return alle.filter(a=>w.every(x=>a.txt.includes(x)))
+  return alle.filter(a=>w.every(x=>a.txt.includes(x)) && (!nur || nur(a)))
     .sort((a,b)=>(!!b.teil)-(!!a.teil)).slice(0,14);
 }
-function saSucheBau(wo, waehle){
+function saSucheBau(wo, waehle, nur){
   const inp=wo.querySelector(".saSuche"), out=wo.querySelector(".saTreffer"); if(!inp||!out) return;
-  const zeig=()=>{ const r=saTreffer(inp.value);
+  const zeig=()=>{ const r=saTreffer(inp.value, nur);
     out.innerHTML=!inp.value.trim()?"":r.length?r.map((a,i)=>`<button type="button" class="ghost" data-st="${i}" style="display:block;width:100%;text-align:left;padding:8px 12px;margin:3px 0;font-size:15px">${esc(saName(a))}</button>`).join("")
       :`<div class="status">Nichts gefunden – anderes Wort probieren (z. B. nur „wander“).</div>`;
     out.querySelectorAll("[data-st]").forEach(b=>b.addEventListener("click", ()=>waehle(r[+b.dataset.st]))); };
