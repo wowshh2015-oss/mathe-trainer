@@ -3600,6 +3600,7 @@
       return null;
     }
     window.ZooKopf={
+      uhrBild, uhrWort, uhrZeit,     // 09.12.2026: für Arbeitsblätter aus dem Uhr-Trainer
       // zoo = Zoo-Runden des Kindes, alle = alle Einträge des Kindes, klasse/klassenstufe aus einstellungen/freigabe
       setze(o){ o=o||{}; playerName=o.name||""; MEINE=(o.zoo||[]).slice().sort((a,b)=>tsKey(b).localeCompare(tsKey(a))); ALLE=o.alle||[];
         if(Array.isArray(o.klasse)) KLASSEN_LISTE=o.klasse; if(+o.klassenstufe>=1 && +o.klassenstufe<=4) KLASSEN_STUFE=+o.klassenstufe; },

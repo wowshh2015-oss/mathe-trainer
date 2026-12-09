@@ -132,7 +132,7 @@ window.Foerder=(function(){
     laden=(async()=>{
       if(!window.Stellen) await datei("stellen.js?v=20261125b");
       if(!window.Hilfe) await datei("hilfe.js?v=20261208b");
-      if(!window.ZooKopf) await datei("groessen.js?v=20261209c");
+      if(!window.ZooKopf) await datei("groessen.js?v=20261209e");
       try{ Hilfe.kasten("2+2"); }catch(e){}          // legt die Bild-Stile der Hilfe an
       await ladeLern();
     })();
@@ -162,6 +162,9 @@ window.Foerder=(function(){
     .fbAntw{margin-top:4px}
     .fbAufg{margin:0;padding-left:26px} .fbAufg>li{margin:0 0 12px;font-size:15px;line-height:1.5;page-break-inside:avoid;break-inside:avoid}
     .fbAufg.pk{display:grid;grid-template-columns:repeat(2,1fr);column-gap:24px} .fbAufg.pk>li{margin-bottom:10px;font-size:17px}
+    .fbAufg.pk3{grid-template-columns:repeat(3,1fr);column-gap:18px} .fbAufg.pk3>li{margin-bottom:14px}
+    .fbKast{display:inline-block;width:40px;height:26px;border:1.5px solid #333;border-radius:4px;vertical-align:middle;background:#fff}
+    .fbAufg.pk3 li svg{margin:2px 0!important}
     .fbLinie{display:inline-block;min-width:64px;border-bottom:1.5px solid #333;height:1.1em;vertical-align:baseline}
     .fbLinie.breit{min-width:150px}
     .fbAntw{margin-top:6px} .fbReihe{margin-top:6px;font-size:16px;line-height:2}
@@ -238,13 +241,195 @@ window.Foerder=(function(){
       <div class="fbFuss">Aufgaben neu erzeugt – jedes Blatt ist anders. Noch einmal erstellen ergibt neue Zahlen.</div></div>`;
     return kind+loes;
   }
+  // ===== 09.12.2026 (Wunsch der Lehrkraft): auch die Grund-Trainer aufs Klassenblatt =====
+  // Plus, Minus (mit/ohne Übergang), Einmaleins, Einsdurcheins, Zerlegen, Fehlende Zahl, Rechenwege, Uhr, Sachaufgaben –
+  // Aufgaben nach denselben Regeln wie in den Trainern (Zahlenraum, Übergang, Reihe, Stufe).
+  const ALT_NAME={plus:"Plus", minus:"Minus", einmaleins:"Einmaleins", einsdurcheins:"Einsdurcheins", zerlegen:"Zerlegen", platz:"Fehlende Zahl",
+    halbschriftlich:"Rechenwege", uhr:"Uhr", sach:"Sachaufgaben"};
+  Object.assign(APPNAME, ALT_NAME);
+  const PM=[["20o","bis 20 · ohne Zehnerübergang"],["20m","bis 20 · mit Zehnerübergang"],["20","bis 20 · gemischt"],
+    ["100o","bis 100 · ohne Übergang"],["100m","bis 100 · mit Übergang"],["100","bis 100 · gemischt"],
+    ["1000o","bis 1000 · ohne Übergang"],["1000m","bis 1000 · mit Übergang"],["1000","bis 1000 · gemischt"]];
+  const R10=[1,2,3,4,5,6,7,8,9,10];
+  const DRUCK_TEILE={plus:PM, minus:PM,
+    einmaleins:R10.map(r=>[String(r),`${r}er-Reihe`]).concat([["kern","Kernaufgaben: 1er, 2er, 5er, 10er und Quadrataufgaben"],["mix","Gemischt: alle Reihen"]]),
+    einsdurcheins:R10.map(r=>[String(r),`Geteilt durch ${r}`]).concat([["kern","Kernaufgaben: durch 1, 2, 5, 10 und Quadratzahlen"],["mix","Gemischt: alle Reihen"]]),
+    zerlegen:[["10-zerlegen","bis 10 · Zerlegen (7 = 3 + ☐)"],["10-partner","bis 10 · Partner zur 10 (6 + ☐ = 10)"],["10","bis 10 · gemischt"],
+      ["20-zerlegen","bis 20 · Zerlegen (15 = 8 + ☐)"],["20-zehner","bis 20 · Zehner und Einer (14 = 10 + ☐)"],["20","bis 20 · gemischt"],
+      ["100-zehner","bis 100 · Zehner und Einer (67 = 60 + ☐)"],["100-voll","bis 100 · Voller Zehner (67 + ☐ = 70)"],["100-uebergang","bis 100 · Über den Zehner (47 + 8 = 50 + ☐)"],
+      ["100-frei","bis 100 · Frei zerlegen (54 = 26 + ☐)"],["100-bis100","bis 100 · Ergänzen bis 100 (37 + ☐ = 100)"],["100","bis 100 · gemischt"]],
+    platz:[["1","Fachwörter: Plus und Minus"],["2","Fachwörter: Mal und Geteilt"],["3","Fehlende Zahl bei Plus"],["4","Fehlende Zahl bei Minus"],["5","Fehlende Zahl bei Mal und Geteilt"],["6","Alles gemischt – mit Fachwörtern"]],
+    halbschriftlich:[["schrittAdd20","Plus über den Zehner bis 20"],["schrittSub20","Minus über den Zehner bis 20"],["schrittAdd","Schrittweise plus"],
+      ["stellenAdd","Stellenweise plus"],["schrittSub","Schrittweise minus"],["malZehner","Mal mit Zehnerzahlen (6 · 20)"],["malZerlegen","Mal mit Zerlegen (6 · 15)"]],
+    uhr:[["1","Nur der kleine Zeiger"],["2","Volle und halbe Stunden"],["3","Viertel nach und Viertel vor"],["4","Fünf-Minuten-Schritte"],["5","Auf die Minute genau"],
+      ["6","Vormittag und Nachmittag"],["7","Fünf vor halb, zehn nach …"],["8","Die Zeit vergeht"]],
+    sach:[["1","Plus und Minus bis 20"],["2","Plus und Minus bis 100"],["3","Mal und Geteilt"],["4","Alle vier Rechenarten"],["5","Mit unnötigen Angaben"]]};
+  const aus=l=>l[rnd(0,l.length-1)];
+  const mische=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=rnd(0,i); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const LI=`<span class="fbLinie"></span>`, KA=`<span class="fbKast"></span>`;
+  const hilfeTipp=(art,a,b)=>{ try{ const h=window.Hilfe && Hilfe.baue ? Hilfe.baue(art,a,b) : null; if(h) return `<div class="fbHilfe">${h.bild}</div>${h.text}`; }catch(e){} return ""; };
+  // --- Plus / Minus: wie mkTask im plus-/minus-trainer ---
+  const traegt=(a,b)=>{ while(a>0||b>0){ if(a%10+b%10>=10) return true; a=Math.floor(a/10); b=Math.floor(b/10); } return false; };
+  const borgt=(a,b)=>{ while(b>0){ if(a%10<b%10) return true; a=Math.floor(a/10); b=Math.floor(b/10); } return false; };
+  function pmTask(plus, zr, ueb){
+    for(let i=0;i<2000;i++){ let a,b,c;
+      if(plus){ a=rnd(1,zr-1); b=rnd(1,zr-1); if(a+b>zr) continue; c=traegt(a,b); } else { a=rnd(2,zr); b=rnd(1,a-1); c=borgt(a,b); }
+      if(ueb==="ohne" && c) continue; if(ueb==="mit" && !c) continue;
+      if(plus && ueb==="mit" && (a+b)%10===0) continue;      // 16 + 4 = 20: nur „bis zum Zehner“, kein echter Übergang
+      return [a,b]; }
+    return plus?[1,1]:[2,1]; }
+  // --- Zerlegen: wie mkTask im zerlegen-trainer ---  [Ziel, Teil, Form, x, y]
+  function zerTask(zr, typ){
+    if(typ==="mix"){ const r=Math.random(); typ = zr===10 ? (r<.5?"zerlegen":"partner") : zr===20 ? (r<.5?"zerlegen":"zehner") : (r<.35?"uebergang":r<.7?"frei":r<.85?"bis100":r<.925?"zehner":"voll"); }
+    const f=()=>Math.random()<.5?0:1;
+    if(zr===10){ if(typ==="partner") return [10,rnd(1,9),f()]; const z=rnd(4,10); return [z,rnd(1,z-1),f()]; }
+    if(zr===20){ if(typ==="zehner") return [rnd(11,19),10,f()]; const z=rnd(11,20); return [z,rnd(Math.max(1,z-10),Math.min(10,z-1)),f()]; }
+    if(typ==="uebergang"){ for(let i=0;i<200;i++){
+        if(Math.random()<.5){ const x=rnd(12,88), y=rnd(3,9); if(x%10===0 || x%10+y<=10 || x+y>100) continue; return [x+y,Math.ceil(x/10)*10,2,x,y]; }
+        const x=rnd(21,98), y=rnd(3,9); if(x%10===0 || x%10>=y) continue; return [Math.floor(x/10)*10,x-y,3,x,y]; } return [55,50,2,47,8]; }
+    if(typ==="frei"){ for(let i=0;i<200;i++){ const z=rnd(31,99), t=rnd(11,z-11); if(z%10===0 || t%10===0 || (z-t)%10===0) continue; return [z,t,f()]; } return [54,26,0]; }
+    if(typ==="bis100"){ for(let i=0;i<60;i++){ const t=rnd(11,89); if(t%10===0) continue; return [100,t,f()]; } return [100,37,1]; }
+    if(typ==="voll"){ for(let i=0;i<60;i++){ const a=rnd(11,99); if(a%10===0) continue; return [Math.random()<.25?100:Math.ceil(a/10)*10,a,1]; } return [70,67,1]; }
+    for(let i=0;i<60;i++){ const z=rnd(21,99); if(z%10===0) continue; return [z,Math.floor(z/10)*10,f()]; } return [67,60,0]; }
+  function zerPapier(t){
+    if(t[2]===2) return {html:`<b>${t[3]} + ${t[4]} = ${t[1]} +</b> ${KA}`, loes:`${t[3]} + ${t[4]} = ${t[1]} + ${t[0]-t[1]}`, k:"z"+t.join()};
+    if(t[2]===3) return {html:`<b>${t[3]} − ${t[4]} = ${t[0]} −</b> ${KA}`, loes:`${t[3]} − ${t[4]} = ${t[0]} − ${t[0]-t[1]}`, k:"z"+t.join()};
+    const r=t[0]-t[1];
+    return t[2] ? {html:`<b>${t[1]} +</b> ${KA} <b>= ${t[0]}</b>`, loes:`${t[1]} + ${r} = ${t[0]}`, k:t[0]+"="+t[1]}
+                : {html:`<b>${t[0]} = ${t[1]} +</b> ${KA}`, loes:`${t[0]} = ${t[1]} + ${r}`, k:t[0]+"="+t[1]}; }
+  // --- Fehlende Zahl: wie im platz-trainer ---
+  const ZE={"+":"+","-":"−","*":"·","/":":"}, WORT={"+":["Summand","Summand","Summe"],"-":["Minuend","Subtrahend","Differenz"],"*":["Faktor","Faktor","Produkt"],"/":["Dividend","Divisor","Quotient"]};
+  const ART={Summand:"der",Summe:"die",Minuend:"der",Subtrahend:"der",Differenz:"die",Faktor:"der",Produkt:"das",Dividend:"der",Divisor:"der",Quotient:"der"};
+  const rechne=(op,a,b)=>op==="+"?a+b:op==="-"?a-b:op==="*"?a*b:a/b;
+  function platzZahlen(op, gross){
+    for(let i=0;i<300;i++){ let a,b;
+      if(op==="+"){ if(gross){ a=rnd(12,60); b=rnd(11,Math.min(38,99-a)); } else { a=rnd(2,12); b=rnd(2,Math.min(9,20-a)); } }
+      else if(op==="-"){ if(gross){ a=rnd(30,99); b=rnd(11,a-8); } else { a=rnd(8,20); b=rnd(2,a-2); } }
+      else if(op==="*"){ a=rnd(2,9); b=rnd(2,9); } else { b=rnd(2,9); a=b*rnd(2,9); }
+      const c=rechne(op,a,b); if(a!==b && a!==c && b!==c) return [a,b,c]; }
+    return [8,5,13]; }
+  const REGEL={"+":"Bei <b>Plus</b> fehlt ein Summand: <b>Summe minus die Zahl, die du kennst</b>.",
+    "-0":"Bei <b>Minus</b> fehlt die erste Zahl: <b>Ergebnis plus die zweite Zahl</b>.", "-1":"Bei <b>Minus</b> fehlt die zweite Zahl: <b>erste Zahl minus Ergebnis</b>.",
+    "*":"Bei <b>Mal</b> fehlt ein Faktor: <b>Produkt geteilt durch die Zahl, die du kennst</b>.",
+    "/0":"Bei <b>Geteilt</b> fehlt die erste Zahl: <b>Ergebnis mal die zweite Zahl</b>.", "/1":"Bei <b>Geteilt</b> fehlt die zweite Zahl: <b>erste Zahl geteilt durch das Ergebnis</b>."};
+  // --- Sachaufgaben: Geschichten-Bausteine direkt aus sach-trainer.html (einmal geladen) ---
+  let SACH=null;
+  async function ladeSach(){
+    if(SACH) return;
+    try{ const txt=await (await fetch("sach-trainer.html?v=20261209")).text();
+      const s=txt.indexOf("const KINDER="), e=txt.indexOf("function baueRunde(");
+      if(s<0 || e<0) return;
+      SACH=new Function("rnd","aus","mische", txt.slice(s,e)+"\nreturn {STUFEN, baueAufgabe};")(rnd,aus,mische); }catch(err){ console.warn("Sachaufgaben nicht geladen", err); }
+  }
+  // je Übung: Aufgaben-Bauer g() -> {html, loes, k} · tipp · spalten (3 = kurze Päckchen-Aufgaben, 2, 1)
+  function altArt(app, id){
+    id=String(id);
+    if(app==="plus" || app==="minus"){ const plus=app==="plus", zr=parseInt(id), u=/o$/.test(id)?"ohne":/m$/.test(id)?"mit":"mix", S=plus?"+":"−";
+      const g=()=>{ const [a,b]=pmTask(plus, zr, u==="mix"?(Math.random()<.5?"ohne":"mit"):u), r=plus?a+b:a-b;
+        return {html:`<b>${a} ${S} ${b} =</b> ${LI}`, loes:`${a} ${S} ${b} = ${r}`, k:plus?Math.min(a,b)+"+"+Math.max(a,b):a+"-"+b, a, b}; };
+      const bsp=g(); let tipp=hilfeTipp(app, bsp.a, bsp.b);
+      if(!tipp) tipp = u==="ohne" ? `Rechne <b>Einer mit Einern</b>, <b>Zehner mit Zehnern</b>${zr>100?" und <b>Hunderter mit Hundertern</b>":""}.`
+        : plus ? `Rechne in Schritten: erst <b>bis zum nächsten Zehner</b>${zr>100?" oder Hunderter":""}, dann den Rest. Zum Beispiel: 48 + 7 = 48 + 2 + 5 = 55.`
+               : `Rechne in Schritten: erst <b>zurück bis zum Zehner</b>${zr>100?" oder Hunderter":""}, dann den Rest. Zum Beispiel: 53 − 7 = 53 − 3 − 4 = 46.`;
+      return {g, bsp, tipp, spalten:3}; }
+    if(app==="einmaleins" || app==="einsdurcheins"){ const mal=app==="einmaleins";
+      const paar=()=>{ if(id==="mix") return [rnd(1,10),rnd(1,10)];
+        if(id==="kern"){ if(Math.random()<.2){ const q=rnd(1,10); return [q,q]; } return [aus([1,2,5,10]), rnd(1,10)]; }
+        return [+id, rnd(1,10)]; };
+      let n=0;
+      const g=()=>{ const [R,b]=paar(), p=R*b; n++;
+        if(mal){ const art=n<=10 ? (Math.random()<.6?0:1) : rnd(0,2);
+          if(art===2) return {html:`<b>${R} ·</b> ${KA} <b>= ${p}</b>`, loes:`${R} · ${b} = ${p}`, k:"p"+R+"·"+b, a:R, b};
+          const [x,y]=art?[b,R]:[R,b]; return {html:`<b>${x} · ${y} =</b> ${LI}`, loes:`${x} · ${y} = ${p}`, k:x+"·"+y, a:R, b}; }
+        if(n>10 && Math.random()<.35) return {html:`<b>${p} :</b> ${KA} <b>= ${b}</b>`, loes:`${p} : ${R} = ${b}`, k:"p"+p+":"+R, a:p, b:R};
+        return {html:`<b>${p} : ${R} =</b> ${LI}`, loes:`${p} : ${R} = ${b}`, k:p+":"+R, a:p, b:R}; };
+      let bsp=g(); for(let v=0; v<20 && (bsp.a<2 || bsp.b<2 || (!mal && bsp.a===bsp.b*bsp.b)); v++) bsp=g(); n=0;     // Beispiel nicht mit 1
+      return {g, bsp, tipp:hilfeTipp(mal?"mal":"geteilt", bsp.a, bsp.b) || (mal?"Mal heißt: <b>immer gleich viele</b>, mehrmals. Tauschaufgabe: 3 · 4 = 4 · 3.":"Denk an die Malaufgabe: 24 : 4 = ☐, weil ☐ · 4 = 24."), spalten:3}; }
+    if(app==="zerlegen"){ const [zrS,typ]=id.split("-"), zr=+zrS;
+      const g=()=>zerPapier(zerTask(zr, typ||"mix")), bsp=zerTask(zr, typ||"mix");
+      const tipp = bsp[2]>=2 ? "Über den Zehner: Rechne beide Seiten aus. Links und rechts muss <b>dasselbe Ergebnis</b> stehen."
+        : hilfeTipp("zerlegen", bsp[0], bsp[1]) || `Die Zahl ${bsp[0]} wird in zwei Teile zerlegt: ${bsp[0]} = ${bsp[1]} + ☐. Rechne: ${bsp[0]} − ${bsp[1]}.`;
+      return {g, bsp:{k:"bsp"}, tipp, spalten:3}; }
+    if(app==="platz"){ const st=+id;
+      if(st<=2){ const ops=st===1?["+","-"]:["*","/"];
+        const g=()=>{ const op=aus(ops), z=platzZahlen(op,false), w=WORT[op];
+          return {html:`<b>${z[0]} ${ZE[op]} ${z[1]} = ${z[2]}</b><div class="fbReihe">${z[0]} ist ${ART[w[0]]} ${LI}${LI} · ${z[1]} ist ${ART[w[1]]} ${LI}${LI} · ${z[2]} ist ${ART[w[2]]} ${LI}${LI}</div>`,
+            loes:`${z[0]} ${w[0]}, ${z[1]} ${w[1]}, ${z[2]} ${w[2]}`, k:op+z.join()}; };
+        return {g, bsp:{k:"bsp"}, tipp:ops.map(op=>`${WORT[op][0]} ${ZE[op]} ${WORT[op][1]} = ${WORT[op][2]}`).join(" &nbsp;·&nbsp; "), spalten:1}; }
+      const ops=st===3?["+"]:st===4?["-"]:st===5?["*","/"]:["+","-","*","/"]; let n=0;
+      const g=()=>{ const op=aus(ops), p=rnd(0,1), gross=(op==="+"||op==="-") && (n++%3===2) && st<6, z=platzZahlen(op,gross), w=WORT[op];
+        if(st===6){ let satz;
+          if(op==="+"||op==="*") satz=`${ART[w[2]][0].toUpperCase()+ART[w[2]].slice(1)} ${w[2]} ist <b>${z[2]}</b>. Ein ${w[0]} ist <b>${z[1-p]}</b>. Wie heißt der andere ${w[0]}?`;
+          else if(p===0) satz=`Der ${w[1]} ist <b>${z[1]}</b>, ${ART[w[2]]} ${w[2]} ist <b>${z[2]}</b>. Wie heißt der ${w[0]}?`;
+          else satz=`Der ${w[0]} ist <b>${z[0]}</b>, ${ART[w[2]]} ${w[2]} ist <b>${z[2]}</b>. Wie heißt der ${w[1]}?`;
+          return {html:`${satz}<div class="fbAntw">Aufgabe: <span class="fbLinie breit"></span> &nbsp; Antwort: ${LI}</div>`, loes:`${z[0]} ${ZE[op]} ${z[1]} = ${z[2]} → ${z[p]}`, k:op+p+z.join()}; }
+        const t=[0,1,2].map(i=>i===p?KA:z[i]);
+        return {html:`<b>${t[0]} ${ZE[op]} ${t[1]} = ${t[2]}</b>`, loes:`${z[0]} ${ZE[op]} ${z[1]} = ${z[2]} → ${z[p]}`, k:op+p+z.join()}; };
+      const tipp=ops.map(op=>op==="+"||op==="*"?REGEL[op]:REGEL[op+"0"]+"<br>"+REGEL[op+"1"]).join("<br>");
+      return {g, bsp:{k:"bsp"}, tipp, spalten:st===6?1:3}; }
+    if(app==="halbschriftlich"){
+      const nr=(lo,hi)=>{ for(;;){ const x=rnd(lo,hi); if(x%10) return x; } };
+      const B={
+        schrittAdd20:()=>{ const a=rnd(6,9), b=rnd(11-a,9); return {html:`<b>${a} + ${b}</b> = ${a} + ${KA} + ${KA} = ${KA}`, loes:`${a} + ${10-a} + ${b-10+a} = ${a+b}`, k:a+"+"+b}; },
+        schrittSub20:()=>{ const a=rnd(11,17), b=rnd(a-9,9); return {html:`<b>${a} − ${b}</b> = ${a} − ${KA} − ${KA} = ${KA}`, loes:`${a} − ${a-10} − ${b-a+10} = ${a-b}`, k:a+"-"+b}; },
+        schrittAdd:()=>{ const a=nr(21,78), b=nr(12,Math.min(68,99-a)), zb=b-b%10;
+          return {html:`<b>${a} + ${b} =</b> ${LI}<div class="fbReihe">${a} + ${zb} = ${LI}<br>${LI} + ${b%10} = ${LI}</div>`, loes:`${a} + ${zb} = ${a+zb}; ${a+zb} + ${b%10} = ${a+b}`, k:a+"+"+b}; },
+        stellenAdd:()=>{ const a=nr(21,78), b=nr(12,Math.min(68,99-a)), za=a-a%10, zb=b-b%10;
+          return {html:`<b>${a} + ${b} =</b> ${LI}<div class="fbReihe">${za} + ${zb} = ${LI}<br>${a%10} + ${b%10} = ${LI}<br>${LI} + ${LI} = ${LI}</div>`, loes:`${za} + ${zb} = ${za+zb}; ${a%10} + ${b%10} = ${a%10+b%10}; ${za+zb} + ${a%10+b%10} = ${a+b}`, k:a+"+"+b}; },
+        schrittSub:()=>{ const a=nr(41,99), b=nr(12,a-11), zb=b-b%10;
+          return {html:`<b>${a} − ${b} =</b> ${LI}<div class="fbReihe">${a} − ${zb} = ${LI}<br>${LI} − ${b%10} = ${LI}</div>`, loes:`${a} − ${zb} = ${a-zb}; ${a-zb} − ${b%10} = ${a-b}`, k:a+"-"+b}; },
+        malZehner:()=>{ const a=rnd(2,9), z=rnd(2,9); return {html:`<b>${a} · ${z*10} =</b> ${LI}<div class="fbReihe">${a} · ${z} = ${LI}<br>${a} · ${z*10} = ${LI}</div>`, loes:`${a} · ${z} = ${a*z}; ${a} · ${z*10} = ${a*z*10}`, k:a+"·"+z}; },
+        malZerlegen:()=>{ const a=rnd(3,9), x=nr(11,19); return {html:`<b>${a} · ${x} =</b> ${LI}<div class="fbReihe">${a} · 10 = ${LI}<br>${a} · ${x-10} = ${LI}<br>${LI} + ${LI} = ${LI}</div>`, loes:`${a} · 10 = ${a*10}; ${a} · ${x-10} = ${a*(x-10)}; ${a*10} + ${a*(x-10)} = ${a*x}`, k:a+"·"+x}; }};
+      const TIPP={schrittAdd20:"Erst <b>bis zur 10</b>, dann den Rest: 8 + 5 = 8 + 2 + 3 = 13.", schrittSub20:"Erst <b>zurück bis zur 10</b>, dann den Rest: 13 − 5 = 13 − 3 − 2 = 8.",
+        schrittAdd:"Erst die <b>Zehner</b> dazu, dann die <b>Einer</b>: 47 + 25 → 47 + 20 = 67 → 67 + 5 = 72.", stellenAdd:"<b>Zehner plus Zehner</b>, <b>Einer plus Einer</b>, dann beides zusammen: 47 + 25 → 40 + 20 = 60, 7 + 5 = 12, 60 + 12 = 72.",
+        schrittSub:"Erst die <b>Zehner</b> weg, dann die <b>Einer</b>: 72 − 25 → 72 − 20 = 52 → 52 − 5 = 47.", malZehner:"Rechne erst ohne die Null, dann mal 10: 6 · 2 = 12 → 6 · 20 = 120.",
+        malZerlegen:"Zerlege die große Zahl in Zehner und Einer: 6 · 15 → 6 · 10 = 60, 6 · 5 = 30, 60 + 30 = 90."};
+      if(!B[id]) return null;
+      return {g:B[id], bsp:{k:"bsp"}, tipp:TIPP[id], spalten:2}; }
+    if(app==="uhr"){ const st=+id, K=window.ZooKopf; if(!K || !K.uhrBild) return null;
+      const MIN={1:[0],2:[0,30],3:[0,15,30,45],4:[0,5,10,15,20,25,30,35,40,45,50,55],5:null,6:[0,15,30,45],7:[5,10,20,25,35,40,50,55],8:[0,5,10,15,20,25,30,35,40,45,50,55]}[st];
+      const zeit=()=>[rnd(1,12), MIN ? aus(MIN) : rnd(0,59)];
+      const leer=(h,m,ohneMin)=>{ let s=K.uhrBild(h,m,118); s=ohneMin ? s.replace(/<line x1="50" y1="50"[^>]*#dc2626[^>]*\/>/,"") : s.replace(/<line x1="50" y1="50"[^>]*\/>/g,""); return s; };
+      const zt=(h,m)=>`${h}.${String(m).padStart(2,"0")} Uhr`;
+      let n=0;
+      const g=()=>{ const [h,m]=zeit(), wort=K.uhrWort(h,m); n++;
+        if(st===1) return {html:`${leer(h,0,true)}<div class="fbAntw">${LI} Uhr</div>`, loes:`${h} Uhr`, k:h+":"};
+        if(st===6){ const hh=h%11+1, vm=Math.random()<.5;
+          return {html:`${K.uhrBild(hh,m,118)}<div class="fbAntw">${vm?"am Vormittag":"am Nachmittag"}:<br>${LI} Uhr</div>`, loes:zt(vm?hh:hh+12,m), k:hh+":"+m+vm}; }
+        if(st===8){ const d=aus([10,15,20,30,45,25]), z=h*60+m+d, H=Math.floor(z/60), M=z%60;
+          return {html:`${K.uhrBild(h,m,118)}<div class="fbAntw">in <b>${d} Minuten</b>:<br>${LI} Uhr</div>`, loes:`${zt(h,m)} + ${d} min = ${zt(H>12?H-12:H,M)}`, k:h+":"+m+"+"+d}; }
+        if(n%2===0) return {html:`${leer(h,m)}<div class="fbAntw">Zeichne die Zeiger:<br><b>${st===7||st===2||st===3?wort:zt(h,m)}</b></div>`, loes:`${zt(h,m)} (${wort}) – Zeiger zeichnen`, k:"z"+h+":"+m};
+        return {html:`${K.uhrBild(h,m,118)}<div class="fbAntw">${st===7?`${LI}${LI}`:`${LI} Uhr`}</div>`, loes:st===7?wort:`${zt(h,m)} (${wort})`, k:h+":"+m}; };
+      const TIPP={1:"Der <b>kleine Zeiger</b> zeigt die Stunde.",2:"Zeigt der lange Zeiger auf die 12, ist es eine <b>volle Stunde</b>. Auf der 6: <b>halb</b> – halb 4 ist 3.30 Uhr.",
+        3:"Langer Zeiger auf der 3: <b>Viertel nach</b>. Auf der 9: <b>Viertel vor</b> – Viertel vor 5 ist 4.45 Uhr.",4:"Der lange Zeiger: von Zahl zu Zahl sind es <b>5 Minuten</b>. Auf der 4 → 20 Minuten.",
+        5:"Zähle vom letzten Fünfer weiter: jeder kleine Strich ist <b>1 Minute</b>.",6:"Nach 12 Uhr mittags zählt man weiter: 3 Uhr nachmittags = <b>15 Uhr</b>.",
+        7:"„5 vor halb 4“ = 3.25 Uhr · „10 nach 4“ = 4.10 Uhr. <b>Halb</b> heißt immer: zur nächsten Stunde hin.",8:"Zähle die Minuten auf der Uhr weiter. Über die volle Stunde: <b>die Stunde wird eins mehr</b>."};
+      return {g, bsp:{k:"bsp"}, tipp:TIPP[st], spalten:3}; }
+    if(app==="sach"){ if(!SACH) return null; const st=SACH.STUFEN.find(s=>String(s.id)===id); if(!st) return null;
+      const g=()=>{ const a=SACH.baueAufgabe(st), z=t=>String(t).replace(/<z>/g,"<b>").replace(/<\/z>/g,"</b>");
+        return {html:`${z(a.text)} <b>${a.frage}</b><div class="fbReihe">Rechnung: <span class="fbLinie breit"></span></div><div class="fbReihe">Antwort: <span class="fbLinie" style="min-width:360px"></span></div>`,
+          loes:`${a.a} ${ZE[a.op]} ${a.b} = ${a.r} · ${a.antwort}`, k:a.fact+a.sorte}; };
+      return {g, bsp:{k:"bsp"}, tipp:"Lies genau: Was weißt du? Was ist gefragt? Kommt etwas <b>dazu</b> (+), geht etwas <b>weg</b> (−), <b>gleich viele mehrmals</b> (·) oder <b>gerecht verteilen</b> (:)?", spalten:1}; }
+    return null;
+  }
+  function altBlatt(app, id, n){
+    const name=((DRUCK_TEILE[app]||[]).find(x=>x[0]===String(id))||[])[1]; if(!name) return null;
+    const A=altArt(app, id); if(!A) return null;
+    const seen=new Set([A.bsp.k]), auf=[];
+    for(let v=0; auf.length<n && v<n*30; v++){ let x=null; try{ x=A.g(); }catch(e){ continue; } if(!x || seen.has(x.k)) continue; seen.add(x.k); auf.push(x); }
+    // kleiner Vorrat (z. B. 1er-Reihe): lieber wiederholen als zu wenige Aufgaben
+    for(let v=0; auf.length<n && v<n*10; v++){ let x=null; try{ x=A.g(); }catch(e){} if(x) auf.push(x); }
+    return auf.length ? {name, teile:[{tipp:A.tipp, spalten:A.spalten, aufgaben:auf}]} : null;
+  }
+
   // ===== 09.12.2026: 🖨️ Arbeitsblatt für die ganze Klasse aus einer Übung (nur Themen-Trainer nach den Arbeitsheften, keine Spiele) =====
-  const DRUCK_APPS=["zahlen","strahl","stellen","schrift","maldurch","paeckchen","geld","laengen","gewichte","kalender","geo","daten","sach2"];
+  const DRUCK_APPS=["plus","minus","zerlegen","einmaleins","einsdurcheins","platz","halbschriftlich","uhr","sach","zahlen","strahl","stellen","schrift","maldurch","paeckchen","geld","laengen","gewichte","kalender","geo","daten","sach2"];
   async function klassenBlatt(app, id, opt){
     opt=opt||{}; await lade(); stil();
     const n=Math.max(4, Math.min(30, +opt.anzahl||12)), V=Math.max(1, Math.min(4, +opt.varianten||1)), mitTipp=opt.tipp!==false;
     const vorher=window.Thema; window.Thema={hell:true}; const blaetter=[];
-    try{ for(let v=0; v<V; v++){ const b=window.ZooKopf && ZooKopf.stufeBlatt ? ZooKopf.stufeBlatt(app, id, n) : null; if(b) blaetter.push(b); } }
+    if(app==="sach") await ladeSach();
+    try{ for(let v=0; v<V; v++){ const b=DRUCK_TEILE[app] ? altBlatt(app, id, n) : window.ZooKopf && ZooKopf.stufeBlatt ? ZooKopf.stufeBlatt(app, id, n) : null; if(b) blaetter.push(b); } }
     finally{ window.Thema=vorher; }
     if(!blaetter.length) return null;
     const titel=`${APPNAME[app]||app}: ${blaetter[0].name}`, VN="ABCD";
@@ -253,7 +438,7 @@ window.Foerder=(function(){
       kind+=`<div class="seite fbSeite">
         <div class="fbKopf"><h3>✏️ ${esc(titel)}${var_}</h3><div class="nm">Name: <span class="fbLinie breit"></span> &nbsp; Datum: <span class="fbLinie"></span></div></div>
         ${b.teile.map(x=>`${mitTipp&&x.tipp?`<div class="tipp"><b>💡 So geht es:</b> ${x.tipp}</div>`:""}
-          <ol class="fbAufg" start="${nr+1}">${x.aufgaben.map(a=>{ nr++; return `<li>${a.html}</li>`; }).join("")}</ol>`).join("")}
+          <ol class="fbAufg${x.spalten===3?" pk pk3":x.spalten===2?" pk":""}" start="${nr+1}">${x.aufgaben.map(a=>{ nr++; return `<li>${a.html}</li>`; }).join("")}</ol>`).join("")}
         <div class="fbSelbst">So sicher bin ich: <span>😀</span><span>🙂</span><span>😐</span></div>
         <div class="fbFuss">MatheEule · Arbeitsblatt${var_}</div></div>`;
       nr=0;
@@ -261,5 +446,5 @@ window.Foerder=(function(){
     return kind+`<div class="seite fbSeite fbLoes"><div class="fbKopf"><h3>🔑 Lösungen</h3><div class="nm">für die Lehrkraft · ${datum()}</div></div>${loes}
       <div class="fbFuss">Aufgaben neu erzeugt – „Neue Zahlen“ ergibt ein anderes Blatt.</div></div>`;
   }
-  return {bedarf, blattHTML, lade, tinte, klassenBlatt, DRUCK_APPS};
+  return {bedarf, blattHTML, lade, tinte, klassenBlatt, DRUCK_APPS, DRUCK_TEILE};
 })();
