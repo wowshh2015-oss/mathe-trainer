@@ -184,6 +184,7 @@
       <div id="tankZeile" style="margin-top:14px"></div>
       <div id="schluesselBox"></div>
       <div class="bauen"><div class="auf">🧠 8 Fragen<br>⚡ 1 Sprit</div><button id="startBtn">🔨 Weiterbauen</button></div>
+      <div id="profiZeile" style="margin-top:10px"></div>
       <div class="reihe">
         <button class="ghost klein" id="ganzBtn">🏙️ Mein ganzer Turm</button>
         <button class="ghost klein hide" id="passBtn">🛂 Mein Reisepass</button>
@@ -195,7 +196,7 @@
         ✈️ Jede <b>10. Etage</b> ist eine <b>Reise-Etage</b>: Du fliegst in eine neue Stadt, bekommst einen Stempel in deinen Reisepass – und baust die nächsten Etagen im Stil dieser Stadt.<br>
         🏗️ Jede <b>20. Etage</b> bringt ein neues Dach.<br>
         🔑 Für jede <b>Reise-Etage</b> gibt es einen <b>goldenen Schlüssel</b>. Mit einem Schlüssel und einer kleinen Aufgabe holst du dir ein <b>Drachenzimmer</b> – die gibt es nur so!<br>
-        🧠 Hier übst du <b>Wissen</b>: Wochentage, Monate, Uhr, Geld, Längen, Gewichte und Formen – ab Etage 51 auch <b>Rechnen</b>.</div>
+        🧠 Hier übst du <b>Wissen</b>: Wochentage, Monate, Uhr, Geld, Längen, Gewichte und Formen – ab Etage 51 auch <b>Rechnen</b>. Es kommt nur, was ihr in der Klasse schon gelernt habt.</div>
       <div class="status" id="status">Verbinde …</div>
     </div>
   </div>
@@ -239,7 +240,7 @@
 <script src="turm-info.js"></script>
 <script src="hausaufgabe.js?v=20261208a"></script>
 <script>window.GROESSE_NUR=true;</script>
-<script src="groessen.js?v=20261209b"></script>
+<script src="groessen.js?v=20261209c"></script>
 <script>
 //// ===== Verbindung =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -328,7 +329,7 @@ const WISSEN={
     return wahl(`Der <b>große Zeiger</b> zeigt auf die 6, der <b>kleine Zeiger</b> steht zwischen der ${h} und der ${n(h+1)}. Wie spät ist es?`, ok, [`halb ${h}`,`${h} Uhr`,`${n(h+1)} Uhr`,`halb ${n(h+2)}`], "uh"+h,
       `Der große Zeiger auf der 6 heißt: halbe Stunde. Der kleine Zeiger ist schon über die ${h} hinaus – es ist ${ok} (${h}.30 Uhr).`); },
   vergleich(){ const f=aus([()=>{ const x=aus([80,90,99,101,110,150]); return [["Was ist <b>länger</b>?"],"1 m",`${x} cm`,x<100,`1 m = 100 cm.`]; },
-      ()=>{ const x=aus([500,800,900,1100,1200,1500]); return [["Was ist <b>schwerer</b>?"],"1 kg",`${x} g`,x<1000,`1 kg = 1000 g.`]; },
+      ...(themaOk("gewichte")?[()=>{ const x=aus([500,800,900,1100,1200,1500]); return [["Was ist <b>schwerer</b>?"],"1 kg",`${x} g`,x<1000,`1 kg = 1000 g.`]; }]:[]),
       ()=>{ const x=aus([45,50,55,65,70,90]); return [["Was dauert <b>länger</b>?"],"1 Stunde",`${x} Minuten`,x<60,`1 Stunde = 60 Minuten.`]; },
       ()=>{ const x=aus([80,95,105,120,150]); return [["Was ist <b>mehr</b> Geld?"],"1 Euro",`${x} Cent`,x<100,`1 Euro = 100 Cent.`]; }])();
     const ok=f[3]?f[1]:f[2]; return wahl(f[0][0], ok, [f[1],f[2]], "vg"+f[1]+f[2], `${f[4]} Also: ${ok}.`); },
@@ -347,14 +348,16 @@ const WISSEN={
     return wahl(`Heute ist <b>${TAGE[i]}</b>. Welcher Tag ${r[2]} <b>${r[1]}</b>?`, ok, TAGE.filter(t=>t!==TAGE[i]), "rel"+i+r[1], `${r[1][0].toUpperCase()+r[1].slice(1)} ${r[2]} ${ok}.`); },
   stundenteil(){ const f=aus([["eine Viertelstunde",15],["eine halbe Stunde",30],["eine Dreiviertelstunde",45],["eine ganze Stunde",60]]);
     return zahl(`Wie viele <b>Minuten</b> sind ${f[0]}?`, f[1], "st"+f[1], `${f[0][0].toUpperCase()+f[0].slice(1)} hat ${f[1]} Minuten.`); },
-  fakt2(){ const f=aus([["Wie viele <b>Sekunden</b> hat eine Minute?",60],["Wie viele <b>Millimeter</b> sind 1 Zentimeter?",10],["Wie viele <b>Meter</b> sind 1 Kilometer?",1000],
-      ["Wie viele <b>Gramm</b> sind 1 Kilogramm?",1000],["Wie viele <b>Milliliter</b> sind 1 Liter?",1000],["Wie viele <b>Tage</b> sind 2 Wochen?",14]]);
+  fakt2(){ const f=aus(erlaubt([["Wie viele <b>Sekunden</b> hat eine Minute?",60,"sekunden"],["Wie viele <b>Millimeter</b> sind 1 Zentimeter?",10,"laengen"],["Wie viele <b>Meter</b> sind 1 Kilometer?",1000,"laengen"],
+      ["Wie viele <b>Gramm</b> sind 1 Kilogramm?",1000,"gewichte"],["Wie viele <b>Milliliter</b> sind 1 Liter?",1000,"liter"],["Wie viele <b>Tage</b> sind 2 Wochen?",14],
+      ["Wie viele <b>Stunden</b> hat ein halber Tag?",12],["Wie viele <b>Wochen</b> sind 14 Tage?",2],["Wie viele <b>Zentimeter</b> sind ein halber Meter?",50]]));
     return zahl(f[0], f[1], "f2"+f[1]+f[0].length, `Die Antwort ist ${f[1]}.`); },
   koerper(){ const k=aus(["ein Würfel","ein Quader"]), f=aus([["Ecken",8],["Kanten",12],["Flächen",6]]);
     return zahl(`Wie viele <b>${f[0]}</b> hat ${k}?`, f[1], "k"+k+f[0], `${k==="ein Würfel"?"Ein Würfel":"Ein Quader"} hat 8 Ecken, 12 Kanten und 6 Flächen.`); },
-  einheit(){ const s=aus([["Ein Schulheft wiegt etwa 50 …","g",["g","kg","t","ml"]],["Eine Tür ist etwa 2 … hoch.","m",["mm","cm","m","km"]],["Ein Radiergummi ist etwa 4 … lang.","cm",["mm","cm","m","km"]],
-      ["In eine Badewanne passen etwa 150 …","l",["ml","l","g","kg"]],["Ein Löffel Saft sind etwa 5 …","ml",["ml","l","g","m"]],["Ein Fahrrad wiegt etwa 15 …","kg",["g","kg","t","l"]],
-      ["Von Hamburg nach Berlin sind es etwa 290 …","km",["cm","m","km","kg"]],["Eine Ameise ist etwa 5 … lang.","mm",["mm","cm","m","km"]]]);
+  einheit(){ const s=aus(erlaubt([["Ein Schulheft wiegt etwa 50 …","g",["g","kg","t","ml"],"gewichte"],["Eine Tür ist etwa 2 … hoch.","m",(themaOk("laengen")?["mm","cm","m","km"]:["cm","m"])],["Ein Radiergummi ist etwa 4 … lang.","cm",(themaOk("laengen")?["mm","cm","m","km"]:["cm","m"])],
+      ["In eine Badewanne passen etwa 150 …","l",["ml","l","g","kg"],"liter"],["Ein Löffel Saft sind etwa 5 …","ml",["ml","l","g","m"],"liter"],["Ein Fahrrad wiegt etwa 15 …","kg",["g","kg","t","l"],"gewichte"],
+      ["Von Hamburg nach Berlin sind es etwa 290 …","km",["cm","m","km","kg"],"laengen"],["Eine Ameise ist etwa 5 … lang.","mm",["mm","cm","m","km"],"laengen"],
+      ["Ein Klassenzimmer ist etwa 8 … lang.","m",["cm","m"]],["Ein Bleistift ist etwa 17 … lang.","cm",["cm","m"]]]));
     return wahl(`Welche Einheit passt?<br><b>${s[0]}</b>`, s[1], s[2], "einh"+s[1]+s[0].length, `${s[0].replace("…", s[1])}`); },
   centEuro(){ if(Math.random()<0.5){ const e=rnd(2,9); return zahl(`Wie viele <b>Cent</b> sind <b>${e} Euro</b>?`, e*100, "ce"+e, `1 Euro = 100 Cent, also ${e} Euro = ${e*100} Cent.`); }
     const m=aus([[50,2],[20,5],[10,10],[5,20]]); return zahl(`Wie viele <b>${m[0]}-Cent-Münzen</b> sind zusammen 1 Euro?`, m[1], "cm"+m[0], `${m[1]} · ${m[0]} Cent = 100 Cent = 1 Euro.`); },
@@ -365,13 +368,14 @@ const WISSEN={
   stdInMin(){ const h=rnd(1,3), m=rnd(1,11)*5; return zahl(`<b>${h} h ${m} min</b> = ${BOX} min`, h*60+m, "sm"+h+"_"+m, `${h} h = ${h*60} min, dazu ${m} min: ${h*60+m} min.`); },
   sekunden(){ if(Math.random()<0.5){ const m=rnd(2,5); return zahl(`<b>${m} Minuten</b> = ${BOX} Sekunden`, m*60, "sek"+m, `1 Minute = 60 Sekunden, also ${m} · 60 = ${m*60}.`); }
     const s=rnd(61,119); return zahl(`<b>${s} Sekunden</b> sind 1 Minute und ${BOX} Sekunden.`, s-60, "sek_"+s, `1 Minute = 60 Sekunden. ${s} − 60 = ${s-60}.`); },
-  massUm(){ const f=aus([()=>{ const m=rnd(1,5), c=rnd(1,9)*10; return [`<b>${m} m ${c} cm</b> = ${BOX} cm`, m*100+c, `${m} m = ${m*100} cm, dazu ${c} cm.`]; },
-      ()=>{ const k=rnd(2,9); return [`<b>${k} km</b> = ${BOX} m`, k*1000, `1 km = 1000 m.`]; },
-      ()=>{ const k=rnd(1,3), g=rnd(1,9)*100; return [`<b>${k} kg ${g} g</b> = ${BOX} g`, k*1000+g, `${k} kg = ${k*1000} g, dazu ${g} g.`]; },
-      ()=>[`<b>ein halbes Kilogramm</b> = ${BOX} g`, 500, `1 kg = 1000 g, die Hälfte sind 500 g.`],
-      ()=>[`<b>ein Viertelliter</b> = ${BOX} ml`, 250, `1 l = 1000 ml, ein Viertel davon sind 250 ml.`],
-      ()=>[`<b>ein halber Meter</b> = ${BOX} cm`, 50, `1 m = 100 cm, die Hälfte sind 50 cm.`],
-      ()=>[`<b>1 Tonne</b> = ${BOX} kg`, 1000, `1 t = 1000 kg.`]])(); return zahl(f[0], f[1], "um"+f[0].length+f[1], f[2]); },
+  massUm(){ const f=aus(erlaubt([
+      [()=>{ const m=rnd(1,5), c=rnd(1,9)*10; return [`<b>${m} m ${c} cm</b> = ${BOX} cm`, m*100+c, `${m} m = ${m*100} cm, dazu ${c} cm.`]; },"laengen"],
+      [()=>{ const k=rnd(2,9); return [`<b>${k} km</b> = ${BOX} m`, k*1000, `1 km = 1000 m.`]; },"laengen"],
+      [()=>{ const k=rnd(1,3), g=rnd(1,9)*100; return [`<b>${k} kg ${g} g</b> = ${BOX} g`, k*1000+g, `${k} kg = ${k*1000} g, dazu ${g} g.`]; },"gewichte"],
+      [()=>[`<b>ein halbes Kilogramm</b> = ${BOX} g`, 500, `1 kg = 1000 g, die Hälfte sind 500 g.`],"gewichte"],
+      [()=>[`<b>ein Viertelliter</b> = ${BOX} ml`, 250, `1 l = 1000 ml, ein Viertel davon sind 250 ml.`],"liter"],
+      [()=>[`<b>ein halber Meter</b> = ${BOX} cm`, 50, `1 m = 100 cm, die Hälfte sind 50 cm.`],"laengen"],
+      [()=>[`<b>1 Tonne</b> = ${BOX} kg`, 1000, `1 t = 1000 kg.`],"gewichte"]]))[0](); return zahl(f[0], f[1], "um"+f[0].length+f[1], f[2]); },
   euroCent(){ const e=rnd(1,9), c=rnd(1,19)*5; return zahl(`<b>${e},${String(c).padStart(2,"0")} €</b> = ${BOX} Cent`, e*100+c, "ec"+e+c, `${e} € = ${e*100} Cent, dazu ${c} Cent.`); },
   jahr(){ const f=aus([["Wie viele Tage hat ein <b>Jahr</b>?<br><small>(kein Schaltjahr)</small>",365],["Wie viele Tage hat ein <b>Schaltjahr</b>?",366],["Etwa wie viele <b>Wochen</b> hat ein Jahr?",52],
       ["Wie viele Monate haben <b>31 Tage</b>?",7],["Wie viele <b>Stunden</b> sind 2 Tage?",48],["Wie viele <b>Tage</b> sind 3 Wochen?",21]]);
@@ -384,8 +388,26 @@ const STUFE=[ ["tagNach","tagVor","monatNach","monatVor","jahreszeit","schein","
               ["minInStd","stdInMin","sekunden","massUm","euroCent","jahr","uhrSpaeter","monatTage","tagRel","vergleich","uhrHalb"] ];
 const STUFE_NAME=["Grundwissen: Woche, Monate, Geld, Formen","Mehr Wissen: Kalender, Uhr, Maße, Körper","Umrechnen: Zeit, Längen, Gewichte, Geld"];
 function stufeVon(e){ return e<=20 ? 0 : e<=60 ? 1 : 2; }
-function typenFuer(e){ const s=stufeVon(e); return istReise(e) ? STUFE.slice(0,s+1).flat() : STUFE[s]; }
-function stufenText(e){ return (istReise(e) ? `✈️ Reise-Etage: alles bisher Gelernte – dann geht es nach ${zielStadt(e).name}` : STUFE_NAME[stufeVon(e)])+(mitRechnen(e)?" · 🧮 + Rechnen":""); }
+// 09.12.2026 (Wunsch der Lehrkraft): nur Wissen, das die Klasse schon gelernt hat – sonst übt die Mama statt des Kindes.
+// Die Lehrkraft hakt im Lehrerzimmer an, was dran war (einstellungen/freigabe.turmThemen). Nicht angehakt = kommt nicht.
+// Ein Kind kann selbst den Profi-Modus einschalten (das Gerät merkt es sich pro Name), dann kommt alles.
+const TURM_THEMEN=[["zeit","⏰ Stunden und Minuten umrechnen, „… Minuten später“"],["sekunden","⏱️ Sekunden"],["laengen","📏 Längen: mm, cm, m, km umrechnen"],
+  ["gewichte","⚖️ Gewichte: g, kg, t"],["liter","🧃 Liter und Milliliter"],["geldKomma","💶 Geld mit Komma (3,45 € = 345 Cent)"]];
+const THEMA_IDS=new Set(TURM_THEMEN.map(x=>x[0]));
+const TYP_THEMA={minInStd:"zeit", stdInMin:"zeit", uhrSpaeter:"zeit", sekunden:"sekunden", euroCent:"geldKomma"};
+function profiKey(){ return "mt_profi_"+String(playerName||"").toLowerCase(); }   // gilt auch für die Rechenstufe (groessen.js)
+function profi(){ try{ return localStorage.getItem(profiKey())==="1"; }catch(e){ return false; } }
+function themaOk(th){ if(!th || profi()) return true; const l=FREIGABE_KL && FREIGABE_KL.turmThemen; return Array.isArray(l) && l.includes(th); }
+// Liste von Varianten; ist das letzte Element ein Thema, kommt die Variante nur, wenn das Thema freigegeben ist
+function erlaubt(l){ const th=x=>{ const z=x[x.length-1]; return typeof z==="string" && THEMA_IDS.has(z) ? z : null; }; return l.filter(x=>themaOk(th(x))); }
+function typOk(t){ if(TYP_THEMA[t]) return themaOk(TYP_THEMA[t]); if(t==="massUm") return ["laengen","gewichte","liter"].some(themaOk); return true; }
+function gesperrt(){ return TURM_THEMEN.filter(t=>!themaOk(t[0])); }
+function typenFuer(e){ const s=stufeVon(e); let l=(istReise(e) ? STUFE.slice(0,s+1).flat() : STUFE[s]).filter(typOk);
+  // Umrechnen noch nicht (ganz) dran: die Stufe füllt sich mit Kalender, Uhr, Maßen und Körpern aus der Stufe davor
+  if(s===2 && !istReise(e) && l.length<11) l=l.concat(STUFE[1].filter(typOk));
+  return l; }
+function stufenText(e){ const s=stufeVon(e), name = s===2 && gesperrt().length===TURM_THEMEN.length ? "Wiederholen: Kalender, Uhr, Maße, Körper" : STUFE_NAME[s];
+  return (istReise(e) ? `✈️ Reise-Etage: alles bisher Gelernte – dann geht es nach ${zielStadt(e).name}` : name)+(mitRechnen(e)?" · 🧮 + Rechnen":"")+(profi()?" · 🚀 Profi":""); }
 // 27.11.2026 (Wunsch der Lehrkraft): ab Etage 51 ist jede Etage halb Wissen, halb Rechnen – Rechenaufgaben wie im Zoo
 // (Zoo-Stufe des Kindes, Wiederholung offener Fehler; Motor = groessen.js im Nur-Aufgaben-Modus, window.ZooKopf)
 const RECHNEN_AB=51; let FREIGABE_KL=null;
@@ -617,11 +639,20 @@ function zeigeStart(){
   $("etageGross").innerHTML=`${etage}. Stock<small>${esc(stufenText(etage))}</small>`;
   const staedte=Math.min(STAEDTE.length, Math.floor(h/REISE)+1);
   $("kopfRechts").innerHTML=`<div class="pill">${st.b} Du baust gerade in ${esc(st.name)}</div><div class="pill gold" style="margin-top:6px">🛂 ${staedte} von ${STAEDTE.length} Städten</div>`;
-  zeigeTank(); zeigeSchluessel();
+  zeigeTank(); zeigeSchluessel(); zeigeProfi();
   $("startBtn").textContent = tankLeer() ? "⚡ Erst Sprit tanken" : istReise(etage) ? `✈️ Reise-Etage ${etage}` : `🔨 Weiterbauen`;
   zeichneTurm($("turm"), h);
   zeigeSeite(h);
   $("turmBox").classList.remove("hide");
+}
+function zeigeProfi(){
+  const box=$("profiZeile"); if(!box) return; const zu=gesperrt(), an=profi();
+  if(etage<=20 || (!zu.length && !an)){ box.innerHTML=""; return; }
+  const bsp=an ? "" : ` <small>(zum Beispiel: ${esc(zu[0][1].replace(/^\S+\s/,""))})</small>`;
+  box.innerHTML=`<label class="info" style="display:flex;gap:10px;align-items:center;cursor:pointer;margin:0">
+    <input type="checkbox" id="profiBox" ${an?"checked":""} style="width:22px;height:22px;flex:none">
+    <span>🚀 <b>Profi-Modus</b>: auch Aufgaben, die wir in der Klasse <b>noch nicht gelernt</b> haben${bsp}.${an?"<br><small>Ist an. Wird es zu schwer? Einfach wieder ausschalten.</small>":""}</span></label>`;
+  $("profiBox").addEventListener("change", e=>{ try{ if(e.target.checked) localStorage.setItem(profiKey(),"1"); else localStorage.removeItem(profiKey()); }catch(x){} zeigeStart(); });
 }
 function kartenBild(s, cls){ return BILD.karten.includes(s.id) ? `<img class="${cls||"karte"}" src="bilder/turm/karte_${s.id}.webp" alt="${esc(s.name)}" loading="lazy">` : `<div class="ersatzkarte">${s.b}</div>`; }
 function zeigeSeite(h){
@@ -990,7 +1021,8 @@ function verbindeKind(){
   if(!db || !playerName) return; if(unsub){ try{ unsub(); }catch(e){} unsub=null; }
   ladeAndere(); hoereGeschenke(); ladeDrachen();
   if(window.Post) setTimeout(()=>Post.pruefe(db, KEY, playerName), 900);   // 29.11.2026: Brief der Lehrkraft
-  if(!FREIGABE_KL) db.collection("einstellungen").doc("freigabe").get().then(d=>{ FREIGABE_KL=(d.exists && d.data())||{}; }).catch(()=>{ FREIGABE_KL={}; });
+  if(!FREIGABE_KL) db.collection("einstellungen").doc("freigabe").get().then(d=>{ FREIGABE_KL=(d.exists && d.data())||{};
+      if(!$("start").classList.contains("hide") && !$("turmBox").classList.contains("hide")) zeigeStart(); }).catch(()=>{ FREIGABE_KL={}; });
   unsub=db.collection("ergebnisse").where("key","==",KEY).where("app","==",APP).where("name","==",playerName).onSnapshot(snap=>{
     MEINE=[]; snap.forEach(d=>MEINE.push(d.data())); cloudOk=true;
     $("status").textContent=`☁️ Verbunden · ${hoechste()} Etagen gebaut`;

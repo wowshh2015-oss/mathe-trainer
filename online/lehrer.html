@@ -365,6 +365,7 @@
       <button class="ghost noprint" id="beamerBtn">🔍 Vollbild für den Beamer</button>
     </h2>
     <div id="hochhaus"></div>
+    <div id="turmThemen" class="noprint" style="margin-top:14px"></div>
   </div>
 
   <div class="card" id="wegeCard">
@@ -602,7 +603,7 @@ function render(){
   renderArten(rows);
   renderFoerder();
   if($("druckBox") && !$("druckBox").innerHTML) renderDruck();
-  renderHochhaus();
+  renderHochhaus(); renderTurmThemen();
   renderRallye();
   renderWege();
   fuelleNamen(); fuelleLoeschen();
@@ -817,6 +818,22 @@ async function zeigeFoerder(namen){
   $("blattDruck").addEventListener("click",()=>window.print());
   $("blattZu").addEventListener("click",zu);
   const neu=$("blattNeu"); if(neu) neu.addEventListener("click",()=>zeigeFoerder(namen));
+}
+
+//// ===== 09.12.2026: Wolkenkratzer – nur Wissen, das die Klasse schon gelernt hat (turm-trainer.html liest freigabe.turmThemen) =====
+const TURM_THEMEN=[["zeit","⏰ Stunden und Minuten umrechnen, „… Minuten später“"],["sekunden","⏱️ Sekunden"],["laengen","📏 Längen: mm, cm, m, km umrechnen"],
+  ["gewichte","⚖️ Gewichte: g, kg, t"],["liter","🧃 Liter und Milliliter"],["geldKomma","💶 Geld mit Komma (3,45 € = 345 Cent)"]];
+let TURM_TH=[];
+function renderTurmThemen(){
+  const box=$("turmThemen"); if(!box) return;
+  box.innerHTML=`<div class="info" style="margin:0"><b>🧠 Wissensfragen im Wolkenkratzer: Was hatten wir schon?</b>
+    <div class="klein" style="margin:4px 0 8px">Nur angehakte Themen kommen dran (ab Etage 21). Nicht angehakt = kommt nicht, stattdessen Kalender, Uhr, Formen und Körper.
+    Die Rechenaufgaben bleiben bei der eigenen Klasse (1. Halbjahr bis „Mittel“, ab Februar bis „Profi“). Ein Kind kann selbst den 🚀 Profi-Modus einschalten.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 18px">${TURM_THEMEN.map(([id,txt])=>`<label style="display:flex;gap:7px;align-items:center;cursor:pointer;font-size:14.5px">
+      <input type="checkbox" data-tth="${id}" ${TURM_TH.includes(id)?"checked":""} style="width:18px;height:18px"> ${txt}</label>`).join("")}</div></div>`;
+  box.querySelectorAll("[data-tth]").forEach(c=>c.addEventListener("change", async ()=>{
+    const neu=[...box.querySelectorAll("[data-tth]:checked")].map(x=>x.dataset.tth);
+    try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, turmThemen:neu}, {merge:true}); TURM_TH=neu; }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); renderTurmThemen(); } }));
 }
 
 //// ===== 09.12.2026: 🖨️ Arbeitsblatt aus einem Trainer (Wunsch der Lehrkraft) =====
@@ -2151,6 +2168,7 @@ $("tSchlBtn").addEventListener("click",()=>{
                                       AUFGABEN=Array.isArray((d.data()||{}).aufgaben) ? d.data().aufgaben : []; if(entsperrt) renderHA();
                                       MELD=(d.data()||{}).meldung||null; zeigeMeld();
                                       LOB=Array.isArray((d.data()||{}).lob) ? d.data().lob : []; MED_EIN=(d.data()||{}).medEin||{}; renderLob(); POST=Array.isArray((d.data()||{}).post) ? d.data().post : []; renderPost();
+                                      TURM_TH=Array.isArray((d.data()||{}).turmThemen) ? d.data().turmThemen : []; renderTurmThemen();
                                       T_ZU=Array.isArray((d.data()||{}).testMonateZu) ? d.data().testMonateZu : []; T_SCHL=Array.isArray((d.data()||{}).notenSchluessel) && d.data().notenSchluessel.length===5 ? d.data().notenSchluessel : null;
                                       if(entsperrt) renderTests(); } });
       if(entsperrt){ renderTiere(); try{ renderSterne(); renderTank(); }catch(e){} }

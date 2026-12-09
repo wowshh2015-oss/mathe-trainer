@@ -132,7 +132,7 @@ window.Foerder=(function(){
     laden=(async()=>{
       if(!window.Stellen) await datei("stellen.js?v=20261125b");
       if(!window.Hilfe) await datei("hilfe.js?v=20261208b");
-      if(!window.ZooKopf) await datei("groessen.js?v=20261209b");
+      if(!window.ZooKopf) await datei("groessen.js?v=20261209c");
       try{ Hilfe.kasten("2+2"); }catch(e){}          // legt die Bild-Stile der Hilfe an
       await ladeLern();
     })();

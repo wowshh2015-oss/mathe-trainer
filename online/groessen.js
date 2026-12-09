@@ -3100,8 +3100,15 @@
         else if(schwach(e) && (e.turm || (vorher && +vorher.zr===+e.zr && schwach(vorher)))) i=j-1;
         else i=j;
         vorher=e; }); }
-    return ZOO_LEITER[Math.max(0, Math.min(ZOO_LEITER.length-1, i))];
+    // 09.12.2026 (Wunsch der Lehrkraft): Kinder der Klassenliste steigen nicht über ihre Klasse hinaus (Klasse 3 → höchstens „Klasse 3 · schwer“).
+    // Ausnahme: das Kind hat im Wolkenkratzer selbst den Profi-Modus eingeschaltet.
+    let max=ZOO_LEITER.length-1;
+    // 1. Halbjahr (August bis Januar): Klasse 2/3 höchstens „Mittel“ (id 5/6), ab Februar bis „Profi“ (id 2/3)
+    const kl=zooStartKlasse(), mo=new Date().getMonth()+1, erstes=mo>=8 || mo<=1;
+    if(kl>=1 && kl<=4 && !zooProfi()){ const m=ZOO_LEITER.indexOf((erstes ? {1:1,2:5,3:6,4:4} : {1:1,2:2,3:3,4:4})[kl]); if(m>=0) max=m; }
+    return ZOO_LEITER[Math.max(0, Math.min(max, i))];
   }
+  function zooProfi(){ try{ return localStorage.getItem("mt_profi_"+String(playerName||"").toLowerCase())==="1"; }catch(e){ return false; } }
   const zooStufenName=id=>{ const s=stufe(id); return s ? s.name.replace(/^Zoo-Runde /,"") : ""; };
   // Zoo: Fehler aus den ANDEREN Trainern (Geld, Uhr-Aufgaben, Stellenwerte …) – pro Runde kommt eine davon wieder.
   // Schlüssel im Zoo: "<programm>:<alter Schlüssel>". Nach 3 richtigen Antworten (auch im Zoo) gilt der Fehler als behoben (Wdh).
