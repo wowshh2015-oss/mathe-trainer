@@ -195,6 +195,11 @@ window.Foerder=(function(){
       if(hell(e.getAttribute("stroke"))) e.setAttribute("stroke","#334155");
       if(/^(text|tspan)$/i.test(e.nodeName) && hell(e.getAttribute("fill"))) e.setAttribute("fill","#1f2937");
       if(/^path$/i.test(e.nodeName) && hell(e.getAttribute("fill")) && !e.getAttribute("stroke")) e.setAttribute("fill","#334155"); }); });
+    // 09.12.2026: mehrere Bilder nebeneinander (z. B. Zehnerstangen) – nicht untereinander, sonst wird eine Aufgabe 1,5 Seiten lang
+    root.querySelectorAll("svg").forEach(svg=>{ const p=svg.parentElement; if(!p) return; const sv=[...p.children].filter(c=>c.nodeName.toLowerCase()==="svg").length;
+      if(sv<2 && !(p.children.length>1 && +svg.getAttribute("width")>0 && +svg.getAttribute("width")<=40)) return;
+      svg.style.setProperty("display","inline-block","important"); svg.style.setProperty("margin","0 4px 0 0","important");
+      svg.style.setProperty("max-width","none","important"); svg.style.verticalAlign="bottom"; });
   }
   function datum(){ const d=new Date(), p=n=>String(n).padStart(2,"0"); return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`; }
   // ein Kind -> HTML (zwei Seiten) oder null, wenn es nichts zu üben gibt
