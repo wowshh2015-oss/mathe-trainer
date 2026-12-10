@@ -32,9 +32,9 @@ window.HA=(function(){
   ];
   // Genauer: eine bestimmte Übung innerhalb eines Bereichs. feld = Feld im gespeicherten Durchgang, an dem man sie erkennt.
   const TEILE={
-    maldurch:{feld:"zr", liste:[["1","Mal 10 und mal 100"],["2","Mal mit Zehnerzahlen"],["3","Geteilt durch 10 und 100"],["4","Geteilt durch Zehner- und Einerzahlen"],["5","Kettenaufgaben"],["6","Vielfache"],["7","Teiler"],["8","Teilbarkeit"],["9","Halbschriftlich teilen"],["10","Halbschriftlich teilen mit Rest"],["11","Malkreuz"],["12","Große Anzahlen schätzen"],["13","Rechnen mit Klammern"],["14","Primzahlen"],["15","Teilbar durch 3 und 9"]]},
+    maldurch:{feld:"zr", liste:[["1","Mal 10 und mal 100"],["2","Mal mit Zehnerzahlen"],["3","Geteilt durch 10 und 100"],["4","Geteilt durch Zehner- und Einerzahlen"],["5","Kettenaufgaben"],["6","Vielfache"],["7","Teiler"],["8","Teilbarkeit"],["9","Halbschriftlich teilen"],["10","Halbschriftlich teilen mit Rest"],["11","Malkreuz"],["12","Große Anzahlen schätzen"],["13","Rechnen mit Klammern"],["14","Primzahlen"],["15","Teilbar durch 3 und 9"],["16","Klecksaufgaben"],["17","Was fällt dir auf? Doppelt und halb"],["18","Nachbaraufgaben nutzen"]]},
     halbschriftlich:{feld:"verfahren", liste:[["schrittAdd20","Plus über den Zehner bis 20"],["schrittSub20","Minus über den Zehner bis 20"],["schrittAdd","Schrittweise plus"],
-                     ["stellenAdd","Stellenweise plus"],["schrittSub","Schrittweise minus"],["malZehner","Mal mit Zehnerzahlen (6 × 20)"],["malZerlegen","Mal mit Zerlegen (6 × 15)"]]},
+                     ["stellenAdd","Stellenweise plus"],["schrittSub","Schrittweise minus"],["malZehner","Mal mit Zehnerzahlen (6 × 20)"],["malZerlegen","Mal mit Zerlegen (6 × 15)"],["malGross","Mal mit Zerlegen bis 100 (64 × 3)"],["malHundert","Mal mit Hundertern (5 × 104)"]]},
     plus:    {feld:"zr", liste:[["20","bis 20"],["100","bis 100"],["1000","bis 1000"]]},
     minus:   {feld:"zr", liste:[["20","bis 20"],["100","bis 100"],["1000","bis 1000"]]},
     zerlegen:{feld:"zr", liste:[["10","bis 10"],["20","bis 20"],["100","bis 100"]]},

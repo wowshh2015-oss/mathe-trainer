@@ -6,7 +6,7 @@ window.Anleitung=(function(){
   // Was gehört in welche Klasse? (Zuordnung nach dem üblichen Stoffplan der Grundschule)
   const KLASSEN={
     zerlegen:        {ic:"🧩", name:"Zerlegen",       1:"bis 10 und bis 20", 2:"bis 100"},
-    halbschriftlich: {ic:"🪜", name:"Rechenwege",     2:"Plus und Minus Schritt für Schritt", 3:"Mal mit Zehnerzahlen · Mal mit Zerlegen"},
+    halbschriftlich: {ic:"🪜", name:"Rechenwege",     2:"Plus und Minus Schritt für Schritt", 3:"Mal mit Zehnerzahlen · Mal mit Zerlegen · Mal mit Hundertern"},
     plus:            {ic:"➕", name:"Plus",           1:"bis 20", 2:"bis 100", 3:"bis 1000"},
     minus:           {ic:"➖", name:"Minus",          1:"bis 20", 2:"bis 100", 3:"bis 1000"},
     einmaleins:      {ic:"✖️", name:"Einmaleins",     2:"die Reihen kennenlernen und üben", 3:"alle Reihen sicher und schnell"},
@@ -23,7 +23,7 @@ window.Anleitung=(function(){
     kalender:        {ic:"📅", name:"Kalender und Zeit", 1:"Wochentage und Monate", 2:"Tage im Monat · Stunden und Minuten", 3:"Sekunden · Datum · Zeitspannen auf die Minute · Fahrplan"},
     paeckchen:       {ic:"🕵️", name:"Entdecker-Päckchen", 1:"Päckchen fortsetzen bis 20", 2:"Plus und Minus · Was fällt dir auf? · Zahlenmauern", 3:"Mal-Päckchen · Zahlenmauern erforschen"},
     stellen:         {ic:"🧱", name:"Stellenwerte", 2:"bis 100 legen · Zahlendreher · bündeln", 3:"bis 1000 legen · die Null · plus/minus 1, 10, 100"},
-    maldurch:        {ic:"✖️", name:"Mal und Geteilt bis 1000", 3:"mit Zehnern und Hundertern · Kettenaufgaben · Vielfache und Teiler · halbschriftlich teilen · Malkreuz"},
+    maldurch:        {ic:"✖️", name:"Mal und Geteilt bis 1000", 3:"mit Zehnern und Hundertern · Kettenaufgaben · Vielfache und Teiler · halbschriftlich teilen · Malkreuz · Klecksaufgaben · Nachbaraufgaben"},
     strahl:          {ic:"📍", name:"Zahlenstrahl", 2:"bis 100: ablesen · Nachbarzahlen · ungefähr · 10er-Sprünge · ergänzen · Schritt finden", 3:"bis 1000: 10er, 20er, 25er, 50er", 4:"bis 1 Million"},
     zahlen:          {ic:"🔢", name:"Zahlen bis 1000", 2:"Zehner und Einer · Zahlenstrahl · vergleichen · verdoppeln", 3:"bis 1000 · runden · Teilen mit Rest", 4:"bis 1 Million"},
     geo:             {ic:"📐", name:"Formen und Körper", 1:"Flächen erkennen", 2:"Ecken und Seiten · Körper · Symmetrie", 3:"Ecken, Kanten, Flächen · Umfang und Fläche"},

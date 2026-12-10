@@ -449,7 +449,11 @@
     {id:12, name:"Große Anzahlen schätzen", kurz:"Ein Feld zählen – dann hochrechnen", typen:["md_schaetzen"], sek:60},
     {id:13, name:"Rechnen mit Klammern", kurz:"Klasse 4 · (7 + 5) · 3 · 100 − (25 + 38) · Wo kommt die Klammer hin?", typen:["kl_rechnen","kl_setzen","kl_rechnen"], sek:70},
     {id:14, name:"Primzahlen", kurz:"Klasse 4 · Zahlen mit genau zwei Teilern: 2, 3, 5, 7, 11 …", typen:["md_prim","md_primWahl","md_prim"], sek:60},
-    {id:15, name:"Teilbar durch 3 und 9", kurz:"Klasse 4 · die Quersumme verrät es", typen:["md_quersumme"], sek:60}
+    {id:15, name:"Teilbar durch 3 und 9", kurz:"Klasse 4 · die Quersumme verrät es", typen:["md_quersumme"], sek:60},
+    // 10.12.2026: halbschriftlich multiplizieren wie im Themenheft (Klasse 3)
+    {id:16, name:"Klecksaufgaben", kurz:"8 · 1● = ●●● · 8 · ● = 40 – was steht unter den Klecksen?", typen:["md_klecks"], sek:90},
+    {id:17, name:"Was fällt dir auf? Doppelt und halb", kurz:"2 · 17 und 4 · 17 – doppelt so viele, doppelt so viel", typen:["md_doppelt","md_doppeltSatz","md_doppelt"], sek:60},
+    {id:18, name:"Nachbaraufgaben nutzen", kurz:"10 · 23 = 230 – also ist 9 · 23 = 230 − 23", typen:["md_nachbar"], sek:70}
   ];
   const MIX=[
     // zooF: im Zoo machen schwerere Runden seltene Tiere wahrscheinlicher (zoo.js) · chance: so steht es bei der Runde
@@ -1260,6 +1264,40 @@
       const z=Math.floor(q/10)*10, gross=z*b, rest=a-gross;
       return eingabe(`Teile halbschriftlich – es bleibt ein <span class="ziel">Rest</span>: <span class="ziel" style="font-size:28px">${a} : ${b}</span>`, [F.quot,F.zahl], q*100+r, {tag:"rest", sollText:`${q} Rest ${r}`,
         erkl:`${gross} : ${b} = ${z}<br>${rest} : ${b} = ${Math.floor(rest/b)} Rest ${r}<br>${a} : ${b} = <b>${q} Rest ${r}</b>. Probe: ${q} · ${b} + ${r} = ${a}.`}); },
+    // 10.12.2026 Klecksaufgaben: drei Zeilen wie im Heft, unter den Klecksen sind Ziffern versteckt
+    md_klecks(){ const a=rnd(3,9), Z=rnd(1,4), E=rnd(1,9), g=10*Z+E; if(a*g>999) return BAU.md_klecks();
+      const vorn=Math.random()<0.35, KL='<span style="display:inline-block;width:.78em;height:.78em;border-radius:50%;background:#facc15;box-shadow:0 0 0 2px #eab308 inset;vertical-align:-.08em"></span>';
+      const zeig=(n,weg)=>String(n).split("").map((d,i)=>weg==="alle"||(weg||[]).includes(i)?KL:d).join("");
+      const art=aus(["einer","einer","zehner"]); let r;   // r: je Zeile [Faktor groß, Produkt] mit Versteck-Angaben
+      if(art==="einer") r=[[zeig(g,[1]),zeig(a*g,"alle")],[zeig(10*Z),zeig(a*10*Z,"alle")],[zeig(E,"alle"),zeig(a*E)]];
+      else r=[[zeig(g,[0]),zeig(a*g,"alle")],[zeig(10*Z,"alle"),zeig(a*10*Z)],[zeig(E),zeig(a*E,"alle")]];
+      const td="padding:4px 7px;text-align:center;font-weight:800;font-size:22px;border:1px solid rgba(128,128,128,.35)";
+      const zeile=([f,pr])=>"<tr>"+(vorn?[f,"·",a,"=",pr]:[a,"·",f,"=",pr]).map(x=>`<td style="${td}">${x}</td>`).join("")+"</tr>";
+      const bild=`<table style="border-collapse:collapse;margin:0 auto">${r.map(zeile).join("")}</table>`;
+      const m=(x)=>vorn?`${x} · ${a}`:`${a} · ${x}`;
+      const weg=art==="einer"?`In der letzten Zeile steht ${m("●")} = ${a*E}. Also ist ● = ${a*E} : ${a} = <b>${E}</b>.`
+                             :`In der mittleren Zeile steht ${m("●●")} = ${a*10*Z}. Also ist ●● = ${a*10*Z} : ${a} = <b>${10*Z}</b>.`;
+      return eingabe(`<span class="ziel">Klecksaufgabe:</span> Welche Ziffern fehlen?<br>Wie heißt das Ergebnis der <span class="ziel">oberen</span> Aufgabe?`, [F.zahl], a*g,
+        {bild, tag:"klecks", sollText:String(a*g), erkl:`${weg}<br>Die Aufgaben heißen:<br>${m(g)} = ${a*g}<br>${m(10*Z)} = ${a*10*Z}<br>${m(E)} = ${a*E}<br>Oben: ${a*10*Z} + ${a*E} = <b>${a*g}</b>.`}); },
+    // 10.12.2026 Was fällt auf? Ein Faktor doppelt so groß -> das Produkt doppelt so groß (und umgekehrt halb)
+    md_doppelt(){ let x; do{ x=rnd(12,49); }while(x%10===0);
+      if(Math.random()<0.3){ if(10*x>999) return BAU.md_doppelt();
+        return eingabe(`Du weißt: <span class="ziel">10 · ${x} = ${10*x}</span>.<br>Wie viel ist <span class="ziel">5 · ${x}</span>?`, [F.zahl], 5*x, {tag:"doppelt", sollText:String(5*x),
+          erkl:`5 ist die Hälfte von 10. Darum ist auch das Ergebnis die Hälfte: ${10*x} : 2 = <b>${5*x}</b>.`}); }
+      const m=aus([2,3,4,5]); if(2*m*x>999) return BAU.md_doppelt();
+      return eingabe(`Du weißt: <span class="ziel">${m} · ${x} = ${m*x}</span>.<br>Wie viel ist <span class="ziel">${2*m} · ${x}</span>?`, [F.zahl], 2*m*x, {tag:"doppelt", sollText:String(2*m*x),
+        erkl:`${2*m} ist das Doppelte von ${m}. Darum ist auch das Ergebnis doppelt so groß: ${m*x} + ${m*x} = <b>${2*m*x}</b>.`}); },
+    md_doppeltSatz(){ let x; do{ x=rnd(12,29); }while(x%10===0); const m=aus([2,3,4,5]), halb=Math.random()<0.35;
+      const [p,q]=halb?[2*m,m]:[m,2*m], ok=halb?"die Hälfte":"das Doppelte";
+      return {art:"wahl", frage:`Vergleiche <span class="ziel">${p} · ${x}</span> und <span class="ziel">${q} · ${x}</span>.<br>Das zweite Ergebnis ist … des ersten Ergebnisses.`,
+        optionen:mische(["das Doppelte","die Hälfte",`um ${Math.abs(q-p)} größer`]), ok, tag:"doppelt", sollText:ok,
+        erkl:`${p} · ${x} = ${p*x} und ${q} · ${x} = ${q*x}.<br>${halb?`${q} ist die Hälfte von ${p} – darum ist auch das Ergebnis die Hälfte.`:`${q} ist das Doppelte von ${p} – darum ist auch das Ergebnis das Doppelte.`}`}; },
+    // 10.12.2026 Nachbaraufgaben: von einer leichten Aufgabe aus weiterrechnen
+    md_nachbar(){ let x; do{ x=rnd(12,49); }while(x%10===0);
+      const [k,t]=aus([[10,9],[10,11],[5,6],[5,4],[2,3],[10,8],[5,7],[4,6]]); if(k*x>999||t*x>999) return BAU.md_nachbar();
+      const d=t-k, weg=d>0?`${k*x} + ${d===1?x:`${d} · ${x}`} = ${k*x} + ${d*x}`:`${k*x} − ${d===-1?x:`${-d} · ${x}`} = ${k*x} − ${-d*x}`;
+      return eingabe(`Du weißt: <span class="ziel">${k} · ${x} = ${k*x}</span>.<br>Rechne geschickt: <span class="ziel">${t} · ${x}</span> = ?`, [F.zahl], t*x, {tag:"nachbar", sollText:String(t*x),
+        erkl:`${t} · ${x} ist ${Math.abs(d)===1?"einmal":Math.abs(d)+"-mal"} ${x} ${d>0?"mehr":"weniger"} als ${k} · ${x}:<br>${weg} = <b>${t*x}</b>.`}); },
     md_malkreuz(){ const a=rnd(12,98), b=rnd(3,9), z=Math.floor(a/10)*10, e=a%10; if(!e) return BAU.md_malkreuz();
       const td="border:1.5px solid rgba(128,128,128,.8);padding:7px 14px;text-align:center;font-weight:800;font-size:20px", hd=td+";background:rgba(250,204,21,.28)";
       const k=aus(["a","b","s"]), F1=k==="a"?FRAG:z*b, F2=k==="b"?FRAG:e*b;

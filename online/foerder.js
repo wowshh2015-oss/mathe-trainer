@@ -132,7 +132,7 @@ window.Foerder=(function(){
     laden=(async()=>{
       if(!window.Stellen) await datei("stellen.js?v=20261125b");
       if(!window.Hilfe) await datei("hilfe.js?v=20261208b");
-      if(!window.ZooKopf) await datei("groessen.js?v=20261209e");
+      if(!window.ZooKopf) await datei("groessen.js?v=20261210a");
       try{ Hilfe.kasten("2+2"); }catch(e){}          // legt die Bild-Stile der Hilfe an
       await ladeLern();
     })();
@@ -260,7 +260,8 @@ window.Foerder=(function(){
       ["100-frei","bis 100 · Frei zerlegen (54 = 26 + ☐)"],["100-bis100","bis 100 · Ergänzen bis 100 (37 + ☐ = 100)"],["100","bis 100 · gemischt"]],
     platz:[["1","Fachwörter: Plus und Minus"],["2","Fachwörter: Mal und Geteilt"],["3","Fehlende Zahl bei Plus"],["4","Fehlende Zahl bei Minus"],["5","Fehlende Zahl bei Mal und Geteilt"],["6","Alles gemischt – mit Fachwörtern"]],
     halbschriftlich:[["schrittAdd20","Plus über den Zehner bis 20"],["schrittSub20","Minus über den Zehner bis 20"],["schrittAdd","Schrittweise plus"],
-      ["stellenAdd","Stellenweise plus"],["schrittSub","Schrittweise minus"],["malZehner","Mal mit Zehnerzahlen (6 · 20)"],["malZerlegen","Mal mit Zerlegen (6 · 15)"]],
+      ["stellenAdd","Stellenweise plus"],["schrittSub","Schrittweise minus"],["malZehner","Mal mit Zehnerzahlen (6 · 20)"],["malZerlegen","Mal mit Zerlegen (6 · 15)"],
+      ["malGross","Mal mit Zerlegen bis 100 (64 · 3)"],["malHundert","Mal mit Hundertern (5 · 104)"]],
     uhr:[["1","Nur der kleine Zeiger"],["2","Volle und halbe Stunden"],["3","Viertel nach und Viertel vor"],["4","Fünf-Minuten-Schritte"],["5","Auf die Minute genau"],
       ["6","Vormittag und Nachmittag"],["7","Fünf vor halb, zehn nach …"],["8","Die Zeit vergeht"]],
     sach:[["1","Plus und Minus bis 20"],["2","Plus und Minus bis 100"],["3","Mal und Geteilt"],["4","Alle vier Rechenarten"],["5","Mit unnötigen Angaben"]]};
@@ -379,11 +380,17 @@ window.Foerder=(function(){
         schrittSub:()=>{ const a=nr(41,99), b=nr(12,a-11), zb=b-b%10;
           return {html:`<b>${a} − ${b} =</b> ${LI}<div class="fbReihe">${a} − ${zb} = ${LI}<br>${LI} − ${b%10} = ${LI}</div>`, loes:`${a} − ${zb} = ${a-zb}; ${a-zb} − ${b%10} = ${a-b}`, k:a+"-"+b}; },
         malZehner:()=>{ const a=rnd(2,9), z=rnd(2,9); return {html:`<b>${a} · ${z*10} =</b> ${LI}<div class="fbReihe">${a} · ${z} = ${LI}<br>${a} · ${z*10} = ${LI}</div>`, loes:`${a} · ${z} = ${a*z}; ${a} · ${z*10} = ${a*z*10}`, k:a+"·"+z}; },
-        malZerlegen:()=>{ const a=rnd(3,9), x=nr(11,19); return {html:`<b>${a} · ${x} =</b> ${LI}<div class="fbReihe">${a} · 10 = ${LI}<br>${a} · ${x-10} = ${LI}<br>${LI} + ${LI} = ${LI}</div>`, loes:`${a} · 10 = ${a*10}; ${a} · ${x-10} = ${a*(x-10)}; ${a*10} + ${a*(x-10)} = ${a*x}`, k:a+"·"+x}; }};
+        malZerlegen:()=>{ const a=rnd(3,9), x=nr(11,19); return {html:`<b>${a} · ${x} =</b> ${LI}<div class="fbReihe">${a} · 10 = ${LI}<br>${a} · ${x-10} = ${LI}<br>${LI} + ${LI} = ${LI}</div>`, loes:`${a} · 10 = ${a*10}; ${a} · ${x-10} = ${a*(x-10)}; ${a*10} + ${a*(x-10)} = ${a*x}`, k:a+"·"+x}; },
+        malGross:()=>{ const g=nr(21,98), k=rnd(3,9), z=g-g%10, e=g%10, vorn=Math.random()<0.6, m=x=>vorn?`${x} · ${k}`:`${k} · ${x}`;
+          return {html:`<b>${m(g)} =</b> ${LI}<div class="fbReihe">${m(z)} = ${LI}<br>${m(e)} = ${LI}<br>${LI} + ${LI} = ${LI}</div>`, loes:`${m(z)} = ${z*k}; ${m(e)} = ${e*k}; ${z*k} + ${e*k} = ${g*k}`, k:m(g)}; },
+        malHundert:()=>{ let a,b; do{ a=rnd(2,9); b=rnd(1,4)*100+(Math.random()<0.55?rnd(1,9):rnd(1,9)*10); }while(a*b>1000); const h=b-b%100, r=b%100;
+          return {html:`<b>${a} · ${b} =</b> ${LI}<div class="fbReihe">${a} · ${h} = ${LI}<br>${a} · ${r} = ${LI}<br>${LI} + ${LI} = ${LI}</div>`, loes:`${a} · ${h} = ${a*h}; ${a} · ${r} = ${a*r}; ${a*h} + ${a*r} = ${a*b}`, k:a+"·"+b}; }};
       const TIPP={schrittAdd20:"Erst <b>bis zur 10</b>, dann den Rest: 8 + 5 = 8 + 2 + 3 = 13.", schrittSub20:"Erst <b>zurück bis zur 10</b>, dann den Rest: 13 − 5 = 13 − 3 − 2 = 8.",
         schrittAdd:"Erst die <b>Zehner</b> dazu, dann die <b>Einer</b>: 47 + 25 → 47 + 20 = 67 → 67 + 5 = 72.", stellenAdd:"<b>Zehner plus Zehner</b>, <b>Einer plus Einer</b>, dann beides zusammen: 47 + 25 → 40 + 20 = 60, 7 + 5 = 12, 60 + 12 = 72.",
         schrittSub:"Erst die <b>Zehner</b> weg, dann die <b>Einer</b>: 72 − 25 → 72 − 20 = 52 → 52 − 5 = 47.", malZehner:"Rechne erst ohne die Null, dann mal 10: 6 · 2 = 12 → 6 · 20 = 120.",
-        malZerlegen:"Zerlege die große Zahl in Zehner und Einer: 6 · 15 → 6 · 10 = 60, 6 · 5 = 30, 60 + 30 = 90."};
+        malZerlegen:"Zerlege die große Zahl in Zehner und Einer: 6 · 15 → 6 · 10 = 60, 6 · 5 = 30, 60 + 30 = 90.",
+        malGross:"Zerlege die große Zahl in Zehner und Einer: 64 · 3 → 60 · 3 = 180, 4 · 3 = 12, 180 + 12 = 192. Tauschaufgabe 3 · 64 ergibt dasselbe.",
+        malHundert:"Zerlege in Hunderter und Rest: 5 · 104 → 5 · 100 = 500, 5 · 4 = 20, 500 + 20 = 520."};
       if(!B[id]) return null;
       return {g:B[id], bsp:{k:"bsp"}, tipp:TIPP[id], spalten:2}; }
     if(app==="uhr"){ const st=+id, K=window.ZooKopf; if(!K || !K.uhrBild) return null;
