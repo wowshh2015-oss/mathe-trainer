@@ -3160,6 +3160,15 @@
       KLASSEN_LISTE=Array.isArray(x.klasse)?x.klasse:[]; if(+x.klassenstufe>=1 && +x.klassenstufe<=4) KLASSEN_STUFE=+x.klassenstufe;
       if(!$("start").classList.contains("hide")) zeigeMenue(); }).catch(()=>{ KLASSEN_LISTE=[]; if(!$("start").classList.contains("hide")) zeigeMenue(); });
   }
+  // 11.12.2026: Fehler aus einer Stufe für eine höhere Klasse (z. B. „Klasse 4 · 234 · 56“) kommen in Zoo und Turm NICHT wieder –
+  // ein Kind aus Klasse 3 hat sie nur ausprobiert. Ausnahme: Profi-Modus. Ohne bekannte Klasse bleibt alles wie bisher.
+  function zuHochFuersKind(app, typ){
+    const kind=zooStartKlasse(); if(!(kind>=1 && kind<=4) || zooProfi()) return false;
+    const L={geld:GELD, laengen:LAENGEN, gewichte:GEWICHTE, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, sach2:SACH2,
+      strahl:STRAHL, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH, mix:MIX, blitz:BLITZ}[app];
+    const st=(L||[]).filter(s=>(s.typen||[]).includes(typ)); if(!st.length) return false;
+    return st.every(s=>{ const m=String(s.name+" "+(s.kurz||"")).replace(/<[^>]+>/g,"").match(/Klasse (\d)/); return !!m && +m[1]>kind; });
+  }
   function fremdeFehler(){
     if(!ALLE) return [];
     const zooRows=MEINE.filter(e=>Array.isArray(e.gestellt)), raus=[];
@@ -3168,7 +3177,7 @@
       const keys=new Set(); eig.forEach(e=>(e.fehler||[]).forEach(k=>keys.add(k))); if(!keys.size) return;
       const p=app+":", nur=l=>(l||[]).filter(k=>String(k).startsWith(p)).map(k=>String(k).slice(p.length));
       const rows=eig.concat(zooRows.map(e=>({datum:e.datum, zeit:e.zeit, gestellt:nur(e.gestellt), fehler:nur(e.fehler)})));
-      keys.forEach(k=>{ const typ=String(k).split("|")[1]; if(!BAU[typ]) return; const s=Wdh.status(rows,k); if(s.offen || s.faellig) raus.push({key:p+k, typ, offen:s.offen}); });
+      keys.forEach(k=>{ const typ=String(k).split("|")[1]; if(!BAU[typ] || zuHochFuersKind(app,typ)) return; const s=Wdh.status(rows,k); if(s.offen || s.faellig) raus.push({key:p+k, typ, offen:s.offen}); });
     });
     return raus;
   }
