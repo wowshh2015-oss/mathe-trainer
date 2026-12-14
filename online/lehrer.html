@@ -2055,16 +2055,16 @@ function loginDialog(){
 function lehrerHinweis(){ const b=$("nurAnsehen"); if(b) b.classList.toggle("hide", !!(window.Sicher&&Sicher.lehrer())); }
 async function entsperren(){
   if(window.Sicher){ await Promise.race([Sicher.bereit, new Promise(r=>setTimeout(r,6000))]); }
-  if(window.Sicher && Sicher.lehrer()){ entsperrt=true; $("pinOverlay").classList.add("hide"); lehrerHinweis(); ladeGeheim(); render(); renderSchul(); zuTieren(); return; }
-  if(window.Sicher && Sicher.auth()){ const w=await loginDialog(); if(w==="konto"){ entsperrt=true; $("pinOverlay").classList.add("hide"); lehrerHinweis(); ladeGeheim(); render(); renderSchul(); zuTieren(); return; } }
+  if(window.Sicher && Sicher.lehrer()){ entsperrt=true; datenStart(); $("pinOverlay").classList.add("hide"); lehrerHinweis(); ladeGeheim(); render(); renderSchul(); zuTieren(); return; }
+  if(window.Sicher && Sicher.auth()){ const w=await loginDialog(); if(w==="konto"){ entsperrt=true; datenStart(); $("pinOverlay").classList.add("hide"); lehrerHinweis(); ladeGeheim(); render(); renderSchul(); zuTieren(); return; } }
   lehrerHinweis();
   while(true){
     const r=await pinDialog({ title:"🔒 Klassenübersicht", text:"Diese Seite ist nur für die Lehrkraft. Bitte die 4-stellige PIN eingeben.",
       check:v=> v===pin ? null : "Falsche PIN.", link:"PIN vergessen?" });
-    if(r.value){ entsperrt=true; $("pinOverlay").classList.add("hide"); render(); renderSchul(); zuTieren(); return; }
+    if(r.value){ entsperrt=true; datenStart(); $("pinOverlay").classList.add("hide"); render(); renderSchul(); zuTieren(); return; }
     const s=await pinDialog({ title:"🛟 Super-PIN", text:"Bitte die Super-PIN eingeben. Die PIN selbst kann in einem Trainer über „PIN ändern“ neu gesetzt werden.",
       check:v=> v===SUPER_PIN ? null : "Falsche Super-PIN." });
-    if(s.value){ entsperrt=true; $("pinOverlay").classList.add("hide"); render(); renderSchul(); zuTieren(); return; }
+    if(s.value){ entsperrt=true; datenStart(); $("pinOverlay").classList.add("hide"); render(); renderSchul(); zuTieren(); return; }
   }
 }
 
@@ -2162,6 +2162,15 @@ $("tSchlBtn").addEventListener("click",()=>{
       pin=/^\d{4}$/.test(p)?p:"0000";
       if(!entsperrt && !$("pinModal").innerHTML) entsperren();
     }, ()=>{ $("status").textContent="⚠️ Einstellungen nicht erreichbar."; pin=pin||"0000"; if(!entsperrt && !$("pinModal").innerHTML) entsperren(); });
+    // 14.12.2026: alle anderen Daten lädt erst datenStart() nach der Anmeldung – vorher kommt nichts in den Browser
+  }catch(e){ $("status").textContent="⚠️ Fehler: "+e; }
+})();
+// 14.12.2026 (Hinweis einer Kollegin/eines Kollegen): vor der Anmeldung wurden Namen, Briefe und Sterne schon in die Seite geladen.
+// Jetzt starten die Abfragen erst, wenn die Seite entsperrt ist.
+var DATEN_LAEUFT=false;
+function datenStart(){
+  if(DATEN_LAEUFT || !db) return; DATEN_LAEUFT=true;
+  try{
     db.collection("einstellungen").where("key","==",KEY).onSnapshot(snap=>{
       KONTEN=[]; SCHUL=null; snap.forEach(d=>{ if(d.id==="schulzeit") SCHUL=d.data(); if(d.id.indexOf("tier_")===0){ const x=d.data(); x._id=d.id; if(!x.geloescht) KONTEN.push(x); }
                                     if(d.id==="freigabe"){ UHR_FREI=(d.data()||{}).uhr===true; RUF=String((d.data()||{}).ruf||""); ZU=(d.data()||{}).zu||{}; KLASSE=Array.isArray((d.data()||{}).klasse) && (d.data()||{}).klasse.length ? (d.data()||{}).klasse : null; zeigeFreigabe(); if(entsperrt){ try{ renderSterne(); renderTank(); }catch(e){} }
@@ -2195,7 +2204,7 @@ $("tSchlBtn").addEventListener("click",()=>{
     if(window.Vorrat && !window.__DEMO) Vorrat.beobachte(db, KEY, nimm, fehlt);   // Demo: nie in den echten Vorrat schreiben
     else db.collection("ergebnisse").where("key","==",KEY).onSnapshot(snap=>{ const l=[]; snap.forEach(d=>l.push(Object.assign({_id:d.id}, d.data()))); nimm(l); }, fehlt);
   }catch(e){ $("status").textContent="⚠️ Fehler: "+e; }
-})();
+}
 </script>
 </body>
 </html>
