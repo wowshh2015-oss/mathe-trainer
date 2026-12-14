@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geschwindigkeit: alt gegen neu</title>
+<style>
+body{margin:0;font:16px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;background:#fbf6ec;color:#2b2118;padding:14px}
+h1{font-size:22px;margin:0 0 4px} .sub{color:#7a6a58;margin:0 0 12px}
+button{font-size:18px;font-weight:800;border:0;border-radius:12px;padding:12px 18px;background:#b45309;color:#fff}
+button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;margin-top:12px;background:#fffdf8} td,th{border:1px solid #e7dcc8;padding:7px 8px;text-align:left;font-size:15px}
+th{background:#f1e7d6} .gut{color:#15803d;font-weight:800} .schlecht{color:#b91c1c;font-weight:800}
+#rahmen{margin-top:12px;border:2px solid #e7dcc8;border-radius:10px;overflow:hidden;height:420px;background:#fff}
+#rahmen iframe{width:100%;height:100%;border:0}
+.info{background:#fffdf8;border:1px solid #e7dcc8;border-radius:12px;padding:10px 12px;margin:10px 0}
+#log{white-space:pre-wrap;font:13px/1.4 Menlo,Consolas,monospace;color:#7a6a58;margin-top:8px}
+</style></head><body>
+<h1>⏱️ Geschwindigkeit: alte gegen neue Version</h1>
+<p class="sub">Testversion vom 14.12.2026 · misst Wolkenkratzer und Mein Zoo auf diesem iPad</p>
+<div class="info" id="wer">…</div>
+<button id="los">▶ Messung starten (ca. 2–4 Minuten)</button>
+<table id="tab"><tr><th>Seite</th><th>Version</th><th>Runde</th><th>bereit nach</th><th>alles geladen</th></tr></table>
+<div class="info" id="fazit" style="display:none"></div>
+<div id="rahmen"><iframe id="f" title="Messung"></iframe></div>
+<div id="log"></div>
+<script>
+const $=id=>document.getElementById(id);
+// Anmeldung aus der „Stunde" (neue Version) auch für die alte Version in diesem Tab gültig machen
+try{ if(!sessionStorage.getItem("mathe_ok")){ const v=JSON.parse(localStorage.getItem("mathe_sitzung")||"null");
+  if(v && v.n && Date.now()-v.t<45*60000){ sessionStorage.setItem("mathe_ok",v.n); sessionStorage.setItem("mathe_geprueft",v.n); } } }catch(e){}
+const name=(()=>{ try{ return sessionStorage.getItem("mathe_ok")||(JSON.parse(localStorage.getItem("mathe_sitzung")||"null")||{}).n||""; }catch(e){ return ""; } })();
+$("wer").innerHTML = name ? `Gemessen wird mit dem Konto <b>${name.replace(/[<>&]/g,"")}</b> (angemeldet auf diesem iPad). Bitte während der Messung nichts antippen.`
+  : `⚠️ Auf diesem iPad ist gerade kein Kind angemeldet. Bitte zuerst auf der <a href="index.html">Startseite der Testversion</a> mit Namen und Geheimtier anmelden, dann diese Seite wieder öffnen.`;
+if(!name) $("los").disabled=true;
+const log=t=>{ $("log").textContent+=t+"\n"; };
+// Was „bereit" heißt: Turm gezeichnet und Knopf „Weiterbauen" da / Zoo-Knöpfe nicht mehr „wird geladen"
+const SEITEN=[
+  {id:"turm", name:"Wolkenkratzer", datei:"turm-trainer.html",
+   bereit:w=>{ const d=w.document, b=d.getElementById("turmBox"); return !!(b && !b.classList.contains("hide") && d.querySelector("#turm svg")); },
+   fertig:w=>{ try{ return w.eval("typeof tankBereit!=='undefined' && tankBereit"); }catch(e){ return false; } }},
+  {id:"zoo", name:"Mein Zoo", datei:"zoo-trainer.html",
+   bereit:w=>{ const b=[...w.document.querySelectorAll("button")].find(x=>/Meinen Zoo bauen/.test(x.textContent)); return !!(b && !b.disabled); },
+   fertig:w=>{ const b=[...w.document.querySelectorAll("button")].find(x=>/Tier-Sammelheft/.test(x.textContent)); return !!b; }}
+];
+const VERS=[{id:"alt", name:"alt (jetzt im Unterricht)", pfad:"../online/"},{id:"neu", name:"neu (Testversion)", pfad:""}];
+function miss(seite, vers){
+  return new Promise(res=>{
+    const f=$("f"), t0=performance.now(); let tb=null, tf=null, fertigGemeldet=false;
+    f.src=vers.pfad+seite.datei+"?messung="+Date.now();
+    const iv=setInterval(()=>{ let w=null; try{ w=f.contentWindow; if(!w || !w.document || w.location.href==="about:blank") return; }catch(e){ return; }
+      const t=(performance.now()-t0)/1000;
+      try{ if(/index\.html/.test(w.location.pathname)){ clearInterval(iv); res({fehler:"nicht angemeldet"}); return; } }catch(e){}
+      try{ if(tb===null && seite.bereit(w)) tb=t; }catch(e){}
+      try{ if(tf===null && tb!==null && seite.fertig(w)) tf=t; }catch(e){}
+      if((tb!==null && tf!==null) || t>60){ clearInterval(iv); res({bereit:tb, fertig:tf}); }
+    }, 100);
+  });
+}
+const fmt=x=>x==null?"> 60 s":x.toFixed(1).replace(".",",")+" s";
+$("los").addEventListener("click", async ()=>{
+  $("los").disabled=true; $("log").textContent=""; const erg={};
+  for(const seite of SEITEN) for(let runde=1; runde<=2; runde++) for(const vers of (runde===1?VERS:VERS.slice().reverse())){
+    log(`${seite.name} · ${vers.id} · Runde ${runde} …`);
+    const r=await miss(seite, vers);
+    if(r.fehler){ log("⚠️ "+r.fehler); continue; }
+    (erg[seite.id+vers.id]=erg[seite.id+vers.id]||[]).push(r);
+    $("tab").insertAdjacentHTML("beforeend", `<tr><td>${seite.name}</td><td>${vers.name}</td><td>${runde}</td><td>${fmt(r.bereit)}</td><td>${fmt(r.fertig)}</td></tr>`);
+    $("f").src="about:blank"; await new Promise(r=>setTimeout(r,1500));
+  }
+  const mittel=l=>{ const v=(l||[]).map(x=>x.bereit).filter(x=>x!=null); return v.length? v.reduce((a,b)=>a+b,0)/v.length : null; };
+  let html="<b>Ergebnis (Durchschnitt „bereit nach“):</b><br>";
+  SEITEN.forEach(s=>{ const a=mittel(erg[s.id+"alt"]), n=mittel(erg[s.id+"neu"]);
+    html+=`${s.name}: alt ${fmt(a)} → neu ${fmt(n)}`+(a!=null&&n!=null?` <span class="${n<a?"gut":"schlecht"}">(${n<a?"schneller":"langsamer"} um ${Math.abs(a-n).toFixed(1).replace(".",",")} s)</span>`:"")+"<br>"; });
+  html+="<br>Bitte ein Bildschirmfoto von dieser Seite machen und schicken.";
+  $("fazit").innerHTML=html; $("fazit").style.display="block"; $("los").disabled=false; $("f").src="about:blank";
+});
+</script>
+</body></html>

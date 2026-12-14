@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Uhr-Trainer">
+<title>Uhr-Trainer</title>
+<script src="anmeldung.js?v=20261204a"></script>
+<script src="komfort.js?v=20261208b"></script>
+<script src="wiederholung.js"></script>
+<script src="sterne.js?v=20261203b"></script>
+<style>
+  :root{ --bg:#0f172a; --card:#1e293b; --card2:#334155; --text:#f1f5f9; --muted:#94a3b8;
+    --accent:#a78bfa; --accent2:#7c3aed; --good:#22c55e; --bad:#ef4444; --gold:#fbbf24;
+    --stunde:#3b82f6; --minute:#ef4444; --shadow:0 10px 30px rgba(0,0,0,.35); }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#2a1f55 0%,var(--bg) 60%);
+    color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:62px 24px 24px}   /* oben Platz für die Bedienleiste */
+  .app{width:100%;max-width:680px}
+  h1{font-size:28px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+  .card{background:var(--card);border-radius:18px;padding:22px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.05);margin-bottom:16px}
+  label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+  input[type=text]{width:100%;font-size:20px;padding:13px 16px;border-radius:12px;border:2px solid var(--card2);background:#0b1220;color:var(--text);outline:none}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;font-size:17px;font-weight:700;
+    padding:13px 18px;color:#1a103d;background:linear-gradient(180deg,#c4b5fd,var(--accent));transition:.15s}
+  button:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--text);border:2px solid var(--card2);font-weight:600}
+  button.klein{font-size:14.5px;padding:9px 13px}
+  .hide{display:none!important}
+  .backbtn{background:transparent;border:none;color:var(--muted);font-size:14px;font-weight:600;padding:0;margin-bottom:12px;cursor:pointer;text-decoration:none;display:inline-block}
+  .backbtn:hover{color:var(--text)}
+  .info{background:#0b1220;border-radius:12px;padding:12px 14px;font-size:14.5px;color:var(--muted);line-height:1.5}
+  .info b{color:var(--text)}
+  .status{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+  .credit{text-align:center;color:var(--muted);font-size:13px;margin:22px 0 6px}
+  .credit a{color:var(--muted)}
+  h3{font-size:16px;margin:18px 0 8px}
+
+  /* ===== Menü ===== */
+  .entdecken{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:linear-gradient(135deg,rgba(167,139,250,.22),rgba(167,139,250,.06));
+    border:2px solid rgba(167,139,250,.55);color:var(--text);padding:14px 16px;border-radius:16px;font-weight:600}
+  .entdecken .ic{font-size:38px;line-height:1}
+  .entdecken b{display:block;font-size:18px}
+  .entdecken span{font-size:13.5px;color:#ddd6fe}
+  .stufe{display:flex;align-items:center;gap:12px;background:#0b1220;border:2px solid var(--card2);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+  .stufe.fertig{border-color:rgba(34,197,94,.55)}
+  .stufe.dran{border-color:var(--accent);box-shadow:0 0 0 2px rgba(167,139,250,.25)}
+  .stufe .nr{flex:none;width:34px;height:34px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:800}
+  .stufe.fertig .nr{background:var(--good);color:#04220f}
+  .stufe .tx{flex:1;min-width:0}
+  .stufe .tx b{display:block;font-size:15.5px}
+  .stufe .tx span{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}
+  .stufe .kn{flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+  /* ===== Uhr ===== */
+  .uhr{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}   /* nur zum Anschauen: Wischen scrollt die Seite */
+  .uhrGross{max-width:320px;margin:0 auto}
+  .uhrGross.zieh{max-width:min(320px,74vw)}                                       /* daneben bleibt am Handy Platz zum Scrollen */
+  .uhrGross.zieh .uhr{cursor:grab;touch-action:none}                              /* nur hier wird der Zeiger gedreht */
+  .zeitGross{text-align:center;font-size:44px;font-weight:800;line-height:1.1;margin-top:8px;font-variant-numeric:tabular-nums}
+  .zeitSatz{text-align:center;font-size:19px;color:#ddd6fe;font-weight:700;margin-top:2px;min-height:26px}
+  .reihe{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  .legende{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-top:10px}
+  .legende i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:5px}
+
+  /* ===== Aufgabe ===== */
+  .kopf{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-bottom:10px;flex-wrap:wrap;padding-right:120px}   /* rechts bleibt Platz für die Bedienleiste */
+  .pille{display:inline-block;background:rgba(167,139,250,.16);color:#ddd6fe;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+  .frage{text-align:center;font-size:21px;font-weight:800;margin:6px 0 12px;line-height:1.35}
+  .frage .ziel{color:var(--gold)}
+  .lautKn{font-size:20px;padding:6px 11px;margin-left:6px;vertical-align:middle;background:#0b1220;color:var(--text);border:2px solid var(--card2)}
+  .wahl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .wahl button{background:#0b1220;color:var(--text);border:2px solid var(--card2);font-size:19px;padding:15px 8px}
+  .wahl button:hover{border-color:var(--accent)}
+  .wahl button.richtig{border-color:var(--good);background:rgba(34,197,94,.16)}
+  .wahl button.falsch{border-color:var(--bad);background:rgba(239,68,68,.14)}
+  .wahl.uhren button{padding:8px}
+  .rueck{min-height:26px;text-align:center;font-size:17px;font-weight:700;margin-top:12px;line-height:1.4}
+  .erkl{background:#0b1220;border:1px solid var(--card2);border-radius:16px;padding:14px;margin-top:12px;text-align:center}
+  .erkl .t{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+  .erkl .paar{display:flex;gap:14px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+  .erkl .paar > div{width:170px;font-size:13px;color:var(--muted);font-weight:700}
+  .erkl p{font-size:16px;line-height:1.5;margin:10px 0 0;color:#e2e8f0}
+  .erkl p b{color:#fff}
+  .paarUhr{display:flex;align-items:center;justify-content:center;gap:8px}
+  .paarUhr > div{flex:1;max-width:230px;text-align:center;font-size:14px;font-weight:700;color:var(--muted)}
+  .paarUhr .pfeil{flex:none;font-size:30px;color:var(--gold)}
+  .zeitbalken{height:7px;border-radius:999px;background:#0b1220;border:1px solid var(--card2);overflow:hidden;margin-bottom:10px}
+  .zeitbalken i{display:block;height:100%;background:var(--accent);transition:width .25s linear}
+  .fortschritt{display:flex;gap:4px;margin-bottom:12px}
+  .fortschritt i{flex:1;height:7px;border-radius:999px;background:#0b1220;border:1px solid var(--card2)}
+  .fortschritt i.ok{background:var(--good);border-color:var(--good)}
+  .fortschritt i.nein{background:var(--bad);border-color:var(--bad)}
+  .gross{font-size:26px;font-weight:800;text-align:center;margin:4px 0 10px}
+  .prozent{font-size:54px;font-weight:800;text-align:center;line-height:1}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btnrow button{flex:1}
+  @media (max-width:430px){ body{padding:60px 14px 14px} .wahl button{font-size:16.5px} .zeitGross{font-size:36px} .stufe{flex-wrap:wrap} .stufe .kn{width:100%;justify-content:flex-start} }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🕒 Uhr-Trainer</h1>
+  <p class="sub">Die Uhr mit Zeigern verstehen – Schritt für Schritt.</p>
+
+  <!-- ===== BAUSTELLE: der Uhr-Trainer öffnet erst, wenn die Lehrkraft ihn in der Klassenübersicht freigibt ===== -->
+  <div id="baustelle" class="card hide" style="text-align:center">
+    <div style="font-size:64px;line-height:1">🚧🕒</div>
+    <div class="gross" style="margin-top:10px">Der Uhr-Trainer öffnet bald!</div>
+    <div class="info" style="text-align:left">Hier lernst du bald, die <b>Uhr mit Zeigern</b> zu lesen und zu stellen – mit einer Uhr zum Drehen,
+      mit Sternen und neuen Stickern. <b>Sei gespannt!</b> Deine Lehrerin oder dein Lehrer sagt dir, wann es losgeht.</div>
+    <div class="btnrow"><a href="index.html" id="bauZurueck" style="flex:1;text-decoration:none"><button style="width:100%">← Zurück zu den Trainern</button></a></div>
+    <div style="margin-top:22px;font-size:13px;color:var(--muted)">Für die Lehrkraft:
+      <input type="password" id="bauPin" inputmode="numeric" maxlength="4" placeholder="PIN" autocomplete="off"
+        style="width:90px;font-size:16px;padding:7px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text);text-align:center">
+      <button class="ghost klein" id="bauOk">ansehen</button>
+      <div id="bauMeld" style="color:#fca5a5;min-height:18px;margin-top:6px"></div></div>
+  </div>
+
+  <!-- ===== START ===== -->
+  <div id="start" class="card hide">
+    <a class="backbtn" id="menuLink" href="index.html">← Alle Trainer</a>
+    <label for="name">Name des Kindes</label>
+    <input type="text" id="name" placeholder="z. B. Anna" autocomplete="off">
+    <div id="menue" class="hide" style="margin-top:18px">
+      <button class="entdecken" id="entdeckenBtn"><span class="ic">🔍</span><span><b>Die Uhr entdecken</b>
+        <span>Dreh am großen Zeiger und schau, was der kleine macht.</span></span></button>
+      <h3>Lernen und üben</h3>
+      <div id="stufen"></div>
+      <div class="stufe" id="meineZeile">
+        <span class="nr">🧠</span>
+        <span class="tx"><b>Meine Aufgaben</b><span id="meineText">Uhrzeiten, die noch nicht sicher sitzen</span></span>
+        <span class="kn"><button class="klein" id="meineBtn">Üben</button></span>
+      </div>
+      <div class="info" style="margin-top:12px">
+        <b style="color:#93c5fd">Der kurze blaue Zeiger</b> zeigt die <b>Stunde</b>.
+        <b style="color:#fca5a5">Der lange rote Zeiger</b> zeigt die <b>Minuten</b> – bei ihm zählt jede Zahl 5 Minuten.</div>
+      <div class="status" id="status">Verbinde …</div>
+    </div>
+  </div>
+
+  <!-- ===== ENTDECKEN ===== -->
+  <div id="entdecken" class="card hide">
+    <button class="backbtn" data-zurueck="1">← Zurück</button>
+    <div class="frage" style="font-size:18px">Zieh den <span style="color:#fca5a5">langen roten Zeiger</span> im Kreis.<br>Was macht der <span style="color:#93c5fd">kurze blaue</span>?</div>
+    <div class="uhrGross zieh" id="entUhr"></div>
+    <div class="zeitGross" id="entZeit">3:00</div>
+    <div class="zeitSatz" id="entSatz"></div>
+    <div class="reihe">
+      <button class="ghost klein" id="entMinus">− 1 Stunde</button>
+      <button class="ghost klein" id="entLaut">🔈 Vorsprechen</button>
+      <button class="ghost klein" id="entPlus">+ 1 Stunde</button>
+    </div>
+    <div class="reihe"><button class="ghost klein" id="entSchritt">⏱ Minute für Minute drehen</button></div>
+    <div class="reihe hide" id="entMinReihe"><button class="ghost klein" id="entMinM">− 1 Minute</button><button class="ghost klein" id="entPlusM">+ 1 Minute</button></div>
+    <div class="reihe"><button class="ghost klein" id="entHaelfte">🌇 Nachmittag und Abend zeigen (12–24 Uhr)</button></div>
+    <div class="reihe"><button class="ghost klein" id="entRinge">Hilfen ausblenden</button></div>
+    <div class="info" style="margin-top:14px">💡 Wenn der lange Zeiger <b>eine ganze Runde</b> dreht, ist <b>eine Stunde</b> vorbei –
+      und der kurze Zeiger ist genau <b>eine Zahl weiter</b> gewandert. Steht der lange Zeiger unten auf der 6, ist die Stunde <b>halb</b> vorbei:
+      Der kurze steht dann genau <b>zwischen zwei Zahlen</b>.<br>
+      🌇 Der Tag hat <b>24 Stunden</b>, die Uhr aber nur 12 Zahlen. Darum dreht der kurze Zeiger <b>zweimal am Tag</b> seine Runde:
+      Nach 12 Uhr mittags zählt man weiter – 13, 14, 15 … Die <b style="color:#86efac">grünen Zahlen</b> zeigen diese zweite Runde.</div>
+  </div>
+
+  <!-- ===== AUFGABE ===== -->
+  <div id="spiel" class="card hide">
+    <div class="kopf"><span class="pille" id="spielTitel"></span>
+      <span><button class="ghost klein" id="ringeBtn">Hilfen</button> <button class="ghost klein" id="abbruchBtn">✕ Aufhören</button></span></div>
+    <div class="fortschritt" id="fortschritt"></div>
+    <div class="zeitbalken hide" id="zeitbalken"><i id="zeitfuell"></i></div>
+    <div class="frage" id="frage"></div>
+    <div id="buehne"></div>
+    <div class="rueck" id="rueck"></div>
+    <div id="erkl"></div>
+  </div>
+
+  <!-- ===== ERGEBNIS ===== -->
+  <div id="ergebnis" class="card hide">
+    <div class="gross" id="ergTitel"></div>
+    <div class="prozent" id="ergProzent"></div>
+    <div class="info" id="ergText" style="margin-top:14px"></div>
+    <div class="btnrow"><button id="nochmalBtn">Noch einmal ▶</button><button class="ghost" id="zumMenue">Zur Übersicht</button></div>
+  </div>
+
+  <footer class="credit">Entwickelt von <strong style="color:var(--accent)">@P.Svyetnyenko</strong> · <a href="index.html">MatheEule</a></footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="sicher.js?v=20261202a"></script>
+<script>
+//// ===== Verbindung =====
+const KEY="HL-GH7G-3T7W-N5S5-BV3C";
+const CONF={ apiKey:"AIzaSyC8EzUrPYV3j6tsgFIR3LQBlF5YLLZgkQI", authDomain:"mathe-trainer-5ad4f.firebaseapp.com",
+             projectId:"mathe-trainer-5ad4f", appId:"1:322708616948:web:cafd973192eb25a459d0a1" };
+const APP="uhr", PRO_RUNDE=10, BESTANDEN=90, TEST_SEK=20;
+const $=id=>document.getElementById(id);
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function capName(s){ return String(s||"").trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s\-])(\S)/g,(m,p,c)=>p+c.toUpperCase()); }
+function rnd(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+function mische(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=rnd(0,i); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const zz=m=>String(m).padStart(2,"0");
+
+let db=null, playerName="", MEINE=[];
+
+//// ===== Die Stufen =====
+// art: "wort"  = Antwort in Worten („halb 4"), "digital" = Antwort als 3:30 Uhr
+// snap: so fein lässt sich der große Zeiger beim Stellen drehen
+const STUFEN=[
+  {id:1, name:"Nur der kleine Zeiger",        kurz:"Was verrät der Stundenzeiger ganz allein?", min:[0,10,30,50], art:"wort", nurStunde:true, snap:10, typen:["lesen","lesen","wahl"]},
+  {id:2, name:"Volle und halbe Stunden",      kurz:"3 Uhr · halb 4",                             min:[0,30],       art:"wort", snap:30, typen:["lesen","stellen","wahl"]},
+  {id:3, name:"Viertel nach und Viertel vor", kurz:"Viertel nach 3 · Viertel vor 4",             min:[15,45,15,45,0,30], art:"wort", snap:15, typen:["lesen","stellen","wahl"]},
+  {id:4, name:"In Fünf-Minuten-Schritten",    kurz:"3:20 Uhr · 3:55 Uhr",                        min:[5,10,20,25,35,40,50,55,15,45], art:"digital", snap:5, typen:["lesen","stellen","wahl"]},
+  {id:5, name:"Auf die Minute genau",         kurz:"3:47 Uhr",                                   min:null,         art:"digital", snap:1, typen:["lesen","stellen","lesen","wahl"]},
+  // Der Tag hat 24 Stunden: Die Zeiger stehen zweimal am Tag gleich – 8 Uhr morgens und 20 Uhr abends
+  // Zeitspannen: Wie spät ist es in einer halben Stunde? Wie lange dauert es von 8:15 bis 9:00?
+  {id:8, pos:7, name:"Die Zeit vergeht",       kurz:"in einer halben Stunde · wie lange dauert es?", min:[0,15,30,45,0,15,30,45,10,20,40,50], art:"spanne", snap:5, typen:["spaeter","dauer","stellSpaeter","spaeter","dauer"]},
+  // So spricht man im Alltag: fünf vor halb 4 (3:25), fünf nach halb 4 (3:35), zwanzig nach 3, zehn vor 4 …
+  {id:7, pos:9, name:"Fünf vor halb, zehn nach …",   kurz:"für Profis: fünf vor halb 4 · zwanzig nach 3 · zehn vor 4", min:[25,35,25,35,5,10,20,40,50,55], art:"alltag", snap:5, typen:["lesen","digital7","stellen","wahl"]},
+  {id:6, name:"Vormittag und Nachmittag",     kurz:"8 Uhr morgens · 20 Uhr abends · 15:15 Uhr",  min:[0,30,15,45,0,30,10,20,40,50], art:"24", snap:5, typen:["lesen24","partner","wahl24","stellen24"]}
+];
+// Tageszeit zu einer Stunde von 0 bis 23
+function tageszeit(H){
+  return H<5 ? ["nachts","🌙"] : H<10 ? ["morgens","🌅"] : H<12 ? ["vormittags","☀️"] : H<14 ? ["mittags","☀️"] : H<18 ? ["nachmittags","🌤️"] : H<22 ? ["abends","🌇"] : ["nachts","🌙"];
+}
+const name24=(H,m)=>`${H}:${zz(m)} Uhr`;
+const h12=H=>H%12||12;
+// Name einer Uhrzeit in der Schreibweise der Stufe (x hat h, m und in Stufe 6 auch H)
+function benenne(st,x){ return st.art==="24" ? name24(x.H,x.m) : wort(st,x.h,x.m); }
+const stufe=id=>STUFEN.find(s=>s.id===id);
+const nach=h=>h%12+1;                                   // die nächste Stunde auf dem Zifferblatt
+
+//// ===== So sagt man die Uhrzeit =====
+function wort(st,h,m){
+  if(st.nurStunde) return m===0 ? `genau ${h} Uhr` : m===10 ? `kurz nach ${h} Uhr` : m===30 ? `halb ${nach(h)}` : `kurz vor ${nach(h)} Uhr`;
+  if(st.art==="digital") return `${h}:${zz(m)} Uhr`;
+  if(st.art==="alltag") return alltag(h,m) || `${h}:${zz(m)} Uhr`;
+  return m===0 ? `${h} Uhr` : m===15 ? `Viertel nach ${h}` : m===30 ? `halb ${nach(h)}` : m===45 ? `Viertel vor ${nach(h)}` : `${h}:${zz(m)} Uhr`;
+}
+// wie man im Alltag spricht (für „Die Uhr entdecken" und zum Vorsprechen)
+function alltag(h,m){
+  const n=nach(h);
+  return {0:`${h} Uhr`,5:`fünf nach ${h}`,10:`zehn nach ${h}`,15:`Viertel nach ${h}`,20:`zwanzig nach ${h}`,25:`fünf vor halb ${n}`,30:`halb ${n}`,
+          35:`fünf nach halb ${n}`,40:`zwanzig vor ${n}`,45:`Viertel vor ${n}`,50:`zehn vor ${n}`,55:`fünf vor ${n}`}[m] || "";
+}
+function sprechtext(st,h,m,H){
+  if(st.art==="24") return m===0 ? `Es ist ${H} Uhr.` : `Es ist ${H} Uhr ${m}.`;
+  if(st.art==="alltag") return `Es ist ${wort(st,h,m)}.`;
+  if(st.art==="digital") return m===0 ? `Es ist ${h} Uhr.` : `Es ist ${h} Uhr ${m}.`;
+  return `Es ist ${wort(st,h,m)}.`;
+}
+function sprich(text){
+  if(!("speechSynthesis" in window)) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="de-DE"; u.rate=0.88;
+       const v=(window.Komfort && Komfort.stimme) ? Komfort.stimme() : speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));
+       if(v) u.voice=v; speechSynthesis.speak(u); }catch(e){}
+}
+function tonAn(){ try{ return localStorage.getItem("mathe_ton")==="an"; }catch(e){ return false; } }
+
+//// ===== Die Uhr zeichnen =====
+// o: {ringe, nurStunde}
+// Zeiger mit Aufschrift (wie an der Lernuhr zu Hause): rot „MINUTE", blau „STUNDE"
+function zeigerSVG(C, grad, laenge, breite, farbe, wort, schrift){
+  const sp=breite*0.8, k=Math.min(breite*1.1, laenge*0.2);       // Pfeilspitze
+  const p=`${C-breite/2},${C+6} ${C-breite/2},${C-laenge+k} ${C-sp},${C-laenge+k} ${C},${C-laenge} ${C+sp},${C-laenge+k} ${C+breite/2},${C-laenge+k} ${C+breite/2},${C+6}`;
+  const links = (grad%360) > 180;                                  // linke Hälfte: Schrift drehen, damit sie nicht kopfsteht
+  const mitte = C-(laenge-k)/2-2;
+  const txt = wort ? `<text x="${C}" y="${mitte}" transform="rotate(${links?90:-90} ${C} ${mitte})" text-anchor="middle" dominant-baseline="central" font-size="${schrift}" font-weight="800" fill="#fff" letter-spacing=".4">${wort}</text>` : "";
+  return `<g transform="rotate(${grad.toFixed(2)} ${C} ${C})"><polygon points="${p}" fill="${farbe}" stroke="rgba(0,0,0,.35)" stroke-width="1" stroke-linejoin="round"/>${txt}</g>`;
+}
+// Farben der zwölf Stunden-Felder (Feld i reicht von der Zahl i bis zur nächsten), angelehnt an die Lernuhr der Lehrkraft
+const FELD_FARBEN=["#8b6fd6","#e9a3d6","#e2559e","#e53935","#f07a2a","#f6b631","#8bc34a","#cddc39","#2e7d4f","#7cc6ee","#4f63c4","#29a9e8"];
+// Eine Uhr für alles – nach dem Vorbild der Lernuhr zu Hause: bunte Stunden-Felder, beschriftete Zeiger.
+// Hilfen (o.ringe) blenden zusätzlich ein: Minutenring 0–59, PUNKT/HALB, VOR/NACH, innen 13–24 (o.ring24).
+// Ohne Hilfen bleiben Felder, Zahlen 1–12, Minutenstriche und die Zeiger – also nichts, was die Minuten verrät.
+function uhrSVG(h,m,o){
+  o=o||{};
+  const C=130, pol=(grad,r)=>{ const a=(grad-90)*Math.PI/180; return [(C+r*Math.cos(a)).toFixed(1),(C+r*Math.sin(a)).toFixed(1)]; };
+  const bogen=(r1,r2,g1,g2)=>{ const [a,b]=pol(g1,r2),[c,d]=pol(g2,r2),[e,f]=pol(g2,r1),[g,i]=pol(g1,r1);
+    return `M${a} ${b} A${r2} ${r2} 0 0 1 ${c} ${d} L${e} ${f} A${r1} ${r1} 0 0 0 ${g} ${i}Z`; };
+  const rand="paint-order:stroke;stroke:#1e293b;stroke-linejoin:round";
+  const hilfe=!!o.ringe, minuten=!o.nurStunde, ring=hilfe && minuten;
+  let s="";
+  if(ring){   // Minutenring außen
+    s+=`<circle cx="${C}" cy="${C}" r="114" fill="none" stroke="#fff" stroke-width="25"/><circle cx="${C}" cy="${C}" r="126.5" fill="none" stroke="#1e3a8a" stroke-width="3"/>`;
+    for(let i=0;i<60;i++){ const [x,y]=pol(i*6,114);
+      if(i%5===0) s+=`<rect x="${(+x-8.5).toFixed(1)}" y="${(+y-6.5).toFixed(1)}" width="17" height="13" rx="2.5" fill="#dc2626"/><text x="${x}" y="${(+y+3.6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${i}</text>`;
+      else s+=`<text x="${x}" y="${(+y+2.8).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="700" fill="#1e293b">${i}</text>`; }
+  }else{      // schmaler weißer Rand mit Minutenstrichen
+    s+=`<circle cx="${C}" cy="${C}" r="105.5" fill="#fff" stroke="#1e3a8a" stroke-width="4"/>`;
+    if(minuten) for(let i=0;i<60;i++){ const f=i%5===0, [x1,y1]=pol(i*6,f?97.5:99.5), [x2,y2]=pol(i*6,103.5);
+      s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1e293b" stroke-width="${f?2.6:1.1}" stroke-linecap="round"/>`; }
+  }
+  // bunte Stunden-Felder (Feld i reicht von der Zahl i bis zur nächsten)
+  const aussen = ring ? 101 : (minuten ? 97 : 101);
+  for(let i=0;i<12;i++) s+=`<path d="${bogen(60,aussen,i*30,(i+1)*30)}" fill="${FELD_FARBEN[i]}"/>`;
+  if(ring){
+    s+=`<circle cx="${C}" cy="${C}" r="101" fill="none" stroke="#1e3a8a" stroke-width="1.5"/>`;
+    s+=`<text x="${C}" y="${C-90}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff" stroke-width="2.2" style="${rand}">PUNKT</text>`;
+    s+=`<text x="${C}" y="${C+97}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff" stroke-width="2.2" style="${rand}">HALB</text>`;
+  }
+  for(let i=1;i<=12;i++){ const [x,y]=pol(i*30,78);
+    s+=`<text x="${x}" y="${(+y+8).toFixed(1)}" text-anchor="middle" font-size="23" font-weight="900" fill="#fff" stroke-width="3.4" style="${rand}">${i}</text>`; }
+  // innen weiß: Minutenpunkte; mit Hilfen VOR/NACH (mit Pfeilen) und 13–24
+  s+=`<circle cx="${C}" cy="${C}" r="60" fill="#fff" stroke="#1e293b" stroke-width="1"/>`;
+  if(minuten) for(let i=0;i<60;i++){ const [x,y]=pol(i*6,57); s+=`<circle cx="${x}" cy="${y}" r="${i%5===0?1.5:0.8}" fill="#1e293b"/>`; }
+  if(ring && !o.ring24){   // VOR/NACH – nicht zusammen mit 13–24, dort ist innen kein Platz
+    {
+      const pfeil=(g1,g2,r,farbe)=>{ const [a,b]=pol(g1,r),[c,d]=pol(g2,r), w=(g2-90)*Math.PI/180, tx=-Math.sin(w), ty=Math.cos(w), nx=Math.cos(w), ny=Math.sin(w);
+        const sp=[[+c+tx*6,+d+ty*6],[+c-nx*3.6,+d-ny*3.6],[+c+nx*3.6,+d+ny*3.6]].map(q=>q.map(v=>v.toFixed(1)).join(",")).join(" ");
+        return `<path d="M${a} ${b} A${r} ${r} 0 0 1 ${c} ${d}" fill="none" stroke="${farbe}" stroke-width="2.2"/><polygon points="${sp}" fill="${farbe}"/>`; };
+      s+=pfeil(30,140,43,"#ea580c")+pfeil(215,322,43,"#15803d");
+      s+=`<text x="${C+27}" y="${C+4}" text-anchor="middle" font-size="11" font-weight="900" fill="#15803d">NACH</text>`;
+      s+=`<text x="${C-27}" y="${C+4}" text-anchor="middle" font-size="11" font-weight="900" fill="#ea580c">VOR</text>`;
+    }
+  }
+  if(o.ring24) for(let i=1;i<=12;i++){ const [x,y]=pol(i*30,48); s+=`<text x="${x}" y="${(+y+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#15803d">${i+12}</text>`; }
+  s+=zeigerSVG(C, (h%12+m/60)*30, 56, 13, "#1d4ed8", "STUNDE", 7.6);
+  if(minuten) s+=zeigerSVG(C, m*6, ring ? 104 : 98, 10.5, "#dc2626", "MINUTE", 8.2);
+  s+=`<circle cx="${C}" cy="${C}" r="6.5" fill="#0f172a"/><circle cx="${C}" cy="${C}" r="2.6" fill="#cbd5e1"/>`;
+  const vb = ring ? "0 0 260 260" : "22 22 216 216";            // ohne Minutenring: Uhr füllt die Fläche
+  return `<svg class="uhr" viewBox="${vb}" role="img" aria-label="Uhr">${s}</svg>`;
+}
+// Uhr, an der man den großen Zeiger drehen kann. T = Minuten seit 12:00 (0 … 719)
+function stellUhr(box, T, snap, opts, beiAenderung){
+  const zustand={T, snap, opts:Object.assign({},opts)};
+  const zeichne=()=>{ const h=Math.floor(zustand.T/60)||12, m=zustand.T%60; box.innerHTML=uhrSVG(h,m,zustand.opts); if(beiAenderung) beiAenderung(zustand.T); };
+  const setze=ev=>{
+    const r=box.getBoundingClientRect(), x=ev.clientX-(r.left+r.width/2), y=ev.clientY-(r.top+r.height/2);
+    let grad=Math.atan2(x,-y)*180/Math.PI; if(grad<0) grad+=360;
+    const mNeu=(Math.round(grad/6/zustand.snap)*zustand.snap)%60;
+    let d=mNeu-(zustand.T%60); if(d>30) d-=60; if(d<=-30) d+=60;      // immer den kürzeren Weg; über die 12 hinweg läuft die Stunde mit
+    if(d){ zustand.T=((zustand.T+d)%720+720)%720; zeichne(); }
+  };
+  let zieht=false;
+  box.onpointerdown=ev=>{ zieht=true; try{ box.setPointerCapture(ev.pointerId); }catch(e){} setze(ev); ev.preventDefault(); };
+  box.onpointermove=ev=>{ if(zieht) setze(ev); };
+  box.onpointerup=box.onpointercancel=()=>{ zieht=false; };
+  zustand.plus=min=>{ zustand.T=((zustand.T+min)%720+720)%720; zeichne(); };
+  zustand.zeichne=zeichne;
+  zeichne();
+  return zustand;
+}
+
+//// ===== Aufgaben bauen =====
+function zeitFuer(st){
+  const m = st.min ? st.min[rnd(0,st.min.length-1)] : rnd(1,59);
+  if(st.art==="24"){ const H=rnd(0,23); return [h12(H), m, H]; }
+  return [rnd(1,12), m];
+}
+const schluessel=(st,h,m)=>`${st.id}|${h}:${zz(m)}`;
+// Falsche Antworten, die zu typischen Denkfehlern gehören. Aus der gewählten Antwort liest das Programm den Fehler ab.
+function ablenker(st,h,m){
+  const erlaubt = st.min ? new Set(st.min) : null, liste=[], drin=new Set([h+":"+m]);
+  const nimm=(hh,mm,art)=>{ hh=((hh-1)%12+12)%12+1; mm=((mm%60)+60)%60;
+    if(erlaubt && !erlaubt.has(mm)) return; const k=hh+":"+mm; if(drin.has(k)) return; drin.add(k); liste.push({h:hh,m:mm,art}); };
+  if(!st.nurStunde && m%5===0) nimm((m/5)||12, (h%12)*5, "vertauscht");               // Zeiger verwechselt
+  if(st.art==="wort" && m===30) nimm(h-1, 30, "halb");                                 // „halb 3" statt „halb 4"
+  if(st.art==="alltag"){
+    nimm(h, 60-m, "vornach");                                                          // „vor" und „nach" verwechselt
+    if(m>=25) nimm(h-1, m, "halb");                                                    // auf die falsche Stunde bezogen: „fünf vor halb 3" statt „… halb 4"
+  }
+  nimm(h+1, m, "stunde"); nimm(h-1, m, "stunde");                                      // Stunde um eins daneben
+  if(st.art==="digital" && m%5===0 && m>=5) nimm(h, m/5, "ziffer");                    // die Zahl am großen Zeiger als Minuten gelesen
+  const andere = st.min ? mische([...new Set(st.min)]) : [m+5,m-5,m+10,m+30,m-15];
+  andere.forEach(mm=>nimm(h, mm, "minute"));
+  nimm(h+2, m, "stunde"); nimm(h+6, m, "stunde");
+  const vorn=liste.filter(x=>x.art!=="minute" && x.art!=="stunde"), rest=mische(liste.filter(x=>x.art==="minute" || x.art==="stunde"));
+  return vorn.concat(rest).slice(0,3);
+}
+function baueAufgaben(st, zeiten){
+  const typen = st.typen;
+  const liste=[], gesehen=new Set();
+  let schutz=0;
+  while(liste.length<PRO_RUNDE && schutz++<400){
+    let h,m,H,d;
+    if(zeiten && zeiten.length){ [h,m,H,d]=zeiten.shift(); } else [h,m,H]=zeitFuer(st);
+    let typ=typen[liste.length%typen.length];
+    if(st.art==="spanne"){
+      if(d===undefined){
+        d = typ==="dauer" ? [15,30,45,20,40,60,25,35,50,75,90][rnd(0,10)] : [15,30,45,60,15,30,20,10,90,120,-15,-30][rnd(0,11)];
+        if(typ==="dauer" && d<0) d=-d;
+      }else if(typ==="dauer" && d<0) typ="spaeter";
+      const ks=h+":"+m+"/"+d; if(gesehen.has(ks)) continue; gesehen.add(ks);
+      liste.push({st, h, m, d, typ, key:`${st.id}|${h}:${zz(m)}${d<0?"":"+"}${d}`});
+      continue;
+    }
+    const k=(H===undefined?h:"H"+H)+":"+m; if(gesehen.has(k)) continue; gesehen.add(k);
+    if(typ==="partner" && (H%12===0)) typ="lesen24";            // 0 und 12 Uhr eignen sich nicht für die Partner-Aufgabe
+    liste.push({st, h, m, H, typ, key: st.art==="24" ? `${st.id}|${H}:${zz(m)}` : schluessel(st,h,m)});
+  }
+  return mische(liste);
+}
+
+//// ===== Zustand einer Runde =====
+let runde=null;      // {st, modus:"Training"|"Test"|"mine", aufgaben, i, richtig, gestellt, fehler, antworten, verlauf, start}
+let ringe=true, timer=null, zeitRest=0, wartet=false, aktUhr=null;
+let lauf=0;         // zählt die Runden: ein verspäteter Zeitgeber aus einer alten Runde darf die neue nicht stören
+function spaeter(ms){ const meiner=lauf; setTimeout(()=>{ if(meiner===lauf && runde) naechste(); }, ms); }
+try{ ringe = localStorage.getItem("uhr_ringe")!=="aus"; }catch(e){}
+
+function zeige(id){ ["baustelle","start","entdecken","spiel","ergebnis"].forEach(s=>$(s).classList.toggle("hide", s!==id)); stoppZeit(); scrollTo(0,0); }
+function mitRingen(){ return runde && runde.modus!=="Test" && ringe; }
+function zeichneFortschritt(){
+  $("fortschritt").innerHTML=runde.aufgaben.map((a,i)=>`<i class="${runde.verlauf[i]===true?"ok":runde.verlauf[i]===false?"nein":""}"></i>`).join("");
+}
+function starte(st, modus, zeiten){
+  lauf++;
+  runde={st, modus, aufgaben:baueAufgaben(st, zeiten), i:0, richtig:0, gestellt:[], fehler:[], antworten:[], verlauf:[], start:Date.now(), fehlerTexte:[]};
+  $("spielTitel").textContent = (modus==="Test"?"Test":modus==="mine"?"Meine Aufgaben":"Üben")+" · "+st.name;
+  $("ringeBtn").classList.toggle("hide", modus==="Test" || !!st.nurStunde);
+  zeige("spiel"); naechste();
+}
+function naechste(){
+  if(runde.i>=runde.aufgaben.length){ fertig(); return; }
+  wartet=false;
+  const a=runde.aufgaben[runde.i], st=a.st, o={ringe:mitRingen(), nurStunde:st.nurStunde};
+  $("ringeBtn").textContent = ringe ? "Hilfen aus" : "Hilfen an";
+  $("rueck").textContent=""; $("erkl").innerHTML="";
+  zeichneFortschritt();
+  runde.gestellt.push(a.key);
+  const ziel= st.art==="spanne" ? "" : benenne(st,a), laut=`<button class="lautKn" id="lautBtn" title="Vorsprechen" aria-label="Vorsprechen">🔈</button>`;
+  if(st.art==="spanne") aufgabeSpanne(a, o);
+  else if(st.art==="24") aufgabe24(a, o, ziel, laut);
+  else if(a.typ==="lesen"){
+    $("frage").innerHTML = st.nurStunde ? "Wie spät ist es ungefähr?" : "Wie spät ist es?";
+    const opt=mische([{h:a.h,m:a.m,art:"ok"}].concat(ablenker(st,a.h,a.m)));
+    $("buehne").innerHTML=`<div class="uhrGross">${uhrSVG(a.h,a.m,o)}</div>
+      <div class="wahl">${opt.map((x,i)=>`<button data-i="${i}">${wort(st,x.h,x.m)}</button>`).join("")}</div>`;
+    $("buehne").querySelectorAll(".wahl button").forEach(b=>b.addEventListener("click",()=>{
+      const x=opt[+b.dataset.i]; pruefe(x.art==="ok", x, b, opt);
+    }));
+  }else if(a.typ==="wahl"){
+    $("frage").innerHTML=`Welche Uhr zeigt <span class="ziel">${ziel}</span>?${"speechSynthesis" in window?laut:""}`;
+    const opt=mische([{h:a.h,m:a.m,art:"ok"}].concat(ablenker(st,a.h,a.m)));
+    $("buehne").innerHTML=`<div class="wahl uhren">${opt.map((x,i)=>`<button data-i="${i}">${uhrSVG(x.h,x.m,{nurStunde:st.nurStunde})}</button>`).join("")}</div>`;
+    $("buehne").querySelectorAll(".wahl button").forEach(b=>b.addEventListener("click",()=>{
+      const x=opt[+b.dataset.i]; pruefe(x.art==="ok", x, b, opt);
+    }));
+    if(tonAn()) sprich(sprechtext(st,a.h,a.m));
+  }else if(a.typ==="digital7"){
+    // Sprechweise → Uhrzeit in Ziffern
+    $("frage").innerHTML=`Wie schreibt man <span class="ziel">${ziel}</span> als Uhrzeit?${"speechSynthesis" in window?laut:""}`;
+    const opt=mische([{h:a.h,m:a.m,art:"ok"}].concat(ablenker(st,a.h,a.m)));
+    $("buehne").innerHTML=`<div class="wahl">${opt.map((x,i)=>`<button data-i="${i}">${x.h}:${zz(x.m)} Uhr</button>`).join("")}</div>`;
+    $("buehne").querySelectorAll(".wahl button").forEach(b=>b.addEventListener("click",()=>{ const x=opt[+b.dataset.i]; pruefe(x.art==="ok", x, b, opt); }));
+  }else{   // stellen
+    $("frage").innerHTML=`Stelle die Uhr auf <span class="ziel">${ziel}</span>.${"speechSynthesis" in window?laut:""}`;
+    let T0; do{ T0=(rnd(1,12)%12)*60 + (st.min?st.min[rnd(0,st.min.length-1)]:rnd(0,11)*5); }while(T0===(a.h%12)*60+a.m);
+    $("buehne").innerHTML=`<div class="uhrGross zieh" id="stellBox"></div>
+      <div class="reihe"><button class="ghost klein" id="stMinus">− 1 Stunde</button><button id="stFertig">Fertig ✓</button><button class="ghost klein" id="stPlus">+ 1 Stunde</button></div>
+      ${st.snap===1?`<div class="reihe"><button class="ghost klein" id="stMinM">− 1 Minute</button><button class="ghost klein" id="stPlusM">+ 1 Minute</button></div>`:""}
+      <div class="legende"><span>Dreh den <b style="color:#fca5a5">langen roten Zeiger</b> mit dem Finger.</span></div>`;
+    aktUhr=stellUhr($("stellBox"), T0, st.snap, o);
+    $("stMinus").addEventListener("click",()=>{ if(!wartet) aktUhr.plus(-60); });
+    $("stPlus").addEventListener("click",()=>{ if(!wartet) aktUhr.plus(60); });
+    if(st.snap===1){ $("stMinM").addEventListener("click",()=>{ if(!wartet) aktUhr.plus(-1); }); $("stPlusM").addEventListener("click",()=>{ if(!wartet) aktUhr.plus(1); }); }
+    $("stFertig").addEventListener("click",()=>{
+      const T=aktUhr.T, h=Math.floor(T/60)||12, m=T%60, ok = T===(a.h%12)*60+a.m;
+      let art="minute";
+      if(!ok){ if(m%5===0 && ((m/5)||12)===a.h && (h%12)*5===a.m) art="vertauscht"; else if(m===a.m) art=(st.art==="wort"&&m===30&&h===nach(a.h))?"halb":"stunde"; }
+      pruefe(ok, {h,m,art:ok?"ok":art}, null, null);
+    });
+  }
+  const lb=$("lautBtn"); if(lb) lb.addEventListener("click",()=>sprich(sprechtext(st,a.h,a.m,a.H)));
+  starteZeit();
+}
+//// ===== Stufe „Die Zeit vergeht": Zeitspannen =====
+const uhrzeit=(h,m)=>`${h}:${zz(m)} Uhr`;
+// T = Minuten auf dem Zifferblatt (0 … 719) → [Stunde 1–12, Minute]
+function ausT(T){ T=((T%720)+720)%720; return [Math.floor(T/60)||12, T%60]; }
+function dauerText(d){ d=Math.abs(d); const s=Math.floor(d/60), m=d%60; return (s?`${s} ${s===1?"Stunde":"Stunden"}`:"")+(s&&m?" ":"")+(m?`${m} Minuten`:""); }
+function spanneWort(d){ d=Math.abs(d); return {15:"einer Viertelstunde",30:"einer halben Stunde",45:"einer Dreiviertelstunde",60:"einer Stunde",90:"anderthalb Stunden",120:"2 Stunden"}[d] || `${d} Minuten`; }
+// Schritt für Schritt über die volle Stunde – so, wie man es im Kopf rechnet
+function spanneWeg(a){
+  const T0=(a.h%12)*60+a.m, [h2,m2]=ausT(T0+a.d), ad=Math.abs(a.d), vor=a.d>0;
+  const ganze=Math.floor(ad/60), rest=ad%60;
+  let teile=[], T=T0;
+  if(ganze){ T+= (vor?1:-1)*ganze*60; const [hx,mx]=ausT(T); teile.push(`${ganze} ${ganze===1?"Stunde":"Stunden"} ${vor?"später":"früher"} ist es <b>${uhrzeit(hx,mx)}</b>.`); }
+  if(rest){
+    const [hx,mx]=ausT(T);
+    if(vor){
+      const bis=60-mx;
+      if(mx && rest>bis){ const [hv]=ausT(T+bis); teile.push(`Von ${uhrzeit(hx,mx)} bis <b>${hv}:00 Uhr</b> sind es ${bis} Minuten. Dann bleiben noch ${rest-bis} Minuten.`); }
+      else if(mx && rest===bis) teile.push(`Von ${uhrzeit(hx,mx)} fehlen genau ${bis} Minuten bis zur vollen Stunde.`);
+      else teile.push(mx ? `${mx} + ${rest} = ${mx+rest} Minuten – die Stunde bleibt gleich.` : `Der lange Zeiger wandert ${rest} Minuten weiter – die Stunde bleibt gleich.`);
+    }else{
+      if(rest>mx){ teile.push(`Von ${uhrzeit(hx,mx)} zurück bis <b>${hx}:00 Uhr</b> sind es ${mx} Minuten. Dann geht es noch ${rest-mx} Minuten weiter zurück.`); }
+      else teile.push(`${mx} − ${rest} = ${mx-rest} Minuten – die Stunde bleibt gleich.`);
+    }
+  }
+  return {text:teile.join(" "), h2, m2};
+}
+function aufgabeSpanne(a, o){
+  const st=a.st, T0=(a.h%12)*60+a.m, [h2,m2]=ausT(T0+a.d), vor=a.d>0, wechsel = vor ? (a.m+(a.d%60)>=60 && a.d%60!==0) : (a.m<(Math.abs(a.d)%60));
+  a.h2=h2; a.m2=m2;
+  const wahl=(opt, text)=>{
+    $("buehne").querySelectorAll(".wahl button").forEach(b=>b.addEventListener("click",()=>{ const x=opt[+b.dataset.i]; pruefe(x.art==="ok", x, b, opt); }));
+  };
+  if(a.typ==="spaeter"){
+    a.sollText=uhrzeit(h2,m2);
+    $("frage").innerHTML = vor ? `Jetzt ist es <b>${uhrzeit(a.h,a.m)}</b>.<br>Wie spät ist es in <span class="ziel">${spanneWort(a.d)}</span>?`
+                               : `Jetzt ist es <b>${uhrzeit(a.h,a.m)}</b>.<br>Wie spät war es vor <span class="ziel">${spanneWort(a.d)}</span>?`;
+    const drin=new Set([h2+":"+m2]), falsch=[];
+    const nimm=(T,art)=>{ const [h,m]=ausT(T), k=h+":"+m; if(drin.has(k)) return; drin.add(k); falsch.push({h,m,art,text:uhrzeit(h,m)}); };
+    if(wechsel) nimm((a.h%12)*60+(((a.m+a.d)%60)+60)%60, "uebergang");      // Minuten gerechnet, Stunde nicht weitergestellt
+    nimm(T0-a.d, "richtung");                                               // in die falsche Richtung gerechnet
+    nimm(T0+a.d+60, "stunde"); nimm(T0+a.d-60, "stunde");
+    nimm(T0+a.d+15, "minute"); nimm(T0+a.d-15, "minute"); nimm(T0+a.d+30, "minute");
+    const opt=mische([{h:h2,m:m2,art:"ok",text:a.sollText}].concat(falsch.slice(0,3)));
+    $("buehne").innerHTML=`<div class="uhrGross">${uhrSVG(a.h,a.m,{ringe:o.ringe})}</div>
+      <div class="wahl">${opt.map((x,i)=>`<button data-i="${i}">${x.text}</button>`).join("")}</div>`;
+    wahl(opt);
+  }else if(a.typ==="dauer"){
+    a.sollText=dauerText(a.d);
+    $("frage").innerHTML=`Wie lange dauert es von <b>${uhrzeit(a.h,a.m)}</b> bis <b>${uhrzeit(h2,m2)}</b>?`;
+    const drin=new Set([a.d]), falsch=[];
+    const nimm=(d,art)=>{ if(d<=0 || d>240 || drin.has(d)) return; drin.add(d); falsch.push({d,art,text:dauerText(d)}); };
+    if(wechsel) nimm(Math.abs(m2-a.m), "uebergang");                         // nur die Minutenzahlen voneinander abgezogen
+    if(wechsel) nimm(60-(a.d%60||60)+Math.floor(a.d/60)*60, "uebergang");
+    nimm(a.d+60, "stunde"); nimm(a.d-60, "stunde");
+    nimm(a.d+15, "minute"); nimm(a.d-15, "minute"); nimm(a.d+10, "minute"); nimm(a.d+30, "minute");
+    const opt=mische([{d:a.d,art:"ok",text:a.sollText}].concat(falsch.slice(0,3)));
+    $("buehne").innerHTML=`<div class="paarUhr"><div>Anfang${uhrSVG(a.h,a.m,{ringe:o.ringe})}</div><div class="pfeil">➜</div><div>Ende${uhrSVG(h2,m2,{ringe:o.ringe})}</div></div>
+      <div class="wahl">${opt.map((x,i)=>`<button data-i="${i}">${x.text}</button>`).join("")}</div>`;
+    wahl(opt);
+  }else{   // stellSpaeter: die Uhr selbst weiterdrehen
+    a.sollText=uhrzeit(h2,m2);
+    $("frage").innerHTML = vor ? `Jetzt ist es <b>${uhrzeit(a.h,a.m)}</b>.<br>Dreh die Uhr weiter: Wie spät ist es in <span class="ziel">${spanneWort(a.d)}</span>?`
+                               : `Jetzt ist es <b>${uhrzeit(a.h,a.m)}</b>.<br>Dreh die Uhr zurück: Wie spät war es vor <span class="ziel">${spanneWort(a.d)}</span>?`;
+    $("buehne").innerHTML=`<div class="uhrGross zieh" id="stellBox"></div>
+      <div class="reihe"><button class="ghost klein" id="stMinus">− 1 Stunde</button><button id="stFertig">Fertig ✓</button><button class="ghost klein" id="stPlus">+ 1 Stunde</button></div>
+      <div class="legende"><span>Die Uhr zeigt die Zeit von jetzt. Dreh den <b style="color:#fca5a5">langen roten Zeiger</b> ${vor?"weiter":"zurück"}.</span></div>`;
+    aktUhr=stellUhr($("stellBox"), T0, st.snap, {ringe:o.ringe});
+    $("stMinus").addEventListener("click",()=>{ if(!wartet) aktUhr.plus(-60); });
+    $("stPlus").addEventListener("click",()=>{ if(!wartet) aktUhr.plus(60); });
+    $("stFertig").addEventListener("click",()=>{
+      const T=aktUhr.T, [h,m]=ausT(T), zielT=((T0+a.d)%720+720)%720, ok = T===zielT;
+      let art="minute";
+      if(!ok){ if(T===((T0-a.d)%720+720)%720) art="richtung"; else if(m===m2) art = wechsel ? "uebergang" : "stunde"; }
+      pruefe(ok, {h, m, art:ok?"ok":art, text:uhrzeit(h,m)}, null, null);
+    });
+  }
+}
+function erklaerungSpanne(a, gewaehlt){
+  const w=spanneWeg(a), richtig=`Richtig ist <b>${a.sollText}</b>.`;
+  const vorne = gewaehlt.art==="uebergang" ? `Achtung, hier geht es <b>über die volle Stunde</b>. ` : gewaehlt.art==="richtung" ? `„<b>in</b> …“ heißt: die Uhr läuft <b>weiter</b>. „<b>vor</b> …“ heißt: du gehst <b>zurück</b>. ` : "";
+  if(a.typ==="dauer"){
+    const bis=60-a.m, ueber = a.m && a.d>bis;
+    const weg = ueber ? `Von ${uhrzeit(a.h,a.m)} bis <b>${ausT((a.h%12)*60+60)[0]}:00 Uhr</b> sind es ${bis} Minuten, von dort bis ${uhrzeit(a.h2,a.m2)} noch ${dauerText(a.d-bis)}. Zusammen: <b>${a.sollText}</b>.`
+                      : `Von ${uhrzeit(a.h,a.m)} bis ${uhrzeit(a.h2,a.m2)}: Der lange Zeiger läuft <b>${a.sollText}</b> weiter.`;
+    return vorne+weg;
+  }
+  return vorne+w.text+" "+richtig;
+}
+
+//// ===== Stufe 6: 24 Stunden =====
+// Falsche Stunden zu einer Stunde H (0–23), jeweils mit dem Denkfehler dahinter
+function stunden24(H, mitHaelfte){
+  const liste=[], drin=new Set([H]);
+  const nimm=(x,art)=>{ x=((x%24)+24)%24; if(drin.has(x)) return; drin.add(x); liste.push({H:x, art}); };
+  if(mitHaelfte) nimm(H+12, "tageszeit");                 // dieselbe Zeigerstellung, falsche Tageshälfte
+  if(H>=13) nimm(H-2, "plus12");                          // 10 statt 12 dazugezählt (3 → 13 statt 15)
+  if(H>=13) nimm(H+2, "plus12");
+  nimm(H+1, "stunde"); nimm(H-1, "stunde"); nimm(H+3, "stunde");
+  return liste.slice(0,3);
+}
+function aufgabe24(a, o, ziel, laut){
+  const st=a.st, [tz,bild]=tageszeit(a.H), nm=a.H>=13;
+  const uhrOpt={ringe:o.ringe, ring24:o.ringe && nm};
+  if(a.typ==="lesen24"){
+    $("frage").innerHTML=`Es ist <span class="ziel">${tz}</span> ${bild}. Wie spät ist es?`;
+    const opt=mische([{H:a.H,m:a.m,art:"ok"}].concat(stunden24(a.H,true).map(x=>({H:x.H,m:a.m,art:x.art}))));
+    $("buehne").innerHTML=`<div class="uhrGross">${uhrSVG(a.h,a.m,uhrOpt)}</div>
+      <div class="wahl">${opt.map((x,i)=>`<button data-i="${i}">${name24(x.H,x.m)}</button>`).join("")}</div>`;
+    $("buehne").querySelectorAll(".wahl button").forEach(b=>b.addEventListener("click",()=>{ const x=opt[+b.dataset.i]; pruefe(x.art==="ok", x, b, opt); }));
+  }else if(a.typ==="partner"){
+    // Die Zeiger stehen zweimal am Tag gleich
+    const frueh=a.H%12, spaet=frueh+12, vonFrueh=a.H<12, gesucht=vonFrueh?spaet:frueh, [tzF]=tageszeit(frueh), [tzS,bildS]=tageszeit(spaet);
+    $("frage").innerHTML = vonFrueh
+      ? `Jetzt ist es <b>${name24(frueh,a.m)}</b> (${tzF}).<br>Die Zeiger stehen <span class="ziel">${tzS}</span> ${bildS} noch einmal genau so. Wie spät ist es dann?`
+      : `Jetzt ist es <b>${name24(spaet,a.m)}</b> (${tzS}).<br>Die Zeiger standen <span class="ziel">${tzF}</span> schon einmal genau so. Wie spät war es da?`;
+    a.gesucht=gesucht;
+    const falsch = vonFrueh ? [{H:frueh+10,art:"plus12"},{H:frueh+2,art:"plus12"},{H:spaet+1,art:"stunde"}]
+                            : [{H:(frueh+2)%12,art:"plus12"},{H:(frueh+11)%12,art:"stunde"},{H:(frueh+1)%12,art:"stunde"}];
+    const drin=new Set([gesucht]), opt=mische([{H:gesucht,m:a.m,art:"ok"}].concat(falsch.filter(x=>!drin.has(x.H) && drin.add(x.H)).map(x=>({H:x.H,m:a.m,art:x.art}))));
+    $("buehne").innerHTML=`<div class="uhrGross">${uhrSVG(a.h,a.m,{ringe:o.ringe, ring24:o.ringe})}</div>
+      <div class="wahl">${opt.map((x,i)=>`<button data-i="${i}">${name24(x.H,x.m)}</button>`).join("")}</div>`;
+    $("buehne").querySelectorAll(".wahl button").forEach(b=>b.addEventListener("click",()=>{ const x=opt[+b.dataset.i]; pruefe(x.art==="ok", x, b, opt); }));
+  }else if(a.typ==="wahl24"){
+    $("frage").innerHTML=`Welche Uhr zeigt <span class="ziel">${ziel}</span>?${"speechSynthesis" in window?laut:""}`;
+    // falsche Uhren: zweite Ziffer als Stunde gelesen (15 Uhr → 5), eine Stunde daneben, Zeiger vertauscht
+    const drin=new Set([a.h+":"+a.m]), falsch=[];
+    const nimm=(h,m,art)=>{ h=((h-1)%12+12)%12+1; const k=h+":"+m; if(drin.has(k)) return; drin.add(k); falsch.push({h,m,H:a.H,art}); };
+    if(a.H>=13 && a.H-10>=1 && a.H-10<=12) nimm(a.H-10, a.m, "plus12");
+    if(a.m%5===0) nimm((a.m/5)||12, (a.h%12)*5, "vertauscht");
+    nimm(a.h+1,a.m,"stunde"); nimm(a.h-1,a.m,"stunde"); nimm(a.h+2,a.m,"stunde"); nimm(a.h+6,a.m,"stunde");
+    const opt=mische([{h:a.h,m:a.m,H:a.H,art:"ok"}].concat(falsch.slice(0,3)));
+    $("buehne").innerHTML=`<div class="wahl uhren">${opt.map((x,i)=>`<button data-i="${i}">${uhrSVG(x.h,x.m,{})}</button>`).join("")}</div>`;
+    $("buehne").querySelectorAll(".wahl button").forEach(b=>b.addEventListener("click",()=>{ const x=opt[+b.dataset.i]; pruefe(x.art==="ok", x, b, opt); }));
+    if(tonAn()) sprich(sprechtext(st,a.h,a.m,a.H));
+  }else{   // stellen24
+    $("frage").innerHTML=`Stelle die Uhr auf <span class="ziel">${ziel}</span>.${"speechSynthesis" in window?laut:""}`;
+    let T0; do{ T0=rnd(0,11)*60 + st.min[rnd(0,st.min.length-1)]; }while(T0===(a.h%12)*60+a.m);
+    $("buehne").innerHTML=`<div class="uhrGross zieh" id="stellBox"></div>
+      <div class="reihe"><button class="ghost klein" id="stMinus">− 1 Stunde</button><button id="stFertig">Fertig ✓</button><button class="ghost klein" id="stPlus">+ 1 Stunde</button></div>
+      <div class="legende"><span>${nm?`${a.H} Uhr ist am Nachmittag oder Abend – auf der Uhr steht dann eine <b>kleinere</b> Zahl.`:"Dreh den langen roten Zeiger mit dem Finger."}</span></div>`;
+    aktUhr=stellUhr($("stellBox"), T0, st.snap, uhrOpt);
+    $("stMinus").addEventListener("click",()=>{ if(!wartet) aktUhr.plus(-60); });
+    $("stPlus").addEventListener("click",()=>{ if(!wartet) aktUhr.plus(60); });
+    $("stFertig").addEventListener("click",()=>{
+      const T=aktUhr.T, h=Math.floor(T/60)||12, m=T%60, ok = T===(a.h%12)*60+a.m;
+      let art="minute";
+      if(!ok){ if(m===a.m) art = (a.H>=13 && h===a.H-10) ? "plus12" : "stunde";
+               else if(m%5===0 && ((m/5)||12)===a.h && (h%12)*5===a.m) art="vertauscht"; }
+      pruefe(ok, {h, m, H:(a.H>=12 ? (h%12)+12 : h%12), art:ok?"ok":art}, null, null);
+    });
+  }
+}
+// Erklärung passend zum Denkfehler
+function erklaerung(a, gewaehlt){
+  if(a.st.art==="spanne") return erklaerungSpanne(a, gewaehlt);
+  if(a.st.art==="24"){
+    const frueh=a.H%12, spaet=frueh+12, ziel = a.typ==="partner" ? a.gesucht : a.H, richtig24=`Richtig ist <b>${name24(ziel,a.m)}</b>.`;
+    const zweimal=`Die Zeiger stehen <b>zweimal am Tag</b> so: um <b>${name24(frueh,a.m)}</b> und um <b>${name24(spaet,a.m)}</b>.`;
+    if(gewaehlt.art==="tageszeit") return `${zweimal} Es ist ${tageszeit(a.H)[0]} – also die ${a.H>=12?"zweite":"erste"} Tageshälfte. ${richtig24}`;
+    if(gewaehlt.art==="plus12")    return `Nach 12 Uhr mittags zählt man einfach weiter: 13, 14, 15 … Am Nachmittag und Abend ist die Stunde immer <b>12 mehr</b> als die Zahl auf der Uhr: ${frueh||12} + 12 = <b>${spaet===12?24:spaet}</b>. ${richtig24}`;
+    if(gewaehlt.art==="vertauscht") return `Du hast die Zeiger vertauscht. Der <b style="color:#93c5fd">kurze blaue</b> Zeiger zeigt die Stunde, der <b style="color:#fca5a5">lange rote</b> die Minuten. ${richtig24}`;
+    if(gewaehlt.art==="stunde")     return `Schau auf den <b style="color:#93c5fd">kurzen blauen</b> Zeiger: Er ${a.m===0?"steht genau auf der":"ist an der"} <b>${a.h}</b>${a.m===0?"":" schon vorbei, aber noch nicht bei der nächsten Zahl"}. ${zweimal} ${richtig24}`;
+    return `${zweimal} ${richtig24}`;
+  }
+  const st=a.st, h=a.h, m=a.m, n=nach(h), zahl=(m/5)||12;
+  if(st.art==="alltag"){
+    // Schritt für Schritt herleiten, wie die Sprechweise entsteht
+    const weg = m===25 ? `<b>halb ${n}</b> ist ${h}:30 Uhr. <b>Fünf Minuten davor</b> ist es ${h}:25 Uhr.`
+              : m===35 ? `<b>halb ${n}</b> ist ${h}:30 Uhr. <b>Fünf Minuten danach</b> ist es ${h}:35 Uhr.`
+              : m<30   ? `Seit ${h} Uhr sind <b>${m} Minuten</b> vergangen – also ${m} Minuten <b>nach</b> ${h}.`
+                       : `Bis ${n} Uhr <b>fehlen noch ${60-m} Minuten</b> – also ${60-m} Minuten <b>vor</b> ${n}.`;
+    const ende=`Richtig ist <b>${alltag(h,m)}</b> – das ist ${h}:${zz(m)} Uhr.`;
+    if(gewaehlt.art==="vertauscht") return `Du hast die Zeiger vertauscht. Der <b style="color:#93c5fd">kurze blaue</b> Zeiger zeigt die Stunde, der <b style="color:#fca5a5">lange rote</b> die Minuten. ${ende}`;
+    if(gewaehlt.art==="vornach")    return `„<b>nach</b>“ heißt: so viele Minuten sind schon vorbei. „<b>vor</b>“ heißt: so viele Minuten fehlen noch. ${weg} ${ende}`;
+    if(gewaehlt.art==="halb")       return `Achte auf die Stunde: Der kurze Zeiger steht zwischen ${h} und ${n}. ${weg} ${ende}`;
+    return `${weg} ${ende}`;
+  }
+  const richtig=`Richtig ist <b>${wort(st,h,m)}</b>${st.art==="wort" && !st.nurStunde ? ` – das ist ${h}:${zz(m)} Uhr`:""}.`;
+  if(gewaehlt.art==="vertauscht") return `Du hast die Zeiger vertauscht. Der <b style="color:#93c5fd">kurze blaue</b> Zeiger zeigt die <b>Stunde</b>, der <b style="color:#fca5a5">lange rote</b> die <b>Minuten</b>. ${richtig}`;
+  if(gewaehlt.art==="halb")       return `„halb ${n}“ heißt: Die Stunde bis ${n} ist erst <b>halb</b> vorbei. Der kurze Zeiger steht deshalb <b>zwischen ${h} und ${n}</b>. ${richtig}`;
+  if(gewaehlt.art==="ziffer")     return `Beim langen Zeiger zählt jede Zahl <b>5 Minuten</b>. Er zeigt auf die ${zahl} – das sind ${zahl} × 5 = <b>${m} Minuten</b>. ${richtig}`;
+  if(gewaehlt.art==="stunde"){
+    if(st.nurStunde) return `Schau, wo der kurze Zeiger steht: ${m===0?`genau auf der ${h}`:m===30?`genau in der Mitte zwischen ${h} und ${n}`:m===10?`ein kleines Stück hinter der ${h}`:`kurz vor der ${n}`}. ${richtig}`;
+    return m===0 ? `Der kurze Zeiger steht genau auf der <b>${h}</b>. ${richtig}`
+                 : `Der kurze Zeiger ist an der <b>${h}</b> schon vorbei, aber noch nicht bei der ${n} angekommen – es ist also noch die Stunde <b>${h}</b>. ${richtig}`;
+  }
+  if(st.nurStunde) return `Schau genau, wie weit der kurze Zeiger schon gewandert ist. ${richtig}`;
+  return `Schau auf den <b style="color:#fca5a5">langen roten</b> Zeiger: Er zeigt auf die ${m%5===0?zahl:"Stelle für "+m+" Minuten"}${m%5===0?` – das sind <b>${m===0?"0":m} Minuten</b>`:""}. ${richtig}`;
+}
+function pruefe(ok, gewaehlt, knopf, opt){
+  if(wartet) return; wartet=true; stoppZeit();
+  const a=runde.aufgaben[runde.i], st=a.st;
+  runde.verlauf[runde.i]=ok;
+  $("buehne").querySelectorAll(".wahl button").forEach((b,i)=>{ b.disabled=true; if(opt && opt[i].art==="ok") b.classList.add("richtig"); });
+  if(knopf && !ok) knopf.classList.add("falsch");
+  const r=$("rueck");
+  if(ok){
+    runde.richtig++;
+    r.style.color="var(--good)"; r.textContent="Richtig! 👍";
+    zeichneFortschritt(); runde.i++;
+    spaeter(950);
+    return;
+  }
+  runde.fehler.push(a.key);
+  // Format wie in den anderen Trainern (Aufgabe|richtig|gegeben) plus die erkannte Fehlerart – für die Klassenübersicht
+  const soll = st.art==="spanne" ? a.sollText : (st.art==="24" && a.typ==="partner") ? name24(a.gesucht,a.m) : benenne(st,a);
+  runde.antworten.push(`Uhr ${st.art==="24"?a.H:a.h}:${zz(a.m)}${st.art==="spanne"?(a.d<0?" ":" +")+a.d+" min":""}|${soll}|${gewaehlt.zeit?"zeit":gewaehlt.text?gewaehlt.text:a.typ==="wahl24"?`Uhr mit ${gewaehlt.h}:${zz(gewaehlt.m)}`:benenne(st,gewaehlt)}|${gewaehlt.art}`);
+  runde.fehlerTexte.push(soll);
+  r.style.color="var(--bad)"; r.textContent = gewaehlt.zeit ? "Die Zeit ist um." : "Das stimmt noch nicht.";
+  zeichneFortschritt(); runde.i++;
+  if(runde.modus==="Test"){ spaeter(1500); return; }
+  // Im Trainingsraum: zeigen, wie man es sieht – das Kind tippt selbst auf „Weiter"
+  const r24 = st.art==="24";
+  const paar = st.art==="spanne"
+    ? `<div class="paar"><div>${a.typ==="dauer"?"Anfang":"Jetzt"}${uhrSVG(a.h,a.m,{ringe:true})}</div><div>${a.typ==="dauer"?"Ende":(a.d>0?"Später":"Vorher")}${uhrSVG(a.h2,a.m2,{ringe:true})}</div></div>`
+    : ((a.typ==="stellen" || a.typ==="stellen24") && !gewaehlt.zeit)
+    ? `<div class="paar"><div>Deine Uhr${uhrSVG(gewaehlt.h,gewaehlt.m,{ringe:true,ring24:r24,nurStunde:st.nurStunde})}</div><div>So ist es richtig${uhrSVG(a.h,a.m,{ringe:true,ring24:r24,nurStunde:st.nurStunde})}</div></div>`
+    : `<div class="paar"><div>${uhrSVG(a.h,a.m,{ringe:true,ring24:r24,nurStunde:st.nurStunde})}</div></div>`;
+  $("erkl").innerHTML=`<div class="erkl"><div class="t">💡 So kannst du es sehen</div>${paar}
+    <p>${gewaehlt.zeit ? `Richtig ist <b>${soll}</b>.` : erklaerung(a, gewaehlt)}</p>
+    <div class="reihe"><button id="weiterBtn">Weiter ▶</button></div></div>`;
+  $("weiterBtn").addEventListener("click", naechste);
+  setTimeout(()=>{ try{ $("weiterBtn").focus({preventScroll:true}); $("erkl").scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){} }, 300);
+}
+function starteZeit(){
+  stoppZeit();
+  const test = runde && runde.modus==="Test";
+  $("zeitbalken").classList.toggle("hide", !test);
+  if(!test) return;
+  zeitRest=TEST_SEK; $("zeitfuell").style.width="100%";
+  timer=setInterval(()=>{
+    zeitRest-=0.25; $("zeitfuell").style.width=Math.max(0,zeitRest/TEST_SEK*100)+"%";
+    if(zeitRest<=0){ stoppZeit(); pruefe(false, {zeit:true, art:"zeit"}, null, null); }
+  },250);
+}
+function stoppZeit(){ if(timer){ clearInterval(timer); timer=null; } }
+$("ringeBtn").addEventListener("click", ()=>{
+  ringe=!ringe; try{ localStorage.setItem("uhr_ringe", ringe?"an":"aus"); }catch(e){}
+  $("ringeBtn").textContent = ringe ? "Hilfen aus" : "Hilfen an";
+  if(!runde || wartet) return;
+  const a=runde.aufgaben[runde.i], g = (a && a.typ==="dauer") ? null : $("buehne").querySelector(".uhrGross");
+  if(aktUhr && $("stellBox")){ aktUhr.opts.ringe=ringe; aktUhr.zeichne(); }
+  else if(g && a) g.innerHTML=uhrSVG(a.h,a.m,{ringe:ringe,ring24:ringe && a.st.art==="24" && (a.typ==="partner" || a.H>=13),nurStunde:a.st.nurStunde});
+});
+$("abbruchBtn").addEventListener("click", ()=>{ lauf++; runde=null; zeige("start"); zeigeMenue(); });
+
+//// ===== Runde fertig =====
+function fertig(){
+  stoppZeit();
+  const n=runde.aufgaben.length, proz=Math.round(runde.richtig/n*100), test=runde.modus==="Test", bestanden=test && proz>=BESTANDEN;
+  zeige("ergebnis");
+  $("ergProzent").textContent=proz+" %";
+  $("ergTitel").textContent = test ? (bestanden?"✅ Test bestanden!":"💪 Noch nicht ganz") : proz===100?"🌟 Perfekt!":proz>=90?"🎉 Super!":proz>=70?"👍 Gut gemacht!":"💪 Weiter üben";
+  const fehler=[...new Set(runde.fehlerTexte)];
+  $("ergText").innerHTML=`<b>${runde.richtig}</b> von <b>${n}</b> richtig – ${esc(runde.st.name)}.`+
+    (test ? `<br>${bestanden?"Diese Stufe sitzt. Probier die nächste!":`Bestanden ist der Test ab ${BESTANDEN} %. Üb die Stufe noch einmal in Ruhe.`}` : "")+
+    (fehler.length?`<br><br><b>Das üben wir noch:</b> ${fehler.map(esc).join(" · ")}`:"");
+  $("nochmalBtn").onclick=()=>{ const r=letzte; starte(r.st, r.modus==="mine"?"Training":r.modus); };
+  speichere(proz, bestanden);
+  if(bestanden || (!test && proz>=90)) konfetti();
+}
+let letzte=null;
+function speichere(proz, bestanden){
+  letzte=runde;
+  const d=new Date(), p=x=>String(x).padStart(2,"0"), r=runde, mine=r.modus==="mine";
+  const eintrag={ key:KEY, app:APP, name:playerName,
+    datum:`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`, zeit:`${p(d.getHours())}:${p(d.getMinutes())}`,
+    modus: r.modus==="Test" ? "Test" : "Training", reihe: mine ? "mine" : "s"+r.st.id, zr:r.st.id,
+    stufe: r.modus==="Test" ? "Mittel" : (mine ? "eigene Fehler" : r.st.name), stufeName: mine ? "Meine Aufgaben" : r.st.name,
+    richtig:r.richtig, falsch:r.aufgaben.length-r.richtig, prozent:proz,
+    bestanden: r.modus==="Test" ? (bestanden?"Ja":"Nein") : "–", dauer:Math.round((Date.now()-r.start)/1000),
+    gestellt:r.gestellt.slice(), fehler:r.fehler.slice(), antworten:r.antworten.slice() };
+  // Sterne sofort zeigen (sterne.js) und den Durchgang in die eigene Liste aufnehmen
+  try{
+    const emp=Sterne.empfohlen(APP); if(emp) eintrag.empfohlen=true;
+    const vor=Sterne.stand(MEINE); MEINE.unshift(eintrag); const nachher=Sterne.stand(MEINE);
+    if(emp && nachher.silber>vor.silber) Sterne.empfehlungErledigt();
+    Sterne.zeigeUnterschied(vor, nachher, playerName, false, true, emp && nachher.silber>vor.silber);
+  }catch(e){ if(MEINE[0]!==eintrag) MEINE.unshift(eintrag); }
+  if(!db){ $("status").textContent="⚠️ Ohne Verbindung – nicht gespeichert."; return; }
+  const id=`${APP}_${eintrag.datum}_${eintrag.zeit}_${playerName}_${Date.now()%100000}`.replace(/[\/\s.]/g,"_");
+  db.collection("ergebnisse").doc(id).set(eintrag).catch(err=>{ $("status").textContent="⚠️ Nicht gespeichert: "+(err.code||err); });
+}
+$("zumMenue").addEventListener("click", ()=>{ zeige("start"); zeigeMenue(); });
+
+//// ===== Menü =====
+function stufenStand(id){
+  const r=MEINE.filter(e=>+e.zr===id && e.reihe!=="mine");
+  return { geuebt:r.filter(e=>e.modus==="Training").length, tests:r.filter(e=>e.modus==="Test").length,
+           bestanden:r.some(e=>e.modus==="Test" && e.bestanden==="Ja"),
+           besterTest:r.filter(e=>e.modus==="Test").reduce((m,e)=>Math.max(m,+e.prozent||0),0) };
+}
+// Uhrzeiten, die noch nicht sicher sitzen oder zur Wiederholung dran sind (wiederholung.js)
+function meineZeiten(){
+  const facts=new Set(); MEINE.forEach(e=>(e.fehler||[]).forEach(f=>facts.add(f)));
+  const offen=[], faellig=[];
+  facts.forEach(k=>{ const s=Wdh.status(MEINE,k); if(s.offen) offen.push(k); else if(s.faellig) faellig.push(k); });
+  return {offen, faellig};
+}
+function zeigeMenue(){
+  const dran=STUFEN.slice().sort((a,b)=>(a.pos||a.id)-(b.pos||b.id)).find(s=>!stufenStand(s.id).bestanden);
+  $("stufen").innerHTML=STUFEN.slice().sort((a,b)=>(a.pos||a.id)-(b.pos||b.id)).map(s=>{
+    const z=stufenStand(s.id);
+    const info = z.bestanden ? `✓ Test bestanden · ${z.geuebt}× geübt` : z.tests ? `${z.geuebt}× geübt · bester Test ${z.besterTest} %` : z.geuebt ? `${z.geuebt}× geübt · noch kein Test` : s.kurz;
+    return `<div class="stufe${z.bestanden?" fertig":""}${dran&&dran.id===s.id?" dran":""}">
+      <span class="nr">${z.bestanden?"✓":(STUFEN.slice().sort((a,b)=>(a.pos||a.id)-(b.pos||b.id)).indexOf(s)+1)}</span>
+      <span class="tx"><b>${s.name}</b><span>${info}</span></span>
+      <span class="kn"><button class="klein" data-ueben="${s.id}">Üben</button><button class="ghost klein" data-test="${s.id}">Test</button></span></div>`;
+  }).join("");
+  $("stufen").querySelectorAll("[data-ueben]").forEach(b=>b.addEventListener("click",()=>starte(stufe(+b.dataset.ueben),"Training")));
+  $("stufen").querySelectorAll("[data-test]").forEach(b=>b.addEventListener("click",()=>starte(stufe(+b.dataset.test),"Test")));
+  const z=meineZeiten(), n=z.offen.length+z.faellig.length;
+  $("meineText").textContent = n ? `${z.offen.length ? z.offen.length+(z.offen.length===1?" Uhrzeit sitzt":" Uhrzeiten sitzen")+" noch nicht" : ""}${z.offen.length&&z.faellig.length?" · ":""}${z.faellig.length?"🔁 "+z.faellig.length+(z.faellig.length===1?" Wiederholung ist":" Wiederholungen sind")+" heute dran":""}`
+                                 : "Gerade nichts offen – Fehler aus dem Üben landen automatisch hier.";
+  $("meineBtn").disabled=!n;
+  $("menue").classList.remove("hide");
+}
+$("meineBtn").addEventListener("click", ()=>{
+  const z=meineZeiten(), keys=mische(z.offen).concat(mische(z.faellig)).slice(0,PRO_RUNDE);
+  if(!keys.length) return;
+  // die Aufgaben der schwächsten Stufe zuerst; aufgefüllt wird mit weiteren Zeiten derselben Stufe
+  const proStufe={}; keys.forEach(k=>{ const id=+k.split("|")[0]; (proStufe[id]=proStufe[id]||[]).push(k); });
+  const id=+Object.keys(proStufe).sort((a,b)=>proStufe[b].length-proStufe[a].length)[0], st=stufe(id)||STUFEN[1];
+  const zeiten=proStufe[id].map(k=>{ const sp=k.split("|")[1].match(/^(\d+):(\d+)([+-]\d+)$/); if(sp) return [+sp[1],+sp[2],undefined,+sp[3]];
+    const t=k.split("|")[1].split(":"); return st.art==="24" ? [h12(+t[0]),+t[1],+t[0]] : [+t[0],+t[1]]; });
+  starte(st, "mine", zeiten);
+});
+
+//// ===== Die Uhr entdecken =====
+let entUhr=null, entRinge=true, entSpaet=false, entSchritt=5;     // entSpaet: zweite Tageshälfte (12–24 Uhr); entSchritt: 5 oder 1 Minute
+function entStunde(T){ const h=Math.floor(T/60); return entSpaet ? h+12 : h; }      // 0–23
+// krumme Minuten (z. B. 3:07, 3:48): „7 Minuten nach 3", „12 Minuten vor 4" – passt zu VOR/NACH auf der Uhr
+function minutenSatz(h,m){ if(m===0||m===30) return ""; const n=nach(h), z=k=>k===1?"eine Minute":`${k} Minuten`;
+  return m<30 ? `${z(m)} nach ${h}` : `${z(60-m)} vor ${n}`; }
+function zeigeEntdecken(){
+  zeige("entdecken");
+  entUhr=stellUhr($("entUhr"), 180, entSchritt, {ringe:entRinge, ring24:entRinge && entSpaet}, T=>{
+    const h=Math.floor(T/60)||12, m=T%60, H=entStunde(T), [tz,bild]=tageszeit(H), sag=alltag(h,m)||minutenSatz(h,m);
+    $("entZeit").textContent=`${entSpaet ? H : h}:${zz(m)}`;
+    $("entSatz").textContent = `${bild} ${tz}`+(sag ? ` · So sagt man${entSpaet?" auch":""}: ${sag}` : "");
+  });
+}
+$("entSchritt").addEventListener("click", ()=>{
+  entSchritt = entSchritt===5 ? 1 : 5; entUhr.snap=entSchritt;
+  $("entSchritt").textContent = entSchritt===1 ? "⏱ In 5-Minuten-Schritten drehen" : "⏱ Minute für Minute drehen";
+  $("entMinReihe").classList.toggle("hide", entSchritt!==1);
+});
+$("entMinM").addEventListener("click", ()=>entUhr.plus(-1));
+$("entPlusM").addEventListener("click", ()=>entUhr.plus(1));
+$("entHaelfte").addEventListener("click", ()=>{
+  entSpaet=!entSpaet; entUhr.opts.ring24=entRinge && entSpaet; entUhr.zeichne();
+  $("entHaelfte").textContent = entSpaet ? "🌅 Vormittag zeigen (0–12 Uhr)" : "🌇 Nachmittag und Abend zeigen (12–24 Uhr)";
+});
+$("entdeckenBtn").addEventListener("click", zeigeEntdecken);
+$("entMinus").addEventListener("click", ()=>entUhr.plus(-60));
+$("entPlus").addEventListener("click", ()=>entUhr.plus(60));
+$("entLaut").addEventListener("click", ()=>{ const T=entUhr.T, h=Math.floor(T/60)||12, m=T%60, H=entStunde(T);
+  sprich(entSpaet ? (m===0?`Es ist ${H} Uhr.`:`Es ist ${H} Uhr ${m}.`) : alltag(h,m) ? `Es ist ${alltag(h,m)}.` : `Es ist ${h} Uhr ${m}.`); });
+$("entRinge").addEventListener("click", ()=>{ entRinge=!entRinge; entUhr.opts.ringe=entRinge; entUhr.opts.ring24=entRinge && entSpaet; entUhr.zeichne(); $("entRinge").textContent=entRinge?"Hilfen ausblenden":"Hilfen einblenden"; });
+document.querySelectorAll("[data-zurueck]").forEach(b=>b.addEventListener("click",()=>{ zeige("start"); zeigeMenue(); }));
+if(!("speechSynthesis" in window)) $("entLaut").classList.add("hide");
+
+//// ===== Laden =====
+function tsKey(e){ const [t,m,j]=String(e.datum||"01.01.2000").split("."); return `${j}${m}${t}${String(e.zeit||"00:00").replace(":","")}`; }
+function ladeMeine(){
+  if(!db || !playerName){ zeigeMenue(); return; }
+  (window.Vorrat ? Vorrat.snap(db,KEY,playerName,APP) : db.collection("ergebnisse").where("key","==",KEY).where("app","==",APP).where("name","==",playerName).get())
+    .then(s=>{
+      const lokal=MEINE.filter(e=>e._neu);
+      MEINE=[]; s.forEach(d=>MEINE.push(d.data()));
+      MEINE.sort((a,b)=>tsKey(b).localeCompare(tsKey(a)));
+      $("status").textContent=`☁️ Verbunden · ${MEINE.length} ${MEINE.length===1?"Durchgang":"Durchgänge"} gespeichert`;
+      if(!$("start").classList.contains("hide")) zeigeMenue();
+    }).catch(err=>{ $("status").textContent="⚠️ Keine Verbindung: "+(err.code||err); zeigeMenue(); });
+}
+//// ===== Freigabe =====
+// Offen ist der Uhr-Trainer, wenn die Lehrkraft ihn freigegeben hat (einstellungen/freigabe) – oder auf einem Gerät,
+// auf dem sich die Lehrkraft mit ihrer PIN zum Ansehen freigeschaltet hat.
+const SUPER_PIN="4785"; let lehrerPin="";
+function testFrei(){ try{ return localStorage.getItem("uhr_test_frei")==="1"; }catch(e){ return false; } }
+function oeffne(){ zeige("start"); zeigeMenue(); if(playerName) setTimeout(ladeMeine, 100); }
+function pruefeFreigabe(){
+  if(testFrei()){ oeffne(); return; }
+  if(!db){ zeige("baustelle"); return; }
+  db.collection("einstellungen").doc("pin").get().then(d=>{ const p=d.exists?String((d.data()||{}).pin||""):""; lehrerPin=/^\d{4}$/.test(p)?p:""; }).catch(()=>{});
+  const zeit=setTimeout(()=>{ if($("start").classList.contains("hide") && $("baustelle").classList.contains("hide")) zeige("baustelle"); }, 6000);
+  db.collection("einstellungen").doc("freigabe").get().then(d=>{
+    clearTimeout(zeit);
+    const offen = d.exists && (d.data()||{}).uhr===true;
+    try{ localStorage.setItem("mathe_uhr_offen", offen?"1":"0"); }catch(e){}
+    if(offen) oeffne(); else zeige("baustelle");
+  }).catch(()=>{ clearTimeout(zeit); zeige("baustelle"); });
+}
+$("bauOk").addEventListener("click", ()=>{
+  const v=$("bauPin").value.trim();
+  if(v && (v===lehrerPin || v===SUPER_PIN)){ try{ localStorage.setItem("uhr_test_frei","1"); }catch(e){} oeffne(); }
+  else{ $("bauMeld").textContent="Falsche PIN."; $("bauPin").value=""; }
+});
+$("bauPin").addEventListener("keydown", e=>{ if(e.key==="Enter") $("bauOk").click(); });
+(function init(){
+  try{ firebase.initializeApp(CONF); db=firebase.firestore(); }catch(e){ $("status").textContent="⚠️ Fehler: "+e; }
+  // Kein Offline-Cache: auf iPad/iPhone (Safari) blockiert enablePersistence jede Verbindung zur Datenbank
+  const m=location.hash.match(/name=([^&]+)/);
+  let n = m ? decodeURIComponent(m[1]) : "";
+  if(!n){ try{ n=localStorage.getItem("mathe_name")||""; }catch(e){} }
+  if(n){ playerName=capName(n); $("name").value=playerName; $("menuLink").href="index.html#name="+encodeURIComponent(playerName);
+    $("bauZurueck").href="index.html#name="+encodeURIComponent(playerName); }
+  pruefeFreigabe();
+})();
+addEventListener("pagehide", ()=>{ stoppZeit(); try{ speechSynthesis.cancel(); }catch(e){} });
+
+//// ===== Konfetti =====
+function konfetti(){
+  const c=document.createElement("canvas");
+  c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";
+  document.body.appendChild(c);
+  const x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
+  const col=["#a78bfa","#22c55e","#fbbf24","#ef4444","#38bdf8","#ec4899"], ps=[];
+  for(let i=0;i<130;i++) ps.push({x:Math.random()*c.width,y:-20-Math.random()*c.height,r:6+Math.random()*8,c:col[(Math.random()*col.length)|0],vy:2+Math.random()*4,vx:-2+Math.random()*4,rot:Math.random()*Math.PI,vr:-.2+Math.random()*.4});
+  const ende=Date.now()+2800;
+  (function f(){
+    x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.rot); x.fillStyle=p.c; x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6); x.restore(); });
+    if(Date.now()<ende) requestAnimationFrame(f); else c.remove();
+  })();
+}
+</script>
+</body>
+</html>

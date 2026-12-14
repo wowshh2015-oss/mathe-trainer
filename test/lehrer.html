@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klassenübersicht">
+<title>Klassenübersicht · MatheEule</title>
+<link rel="icon" type="image/png" href="bilder/logo/favicon-64.png">
+<link rel="apple-touch-icon" href="bilder/logo/apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#334155;
+    --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8;
+    --good:#22c55e; --bad:#ef4444; --warn:#f59e0b;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#1e3a5f 0%,var(--bg) 60%);
+    color:var(--text);min-height:100vh;padding:24px;display:flex;justify-content:center}
+  .app{width:100%;max-width:1100px}
+  h1{font-size:28px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 20px;font-size:15px}
+  .card{background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.05);margin-bottom:18px}
+  h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  h2 small{font-weight:400;color:var(--muted);font-size:13px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;font-size:15px;font-weight:700;
+    padding:10px 16px;color:#04141f;background:linear-gradient(180deg,var(--accent),#0ea5e9);transition:.15s}
+  button:hover{filter:brightness(1.08)}
+  button.ghost{background:transparent;color:var(--text);border:2px solid var(--card2);font-weight:600}
+  button.ghost.sel{border-color:var(--accent);background:rgba(56,189,248,.14);color:#7dd3fc}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  select,input[type=text]{font-family:inherit;font-size:15px;padding:9px 12px;border-radius:10px;border:2px solid var(--card2);
+    background:#0b1220;color:var(--text);outline:none}
+  select{cursor:pointer}
+  input[type=text]:focus,select:focus{border-color:var(--accent)}
+  .chip.sug{cursor:pointer;border-color:rgba(56,189,248,.5);color:#7dd3fc;background:rgba(56,189,248,.08)}
+  .chip.sug:hover{border-color:var(--accent);background:rgba(56,189,248,.18)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .tile{background:#0b1220;border-radius:12px;padding:14px;text-align:center}
+  .tile .v{font-size:28px;font-weight:800}
+  .tile .k{font-size:12px;color:var(--muted);margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--card2);white-space:nowrap}
+  th{color:var(--muted);font-weight:600;font-size:13px}
+  td.nm{font-weight:700}
+  .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+  .ok{color:#86efac}.no{color:#fca5a5}.mid{color:#fcd34d}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:#0b1220;border:1px solid var(--card2);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600}
+  .chip.off{border-color:rgba(239,68,68,.5);color:#fca5a5;background:rgba(239,68,68,.08)}
+  .apps{display:inline-flex;gap:4px}
+  .empty{color:var(--muted);font-size:14px;padding:8px 0}
+  .scroll{overflow-x:auto}
+  @media (max-width:760px){ .card{overflow-x:auto} }   /* Handy: breite Tabellen in der Karte seitlich wischen, die Seite bleibt bildschirmbreit */
+  .hide{display:none!important}
+  .hilfeZeile{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:rgba(245,158,11,.14);font-size:17px}
+  .hilfeZeile small{opacity:.75}
+  .status{font-size:13px;color:var(--muted);margin-top:4px}
+  /* Hochhaus der Klasse */
+  .hh{position:relative;border-radius:14px;border:1px solid #23304a;overflow:hidden;
+    background:linear-gradient(180deg,#081228 0%,#13233f 55%,#24405e 100%)}
+  .hhMond{position:absolute;right:26px;top:14px;width:30px;height:30px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fff8dc,#f6d97a);box-shadow:0 0 24px rgba(250,220,130,.4)}
+  .hhSchorn{position:absolute;right:23%;top:22px;width:16px;height:40px;border-radius:3px 3px 0 0;
+    background:linear-gradient(180deg,#9a4437,#6b2a20);border:1px solid #4a1d16;z-index:1}
+  .hhDach{position:relative;z-index:2;height:50px;margin:22px 8px 0;
+    background:linear-gradient(180deg,#8b3a2f,#5f251d);clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .hhWand{position:relative;z-index:2;margin:0 8px;padding:8px 10px;
+    background:linear-gradient(180deg,#31425f,#26354d);border-left:3px solid #3d5175;border-right:3px solid #1d2941;
+    display:flex;flex-direction:column;gap:4px}
+  .hhErde{position:relative;z-index:2;height:40px;background:linear-gradient(180deg,#2f6b3a,#1c4526);
+    border-top:3px solid #3c8a4a;display:flex;align-items:flex-end;justify-content:center}
+  .hhTuer{width:28px;height:30px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#8b5a2b,#6b431f);
+    border:2px solid #a06a35;border-bottom:none}
+  .hhEtage{display:flex;align-items:center;gap:10px;min-height:40px;padding:3px 34px 3px 42px;position:relative;
+    border-bottom:2px solid rgba(15,23,42,.35)}
+  .hhEtage.done{background:rgba(251,191,36,.07);border-radius:8px}
+  .hhEtage.safe{box-shadow:inset 0 0 0 2px rgba(251,191,36,.3);border-radius:8px}
+  .hhEtage.safe::after{content:"🏅";position:absolute;right:8px;font-size:15px;opacity:.5}
+  .hhEtage.safe.done::after{opacity:1}
+  .hhEtage .nr{position:absolute;left:6px;width:30px;text-align:center;font-weight:800;font-size:14px;color:#8fa3c4}
+  .hhEtage.done .nr{color:#fbbf24}
+  .hhKinder{display:flex;flex-wrap:wrap;gap:6px}
+  .kind{display:inline-flex;align-items:center;gap:5px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.4);
+    color:#bbf7d0;border-radius:999px;padding:3px 10px 3px 4px;font-size:13px;font-weight:700}
+  .kind svg{width:16px;height:19px;flex:none}
+  .hhLeer{color:var(--muted);font-size:13px}
+  body.beamer .card:not(#hochhausCard):not(#rallyeCard), body.beamer h1, body.beamer .sub, body.beamer .credit{display:none!important}
+  body.beamer{padding:10px}
+  body.beamer .app{max-width:1600px}
+  body.beamer .hhEtage{min-height:58px;font-size:18px}
+  body.beamer .kind{font-size:20px;padding:6px 16px 6px 8px}
+  body.beamer .kind svg{width:22px;height:26px}
+  body.beamer .hhEtage .nr{font-size:20px;width:40px}
+  body.beamer .hhEtage{padding-left:58px}
+  body.beamer h2{font-size:26px}
+  /* PIN */
+  .overlay{position:fixed;inset:0;background:rgba(2,6,23,.85);display:flex;align-items:flex-start;justify-content:center;z-index:99;padding:20px;overflow-y:auto;overscroll-behavior:contain}
+  .modal{margin:auto;background:var(--card);border-radius:18px;padding:26px;max-width:380px;width:100%;text-align:center;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 6px;font-size:20px}
+  .modal p{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.5}
+  .pininput{width:100%;font-size:34px;letter-spacing:14px;text-align:center;padding:12px;border-radius:12px;
+    border:2px solid var(--card2);background:#0b1220;color:var(--text);outline:none;font-family:inherit}
+  .pinerr{color:#fca5a5;font-size:14px;font-weight:700;min-height:20px;margin:10px 0}
+  .credit{text-align:center;color:var(--muted);font-size:13px;margin:22px 0 6px}
+  .credit a{color:var(--muted)}
+  /* Lernstand der Klasse */
+  .ls td,.ls th{text-align:center;padding:7px 8px}
+  .ls td.nm,.ls th:first-child{text-align:left}
+  .ls td.nm a{color:var(--text);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+  .zelle{display:block;border-radius:8px;padding:5px 6px;font-size:12.5px;font-weight:700;line-height:1.25;min-width:74px}
+  .zelle small{display:block;font-weight:600;font-size:11px;opacity:.85}
+  .zelle.gruen{background:rgba(34,197,94,.2);color:#86efac}
+  .zelle.gelb{background:rgba(234,179,8,.18);color:#fde047}
+  .zelle.grau{background:rgba(148,163,184,.08);color:#64748b}
+  .zelle.jetzt{box-shadow:0 0 0 2px var(--accent)}
+  .warn{color:#fcd34d;font-weight:700}
+  label.kl{display:block;color:var(--muted);font-size:12.5px;margin-bottom:4px}
+  .haEin{background:#0b1220;border:1px solid var(--card2);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .haEin .kopf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .haEin .kopf b{font-size:16px}
+  .haEin .kinder{display:flex;flex-wrap:wrap;gap:6px}
+  .haEin .kd{border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;border:1px solid var(--card2)}
+  .haEin .kd.ja{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.5);color:#86efac}
+  .haEin .kd.teil{background:rgba(234,179,8,.16);border-color:rgba(234,179,8,.5);color:#fde047}
+  .haEin .kd.nein{color:#94a3b8}
+  .chip.wahl{cursor:pointer} .chip.wahl.an{border-color:var(--accent);background:rgba(56,189,248,.16);color:#7dd3fc}
+  .legende{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
+  .schwer{display:flex;flex-wrap:wrap;gap:8px}
+  .schwer span{background:#0b1220;border:1px solid var(--card2);border-radius:10px;padding:8px 12px;font-size:14px}
+  .schwer b{font-size:16px}
+  .schwer small{color:var(--muted);display:block;font-size:12px}
+  /* Elternblatt */
+  #blatt{position:fixed;inset:0;z-index:90;background:rgba(2,6,23,.9);overflow-y:auto;padding:20px}
+  #blatt .seite{background:#fff;color:#111;max-width:760px;margin:0 auto;border-radius:10px;padding:34px 38px;font-size:14.5px;line-height:1.5}
+  #blatt h3{font-size:24px;margin:0 0 2px;color:#111}
+  #blatt h4{font-size:15px;margin:22px 0 8px;color:#111;border-bottom:2px solid #ddd;padding-bottom:4px}
+  #blatt .klein{color:#555;font-size:13px}
+  #blatt table{font-size:14px} #blatt th,#blatt td{border-bottom:1px solid #ddd;white-space:normal;color:#111;vertical-align:top}
+  #blatt th{color:#555}
+  #blatt .st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+  #blatt .st.gruen{background:#dcfce7;color:#166534} #blatt .st.gelb{background:#fef9c3;color:#854d0e} #blatt .st.grau{background:#f1f5f9;color:#64748b}
+  #blatt ul{font-size:14px;line-height:1.55} #blatt li{margin-bottom:2px}
+  #blatt .tipp{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 14px;margin-top:8px}
+  #blatt .knoepfe{max-width:760px;margin:0 auto 12px;display:flex;gap:8px;justify-content:flex-end}
+  @media print{
+    body.blattOffen .app{display:none!important}
+    body.blattOffen #blatt{position:static;background:#fff;padding:0;overflow:visible}
+    body.blattOffen #blatt .seite{border-radius:0;padding:0;max-width:none}
+    #blatt .st{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+  #projektor{position:fixed;inset:0;z-index:3000;background:#0b1220;color:#f1f5f9;padding:1.6vh 2vw;display:flex;flex-direction:column;overflow:auto}
+  #projektor .zooKlasse{columns:2;column-gap:1.6vw} #projektor .zooKlasse .zooKopf{column-span:all} #projektor .zooKlasse .zooGehege{break-inside:avoid;margin-bottom:1.2vh}
+  #projektor .pKopf{display:flex;align-items:center;gap:2vw;margin-bottom:1.2vh;flex:none}
+  #projektor .pKopf h2{margin:0;font-size:3.4vh;flex:1} #projektor .pKopf span{font-size:2vh;color:#94a3b8}
+  #projektor .pKopf button{font-size:2vh;padding:.8vh 1.4vw}
+  #projektor .pTabellen{display:flex;gap:1.6vw;flex:1;align-items:flex-start} #projektor .pKopf select{font-size:1.8vh;padding:.6vh .6vw;border-radius:.8vh;background:#1e293b;color:#f1f5f9;border:1px solid #475569}
+  #projektor table{border-collapse:separate;border-spacing:.3vw .4vh;flex:1;min-width:0;table-layout:fixed;font-size:var(--pf)} #projektor td.pName{cursor:pointer}
+  #projektor th{font-size:.62em;color:#94a3b8;font-weight:700;padding:0 0 .4vh;text-align:center;line-height:1.15;border:none;background:none}
+  #projektor td{padding:0 .5vw;text-align:center;border:none;border-radius:.6vh;height:var(--ph);font-weight:800;white-space:nowrap;overflow:hidden}
+  #projektor td.pName{text-align:left;font-size:1.08em;background:#1e293b;border-left:.9vw solid #475569;padding-left:1vw;text-overflow:ellipsis}
+  #projektor td.pName.gruen{border-left-color:#22c55e} #projektor td.pName.gelb{border-left-color:#facc15} #projektor td.pName.rot{border-left-color:#ef4444}
+  #projektor td.gruen{background:#15803d;color:#fff} #projektor td.gelb{background:#a16207;color:#fff} #projektor td.grau{background:#1e293b;color:#475569} #projektor td.rot{background:#b91c1c;color:#fff}
+  #projektor td.pTage{background:#1e293b;letter-spacing:.1vw;font-size:.8em;padding:0} #projektor td.pTage i{font-style:normal;color:#334155} #projektor td.pTage i.an{color:#4ade80}
+  #projektor .pFuss{flex:none;font-size:1.9vh;color:#94a3b8;margin-top:1vh;display:flex;gap:2.4vw;flex-wrap:wrap}
+  #projektor .pFuss b{display:inline-block;width:1.8vh;height:1.8vh;border-radius:.4vh;vertical-align:middle;margin-right:.5vw}
+  @media print{ body{background:#fff;color:#000;padding:0} .noprint{display:none!important}
+    .card{background:#fff;box-shadow:none;border:1px solid #ccc} th,td{border-color:#ccc} h1,h2{color:#000} }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>📋 Klassenübersicht</h1>
+  <p class="sub" id="sub">Alle Trainer auf einen Blick · nur für die Lehrkraft</p>
+
+  <div class="card noprint hide" id="nurAnsehen" style="border:2px solid #f87171">🔓 Sie sind mit der PIN hier, nicht mit Ihrem Lehrkraft-Konto. Nach der Sicherheits-Umstellung werden Änderungen so <b>nicht gespeichert</b>. <a href="#" onclick="location.reload();return false" style="color:#fde68a">Neu anmelden</a></div>
+
+  <div class="card noprint hide" id="hilfeOben" style="border:2px solid #f59e0b"></div>
+
+  <div class="card noprint">
+    <h2>🗓️ Zeitraum</h2>
+    <div class="row" id="zeitraum">
+      <button class="ghost sel" data-tage="0">Heute</button>
+      <button class="ghost" data-tage="1">Gestern</button>
+      <button class="ghost" data-tage="7">Letzte 7 Tage</button>
+      <button class="ghost" data-tage="30">Letzte 30 Tage</button>
+      <button class="ghost" data-tage="-1">Alles</button>
+      <span style="flex:1"></span>
+      <button id="zooBtn" class="ghost" title="Alle Tiere, die die Klasse gemeinsam gesammelt hat – für den Beamer">🦁 Klassen-Zoo</button>
+      <button id="adventBtn" class="ghost" title="Der Weihnachtsbaum der Klasse: jedes geöffnete Türchen im Adventskalender ist ein Licht – für den Beamer">🎄 Klassen-Baum</button>
+      <button id="projBtn" title="Große Übersicht für den Beamer: wer hat diese Woche geübt, wer steht wo?">📽️ Projektor</button>
+      <button class="ghost" id="wocheBtn" title="Die letzten 7 Tage auf einer Seite zum Ausdrucken">🗓️ Wochenblatt</button>
+      <button class="ghost" id="monatBtn" title="Die letzten 30 Tage auf einer Seite – mit Tabelle für jedes Kind">📆 Monatsblatt</button>
+      <button class="ghost" id="druckBtn">🖨️ Drucken</button>
+      <button class="ghost" id="csvBtn">CSV</button>
+      <button class="ghost" id="sicherBtn" title="Alle Daten als Datei auf diesem Gerät speichern">💾 Sicherung</button>
+      <button class="ghost" id="ladeBtn" title="Fehlende Durchgänge aus einer Sicherungsdatei zurückholen">↩️ Wiederherstellen</button>
+      <input type="file" id="ladeDatei" accept=".json,application/json" class="hide">
+    </div>
+    <div class="status" id="status">Verbinde …</div>
+  </div>
+
+  <div class="card">
+    <h2>✅ Wer hat geübt?</h2>
+    <div class="scroll"><div id="aktiv"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>❌ Noch nicht geübt <small>im gewählten Zeitraum</small></h2>
+    <div id="inaktiv"></div>
+  </div>
+
+  <div class="card noprint" id="schulCard">
+    <h2>🏫 Schulmodus · Zeit-Gutscheine <small>1 Sticker = 5 Minuten MatheEule · nicht verbrauchte Minuten bleiben erhalten und werden in die neue Woche mitgenommen</small></h2>
+    <div id="schulKopf"></div>
+    <div id="schulAuftrag"></div>
+    <div class="scroll"><div id="schulListe"></div></div>
+    <div class="status">Nur im Schulmodus läuft die Zeit: Ein Kind übt nur so lange, wie es Minuten hat, und neue Namen gehen nicht. Ist die Zeit um, darf es die Runde fertig rechnen – was es dabei überzieht, geht vom nächsten Gutschein ab.
+      Der Schulmodus gilt nur für heute und ist morgen von selbst wieder aus. Zu Hause läuft alles wie immer.</div>
+  </div>
+
+  <div class="card noprint" id="postCard">
+    <h2>✉️ Brief an Kinder <small>beim nächsten Start fliegt ein Briefumschlag über den Bildschirm – das Kind muss ihn antippen und lesen</small></h2>
+    <label class="kl">An wen? (antippen – eins oder mehrere)</label>
+    <div class="chips" id="postKinder" style="margin:4px 0 6px"></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="ghost klein" id="postAlle">Alle</button><button class="ghost klein" id="postKeine">Keins</button><button class="ghost klein" id="postNicht" title="wer im gewählten Zeitraum nicht geübt hat">❌ nicht geübt</button><button class="ghost klein" id="postOhneTest" title="wer „Wo stehe ich?“ in diesem Monat noch nicht gemacht hat">🧪 Test diesen Monat fehlt</button></div>
+    <label class="kl">Text (sieht das Kind)</label>
+    <textarea id="postText" maxlength="300" rows="3" placeholder="z. B. Du baust toll an deinem Wolkenkratzer! Bitte übe heute auch einmal die Zahlen bis 1000." style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:9px 11px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></textarea>
+    <div class="row" id="postWerte" style="gap:6px;flex-wrap:wrap;margin:6px 0 0;align-items:center"></div>
+    <label class="kl" style="margin-top:8px;display:block">Vorlagen – auch mehrere zusammen antippen (der Text lässt sich danach noch ändern)</label>
+    <div class="row" id="postVorlagen" style="gap:6px;flex-wrap:wrap;margin:4px 0 8px"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="postLob"> 🌟 zusätzlich einen Goldstern verleihen (erscheint auch in der Goldstern-Liste)</label>
+    <label style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="postMin"> <span id="postMinText">⏱️ Minuten gleich im Schulmodus gutschreiben</span></label>
+    <label class="kl">Aufgabe dazu (freiwillig): Übung suchen</label>
+    <input type="search" id="postSuche" placeholder="z. B. 1000, Komma, Uhr, Spiegeln …" autocomplete="off" style="width:100%">
+    <div id="postTreffer" style="display:grid;gap:4px;margin-top:4px;max-height:260px;overflow:auto"></div>
+    <div id="postWahl" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:10px;gap:10px;align-items:center"><button id="postSenden">✉️ Abschicken</button><span class="status" id="postStand" style="margin:0"></span></div>
+    <div id="postListe" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card noprint" id="haCard">
+    <h2>📌 Hausaufgabe <small>erscheint bei den Kindern ganz oben auf der Startseite · erledigt wird automatisch erkannt</small></h2>
+    <div class="row" style="align-items:flex-end;gap:10px">
+      <div><label class="kl">Bereich</label><select id="haApp"></select></div>
+      <div><label class="kl">Welche Übung?</label><select id="haTeil"></select></div>
+      <div><label class="kl">Was?</label><select id="haArt">
+        <option value="ueben">Runden üben</option><option value="mine">„Meine Aufgaben“</option><option value="test">einen Test bestehen</option></select></div>
+      <div><label class="kl">Wie oft?</label><select id="haAnzahl"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div><label class="kl">bis</label><input type="date" id="haBis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
+      <div style="flex:1;min-width:180px"><label class="kl">Hinweis (sieht das Kind)</label><input type="text" id="haText" placeholder="z. B. bitte in Ruhe zu Hause" autocomplete="off" style="width:100%" maxlength="60"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="kl" style="margin:0">Für:</label>
+      <select id="haFuer"><option value="alle">die ganze Klasse</option><option value="wahl">einzelne Kinder …</option></select>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:14.5px;cursor:pointer" title="Das Kind bekommt bei jedem Start einen Brief, bis die Hausaufgabe erledigt ist. Danach: Dankesbrief, 1 Stern (steht unten bei den Sternen) und automatisch 5 Minuten Tablet-Zeit."><input type="checkbox" id="haBrief" checked style="width:18px;height:18px"> 📬 als Brief · Belohnung 1 ⭐ + 5 Min</label>
+      <span style="flex:1"></span><button id="haGeben">📌 Aufgeben</button>
+    </div>
+    <div class="chips hide" id="haKinder" style="margin-top:10px"></div>
+    <div id="haListe" style="margin-top:16px"></div>
+  </div>
+
+  <!-- 08.12.2026 (Wunsch der Lehrkraft): Fehler und Förderblatt sind wichtiger als die Sterne – deshalb weiter oben -->
+  <div class="card" id="artenCard">
+    <h2>📄 Förderblatt · 🔎 Fehlerarten <small>wo „schwimmt“ ein Kind? · eigenes Arbeitsblatt zum Ausdrucken · Fehlerarten werden seit dem 12.11.2026 mitgeschrieben</small></h2>
+    <div id="foerder" style="margin-bottom:12px"></div>
+    <div class="scroll"><div id="arten"></div></div>
+  </div>
+  <div class="card" id="druckCard">
+    <h2>🖨️ Arbeitsblatt aus einem Trainer <small>für die ganze Klasse · gleiche Aufgabenarten wie im Trainer, immer neue Zahlen · mit Lösungsseite</small></h2>
+    <div id="druckBox"></div>
+  </div>
+
+  <div class="card noprint" id="lobCard">
+    <h2>🌟 Goldstern verleihen <small>das Kind sieht ihn beim nächsten Start groß auf dem Bildschirm – und kann ihn in der Klasse gegen Punkte eintauschen · unten auch die Medaillen-Sterne für Lernflammen (kommen automatisch)</small></h2>
+    <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
+      <div style="min-width:200px"><label class="kl">Kind</label><input type="text" id="lobName" list="lobNamen" placeholder="Name" autocomplete="off" style="width:100%"><datalist id="lobNamen"></datalist></div>
+      <div style="flex:1;min-width:240px"><label class="kl">Wofür? (sieht das Kind)</label><input type="text" id="lobText" maxlength="120" placeholder="z. B. Du übst sogar am Wochenende – super!" autocomplete="off" style="width:100%"></div>
+      <button id="lobGeben">🌟 Verleihen</button>
+    </div>
+    <div class="row" id="lobVorlagen" style="gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+    <div id="lobListe" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card noprint" id="sterneCard">
+    <h2>⭐ Sterne der Klasse <small>nur hier sichtbar – die Kinder sehen keine Rangliste · ⭐ Fleiß · 🌟 Können</small></h2>
+    <div class="row" style="margin-bottom:12px">
+      <label style="color:var(--muted);font-size:14px">Wofür? (sieht das Kind)</label>
+      <input type="text" id="sGrund" placeholder="z. B. sauber im Heft gearbeitet" autocomplete="off" style="flex:1;min-width:220px" maxlength="60">
+    </div>
+    <div class="scroll"><div id="sterneListe"></div></div>
+    <div id="sternGaben" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card noprint" id="tankCard">
+    <h2>⛽ Tank auffüllen <small>Sprit für Rallye und Wolkenkratzer verschenken – z. B. für gute Arbeit im Heft</small></h2>
+    <div class="row" style="margin-bottom:12px">
+      <label style="color:var(--muted);font-size:14px">Wofür? (sieht das Kind)</label>
+      <input type="text" id="gGrund" placeholder="z. B. 5 Aufgaben im Heft ohne Fehler" autocomplete="off" style="flex:1;min-width:220px" maxlength="60">
+    </div>
+    <div class="scroll"><div id="tankListe"></div></div>
+    <div class="status">1 Punkt = 1 Rallye-Runde oder 1 Etage im Wolkenkratzer. Wer viel Tank hat, muss nicht tanken – so lassen sich starke Kinder ganz freistellen.</div>
+    <div id="gabenListe" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card noprint" id="meldCard">
+    <h2>📣 Nachricht an die Klasse <small>steht bei jedem Kind ganz oben auf der Startseite</small></h2>
+    <div class="row" style="align-items:flex-end;gap:10px">
+      <div style="flex:1;min-width:240px"><label class="kl">Text</label><input type="text" id="meldText" placeholder="z. B. Am Freitag schreiben wir den Einmaleins-Test – übt die 7er-Reihe!" autocomplete="off" style="width:100%" maxlength="160"></div>
+      <div><label class="kl">sichtbar bis</label><input type="date" id="meldBis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
+      <button id="meldSenden">📣 Zeigen</button><button class="ghost" id="meldWeg">Entfernen</button>
+    </div>
+    <div class="status" id="meldStand"></div>
+  </div>
+
+  <div class="card noprint" id="freigabeCard">
+    <h2>🚧 Programme öffnen und sperren <small>gesperrt = die Kinder sehen die Kachel mit „öffnet bald“</small></h2>
+    <div id="sperrListe"></div>
+    <div class="status">So kannst du Neues erst im Unterricht erklären und dann freigeben. Nach dem Öffnen sehen die Kinder beim nächsten Anmelden einmal „Jetzt offen: …“.
+      Zum Zeigen am Beamer: das gesperrte Programm öffnen und unten deine PIN eingeben – das schaltet nur dieses Gerät frei, dann aber alle Programme.</div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Überblick <small id="zeitLabel"></small></h2>
+    <div class="tiles" id="tiles"></div>
+  </div>
+
+  <div class="card" id="lernstandCard">
+    <h2>🧭 Lernstand der Klasse <small>wer steht wo auf dem Lernweg? · Name anklicken = Elternblatt</small></h2>
+    <div class="scroll"><div id="lernstand"></div></div>
+    <div class="legende noprint">
+      <b style="color:#86efac">grün</b> = Test bestanden (ab 90 %) oder 🧪 in der Einstufung gezeigt · <b style="color:#fde047">gelb</b> = geübt, noch nicht gefestigt · <b style="color:#64748b">grau</b> = noch nicht begonnen ·
+      blauer Rahmen = hier steht das Kind gerade · 🔁 = Aufgaben, die noch nicht dreimal hintereinander richtig waren ·
+      <span class="warn">⚠️</span> = seit 14 Tagen nicht geübt oder an einer Stufe festgefahren
+    </div>
+  </div>
+
+  <div class="card" id="testsCard">
+    <h2>🧪 Lernstandstests <small>„Wo stehe ich?" · nach Monaten · Druckblätter für die Mappe · Noten nur hier sichtbar</small></h2>
+    <div class="row noprint" style="margin-bottom:10px">
+      <label class="kl" style="margin:0">Monat</label><select id="tMonat"></select>
+      <button id="tAlleDruck">🖨️ Alle drucken</button>
+      <button class="ghost" id="tNotenAlle">📝 Noten nach Schlüssel eintragen</button>
+      <button class="ghost" id="tZu">🔒 Monat abschließen</button>
+      <button class="ghost" id="tSchlBtn">⚙️ Notenschlüssel</button>
+      <button class="ghost" id="tVerlaufKlasse">📈 Verlauf der Klasse</button>
+    </div>
+    <div id="tSchl" class="haEin hide noprint"></div>
+    <div id="tInfo" class="legende" style="margin:0 0 10px"></div>
+    <div class="scroll"><div id="tListe"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>🧨 Schwierige Aufgaben der Klasse <small id="schwerLabel"></small></h2>
+    <div id="schwer"></div>
+  </div>
+
+  <div class="card" id="hochhausCard">
+    <h2>🏙️ Skyline der Klasse <small>Mein Wolkenkratzer · wer hat wie hoch gebaut?</small>
+      <span style="flex:1"></span>
+      <button class="ghost noprint" id="beamerBtn">🔍 Vollbild für den Beamer</button>
+    </h2>
+    <div id="hochhaus"></div>
+    <div id="turmThemen" class="noprint" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card" id="wegeCard">
+    <h2>🪜 Rechenwege <small>halbschriftlich – an welchem Schritt hakt es?</small></h2>
+    <div id="wege"></div>
+  </div>
+
+  <div class="card" id="rallyeCard">
+    <h2>🏎️ Rechen-Rallye <small>gemeinsames Rundenkonto – ohne Rangliste</small></h2>
+    <div id="rallye"></div>
+  </div>
+
+  <div class="card noprint" id="tiereCard">
+    <h2>🐾 Geheimtiere <small>damit meldet sich jedes Kind an · vergessen? → zurücksetzen, dann wählt das Kind beim nächsten Mal neu</small></h2>
+    <div id="hilfeListe"></div>
+    <div id="tiere"></div>
+    <details id="rufBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">📱 Nachricht aufs Handy, wenn ein Kind sein Tier vergessen hat</summary><div id="rufInhalt" style="margin-top:10px"></div></details>
+  </div>
+
+  <div class="card noprint">
+    <h2>✏️ Namen zusammenführen <small>wenn dasselbe Kind verschieden geschrieben wurde</small></h2>
+    <div class="chips" id="vorschlaege" style="margin-bottom:12px"></div>
+    <div class="row">
+      <select id="mVon"></select>
+      <span style="color:var(--muted);font-size:20px">→</span>
+      <select id="mNach"></select>
+      <button id="mBtn">Zusammenführen</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label style="color:var(--muted);font-size:14px">oder umbenennen in:</label>
+      <input type="text" id="mNeu" placeholder="neuer Name" autocomplete="off">
+      <button class="ghost" id="mRename">Umbenennen</button>
+    </div>
+    <div class="status" id="mStatus">Alle Durchgänge des ausgewählten Namens werden übernommen – Statistik und Fehler-Analyse rechnen danach zusammen.</div>
+  </div>
+
+  <div class="card noprint">
+    <h2>🗑️ Namen löschen <small>Tippfehler, Test-Namen, Kinder aus anderen Klassen</small></h2>
+    <div class="row" style="margin-bottom:10px;gap:8px">
+      <button class="ghost klein" id="dSortAlt">Am längsten nicht da zuerst</button>
+      <button class="ghost klein" id="dSortAbc">Nach Alphabet</button>
+      <button class="ghost klein hide" id="dFremd">Alle außer meiner Klasse markieren</button>
+      <button class="ghost klein" id="dKeine">Markierung aufheben</button>
+    </div>
+    <div class="chips" id="dNamen"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="dBtn" style="background:linear-gradient(180deg,#f87171,#dc2626);color:#fff" disabled>Markierte Namen löschen</button>
+      <label class="ghost klein" style="cursor:pointer;padding:9px 13px;border:1px solid var(--card2);border-radius:12px;font-size:14px">↩️ Gelöschtes zurückholen …<input type="file" id="dDatei" accept=".json,application/json" style="display:none"></label>
+    </div>
+    <div class="status" id="dStatus">Tippen Sie die Namen an, die weg sollen. Vor dem Löschen speichert der Browser eine Sicherungsdatei – damit lässt sich alles wieder zurückholen.</div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Alle Durchgänge</h2>
+    <div class="row noprint" style="margin-bottom:12px">
+      <label style="color:var(--muted);font-size:14px">Kind:</label>
+      <select id="fKind"><option value="">alle</option></select>
+      <label style="color:var(--muted);font-size:14px">Programm:</label>
+      <select id="fApp"><option value="">alle</option></select>
+    </div>
+    <div class="scroll"><div id="liste"></div></div>
+  </div>
+
+  <footer class="credit noprint">Entwickelt von <strong>@P.Svyetnyenko</strong> · <a href="index.html">← zu MatheEule</a></footer>
+</div>
+
+<div id="blatt" class="hide"></div>
+<div id="projektor" class="hide"></div>
+<div id="pinOverlay" class="overlay"><div class="modal" id="pinModal"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>if(/[?&]demo/.test(location.search)) document.write('<script src="demo-lehrer.js?v=20261208a"><\/script>');</script>
+<script src="sicher.js?v=20261202a"></script>
+<script src="wiederholung.js"></script>
+<script src="tank.js"></script>
+<script src="sterne.js?v=20261203b"></script>
+<script src="advent.js?v=20261204c"></script>
+<script src="zoo.js?v=20261126a"></script>
+<script src="turm.js"></script>
+<script src="lob.js?v=20261129c"></script>
+<script src="post.js?v=20261204b"></script>
+<script src="suchindex.js?v=20261210a"></script>
+<script src="hausaufgabe.js?v=20261210a"></script>
+<script src="lernstand.js?v=20261129c"></script>
+<script src="foerder.js?v=20261210a"></script>
+<script>
+//// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
+const KEY="HL-GH7G-3T7W-N5S5-BV3C";
+const CONFIG={ apiKey:"AIzaSyC8EzUrPYV3j6tsgFIR3LQBlF5YLLZgkQI", authDomain:"mathe-trainer-5ad4f.firebaseapp.com",
+               projectId:"mathe-trainer-5ad4f", appId:"1:322708616948:web:cafd973192eb25a459d0a1" };
+const SUPER_PIN="4785";
+const APPS={
+  halbschriftlich:{label:"Rechenwege", ic:"🪜"},
+  rallye:       {label:"Rallye",        ic:"🏎️"},
+  marathon:     {label:"Marathon",      ic:"🏢"},
+  turm:         {label:"Wolkenkratzer", ic:"🏙️"},
+  einmaleins:   {label:"Einmaleins",    ic:"✖️"},
+  einsdurcheins:{label:"Einsdurcheins", ic:"➗"},
+  plus:         {label:"Plus",          ic:"➕"},
+  minus:        {label:"Minus",         ic:"➖"},
+  zerlegen:     {label:"Zerlegen",      ic:"🧩"},
+  uhr:          {label:"Uhr",           ic:"🕒"},
+  sach:         {label:"Sachaufgaben",  ic:"📖"},
+  platz:        {label:"Fehlende Zahl", ic:"🔍"},
+  geld:         {label:"Geld",          ic:"💶"},
+  laengen:      {label:"Längen",        ic:"📏"},
+  gewichte:     {label:"Gewichte",      ic:"⚖️"},
+  zahlen:       {label:"Zahlen",        ic:"🔢"},
+  schrift:      {label:"Schriftlich",   ic:"✍️"},
+  kalender:     {label:"Kalender",      ic:"📅"},
+  mix:          {label:"Mischung",      ic:"🎲"},
+  zoo:          {label:"Zoo",           ic:"🦁"},
+  blitz:        {label:"Blitzrechnen",  ic:"⚡"},
+  sach2:        {label:"Sach 2 Schritte", ic:"📚"},
+  strahl:       {label:"Zahlenstrahl",  ic:"📍"},
+  maldurch:     {label:"Mal und Geteilt bis 1000", ic:"✖️"},
+  strahl100:    {label:"Zahlenstrahl bis 100", ic:"🐸"},
+  stellen:      {label:"Stellenwerte",  ic:"🧱"},
+  paeckchen:    {label:"Päckchen",      ic:"🕵️"},
+  geo:          {label:"Geometrie",     ic:"📐"},
+  daten:        {label:"Daten",         ic:"📊"},
+  einstufung:   {label:"Einstufung",    ic:"🧪"},
+  standort:     {label:"Wo stehe ich?", ic:"🧪"}
+};
+const $=id=>document.getElementById(id);
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function capName(s){ return String(s||"").trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s\-])(\S)/g,(m,p,c)=>p+c.toUpperCase()); }
+
+let db=null, ALLE=[], pin=null, tage=0, entsperrt=false;
+let GESCHENKE=[];      // Tank-Geschenke der Lehrkraft – liegen in derselben Sammlung, sind aber keine Durchgänge
+
+//// ===== Bezeichnungen je Programm =====
+function uebungLabel(e){
+  if(e.app==="halbschriftlich"){
+    const sf=e.schrittfehler||{};
+    const liste=Object.entries(sf).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`${n} ${c}×`).join(", ");
+    return `${e.verfahrenName||""} · ${e.stufe||""}${liste?` · Fehler: ${liste}`:""}`.trim();
+  }
+  if(e.modus==="Rallye"){
+    const r=+e.runden||0;
+    return `${r} ${r===1?"Runde":"Runden"} · ${e.stufe||""}${e.bestzeit?` · beste Runde ${e.bestzeit} s`:""}`.trim();
+  }
+  if(e.modus==="Marathon" || e.modus==="Turm") return `Etage ${e.etage} · ${e.stufe||""}`.trim();
+  if(e.app==="standort") return `${e.stufe||""} · ${e.richtig} von ${e.max} Punkten${e.note?" · Note "+e.note:""}`;
+  if(e.app==="einstufung") return `${e.stufe||""}${(e.bestandenIn||[]).length?" · gefestigt: "+e.bestandenIn.map(a=>APPS[a]?APPS[a].label:a).join(", "):""}`;
+  if(e.app==="uhr" || e.app==="sach" || e.app==="geld" || e.app==="laengen" || e.app==="platz" || ["gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch","strahl100"].includes(e.app)) return `Stufe ${e.zr||"–"} · ${e.stufeName||""}`.trim();
+  if(e.modus==="Test") return (e.stufe||"–") + (e.zr?` · bis ${e.zr}`:"");
+  const r=String(e.reihe||"");
+  if(r==="mine") return "Meine Aufgaben";
+  if(e.app==="einmaleins")    return r==="mix"?"Gemischt":r==="kern"?"Kernaufgaben":r+"er-Reihe";
+  if(e.app==="einsdurcheins") return r==="mix"?"Gemischt":r==="kern"?"Kernaufgaben":"÷ "+r;
+  const [zr,typ]=r.split("-");
+  if(e.app==="zerlegen"){
+    const T={zerlegen:"Zerlegen",partner:"Partner zur 10",zehner:"Zehner & Einer",voll:"Voller Zehner",
+             uebergang:"Über den Zehner",frei:"Frei zerlegen",bis100:"Bis 100",mix:"gemischt"};
+    return `bis ${zr} · ${T[typ]||typ||"–"}`;
+  }
+  return `bis ${zr} · ${typ==="mix"?"gemischt":typ?typ+" Übergang":"–"}`;
+}
+function ts(e){ const p=(e.datum||"").split("."); return (p[2]||"")+(p[1]||"")+(p[0]||"")+(e.zeit||"").replace(":",""); }
+function tagVon(e){ const p=(e.datum||"").split("."); return new Date(+p[2],(+p[1])-1,+p[0]); }
+function heute(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+
+//// ===== Zeitraum =====
+function imZeitraum(e){
+  if(tage<0) return true;
+  const d=tagVon(e), h=heute();
+  if(tage===0) return d.getTime()===h.getTime();
+  if(tage===1){ const g=new Date(h); g.setDate(g.getDate()-1); return d.getTime()===g.getTime(); }
+  const ab=new Date(h); ab.setDate(ab.getDate()-(tage-1));
+  return d>=ab;
+}
+function zeitLabel(){ return {"0":"heute","1":"gestern","7":"letzte 7 Tage","30":"letzte 30 Tage","-1":"gesamter Zeitraum"}[String(tage)]; }
+
+//// ===== Anzeige =====
+// aus der Handy-Nachricht (…lehrer.html#tiere) gleich zu den Geheimtieren springen
+function zuTieren(){ if(location.hash==="#tiere") setTimeout(()=>{ try{ $("tiereCard").scrollIntoView({behavior:"smooth"}); }catch(e){} }, 400); }
+function render(){
+  $("zeitLabel").textContent = "· " + zeitLabel();
+  const rows = ALLE.filter(imZeitraum).sort((a,b)=>ts(b).localeCompare(ts(a)));
+
+  // Überblick
+  const kinder = [...new Set(rows.map(e=>e.name))];
+  const aufgaben = rows.reduce((s,e)=>s+(e.richtig||0)+(e.falsch||0),0);
+  const proz = rows.length ? Math.round(rows.reduce((s,e)=>s+(e.prozent||0),0)/rows.length) : 0;
+  const tests = rows.filter(e=>e.modus==="Test");
+  const best = tests.filter(e=>e.bestanden==="Ja").length;
+  $("tiles").innerHTML =
+    `<div class="tile"><div class="v">${kinder.length}</div><div class="k">Kinder aktiv</div></div>
+     <div class="tile"><div class="v">${rows.length}</div><div class="k">Durchgänge</div></div>
+     <div class="tile"><div class="v">${aufgaben}</div><div class="k">gerechnete Aufgaben</div></div>
+     <div class="tile"><div class="v">${proz} %</div><div class="k">Ø richtig</div></div>
+     <div class="tile"><div class="v">${tests.length}</div><div class="k">Tests (${best}× bestanden)</div></div>`;
+
+  // Wer hat geübt?
+  const proKind={};
+  rows.forEach(e=>{
+    const k=e.name;
+    if(!proKind[k]) proKind[k]={name:k, n:0, apps:new Set(), summe:0, letzte:"", tests:0, best:0};
+    const m=proKind[k]; m.n++; m.apps.add(e.app); m.summe+=(e.prozent||0);
+    if(!m.letzte) m.letzte=`${e.datum} ${e.zeit}`;
+    if(e.modus==="Test"){ m.tests++; if(e.bestanden==="Ja") m.best++; }
+  });
+  const aktiv=Object.values(proKind).sort((a,b)=>b.n-a.n || a.name.localeCompare(b.name,"de"));
+  $("aktiv").innerHTML = aktiv.length
+    ? `<table><thead><tr><th>Name</th><th>Durchgänge</th><th>Programme</th><th>Ø richtig</th><th>Tests</th><th>zuletzt</th></tr></thead><tbody>`
+      + aktiv.map(m=>{
+          const d=Math.round(m.summe/m.n);
+          const cls=d>=90?"ok":d>=70?"mid":"no";
+          const icons=[...m.apps].map(a=>`<span title="${APPS[a]?APPS[a].label:a}">${APPS[a]?APPS[a].ic:"•"}</span>`).join(" ");
+          return `<tr><td class="nm">${esc(m.name)}</td><td>${m.n}×</td><td class="apps">${icons}</td>
+                  <td class="${cls}">${d} %</td><td>${m.tests?`${m.tests}× (${m.best} bestanden)`:"–"}</td><td>${m.letzte}</td></tr>`;
+        }).join("") + "</tbody></table>"
+    : '<div class="empty">In diesem Zeitraum hat noch niemand geübt.</div>';
+
+  // Noch nicht geübt
+  const alleKinder=[...new Set((KLASSE&&KLASSE.length?KLASSE:ALLE.map(e=>e.name)).filter(n=>n && String(n).trim() && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n)))].sort((a,b)=>a.localeCompare(b,"de"));
+  const fehlen=alleKinder.filter(n=>!proKind[n]); NICHT_GEUEBT=fehlen;
+  $("inaktiv").innerHTML = alleKinder.length
+    ? (fehlen.length
+        ? `<div class="chips">${fehlen.map(n=>`<span class="chip off">${esc(n)}</span>`).join("")}</div><div class="row noprint" style="margin-top:10px"><button class="ghost klein" id="inaktivBrief">✉️ Brief an diese ${fehlen.length} Kinder</button></div>`
+        : '<div class="empty ok">🎉 Alle bekannten Kinder haben in diesem Zeitraum geübt.</div>')
+    : '<div class="empty">Noch keine Daten.</div>';
+
+  const ib=$("inaktivBrief"); if(ib) ib.addEventListener("click",()=>postWaehle(NICHT_GEUEBT));
+  renderLernstand();
+  renderTests();
+  renderSchwer(rows);
+  renderTiere();
+  renderTank();
+  renderSterne();
+  renderHA();
+  renderArten(rows);
+  renderFoerder();
+  if($("druckBox") && !$("druckBox").innerHTML) renderDruck();
+  renderHochhaus(); renderTurmThemen();
+  renderRallye();
+  renderWege();
+  fuelleNamen(); fuelleLoeschen();
+
+  // Filter füllen
+  const fK=$("fKind"), fA=$("fApp"), kSel=fK.value, aSel=fA.value;
+  fK.innerHTML='<option value="">alle</option>'+alleKinder.map(n=>`<option${n===kSel?" selected":""}>${esc(n)}</option>`).join("");
+  const appsVorhanden=[...new Set(ALLE.map(e=>e.app))];
+  fA.innerHTML='<option value="">alle</option>'+appsVorhanden.map(a=>`<option value="${a}"${a===aSel?" selected":""}>${APPS[a]?APPS[a].label:a}</option>`).join("");
+
+  // Liste
+  const gefiltert=rows.filter(e=>(!kSel||e.name===kSel)&&(!aSel||e.app===aSel));
+  $("liste")._rows=gefiltert;
+  $("liste").innerHTML = gefiltert.length
+    ? `<table><thead><tr><th>Datum</th><th>Zeit</th><th>Name</th><th>Programm</th><th>Modus</th><th>Übung / Stufe</th><th>R</th><th>F</th><th>%</th><th>Ergebnis</th></tr></thead><tbody>`
+      + gefiltert.map(e=>{
+          const t=e.modus==="Test";
+          const cls=t?(e.bestanden==="Ja"?"ok":"no"):"";
+          const erg=t?(e.bestanden==="Ja"?"Bestanden":"offen"):"geübt";
+          return `<tr><td>${e.datum}</td><td>${e.zeit}</td><td class="nm">${esc(e.name)}</td>
+            <td>${APPS[e.app]?APPS[e.app].ic+" "+APPS[e.app].label:e.app}</td><td>${e.modus}</td>
+            <td>${esc(uebungLabel(e))}</td><td>${e.richtig}</td><td>${e.falsch}</td><td>${e.prozent} %</td>
+            <td class="${cls}">${erg}</td></tr>`;
+        }).join("") + "</tbody></table>"
+    : '<div class="empty">Keine Durchgänge im gewählten Zeitraum.</div>';
+}
+
+//// ===== Lernstand der Klasse =====
+const STATIONEN=[["zerlegen","🧩","Zerlegen"],["halbschriftlich","🪜","Rechenwege"],["plus","➕","Plus"],
+                 ["minus","➖","Minus"],["einmaleins","✖️","Einmaleins"],["einsdurcheins","➗","Einsdurcheins"]];
+function tageSeit(datum){ const p=String(datum||"").split("."); return Math.round((heute()-new Date(+p[2],(+p[1])-1,+p[0]))/86400000); }
+// rows: neueste zuerst. Aufgaben, die noch nicht dreimal hintereinander richtig waren.
+function offeneFehler(rows){
+  const facts=new Set(); rows.forEach(e=>(e.fehler||[]).forEach(f=>facts.add(f)));
+  const offen=[];
+  facts.forEach(f=>{
+    let s=0;
+    for(const e of rows){
+      if(!(e.gestellt||[]).includes(f)) continue;
+      if((e.fehler||[]).includes(f)) break;
+      s++; if(s>=3) break;
+    }
+    if(s<3) offen.push(f);
+  });
+  return offen;
+}
+function kindStand(name){
+  const r=ALLE.filter(e=>e.name===name).sort((a,b)=>ts(b).localeCompare(ts(a)));
+  const st=STATIONEN.map(([app,ic,label])=>{
+    const x=r.filter(e=>e.app===app), tests=x.filter(e=>e.modus==="Test");
+    const best=tests.filter(e=>e.bestanden==="Ja").reduce((m,e)=>Math.max(m,+e.prozent||0),0);
+    const besterTest=tests.reduce((m,e)=>Math.max(m,+e.prozent||0),0);
+    const mitP=x.filter(e=>typeof e.prozent==="number");
+    const ein=r.some(e=>e.app==="einstufung" && (e.bestandenIn||[]).includes(app));      // in der Einstufung gezeigt
+    return {app,ic,label,n:x.length,tests:tests.length,best,besterTest,ein,offen:offeneFehler(x),
+            schnitt:mitP.length?Math.round(mitP.reduce((s,e)=>s+e.prozent,0)/mitP.length):null,
+            zuletzt:x[0]?x[0].datum:"", farbe:(best||ein)?"gruen":!x.length?"grau":"gelb"};
+  });
+  const jetzt=st.findIndex(s=>s.farbe!=="gruen");
+  const cur=jetzt>=0?st[jetzt]:null;
+  const fest = !!cur && ((cur.tests>=3 && !cur.best) || (cur.n>=8 && !cur.tests));
+  const her = r.length ? tageSeit(r[0].datum) : null;
+  const tage=new Set(r.map(e=>e.datum)).size;
+  const tage14=new Set(r.filter(e=>tageSeit(e.datum)<14).map(e=>e.datum)).size;
+  const etage=r.filter(e=>e.app==="turm"&&e.bestanden==="Ja").reduce((m,e)=>Math.max(m,+e.etage||0),0);
+  const runden=r.filter(e=>e.app==="rallye").reduce((s,e)=>s+(+e.runden||0),0);
+  const spiel=r.filter(e=>e.app==="marathon"||e.app==="rallye"||e.app==="turm").length, lern=r.length-spiel;
+  // Uhr-Trainer: wie viele der 7 Stufen sind mit Test bestanden?
+  const ur=r.filter(e=>e.app==="uhr");
+  const ub=new Set(ur.filter(e=>e.modus==="Test" && e.bestanden==="Ja").map(e=>+e.zr)).size;
+  const uhr={n:ur.length, bestanden:ub, farbe:!ur.length?"grau":ub>=8?"gruen":"gelb"};
+  const serie=Sterne.serie(r);
+  return {name, r, st, jetzt, cur, fest, her, tage, tage14, etage, runden, spiel, lern, uhr, serie};
+}
+function renderLernstand(){
+  const namen=[...new Set(ALLE.map(e=>e.name))].filter(n=>n).sort((a,b)=>a.localeCompare(b,"de"));
+  if(!namen.length){ $("lernstand").innerHTML='<div class="empty">Noch keine Daten.</div>'; return; }
+  let h=`<table class="ls"><thead><tr><th>Kind</th>${STATIONEN.map(s=>`<th>${s[1]}<br>${s[2]}</th>`).join("")}
+    <th>🕒<br>Uhr<br><small>Stufen</small></th><th>🏢<br>Etage</th><th>🏎️<br>Runden</th><th>🔥<br>Flammen</th><th>Tage aktiv<br><small>14 Tage / gesamt</small></th><th>zuletzt</th></tr></thead><tbody>`;
+  namen.forEach(n=>{
+    const k=kindStand(n);
+    const zellen=k.st.map((s,i)=>{
+      const haupt = s.farbe==="gruen" ? (s.best ? `✓ ${s.best} %` : `🧪 ✓`) : s.farbe==="grau" ? "–" : (s.tests?`Test ${s.besterTest} %`:`${s.n}× geübt`);
+      const neben = s.farbe==="grau" ? "" : `<small>${s.farbe==="gruen"?(s.best?"":"Einstufung"+(s.n?" · ":""))+(s.n||s.best?s.n+"× geübt":""):(s.tests?s.n+"× geübt":"kein Test")}${s.offen.length?` · 🔁 ${s.offen.length}`:""}</small>`;
+      return `<td><span class="zelle ${s.farbe}${i===k.jetzt?" jetzt":""}">${haupt}${neben}</span></td>`;
+    }).join("");
+    const lange=k.her!==null && k.her>=14;
+    const zuletzt=k.her===null?"–":k.her===0?"heute":k.her===1?"gestern":`vor ${k.her} Tagen`;
+    const hinweis=[]; if(lange) hinweis.push("seit "+k.her+" Tagen nicht geübt"); if(k.fest) hinweis.push("hängt bei "+k.cur.label);
+    if(k.spiel>=10 && k.spiel>(k.lern-k.uhr.n)*2 && k.spiel>k.lern*2) hinweis.push("fast nur Spiele");
+    h+=`<tr><td class="nm"><a data-kind="${esc(n)}">${esc(n)}</a>${hinweis.length?` <span class="warn" title="${esc(hinweis.join(" · "))}">⚠️</span>`:""}</td>${zellen}
+      <td><span class="zelle ${k.uhr.farbe}">${k.uhr.n ? `${k.uhr.bestanden} / 8${k.uhr.bestanden?" ✓":""}` : "–"}${k.uhr.n?`<small>${k.uhr.n}× geübt</small>`:""}</span></td>
+      <td>${k.etage||"–"}</td><td>${k.runden||"–"}</td><td title="${k.serie.tage} Lernflammen · ${k.serie.lerntage} Übungstage insgesamt">${k.serie.tage ? Sterne.serieBild(k.serie)+" "+k.serie.tage : "–"}</td><td>${k.tage14} / ${k.tage}</td><td class="${lange?"no":""}">${zuletzt}</td></tr>`;
+  });
+  $("lernstand").innerHTML=h+"</tbody></table>";
+  $("lernstand").querySelectorAll("a[data-kind]").forEach(a=>a.addEventListener("click",()=>zeigeBlatt(a.dataset.kind)));
+}
+// Aufgaben, bei denen im gewählten Zeitraum die meisten Kinder einen Fehler hatten
+function renderSchwer(rows){
+  $("schwerLabel").textContent="· "+zeitLabel()+" · bei wie vielen Kindern ging die Aufgabe schief?";
+  const m={};
+  rows.forEach(e=>(e.fehler||[]).forEach(f=>{
+    const k=(e.app==="marathon"||e.app==="rallye"||e.app==="turm"?"":e.app+"|")+f;
+    if(!m[k]) m[k]={f, app:e.app, kinder:new Set(), n:0};
+    m[k].kinder.add(e.name); m[k].n++;
+  }));
+  const top=Object.values(m).filter(x=>x.kinder.size>=2).sort((a,b)=>b.kinder.size-a.kinder.size || b.n-a.n).slice(0,12);
+  $("schwer").innerHTML = top.length
+    ? `<div class="schwer">${top.map(x=>`<span title="${esc([...x.kinder].sort().join(", "))}"><b>${esc(x.f)}</b>
+        <small>${APPS[x.app]?APPS[x.app].ic:""} ${x.kinder.size} Kinder · ${x.n}× falsch</small></span>`).join("")}</div>
+       <div class="status">Mit der Maus über eine Aufgabe fahren, um die Namen zu sehen.</div>`
+    : '<div class="empty">In diesem Zeitraum gibt es keine Aufgabe, bei der mehrere Kinder Fehler hatten.</div>';
+}
+
+//// ===== Elternblatt: eine Seite pro Kind =====
+function zeigeBlatt(name){
+  const k=kindStand(name), d=new Date();
+  const datum=`${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()}`;
+  const stWort={gruen:"gefestigt",gelb:"in Arbeit",grau:"noch nicht begonnen"};
+  const zeilen=k.st.map((s,i)=>{
+    let det;
+    if(s.farbe==="grau") det="Hier hat Ihr Kind noch nicht geübt.";
+    else{
+      const t=s.n?[`${s.n}× geübt`]:[]; if(s.schnitt!==null) t.push(`im Schnitt ${s.schnitt} % richtig`);
+      t.push(s.best?`Test bestanden mit ${s.best} %`:s.ein?`in der Einstufung als sicher gezeigt`:s.tests?`Test noch nicht bestanden (bester Versuch: ${s.besterTest} %)`:"noch kein Test gemacht");
+      det=t.join(" · ");
+      const lesbar=["plus","minus","einmaleins","einsdurcheins"].includes(s.app);   // Zerlegen/Rechenwege speichern Kürzel, die Eltern nicht lesen können
+      if(s.offen.length) det+=`<br><span class="klein">Noch unsicher: ${s.offen.length} ${s.offen.length===1?"Aufgabe":"Aufgaben"}${lesbar?" – "+s.offen.slice(0,10).map(esc).join(" · ")+(s.offen.length>10?" …":""):""}</span>`;
+    }
+    return `<tr><td style="white-space:nowrap"><b>${i+1}. ${s.ic} ${s.label}</b></td><td><span class="st ${s.farbe}">${stWort[s.farbe]}</span></td><td>${det}</td></tr>`;
+  }).join("");
+  let tipp;
+  if(!k.cur) tipp=`${esc(name)} hat alle sechs Stufen gefestigt – herzlichen Glückwunsch! Zum Wachhalten eignen sich jetzt „Meine Aufgaben“ und die beiden Spiele.`;
+  else if(k.cur.farbe==="grau") tipp=`Als Nächstes ist <b>${k.cur.label}</b> an der Reihe: zuerst im Trainingsraum ohne Zeitdruck üben, danach den Test probieren.`;
+  else if(!k.cur.tests) tipp=`Bei <b>${k.cur.label}</b> wurde schon geübt. Der nächste Schritt ist der Test – ab 90 % richtigen Antworten gilt die Stufe als gefestigt.`;
+  else tipp=`Bei <b>${k.cur.label}</b> fehlt noch der bestandene Test (bisher bester Versuch: ${k.cur.besterTest} %). Am meisten hilft jetzt der Bereich „Meine Aufgaben“: Dort kommen genau die Aufgaben wieder, die noch unsicher sind.`;
+  if(k.spiel>=10 && k.spiel>k.lern*2 && k.cur) tipp+=` Die Spiele machen ${esc(name)} sichtlich Spaß – am wirksamsten sind sie, wenn vorher kurz auf dem Lernweg geübt wird.`;
+  const zuletzt=k.her===null?"–":k.her===0?"heute":k.her===1?"gestern":`vor ${k.her} Tagen (${k.r[0].datum})`;
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>
+   <div class="seite">
+    <h3>MatheEule · Lernstand von ${esc(name)}</h3>
+    <div class="klein">Stand: ${datum}</div>
+    <h4>Überblick</h4>
+    <div>Geübt an <b>${k.tage}</b> ${k.tage===1?"Tag":"Tagen"} (davon ${k.tage14} in den letzten 14 Tagen) · insgesamt <b>${k.r.length}</b> ${k.r.length===1?"Durchgang":"Durchgänge"} · zuletzt ${zuletzt}</div>
+    <h4>Der Lernweg – vom Leichten zum Schweren</h4>
+    <table><thead><tr><th>Stufe</th><th>Stand</th><th>Einzelheiten</th></tr></thead><tbody>${zeilen}</tbody></table>
+    <div class="klein" style="margin-top:6px">„Gefestigt“ heißt: Test auf Zeit mit mindestens 90 % richtigen Antworten bestanden – oder in der Einstufung als sicher gezeigt.</div>
+    <h4>Spiele zum Wiederholen</h4>
+    <div>🏙️ Wolkenkratzer: ${k.etage?`<b>${k.etage}</b> Etagen`:"noch nicht gebaut"} · 🏎️ Rechen-Rallye: ${k.runden?`<b>${k.runden}</b> Runden`:"noch nicht gespielt"}</div>
+    ${k.uhr.n?`<h4>Uhr mit Zeigern</h4><div>🕒 Uhr-Trainer: <b>${k.uhr.bestanden}</b> von 8 Stufen mit Test bestanden · ${k.uhr.n}× geübt</div>`:""}
+    ${k.serie.tage>=2?`<div class="klein" style="margin-top:8px">🔥 ${esc(name)} hat <b>${k.serie.tage} Lernflammen</b>: Jeder Übungstag bringt eine dazu, ein verpasster Schultag nimmt eine weg.</div>`:""}
+    <h4>Was jetzt am meisten hilft</h4>
+    <div class="tipp">${tipp}</div>
+    <div class="klein" style="margin-top:8px">Empfehlung: lieber regelmäßig 10 Minuten als selten eine lange Einheit.</div>
+   </div>`;
+  $("blatt").classList.remove("hide"); document.body.classList.add("blattOffen"); $("blatt").scrollTop=0;
+  $("blattDruck").addEventListener("click",()=>window.print());
+  $("blattZu").addEventListener("click",()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); });
+}
+
+//// ===== Fehlerarten: aus der falschen Antwort ablesen, was schiefging =====
+function renderArten(rows){
+  const mit=rows.filter(e=>(e.antworten||[]).length);
+  if(!mit.length){ $("arten").innerHTML=`<div class="empty">Im gewählten Zeitraum (${zeitLabel()}) gibt es noch keine mitgeschriebenen falschen Antworten.</div>`; return; }
+  const namen=[...new Set(mit.map(e=>e.name))].sort((a,b)=>a.localeCompare(b,"de"));
+  const klasse=Wdh.fehlerarten(mit), summe=klasse.reduce((s,x)=>s+x.n,0);
+  let h=`<div class="schwer" style="margin-bottom:12px">`+klasse.slice(0,6).map(x=>`<span><b>${x.text}</b><small>${x.n}× in der Klasse · ${Math.round(x.n/summe*100)} %</small></span>`).join("")+`</div>`;
+  h+=`<table><thead><tr><th>Kind</th><th>Fehler</th><th>häufigste Fehlerart</th><th>außerdem</th><th>Beispiele</th></tr></thead><tbody>`+
+    namen.map(n=>{
+      const a=Wdh.fehlerarten(mit.filter(e=>e.name===n)), ges=a.reduce((s,x)=>s+x.n,0);
+      const haupt=a.find(x=>x.art!=="sonst") || a[0];
+      const rest=a.filter(x=>x!==haupt).slice(0,3).map(x=>`${x.text} ${x.n}×`).join(" · ");
+      return `<tr><td class="nm">${esc(n)}</td><td>${ges}</td><td><b>${haupt.text}</b> ${haupt.n}×</td>
+        <td style="white-space:normal;color:var(--muted)">${rest||"–"}</td><td style="white-space:normal;color:var(--muted)">${haupt.beispiele.map(esc).join(" · ")||"–"}</td></tr>`;
+    }).join("")+`</tbody></table>
+    <div class="status">Lesehilfe: „±1 – verzählt“ deutet auf zählendes Rechnen · „Übertrag vergessen“ und „Zehner nicht entbündelt“ auf den Zehnerübergang ·
+      „Nachbaraufgabe“ heißt: die richtige Reihe, aber eine Aufgabe daneben · „⏱ zu langsam“ kommt nur im Test vor.</div>`;
+  $("arten").innerHTML=h;
+}
+
+//// ===== 📄 Förderblatt (08.12.2026): individuelles Arbeitsblatt aus den eigenen Fehlern (foerder.js) =====
+let FOERDER_ROWS=[];
+// Unabhängig vom Zeitfilter oben: immer die letzten 4 Wochen (sonst sähe das Blatt bei „Heute" nur einen Tag)
+const FOERDER_TAGE=28, FOERDER_LABEL="letzten 4 Wochen";
+function renderFoerder(){
+  const el=$("foerder"); if(!el || !window.Foerder) return;
+  const grenze=Date.now()-FOERDER_TAGE*864e5, ms=e=>{ const [d,m,y]=String(e.datum||"").split(".").map(Number); return y?new Date(y,m-1,d).getTime():0; };
+  // Lernstandstest „Wo stehe ich?“ wird nur etwa einmal im Monat geschrieben – darum 6 Wochen zurück
+  const grenzeLern=Date.now()-42*864e5;
+  const rows=ALLE.filter(e=>ms(e)>=grenze || (e.app==="standort" && ms(e)>=grenzeLern));
+  FOERDER_ROWS=rows;
+  const namen=[...new Set(rows.map(e=>e.name))].filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n)).sort((a,b)=>a.localeCompare(b,"de"));
+  const mit=namen.map(n=>({n, g:Foerder.bedarf(rows.filter(e=>e.name===n))})).filter(x=>x.g.length);
+  if(!mit.length){ el.innerHTML=`<div class="klein" style="color:var(--muted)">📄 Förderblatt: In den ${FOERDER_LABEL} „schwimmt“ kein Kind bei einem Thema – oder es gibt noch zu wenig Daten.</div>`; return; }
+  el.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:10px 12px">
+    <b>📄 Förderblatt</b><span class="klein" style="color:var(--muted)">eigenes Arbeitsblatt aus den wiederkehrenden Fehlern der ${FOERDER_LABEL} · neue, ähnliche Aufgaben · mit Lösungsseite</span>
+    <select id="foerderKind" style="margin-left:auto">${mit.map(x=>`<option value="${esc(x.n)}">${esc(x.n)} – ${x.g.length} ${x.g.length===1?"Thema":"Themen"}</option>`).join("")}</select>
+    <button id="foerderEins">Erstellen</button><button class="ghost" id="foerderAlle">Für alle (${mit.length})</button></div>`;
+  $("foerderEins").addEventListener("click",()=>zeigeFoerder([$("foerderKind").value]));
+  $("foerderAlle").addEventListener("click",()=>zeigeFoerder(mit.map(x=>x.n)));
+}
+async function zeigeFoerder(namen){
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div><div class="seite">Blatt wird erstellt …</div>`;
+  $("blatt").classList.remove("hide"); document.body.classList.add("blattOffen"); $("blatt").scrollTop=0;
+  const zu=()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); };
+  $("blattZu").addEventListener("click",zu);
+  let html="", leer=[];
+  for(const n of namen){ let h=null; try{ h=await Foerder.blattHTML(n, FOERDER_ROWS.filter(e=>e.name===n), {zeitraum:"die "+FOERDER_LABEL}); }catch(e){ console.error(e); } if(h) html+=h; else leer.push(n); }
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken / als PDF</button>${namen.length===1?`<button class="ghost" id="blattNeu" style="color:#fff">🔄 Neue Zahlen</button>`:""}<button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>`+
+    (leer.length?`<div class="seite noprint klein">Ohne Blatt (zu wenig passende Aufgaben): ${leer.map(esc).join(", ")}</div>`:"")+(html||`<div class="seite">Für diese Auswahl gibt es kein Förderblatt.</div>`);
+  Foerder.tinte($("blatt"));
+  $("blattDruck").addEventListener("click",()=>window.print());
+  $("blattZu").addEventListener("click",zu);
+  const neu=$("blattNeu"); if(neu) neu.addEventListener("click",()=>zeigeFoerder(namen));
+}
+
+//// ===== 09.12.2026: Wolkenkratzer – nur Wissen, das die Klasse schon gelernt hat (turm-trainer.html liest freigabe.turmThemen) =====
+const TURM_THEMEN=[["zeit","⏰ Stunden und Minuten umrechnen, „… Minuten später“"],["sekunden","⏱️ Sekunden"],["laengen","📏 Längen: mm, cm, m, km umrechnen"],
+  ["gewichte","⚖️ Gewichte: g, kg, t"],["liter","🧃 Liter und Milliliter"],["geldKomma","💶 Geld mit Komma (3,45 € = 345 Cent)"]];
+let TURM_TH=[];
+function renderTurmThemen(){
+  const box=$("turmThemen"); if(!box) return;
+  box.innerHTML=`<div class="info" style="margin:0"><b>🧠 Wissensfragen im Wolkenkratzer: Was hatten wir schon?</b>
+    <div class="klein" style="margin:4px 0 8px">Nur angehakte Themen kommen dran (ab Etage 21). Nicht angehakt = kommt nicht, stattdessen Kalender, Uhr, Formen und Körper.
+    Die Rechenaufgaben bleiben bei der eigenen Klasse (1. Halbjahr bis „Mittel“, ab Februar bis „Profi“). Ein Kind kann selbst den 🚀 Profi-Modus einschalten.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 18px">${TURM_THEMEN.map(([id,txt])=>`<label style="display:flex;gap:7px;align-items:center;cursor:pointer;font-size:14.5px">
+      <input type="checkbox" data-tth="${id}" ${TURM_TH.includes(id)?"checked":""} style="width:18px;height:18px"> ${txt}</label>`).join("")}</div></div>`;
+  box.querySelectorAll("[data-tth]").forEach(c=>c.addEventListener("change", async ()=>{
+    const neu=[...box.querySelectorAll("[data-tth]:checked")].map(x=>x.dataset.tth);
+    try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, turmThemen:neu}, {merge:true}); TURM_TH=neu; }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); renderTurmThemen(); } }));
+}
+
+//// ===== 09.12.2026: 🖨️ Arbeitsblatt aus einem Trainer (Wunsch der Lehrkraft) =====
+// Nur die Themen-Trainer nach den Arbeitsheften (keine Spiele). Übung wählen oder suchen → Blatt mit Lösungen, auf Wunsch in Varianten A/B.
+let DR_APP="zahlen", DR_TEIL="", DR_OK={}, DR_LAED=false;
+// Übung taugt fürs Papier, wenn mindestens 4 Aufgaben entstehen (Spiegeln am Bildschirm, Säulen zeichnen u. Ä. fallen weg)
+const drTaugt=(app,id)=>{ const DT=Foerder.DRUCK_TEILE||{}; if(DT[app]) return DT[app].some(x=>x[0]===String(id)); const k=app+"|"+id; if(!(k in DR_OK)){ let n=0; try{ const b=ZooKopf.stufeBlatt(app,id,6); n=b?b.teile.reduce((s,x)=>s+x.aufgaben.length,0):0; }catch(e){} DR_OK[k]=n>=4; } return DR_OK[k]; };
+function renderDruck(){
+  const box=$("druckBox"); if(!box || !window.Foerder || !Foerder.klassenBlatt || !window.HA) return;
+  if(!window.ZooKopf || !ZooKopf.stufeBlatt){ box.innerHTML=`<div class="klein">Übungen werden geladen …</div>`;
+    if(!DR_LAED){ DR_LAED=true; Foerder.lade().then(()=>renderDruck()).catch(e=>console.error(e)); } return; }
+  if(box.contains(document.activeElement) && document.activeElement.tagName==="INPUT") return;
+  const apps=HA.BEREICHE.filter(b=>Foerder.DRUCK_APPS.includes(b.app)), tl0=(Foerder.DRUCK_TEILE||{})[DR_APP] ? {liste:Foerder.DRUCK_TEILE[DR_APP]} : HA.TEILE[DR_APP], alt=!!(Foerder.DRUCK_TEILE||{})[DR_APP];
+  const tl=tl0 && {liste:tl0.liste.filter(x=>drTaugt(DR_APP,x[0]))};
+  if(tl && !tl.liste.some(x=>String(x[0])===String(DR_TEIL))) DR_TEIL=String(tl.liste[0][0]);
+  box.innerHTML=`<div><label class="kl">🔎 Übung suchen</label>
+      <input class="saSuche" placeholder="z. B. plus, 7er, zerlegen, uhr viertel, nachbarzehner, runden …" style="max-width:460px;width:100%;padding:9px 12px;font-size:16px;border-radius:10px"><div class="saTreffer" style="max-width:560px"></div></div>
+    <div class="row" style="gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px">
+      <div><label class="kl">Bereich</label><select id="drApp">${apps.map(b=>`<option value="${b.app}"${b.app===DR_APP?" selected":""}>${b.ic} ${b.name}</option>`).join("")}</select></div>
+      <div><label class="kl">Übung</label><select id="drTeil">${tl?tl.liste.map(x=>`<option value="${x[0]}"${String(x[0])===String(DR_TEIL)?" selected":""}>${alt?"":x[0]+". "}${esc(x[1])}</option>`).join(""):""}</select></div>
+      <div><label class="kl">Aufgaben</label><select id="drAnz">${[6,8,10,12,16,20,24,30].map(k=>`<option${k===(alt?24:10)?" selected":""}>${k}</option>`).join("")}</select></div>
+      <div><label class="kl">Verschiedene Blätter</label><select id="drVar"><option value="1">1 (alle gleich)</option><option value="2">2 (A und B)</option><option value="3">3 (A, B, C)</option></select></div>
+      <label style="display:flex;gap:7px;align-items:center;font-size:14.5px;cursor:pointer"><input type="checkbox" id="drTipp" checked style="width:18px;height:18px"> mit „So geht es“</label>
+      <button id="drLos" style="padding:9px 16px">🖨️ Blatt erstellen</button></div>
+    <div class="klein" style="color:var(--muted);margin-top:6px">A und B: Nachbarn haben andere Zahlen. Zum Kopieren für alle: 1 Blatt erstellen und am Kopierer vervielfältigen.</div>`;
+  $("drApp").addEventListener("change", e=>{ DR_APP=e.target.value; DR_TEIL=""; renderDruck(); });
+  $("drTeil").addEventListener("change", e=>{ DR_TEIL=e.target.value; });
+  $("drLos").addEventListener("click", ()=>zeigeDruck());
+  saSucheBau(box, a=>{ if(!Foerder.DRUCK_APPS.includes(a.app)) return; DR_APP=a.app; DR_TEIL=a.teil||""; renderDruck();
+    const b=$("drLos"); if(b){ b.scrollIntoView({block:"center"}); b.focus(); } }, a=>Foerder.DRUCK_APPS.includes(a.app) && (a.teil ? drTaugt(a.app,a.teil) : !!(Foerder.DRUCK_TEILE||{})[a.app]));
+}
+async function zeigeDruck(){
+  const app=DR_APP, teil=DR_TEIL, anz=+$("drAnz").value, v=+$("drVar").value, tipp=$("drTipp").checked;
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div><div class="seite">Blatt wird erstellt …</div>`;
+  $("blatt").classList.remove("hide"); document.body.classList.add("blattOffen"); $("blatt").scrollTop=0;
+  const zu=()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); };
+  $("blattZu").addEventListener("click",zu);
+  let h=null; try{ h=await Foerder.klassenBlatt(app, teil, {anzahl:anz, varianten:v, tipp}); }catch(e){ console.error(e); }
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken / als PDF</button><button class="ghost" id="blattNeu" style="color:#fff">🔄 Neue Zahlen</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>`+
+    (h||`<div class="seite">Für diese Übung lässt sich (noch) kein Papierblatt erstellen.</div>`);
+  Foerder.tinte($("blatt"));
+  $("blattDruck").addEventListener("click",()=>window.print());
+  $("blattZu").addEventListener("click",zu);
+  $("blattNeu").addEventListener("click",()=>zeigeDruck());
+}
+
+//// ===== Goldstern verleihen (29.11.2026) =====
+let LOB=[];
+const LOB_VORLAGEN=["Du übst sogar am Wochenende – super!","So viele Aufgaben – ich bin stolz auf dich!","Du bleibst jeden Tag dran – toll!","Du hast dich richtig verbessert!","Du hilfst anderen beim Rechnen – danke!"];
+$("lobVorlagen").innerHTML=LOB_VORLAGEN.map((v,i)=>`<button class="ghost klein" data-lv="${i}">${esc(v)}</button>`).join("");
+$("lobVorlagen").addEventListener("click",e=>{ const b=e.target.closest("[data-lv]"); if(b) $("lobText").value=LOB_VORLAGEN[+b.dataset.lv]; });
+// 30.11.2026: Medaillen für Lernflammen (10 = 🥉 + 2 Sterne, 20 = 🥈 + 4 …) – automatisch, jede Stufe nur einmal pro Kind.
+// Berechnet aus denselben Übungstagen wie beim Kind (sterne.js serie().stufen); „eingetauscht“ merkt sich freigabe.medEin {"Name|10":true}.
+let MED_EIN={}, LOB_ZEIG_EIN=false;
+function medaillenAlle(){
+  if(!window.Post || !Post.medaillenBriefe) return [];
+  const namen=[...new Set(ALLE.map(e=>e.name))].filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n));
+  const l=[];
+  namen.forEach(n=>{ let s=null; try{ s=Sterne.serie(ALLE.filter(e=>e.name===n)); }catch(e){} if(!s) return;
+    Post.medaillenBriefe(s).forEach(b=>{ const k=b.medaille, [ic,nm]=Post.medInfo(k), z=Post.medSterne(k), sch=n+"|"+k;
+      const g=GESCHENKE.find(e=>e.app==="post" && String(e.postId)===b.id && e.name===n);
+      l.push({auto:true, id:sch, name:n, am:b.am, k, ic, nm, sterne:z, eingeloest:!!MED_EIN[sch], gelesen:g?(g.datum||"ja"):""}); }); });
+  // 01.12.2026: erledigte Hausaufgaben mit Brief → 1 Stern (das Kind hat dabei den 5-Minuten-Eintrag geschrieben, siehe hausaufgabe.js belohne)
+  const isoD=d=>{ const [t,m,j]=String(d||"").split("."); return j&&m&&t?`${j}-${m}-${t}`:""; };
+  ZEIT.filter(e=>e.ha && e.name && !/^zz/i.test(e.name) && !/^gast-\d+$/i.test(e.name)).forEach(e=>{ const sch=e.name+"|ha"+e.ha;
+    if(l.some(x=>x.id===sch)) return;
+    const g=GESCHENKE.find(x=>x.app==="post" && String(x.postId)==="hadank"+e.ha && x.name===e.name);
+    l.push({auto:true, ha:true, id:sch, name:e.name, am:isoD(e.datum), k:0, ic:"📌", nm:"Hausaufgabe erledigt: "+(e.haTitel||""), sterne:1, eingeloest:!!MED_EIN[sch], gelesen:g?(g.datum||"ja"):""}); });
+  return l;
+}
+function renderLob(){
+  const namen=[...new Set((KLASSE||[]).concat(ALLE.map(e=>e.name)).filter(n=>n && !/^zz/i.test(n)))].sort((a,b)=>a.localeCompare(b,"de"));
+  $("lobNamen").innerHTML=namen.map(n=>`<option value="${esc(n)}">`).join("");
+  const med=medaillenAlle();
+  // 01.12.2026 (Wunsch der Lehrkraft): Eingetauschtes verschwindet sofort aus der Liste – kein zweites Wegklicken mit ✕.
+  // Wer sich vertippt hat: „eingetauschte anzeigen“ unten, dort lässt es sich zurückholen.
+  const alle=LOB.concat(med), nEin=alle.filter(x=>x.eingeloest).length;
+  const l=alle.filter(x=>LOB_ZEIG_EIN || !x.eingeloest).sort((a,b)=>String(b.am).localeCompare(String(a.am)) || (b.k||0)-(a.k||0)).slice(0,60);
+  const fuss=nEin?`<div style="margin-top:8px"><button class="ghost klein" id="lobZeigEin">${LOB_ZEIG_EIN?"▲ eingetauschte ausblenden":`📜 ${nEin} eingetauschte anzeigen`}</button></div>`:"";
+  const mS=med.reduce((s,x)=>s+x.sterne,0), mO=med.filter(x=>!x.eingeloest).reduce((s,x)=>s+x.sterne,0), gO=LOB.filter(x=>!x.eingeloest).length;
+  const kopf=`<div class="status" style="margin-bottom:6px">🔥 <b>Automatisch für Lernflammen</b> (10 = 🥉 2 ⭐ · 20 = 🥈 4 ⭐ · 30 = 🥇 6 ⭐ · 40 = 💎 8 ⭐ · 50 = 👑 10 ⭐, jede Stufe nur einmal; das Kind bekommt dazu einen Brief) und 📌 <b>für erledigte Hausaufgaben mit Brief</b> (1 ⭐ + 5 Min):
+    ${med.length?`${med.length} automatisch = <b>${mS} Sterne</b>, davon noch einzutauschen: <b>${mO}</b>`:"noch keine"} · 🌟 <b>Von dir verliehen:</b> ${LOB.length} Goldstern${LOB.length===1?"":"e"}, noch einzutauschen: <b>${gO}</b></div>`+(()=>{ const o={};
+      med.filter(x=>!x.eingeloest).forEach(x=>{ o[x.name]=o[x.name]||[0,0]; o[x.name][0]+=x.sterne; });
+      LOB.filter(x=>!x.eingeloest).forEach(x=>{ o[x.name]=o[x.name]||[0,0]; o[x.name][1]++; });
+      const z=Object.keys(o).sort((a,b)=>a.localeCompare(b,"de"));
+      return z.length ? `<div id="lobOffen" style="margin:0 0 8px;padding:8px 10px;border:2px solid #f59e0b;border-radius:12px;font-size:15px;line-height:1.6">📋 <b>Noch in der Klasse einzutragen</b> <span style="color:var(--muted);font-size:13px">(eingetragen? ✓ antippen – dann verschwindet es hier)</span><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${z.map(n=>`<span style="white-space:nowrap;border:1px solid var(--card2);border-radius:10px;padding:2px 4px 2px 8px"><b>${esc(n)}</b> ${o[n][0]?o[n][0]+" ⭐":""}${o[n][0]&&o[n][1]?" + ":""}${o[n][1]?o[n][1]+" 🌟":""} <button class="ghost klein" data-lerl="${esc(n)}" title="Alles von ${esc(n)} als eingetragen markieren">✓ erledigt</button></span>`).join("")}</div>
+        <div style="margin-top:8px;text-align:right"><button class="ghost klein" id="lobAlleErl">✓ Alle eingetragen</button></div></div>` : ""; })();
+  $("lobListe").innerHTML = l.length ? kopf+`<table style="width:100%;border-collapse:collapse;font-size:14px">${l.map(x=>x.auto
+      ? `<tr style="border-top:1px solid var(--card2)"><td style="padding:5px 4px;white-space:nowrap">${HA.schoen(x.am)}</td><td style="padding:5px 4px"><b>${esc(x.name)}</b></td>
+      <td style="padding:5px 4px">${x.ic} ${esc(x.nm)}${x.ha?" · +5 Min Tablet-Zeit":` · ${x.k} Lernflammen`} · <b style="color:#fde68a">${"⭐".repeat(Math.min(x.sterne,10))} ${x.sterne} ${x.sterne===1?"Stern":"Sterne"}</b> <span style="color:var(--muted)">· 🤖 automatisch · ${x.gelesen?"👀 Brief gelesen "+esc(x.gelesen):"✉️ Brief noch nicht geöffnet"}</span></td>
+      <td style="padding:5px 4px;white-space:nowrap"><button class="ghost klein" data-mein="${esc(x.id)}">${x.eingeloest?"✓ eingetauscht":"Eintauschen"}</button></td></tr>`
+      : `<tr style="border-top:1px solid var(--card2)"><td style="padding:5px 4px;white-space:nowrap">${HA.schoen(x.am)}</td><td style="padding:5px 4px"><b>${esc(x.name)}</b></td><td style="padding:5px 4px">🌟 ${esc(x.text||"")} <span style="color:var(--muted)">· von dir</span></td>
+      <td style="padding:5px 4px;white-space:nowrap"><button class="ghost klein" data-lein="${esc(x.id)}">${x.eingeloest?"✓ eingetauscht":"Eintauschen"}</button>${x.eingeloest?"":` <button class="ghost klein" data-lweg="${esc(x.id)}" title="aus Versehen verliehen – zurücknehmen">✕</button>`}</td></tr>`).join("")}</table>`+fuss
+    : kopf+(nEin?`<div class="status">Alles eingetauscht 👍</div>`:"")+fuss;
+}
+async function sichereLob(neu){ try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, lob:neu}, {merge:true}); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); } }
+$("lobGeben").addEventListener("click",()=>{
+  const n=$("lobName").value.trim().replace(/\s+/g," "), tx=$("lobText").value.trim();
+  if(!n){ alert("Bitte den Namen des Kindes eingeben."); return; }
+  sichereLob(LOB.concat([{id:Date.now().toString(36), name:n, text:tx.slice(0,120), am:HA.heute(), eingeloest:false}]));
+  $("lobText").value=""; $("lobName").value="";
+});
+$("lobListe").addEventListener("click",e=>{
+  if(e.target.closest("#lobZeigEin")){ LOB_ZEIG_EIN=!LOB_ZEIG_EIN; renderLob(); return; }
+  const ein=e.target.closest("[data-lein]"), weg=e.target.closest("[data-lweg]");
+  if(ein) sichereLob(LOB.map(x=>x.id===ein.dataset.lein?Object.assign({},x,{eingeloest:!x.eingeloest}):x));
+  if(weg && confirm("Diesen Goldstern zurücknehmen?")) sichereLob(LOB.filter(x=>x.id!==weg.dataset.lweg));
+  // 30.11.2026: „✓ erledigt“ je Kind bzw. „Alle eingetragen“ – markiert alle offenen Medaillen-Sterne und Goldsterne als eingetauscht
+  const erl=e.target.closest("[data-lerl]"), alle=e.target.closest("#lobAlleErl");
+  if(erl || alle){ const wer=erl?erl.dataset.lerl:null;
+    if(alle && !confirm("Alle offenen Sterne und Goldsterne als eingetragen markieren?")) return;
+    const heute=HA.heute(), neuM=Object.assign({}, MED_EIN); let mAnders=false;
+    medaillenAlle().filter(x=>!x.eingeloest && (!wer || x.name===wer)).forEach(x=>{ neuM[x.id]=heute; mAnders=true; });
+    const lAnders=LOB.some(x=>!x.eingeloest && (!wer || x.name===wer));
+    if(mAnders){ MED_EIN=neuM; db.collection("einstellungen").doc("freigabe").update({medEin:neuM}).catch(err=>alert("⚠️ Fehler: "+(err.code||err))); }
+    if(lAnders) sichereLob(LOB.map(x=>(!x.eingeloest && (!wer || x.name===wer))?Object.assign({},x,{eingeloest:true}):x));
+    renderLob(); return; }
+  const me=e.target.closest("[data-mein]");
+  if(me){ const k=me.dataset.mein, neu=Object.assign({}, MED_EIN); if(neu[k]) delete neu[k]; else neu[k]=HA.heute();
+    db.collection("einstellungen").doc("freigabe").update({medEin:neu}).catch(err=>alert("⚠️ Fehler: "+(err.code||err))); }
+});
+
+//// ===== Brief an Kinder (29.11.2026) – einstellungen/freigabe.post =====
+let POST=[], postKinder=new Set(), postAufgabe=null;
+// Vorlagen: {N} = Zahl zum Antippen (w), lob = Goldstern-Haken setzen, auf = Aufgabe gleich mitwählen, frag = Hinweis „bitte Aufgabe wählen“
+const POST_VORLAGEN=[
+  {k:"⏱️ Minuten am Tablet", v:"Du hast diese Woche und am Wochenende ganz toll geübt!", t:"Dafür bekommst du {N} Minuten am Tablet in der Schule. 🎉", w:[5,10,15], e:"Minuten"},
+  {k:"🌟 Goldstern fürs Üben", v:"Du hast diese Woche und am Wochenende ganz toll geübt!", t:"Dafür bekommst du einen Goldstern. Du kannst ihn in der Klasse gegen einen Stern eintauschen. ⭐", lob:true},
+  {k:"📝 Hausaufgabe → Minuten", v:"Du hast deine Hausaufgabe gemacht – prima!", t:"Dafür bekommst du {N} Minuten am Tablet in der Schule.", w:[5,10,15], e:"Minuten"},
+  {k:"📝 Hausaufgabe → Sterne", v:"Du hast deine Hausaufgabe gemacht – prima!", t:"Dafür bekommst du {N} ⭐ in der Klasse.", w:[1,2,3], e:"Sterne"},
+  {k:"🏙️ Wolkenkratzer – aber bitte …", t:"Toll, wie viele Etagen du schon im Wolkenkratzer gebaut hast! Jetzt habe ich eine Bitte an dich: Übe heute auch diese Aufgabe.", frag:true},
+  {k:"🧪 Test „Wo stehe ich?“", t:"Bitte mach in den nächsten Tagen den Test „Wo stehe ich?“. Ab 50 % bekommst du 1 ⭐, ab 80 % sogar 3 ⭐. Viel Erfolg – du schaffst das!", auf:{a:"standort", s:0, titel:"Wo stehe ich?"}},
+  {k:"🎯 Bitte übe das hier", t:"Super, wie fleißig du bist! Bitte übe noch diese Aufgabe.", frag:true},
+  {k:"🧠 Meine Aufgaben", t:"Bitte übe heute „Meine Aufgaben“. Dort warten genau die Aufgaben, die dir noch schwerfallen – und dafür gibt es sogar 5 Sterne statt 3!"},
+  {k:"✖️ Einmaleins jeden Tag", t:"Bitte übe in dieser Woche jeden Tag ein paar Minuten das Einmaleins. Das hilft dir bei ganz vielen Aufgaben!", auf:{a:"einmaleins", s:0, titel:""}},
+  {k:"👋 Ich vermisse dich", t:"Ich habe dich bei MatheEule vermisst! Mach heute bitte wieder eine Runde – schon 10 Minuten helfen dir."},
+  {k:"📈 Super verbessert", t:"Du hast dich richtig verbessert – ich bin stolz auf dich! Mach weiter so! 💪"},
+];
+// Mehrere Vorlagen gleichzeitig: Texte werden zu einem Brief zusammengesetzt (erst Begrüßung/Lob/Belohnung, dann die Bitte).
+let postWahl=[];   // [{i, n}] in Klick-Reihenfolge
+const postRang=i=>{ const v=POST_VORLAGEN[i]; return v.k.indexOf("vermisse")>=0?0 : (v.frag||v.auf||/Meine Aufgaben/.test(v.k))?2 : 1; };
+$("postVorlagen").innerHTML=POST_VORLAGEN.map((v,i)=>`<button class="ghost klein" data-pv="${i}">${esc(v.k)}</button>`).join("");
+function postZusammen(){
+  const l=postWahl.map((x,j)=>Object.assign({j}, x)).sort((a,b)=>postRang(a.i)-postRang(b.i) || a.j-b.j);
+  // gleiche Einleitung nur einmal; ab der zweiten Belohnung „Und dazu bekommst du …“
+  const out=[], vs=new Set(); let belohnt=false;
+  l.forEach(x=>{ const v=POST_VORLAGEN[x.i]; if(v.v && !vs.has(v.v)){ vs.add(v.v); out.push(v.v); }
+    let s=v.t.replace("{N}", x.n); if(/^Dafür bekommst du/.test(s)){ if(belohnt) s=s.replace(/^Dafür bekommst du/, "Und dazu bekommst du"); belohnt=true; } out.push(s); });
+  $("postText").value=out.join(" ");
+  $("postLob").checked=postWahl.some(x=>POST_VORLAGEN[x.i].lob);
+  const pm=postMinuten(); $("postMin").checked=pm>0; $("postMinText").textContent=pm>0?`⏱️ ${pm} Minuten gleich im Schulmodus gutschreiben`:"⏱️ Minuten gleich im Schulmodus gutschreiben";
+  $("postVorlagen").querySelectorAll("[data-pv]").forEach(x=>x.classList.toggle("sel", postWahl.some(y=>y.i===+x.dataset.pv)));
+  postWerteZeigen();
+}
+function postWerteZeigen(){
+  const teile=postWahl.filter(x=>POST_VORLAGEN[x.i].w).map(x=>{ const v=POST_VORLAGEN[x.i];
+    return `<span class="status" style="margin:0 2px 0 6px">${esc(v.k)}: wie viele ${esc(v.e)}?</span>`+v.w.map(z=>`<button class="ghost klein${z===x.n?" sel":""}" data-pw="${z}" data-pi="${x.i}">${z}</button>`).join(""); });
+  if(postWahl.some(x=>POST_VORLAGEN[x.i].frag) && !postAufgabe) teile.push('<span class="status" style="margin:0 0 0 6px;color:#fde68a">👉 Jetzt unten die Aufgabe suchen und antippen.</span>');
+  $("postWerte").innerHTML=teile.join('<span style="width:100%"></span>');
+}
+$("postVorlagen").addEventListener("click",e=>{ const b=e.target.closest("[data-pv]"); if(!b) return; const i=+b.dataset.pv, v=POST_VORLAGEN[i];
+  if(postWahl.some(x=>x.i===i)){ postWahl=postWahl.filter(x=>x.i!==i); if(v.auf && postAufgabe && postAufgabe.a===v.auf.a){ postAufgabe=null; zeigePostWahl(); } }
+  else { postWahl.push({i, n:v.w?v.w[Math.min(1,v.w.length-1)]:null}); if(v.auf){ postAufgabe=Object.assign({}, v.auf); zeigePostWahl(); } }
+  postZusammen(); });
+$("postWerte").addEventListener("click",e=>{ const b=e.target.closest("[data-pw]"); if(!b) return; const x=postWahl.find(y=>y.i===+b.dataset.pi); if(x){ x.n=+b.dataset.pw; postZusammen(); } });
+function postNamen(){ return [...new Set((KLASSE||[]).concat(ALLE.map(e=>e.name)).filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n)))].sort((a,b)=>a.localeCompare(b,"de")); }
+function postZeitstempel(){ const d=new Date(), p=v=>String(v).padStart(2,"0"); return {am:HA.heute(), ts:+(`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}`)}; }
+function renderPostKinder(){
+  const n=postNamen();
+  $("postKinder").innerHTML=n.map(x=>`<span class="chip wahl${postKinder.has(x)?" an":""}" data-pn="${esc(x)}">${esc(x)}</span>`).join("") || '<span class="status">Noch keine Kinder.</span>';
+}
+$("postKinder").addEventListener("click",e=>{ const c=e.target.closest("[data-pn]"); if(!c) return; const n=c.dataset.pn; postKinder.has(n)?postKinder.delete(n):postKinder.add(n); c.classList.toggle("an"); });
+$("postAlle").addEventListener("click",()=>{ postNamen().forEach(n=>postKinder.add(n)); renderPostKinder(); });
+$("postKeine").addEventListener("click",()=>{ postKinder.clear(); renderPostKinder(); });
+let NICHT_GEUEBT=[];
+// Minuten aus den gewählten Vorlagen (nur Vorlagen mit „Minuten am Tablet“)
+function postMinuten(){ return postWahl.filter(x=>POST_VORLAGEN[x.i].e==="Minuten").reduce((s,x)=>s+(+x.n||0),0); }
+// Kinder auswählen und zur Brief-Karte springen
+function postWaehle(namen, hinweis){ postKinder.clear(); (namen||[]).forEach(n=>postKinder.add(n)); renderPostKinder();
+  $("postStand").textContent=hinweis||`${postKinder.size} ${postKinder.size===1?"Kind":"Kinder"} ausgewählt.`; try{ $("postCard").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} }
+function ohneTestDiesenMonat(){ const d=new Date(), m=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+  const mit=new Set(ALLE.filter(e=>e.app==="standort" && monatVon(e)===m).map(e=>e.name)); return postNamen().filter(n=>!mit.has(n)); }
+$("postNicht").addEventListener("click",()=>postWaehle(NICHT_GEUEBT.filter(n=>postNamen().includes(n)), `❌ ${NICHT_GEUEBT.length} Kinder ohne Übung im gewählten Zeitraum ausgewählt.`));
+$("postOhneTest").addEventListener("click",()=>{ const l=ohneTestDiesenMonat();
+  postWaehle(l, l.length?`🧪 ${l.length} ${l.length===1?"Kind hat":"Kinder haben"} „Wo stehe ich?“ diesen Monat noch nicht gemacht.`:"🎉 Alle haben den Test diesen Monat schon gemacht.");
+  const ti=POST_VORLAGEN.findIndex(v=>v.auf && v.auf.a==="standort"); if(l.length && ti>=0 && !postWahl.some(x=>x.i===ti)){ postWahl.push({i:ti,n:null}); postAufgabe=Object.assign({},POST_VORLAGEN[ti].auf); zeigePostWahl(); postZusammen(); } });
+function postNorm(t){ return String(t||"").toLowerCase().replace(/­/g,"").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9 ]+/g," "); }
+function postTreffer(){
+  const q=postNorm($("postSuche").value).trim(), box=$("postTreffer"); if(q.length<2 || !window.SUCHINDEX){ box.innerHTML=""; return; }
+  const w=q.split(/\s+/);
+  const l=window.SUCHINDEX.filter(e=>Post.NAMEN[e.a]).map(e=>({e, h:postNorm(e.n+" "+e.k+" "+e.e+" "+Post.appName(e.a))})).filter(x=>w.every(v=>x.h.includes(v)))
+    .map(x=>Object.assign(x,{p:w.every(v=>postNorm(x.e.n).includes(v))?0:w.every(v=>postNorm(Post.appName(x.e.a)).includes(v))?1:2})).sort((a,b)=>a.p-b.p).slice(0,30);
+  box.innerHTML = l.length ? l.map((x,i)=>`<button class="ghost klein" data-pt="${i}" style="text-align:left">${Post.appIc(x.e.a)} <b>${esc(x.e.n)}</b>${x.e.kl?` <small>Kl. ${esc(x.e.kl)}</small>`:""} · <small>${esc(Post.appName(x.e.a))}</small>${ZU[x.e.a]?' <small style="color:#fca5a5">🚧 gesperrt</small>':""}</button>`).join("") : '<div class="status">Nichts gefunden.</div>';
+  box.querySelectorAll("[data-pt]").forEach(b=>b.addEventListener("click",()=>{ const e=l[+b.dataset.pt].e; postAufgabe={a:e.a, s:e.s||0, titel:e.n}; $("postSuche").value=""; box.innerHTML=""; zeigePostWahl(); }));
+}
+function zeigePostWahl(){
+  $("postWahl").innerHTML = postAufgabe ? `<span class="chip" style="border-color:#10b981;color:#6ee7b7">📝 ${esc(Post.aufgabeText(postAufgabe))} <button class="ghost klein" id="postWahlWeg" title="ohne Aufgabe" style="padding:0 6px;margin-left:4px">✕</button></span>${ZU[postAufgabe.a]?' <span class="status" style="color:#fca5a5">Achtung: dieses Programm ist für die Kinder noch gesperrt.</span>':""}` : "";
+  const w=$("postWahlWeg"); if(w) w.addEventListener("click",()=>{ postAufgabe=null; zeigePostWahl(); });
+  if(postWahl.length) postWerteZeigen();
+}
+$("postSuche").addEventListener("input", postTreffer);
+async function sicherePost(neu){ try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, post:neu.slice(-80)}, {merge:true}); return true; }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); return false; } }
+$("postSenden").addEventListener("click", async ()=>{
+  const an=[...postKinder], tx=$("postText").value.trim();
+  if(!an.length){ alert("Bitte mindestens ein Kind antippen."); return; }
+  if(!tx){ alert("Bitte einen Text schreiben."); return; }
+  const z=postZeitstempel(), brief=Object.assign({id:Date.now().toString(36), an, text:tx.slice(0,300)}, z, postAufgabe?{a:postAufgabe.a, s:postAufgabe.s, titel:postAufgabe.titel}:{});
+  if(postWahl.some(x=>POST_VORLAGEN[x.i].frag) && !postAufgabe && !confirm("Die Vorlage bittet um eine Aufgabe, aber es ist keine gewählt. Trotzdem ohne Aufgabe abschicken?")) return;
+  if(await sicherePost(POST.concat([brief]))){
+    let mitLob=false;
+    if($("postLob").checked){ const z2=Date.now(); mitLob=true;
+      await sichereLob(LOB.concat(an.map((n,i)=>({id:(z2+i).toString(36), name:n, text:"Fleißig geübt – diese Woche und am Wochenende!", am:HA.heute(), eingeloest:false})))); }
+    let minGut=0; const pm=postMinuten();
+    if($("postMin").checked && pm>0){ if(await schulGibMehrere(an, pm)) minGut=pm; }
+    $("postText").value=""; postKinder.clear(); postAufgabe=null; postWahl=[]; $("postLob").checked=false; $("postMin").checked=false; $("postMinText").textContent="⏱️ Minuten gleich im Schulmodus gutschreiben"; zeigePostWahl(); renderPostKinder(); postWerteZeigen();
+    $("postVorlagen").querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));
+    $("postStand").textContent=`✅ Abgeschickt an ${an.length===1?an[0]:an.length+" Kinder"}${mitLob?" – mit Goldstern":""}${minGut?` – je ${minGut} Minuten im Schulmodus gutgeschrieben`:""}.`; setTimeout(()=>{ $("postStand").textContent=""; }, 6000); }
+});
+// Stand je Kind: ✉️ noch nicht geöffnet · 👀 gelesen · ✅ Aufgabe geübt
+function postStatus(b, n){
+  const g=GESCHENKE.find(e=>e.app==="post" && String(e.postId)===String(b.id) && e.name===capName(n));
+  let s=g?`👀 ${esc(g.datum||"")}`:"✉️";
+  if(b.a){ const r=ALLE.filter(e=>e.name===capName(n) && e.app===b.a && tsZahl(e)>=(+b.ts||0));
+    const st=b.s?r.filter(e=>String(e.zr)===String(b.s) || e.reihe==="s"+b.s):r;
+    if(st.length){ const best=Math.max(...st.map(e=>+e.prozent||0)); s+=` ✅ ${st.length}× geübt${best?` (best ${best} %)`:""}`; }
+    else if(b.s && r.length) s+=` 🟡 im Programm, andere Stufe`; }
+  return s;
+}
+function renderPost(){
+  renderPostKinder();
+  const l=POST.slice().sort((a,b)=>(+b.ts||0)-(+a.ts||0)).slice(0,30);
+  $("postListe").innerHTML = l.length ? `<div class="status" style="margin-bottom:4px">✉️ noch nicht geöffnet · 👀 gelesen am … · ✅ Aufgabe danach geübt</div>`+l.map(b=>`<div style="border-top:1px solid var(--card2);padding:7px 2px;font-size:14px">
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:flex-start"><div><b>${HA.schoen(b.am)}</b> · ${esc(b.text)}${b.a?`<br><span style="color:#6ee7b7">📝 ${esc(Post.aufgabeText(b))}</span>`:""}</div>
+      <button class="ghost klein" data-pweg="${esc(b.id)}" title="Brief zurücknehmen">✕</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px">${(b.an||[]).map(n=>`<span><b>${esc(n)}</b> ${postStatus(b,n)}</span>`).join("")}</div></div>`).join("")
+    : '<div class="status">Noch keine Briefe geschickt.</div>';
+}
+$("postListe").addEventListener("click",e=>{ const w=e.target.closest("[data-pweg]"); if(w && confirm("Diesen Brief zurücknehmen? Kinder, die ihn noch nicht geöffnet haben, sehen ihn dann nicht mehr.")) sicherePost(POST.filter(x=>x.id!==w.dataset.pweg)); });
+
+//// ===== Nachricht an die Klasse =====
+let MELD=null;
+$("meldBis").value=HA.plusTage(HA.heute(), 7);
+function zeigeMeld(){
+  const an = MELD && MELD.text && MELD.bis && HA.heute()<=MELD.bis;
+  $("meldStand").innerHTML = an ? `Zurzeit sichtbar bis ${HA.schoen(MELD.bis)}: <b style="color:var(--text)">„${esc(MELD.text)}“</b>`
+    : (MELD && MELD.text ? `Abgelaufen (${HA.schoen(MELD.bis)}): „${esc(MELD.text)}“` : "Zurzeit ist keine Nachricht gesetzt.");
+}
+zeigeMeld();
+async function setzeMeld(m){
+  try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, meldung:m}, {merge:true}); }
+  catch(err){ alert("⚠️ Fehler: "+(err.code||err)); }
+}
+$("meldSenden").addEventListener("click", ()=>{
+  const t=$("meldText").value.trim(), bis=$("meldBis").value;
+  if(!t){ alert("Bitte einen Text eingeben."); return; }
+  if(!bis){ alert("Bitte ein Datum wählen."); return; }
+  setzeMeld({text:t.slice(0,160), bis:bis, von:HA.heute()}); $("meldText").value="";
+});
+$("meldWeg").addEventListener("click", ()=>{ if(confirm("Die Nachricht entfernen?")) setzeMeld(null); });
+
+//// ===== Projektor: große Übersicht für den Beamer =====
+// Alphabetisch, ohne Rangliste: Jedes Kind sieht, an welchen Tagen der letzten Woche es geübt hat und wo es auf dem Lernweg steht.
+// Gezeigt werden Kinder, die in den letzten 60 Tagen geübt haben (Testnamen mit „Zz" nie).
+function zeigeProjektor(){
+  // Wer nicht zur Klasse gehört (Geschwister, doppelt geschriebene Namen), lässt sich per Tipp auf den Namen ausblenden – das merkt sich dieses Gerät.
+  let aus=[], zeitraum=30; try{ aus=JSON.parse(localStorage.getItem("proj_aus")||"[]"); zeitraum=+localStorage.getItem("proj_tage")||30; }catch(e){}
+  // Ist eine Klasse ausgewählt, werden genau diese Kinder gezeigt – auch die, die noch nie oder lange nicht geübt haben.
+  const alleNamen=[...new Set(ALLE.map(e=>e.name).concat(KLASSE||[]))].filter(n=>n && !/^zz/i.test(n)).sort((a,b)=>a.localeCompare(b,"de"));
+  const alle = KLASSE ? KLASSE.map(n=>kindStand(n)) : alleNamen.map(n=>kindStand(n)).filter(k=>k.her!==null && k.her<=zeitraum);
+  const kinder=alle.filter(k=>KLASSE || !aus.includes(k.name)).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+  const p=x=>String(x).padStart(2,"0"), tage=[];
+  for(let i=6;i>=0;i--){ const d=heute(); d.setDate(d.getDate()-i); tage.push({ds:`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`, wt:["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]}); }
+  const zwei=kinder.length>16, proSpalte=Math.max(1, zwei?Math.ceil(kinder.length/2):kinder.length), box=$("projektor");
+  box.style.setProperty("--ph", `calc((100vh - 19vh) / ${proSpalte+1})`);
+  box.style.setProperty("--pf", `clamp(10px, calc((100vh - 19vh) / ${proSpalte+1} * 0.5), ${zwei?22:30}px)`);
+  // (30.11.2026) Restzeit im Schulmodus – jedes Kind sieht am Beamer, wie viele Minuten es gesammelt hat
+  const mitZeit=kinder.some(k=>schulGut(k.name)>0);
+  const projZeit=n=>{ const g=schulGut(n), r=g*60-schulVerbraucht(n); return `<td class="${!g?"grau":r<=0?"rot":r<=120?"gelb":"gruen"}" style="font-variant-numeric:tabular-nums">${g?(r>0?mmss(r):"0:00"):"–"}</td>`; };
+  const zeile=k=>{
+    const da=tage.map(t=>k.r.some(e=>e.datum===t.ds)), w=da.filter(Boolean).length, farbe=w>=3?"gruen":w>=1?"gelb":"rot";
+    const st=k.st.map(s=>`<td class="${s.farbe}">${s.farbe==="gruen"?"✓":s.farbe==="gelb"?"…":""}</td>`).join("");
+    return `<tr><td class="pName ${farbe}" data-aus="${esc(k.name)}" title="Tippen = dieses Kind ausblenden">${esc(k.name)}</td><td class="pTage">${da.map(x=>`<i class="${x?"an":""}">●</i>`).join("")}</td>
+      <td class="${farbe}">${w}</td><td class="${k.serie.tage?"gelb":"grau"}" style="${k.serie.tage?"background:#7c2d12":""}">${k.serie.tage?"🔥"+k.serie.tage:"–"}</td>${mitZeit?projZeit(k.name):""}${st}</tr>`; };
+  const tabelle=liste=>`<table><colgroup><col style="width:${zwei?24:17}%"><col style="width:${zwei?17:13}%"><col style="width:7%"><col style="width:${zwei?10:8}%">${mitZeit?`<col style="width:${zwei?11:9}%">`:""}${STATIONEN.map(()=>`<col>`).join("")}</colgroup>
+    <thead><tr><th>Name</th><th>${zwei?"7 Tage":tage.map(t=>t.wt).join(" ")+"<br>die letzten 7 Tage"}</th><th>Tage</th><th>🔥</th>${mitZeit?`<th>⏱️${zwei?"":"<br>Zeit"}</th>`:""}${STATIONEN.map(s=>`<th>${s[1]}${zwei?"":"<br>"+s[2]}</th>`).join("")}</tr></thead>
+    <tbody>${liste.map(zeile).join("")}</tbody></table>`;
+  const d=new Date(), wahl=[14,30,60].map(x=>`<option value="${x}"${x===zeitraum?" selected":""}>aktiv in den letzten ${x} Tagen</option>`).join("");
+  box.innerHTML=`<div class="pKopf"><h2>🦉 MatheEule · Unsere Klasse</h2><span>${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} · ${kinder.length} Kinder</span>
+      <button class="ghost" id="projWahl" style="color:#fff">👥 Kinder auswählen${KLASSE?" ("+KLASSE.length+")":""}</button>
+      <select id="projTage"${KLASSE?' class="hide"':""}>${wahl}</select>${aus.length && !KLASSE?`<button class="ghost" id="projAlle" style="color:#fff">${aus.length} ausgeblendet – alle zeigen</button>`:""}<button id="projZu">✕ Schließen</button></div>
+    <div class="pTabellen">${kinder.length ? (zwei ? tabelle(kinder.slice(0,proSpalte))+tabelle(kinder.slice(proSpalte)) : tabelle(kinder)) : `<div style="font-size:3vh;padding:4vh">Noch keine Daten.</div>`}</div>
+    <div class="pFuss"><span><b style="background:#22c55e"></b>3 Tage oder mehr geübt</span><span><b style="background:#facc15"></b>1–2 Tage geübt</span><span><b style="background:#ef4444"></b>in den letzten 7 Tagen nicht geübt</span>
+      <span>Lernweg ${STATIONEN.map(s=>s[1]).join(" ")}: <b style="background:#15803d"></b>✓ gefestigt <b style="background:#a16207;margin-left:1vw"></b>… in Arbeit <b style="background:#1e293b;border:1px solid #475569;margin-left:1vw"></b>noch nicht begonnen</span></div>`;
+  box.classList.remove("hide"); document.body.style.overflow="hidden";
+  const zu=()=>{ box.classList.add("hide"); document.body.style.overflow=""; try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} };
+  $("projZu").addEventListener("click", zu);
+  $("projWahl").addEventListener("click", ()=>{
+    const gewaehlt=new Set(KLASSE || kinder.map(k=>k.name));
+    const w=document.createElement("div"); w.id="projWahlBox";
+    w.style.cssText="position:absolute;inset:0;z-index:5;background:rgba(5,10,22,.96);padding:3vh 3vw;overflow:auto;font-size:16px";
+    w.innerHTML=`<h2 style="margin:0 0 6px">👥 Welche Kinder gehören zu deiner Klasse?</h2>
+      <div style="color:#94a3b8;margin-bottom:14px">Nur die angekreuzten Kinder erscheinen im Projektor – auch dann, wenn sie lange nicht geübt haben. Die Auswahl gilt auf jedem Gerät. Die Daten der anderen Kinder bleiben erhalten.</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px">${alleNamen.map(n=>{ const k=kindStand(n);
+        return `<label style="display:flex;align-items:center;gap:10px;background:#1e293b;border-radius:10px;padding:10px 12px;margin:0;color:#f1f5f9;font-size:17px;cursor:pointer"><input type="checkbox" value="${esc(n)}"${gewaehlt.has(n)?" checked":""} style="width:22px;height:22px;flex:none"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(n)}</b><br><small style="color:#94a3b8">${k.r.length} Durchgänge${k.her===null?"":k.her===0?" · heute":" · vor "+k.her+" T."}</small></span></label>`; }).join("")}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center"><button id="pwOk">✓ Speichern</button><button class="ghost" id="pwKeine" style="color:#fff">Alle abwählen</button>
+        <button class="ghost" id="pwWeg" style="color:#fff">Auswahl aufheben (wieder alle aktiven Kinder zeigen)</button><button class="ghost" id="pwZu" style="color:#fff">Abbrechen</button><span id="pwZahl" style="color:#94a3b8"></span></div>`;
+    box.appendChild(w);
+    const zaehl=()=>{ w.querySelector("#pwZahl").textContent=w.querySelectorAll("input:checked").length+" Kinder ausgewählt"; }; zaehl();
+    w.addEventListener("change", zaehl);
+    const sichere=async liste=>{ try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, klasse:liste}, {merge:true}); KLASSE=liste.length?liste:null; zeigeProjektor(); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); } };
+    w.querySelector("#pwOk").addEventListener("click", ()=>sichere([...w.querySelectorAll("input:checked")].map(x=>x.value)));
+    w.querySelector("#pwKeine").addEventListener("click", ()=>{ w.querySelectorAll("input").forEach(x=>x.checked=false); zaehl(); });
+    w.querySelector("#pwWeg").addEventListener("click", ()=>sichere([]));
+    w.querySelector("#pwZu").addEventListener("click", ()=>w.remove());
+  });
+  $("projTage").addEventListener("change", e=>{ try{ localStorage.setItem("proj_tage", e.target.value); }catch(x){} zeigeProjektor(); });
+  if($("projAlle")) $("projAlle").addEventListener("click", ()=>{ try{ localStorage.removeItem("proj_aus"); }catch(x){} zeigeProjektor(); });
+  if(!KLASSE) box.querySelectorAll("td[data-aus]").forEach(td=>td.addEventListener("click", ()=>{
+    if(!confirm(`„${td.dataset.aus}“ in dieser Übersicht ausblenden?\n\n(Die Daten bleiben erhalten. Oben kannst du alle wieder einblenden.)`)) return;
+    aus.push(td.dataset.aus); try{ localStorage.setItem("proj_aus", JSON.stringify(aus)); }catch(x){} zeigeProjektor(); }));
+  try{ if(box.requestFullscreen && !document.fullscreenElement) box.requestFullscreen().catch(()=>{}); }catch(e){}
+}
+$("projBtn").addEventListener("click", zeigeProjektor);
+//// ===== Klassen-Zoo: alle Tiere der Klasse zusammen – ohne Namen, ohne Rangliste =====
+function zeigeKlassenZoo(){
+  const box=$("projektor"), rows=ALLE.filter(e=>e.app==="zoo" && e.name && !/^zz/i.test(e.name) && (!KLASSE || KLASSE.includes(e.name)));
+  const z=Zoo.zaehle(rows), n=Zoo.summe(z), a=Zoo.ausbau(n), kinder=new Set(rows.filter(e=>(e.tiere||[]).length).map(e=>e.name)).size;
+  box.innerHTML=`<div class="pKopf"><h2>🦁 Unser Klassen-Zoo</h2><span><b style="color:#fde047">${a.jetzt}</b>${a.ziel?` · noch ${a.fehlt} ${a.fehlt===1?"Tier":"Tiere"} bis „${a.ziel}“`:""} · ${kinder} ${kinder===1?"Kind hat":"Kinder haben"} mitgebaut</span><button id="projZu">✕ Schließen</button></div>
+    <div class="zooKlasse" style="font-size:clamp(12px,2.05vh,26px);flex:1">${n ? Zoo.feldHTML(z, "Gemeinsam gesammelt") : `<div style="padding:5vh;font-size:3vh">Noch ist der Zoo leer. Ab 5 von 10 richtigen Aufgaben in „Mein Zoo“ zieht ein Tier ein.</div>`}</div>`;
+  box.classList.remove("hide"); document.body.style.overflow="hidden";
+  $("projZu").addEventListener("click", ()=>{ box.classList.add("hide"); document.body.style.overflow=""; try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} });
+  try{ if(box.requestFullscreen && !document.fullscreenElement) box.requestFullscreen().catch(()=>{}); }catch(e){}
+}
+$("zooBtn").addEventListener("click", zeigeKlassenZoo);
+//// ===== 04.12.2026: Klassen-Weihnachtsbaum (advent.js) – jedes geöffnete Türchen ein Licht, ohne Namen =====
+function zeigeKlassenBaum(){
+  const box=$("projektor");
+  box.innerHTML=`<div class="pKopf"><h2>🎄 Unser Klassen-Weihnachtsbaum</h2><span>Adventskalender: jeden Tag ${Advent.PRO_TUER} Übungsrunden = 1 Türchen</span><button id="projZu">✕ Schließen</button></div>`+
+    Advent.klasseHTML(ALLE, KLASSE);
+  box.classList.remove("hide"); document.body.style.overflow="hidden";
+  $("projZu").addEventListener("click", ()=>{ box.classList.add("hide"); document.body.style.overflow=""; try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} });
+  try{ if(box.requestFullscreen && !document.fullscreenElement) box.requestFullscreen().catch(()=>{}); }catch(e){}
+}
+$("adventBtn").addEventListener("click", zeigeKlassenBaum);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("projektor").classList.contains("hide")){ $("projektor").classList.add("hide"); document.body.style.overflow=""; } });
+//// ===== Wochenblatt: die letzten 7 Tage auf einer Seite =====
+function zeigeWoche(tage){
+  tage=tage===30?30:7; const M=tage===30, W=M?"in diesen 30 Tagen":"diese Woche";
+  const h=heute(), ab=new Date(h); ab.setDate(ab.getDate()-(tage-1));
+  const p=x=>String(x).padStart(2,"0"), kurz=d=>`${p(d.getDate())}.${p(d.getMonth()+1)}.`;
+  const woche=ALLE.filter(e=>{ const d=tagVon(e); return d>=ab && d<=h; });
+  const alleNamen=[...new Set(ALLE.map(e=>e.name))].filter(n=>n).sort((a,b)=>a.localeCompare(b,"de"));
+  const pro={};
+  woche.forEach(e=>{ const k=pro[e.name]=pro[e.name]||{n:0,tage:new Set(),sum:0,mitP:0,tests:[]}; k.n++; k.tage.add(e.datum);
+    if(typeof e.prozent==="number" && e.app!=="rallye"){ k.sum+=e.prozent; k.mitP++; }
+    if(e.modus==="Test" && e.bestanden==="Ja") k.tests.push(`${APPS[e.app]?APPS[e.app].label:e.app}${e.stufeName?" – "+e.stufeName:e.verfahrenName?" – "+e.verfahrenName:e.zr?" bis "+e.zr:""}${e.stufe&&e.app!=="uhr"?" ("+e.stufe+")":""}`); });
+  const aktiv=Object.keys(pro).sort((a,b)=>pro[b].tage.size-pro[a].tage.size || pro[b].n-pro[a].n);
+  const fehlen=alleNamen.filter(n=>!pro[n]);
+  const aufgaben=woche.reduce((s,e)=>s+(+e.richtig||0)+(+e.falsch||0),0);
+  const mitP=woche.filter(e=>typeof e.prozent==="number" && e.app!=="rallye");
+  const schnitt=mitP.length?Math.round(mitP.reduce((s,e)=>s+e.prozent,0)/mitP.length):0;
+  const bestanden=aktiv.filter(n=>pro[n].tests.length).map(n=>`<b>${esc(n)}</b>: ${pro[n].tests.map(esc).join(", ")}`);
+  const schwach=aktiv.filter(n=>pro[n].mitP>=2 && pro[n].sum/pro[n].mitP<65).map(n=>`${esc(n)} (${Math.round(pro[n].sum/pro[n].mitP)} %)`);
+  // schwierige Aufgaben und Fehlerarten der Woche
+  const m={}; woche.forEach(e=>(e.fehler||[]).forEach(f=>{ const k=(e.app==="marathon"||e.app==="rallye"||e.app==="turm"?"":e.app+"|")+f; (m[k]=m[k]||{f,app:e.app,kinder:new Set(),n:0}).kinder.add(e.name); m[k].n++; }));
+  const schwer=Object.values(m).filter(x=>x.kinder.size>=2).sort((a,b)=>b.kinder.size-a.kinder.size||b.n-a.n).slice(0,8);
+  const arten=Wdh.fehlerarten(woche).filter(x=>x.art!=="sonst"&&x.art!=="zeit"&&x.art!=="leer").slice(0,4);
+  const sf={}; woche.filter(e=>e.app==="halbschriftlich").forEach(e=>Object.entries(e.schrittfehler||{}).forEach(([s,c])=>{ sf[s]=(sf[s]||0)+(+c||0); }));
+  const schritt=Object.entries(sf).sort((a,b)=>b[1]-a[1])[0];
+  const serien=alleNamen.map(n=>[n,Sterne.serie(ALLE.filter(e=>e.name===n)).tage]).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]);
+  const has=AUFGABEN.filter(HA.aktuell).map(a=>{ const kinder=(a.fuer&&a.fuer.length?a.fuer:alleNamen); const f=kinder.filter(n=>HA.stand(a,ALLE.filter(e=>e.name===n)).fertig).length;
+    const offen=kinder.filter(n=>!HA.stand(a,ALLE.filter(e=>e.name===n)).fertig);
+    return `<b>${esc(HA.titel(a))}</b> (bis ${HA.schoen(a.bis)}): ${f} von ${kinder.length} erledigt${offen.length&&offen.length<=12?` · noch offen: ${offen.map(esc).join(", ")}`:""}`; });
+  // Monatsblatt: Tabelle mit allen Kindern
+  const tabelle=`<h4>Alle Kinder</h4><table class="monTab" style="width:100%;border-collapse:collapse;font-size:13px"><style>.monTab th,.monTab td{padding:4px 5px!important;white-space:nowrap}</style><tr style="text-align:left"><th>Kind</th><th>Tage</th><th>Runden</th><th>Aufg.</th><th>Ø</th><th>Tests ✓</th></tr>${alleNamen.map(n=>{ const k=pro[n], auf=woche.filter(e=>e.name===n).reduce((s,e)=>s+(+e.richtig||0)+(+e.falsch||0),0);
+    return `<tr style="border-top:1px solid #ccc"><td><b>${esc(n)}</b></td><td>${k?k.tage.size:0}</td><td>${k?k.n:0}</td><td>${auf}</td><td>${k&&k.mitP?Math.round(k.sum/k.mitP)+" %":"–"}</td><td>${k?k.tests.length:0}</td></tr>`; }).join("")}</table>`;
+  const liste=(arr,leer)=>arr.length?`<ul style="margin:4px 0 0;padding-left:20px">${arr.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<div class="klein">${leer}</div>`;
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>
+   <div class="seite">
+    <h3>MatheEule · ${M?"Monatsblatt":"Wochenblatt"}</h3>
+    <div class="klein">${kurz(ab)} bis ${kurz(h)}${h.getFullYear()}</div>
+    <h4>${M?"Der Monat":"Die Woche"} in Zahlen</h4>
+    <div><b>${aktiv.length}</b> von ${alleNamen.length} Kindern haben geübt · <b>${woche.length}</b> Durchgänge · <b>${aufgaben}</b> gerechnete Aufgaben · im Schnitt <b>${schnitt} %</b> richtig</div>
+    ${M?tabelle:""}
+    <h4>Besonders fleißig</h4>
+    ${liste(aktiv.slice(0,6).map(n=>`<b>${esc(n)}</b> – an ${pro[n].tage.size} ${pro[n].tage.size===1?"Tag":"Tagen"}, ${pro[n].n} Durchgänge`),`Niemand hat ${W} geübt.`)}
+    ${serien.length?`<div class="klein" style="margin-top:6px">🔥 Lernflammen: ${serien.map(x=>`${esc(x[0])} ${x[1]}`).join(" · ")}</div>`:""}
+    <h4>Bestandene Tests</h4>
+    ${liste(bestanden,`${M?"In diesen 30 Tagen":"Diese Woche"} wurde kein Test bestanden.`)}
+    <h4>Nicht geübt (${fehlen.length})</h4>
+    <div>${fehlen.length?fehlen.map(esc).join(" · "):"Alle Kinder haben mindestens einmal geübt 🎉"}</div>
+    <h4>Brauchen Unterstützung</h4>
+    <div>${schwach.length?schwach.join(" · ")+`<div class="klein">Schnitt unter 65 % bei mindestens zwei Durchgängen</div>`:`<span class="klein">Kein Kind liegt deutlich unter 65 %.</span>`}</div>
+    <h4>Themen für den Unterricht</h4>
+    ${liste([
+      schwer.length?`Schwierige Aufgaben: ${schwer.map(x=>`<b>${esc(x.f)}</b> (${x.kinder.size} Kinder)`).join(" · ")}`:"",
+      arten.length?`Häufige Fehlerarten: ${arten.map(x=>`${x.text} ${x.n}×`).join(" · ")}`:"",
+      schritt?`Rechenwege: am häufigsten scheitert der Schritt <b>${esc(schritt[0])}</b> (${schritt[1]}×)`:""
+    ].filter(x=>x),"Noch zu wenig Daten für Empfehlungen.")}
+    ${has.length?`<h4>Hausaufgaben</h4>${liste(has,"")}`:""}
+   </div>`;
+  $("blatt").classList.remove("hide"); document.body.classList.add("blattOffen"); $("blatt").scrollTop=0;
+  $("blattDruck").addEventListener("click",()=>window.print());
+  $("blattZu").addEventListener("click",()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); });
+}
+$("wocheBtn").addEventListener("click", ()=>zeigeWoche(7));
+$("monatBtn").addEventListener("click", ()=>zeigeWoche(30));
+
+//// ===== Hausaufgaben =====
+let AUFGABEN=[], haGewaehlt=new Set();
+$("haApp").innerHTML=HA.BEREICHE.map(b=>`<option value="${b.app}">${b.ic} ${b.name}</option>`).join("");
+$("haBis").value=HA.plusTage(HA.heute(), 3);
+function fuelleHaTeil(){
+  const t=HA.TEILE[$("haApp").value];
+  $("haTeil").innerHTML='<option value="">egal – der ganze Bereich</option>'+(t?t.liste.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join(""):"");
+  $("haTeil").disabled=!t;
+}
+$("haApp").addEventListener("change", fuelleHaTeil); fuelleHaTeil();
+$("haArt").addEventListener("change", ()=>{ $("haAnzahl").disabled = $("haArt").value==="test"; });
+$("haFuer").addEventListener("change", ()=>{ $("haKinder").classList.toggle("hide", $("haFuer").value!=="wahl"); renderHA(); });
+function kinderNamen(){ return [...new Set(ALLE.map(e=>e.name))].filter(n=>n).sort((a,b)=>a.localeCompare(b,"de")); }
+async function speichereHA(liste){
+  try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, aufgaben:liste}, {merge:true}); }
+  catch(err){ alert("⚠️ Fehler: "+(err.code||err)); }
+}
+$("haGeben").addEventListener("click", ()=>{
+  const bis=$("haBis").value;
+  if(!bis){ alert("Bitte ein Datum wählen."); return; }
+  const fuer = $("haFuer").value==="wahl" ? [...haGewaehlt] : [];
+  if($("haFuer").value==="wahl" && !fuer.length){ alert("Bitte mindestens ein Kind anklicken."); return; }
+  const a={ id:Date.now().toString(36), app:$("haApp").value, art:$("haArt").value, anzahl:+$("haAnzahl").value, teil:$("haTeil").value, von:HA.heute(), bis:bis, fuer:fuer, text:$("haText").value.trim().slice(0,60), brief:!!$("haBrief").checked };
+  // abgelaufene Aufgaben (älter als 3 Tage nach Abgabe) fallen dabei aus der Liste
+  speichereHA(AUFGABEN.filter(HA.aktuell).concat([a]));
+  $("haText").value=""; haGewaehlt.clear();
+});
+function renderHA(){
+  const namen=kinderNamen();
+  $("haKinder").innerHTML=namen.map(n=>`<span class="chip wahl${haGewaehlt.has(n)?" an":""}" data-n="${esc(n)}">${esc(n)}</span>`).join("");
+  $("haKinder").querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{ const n=c.dataset.n; haGewaehlt.has(n)?haGewaehlt.delete(n):haGewaehlt.add(n); c.classList.toggle("an"); }));
+  const akt=AUFGABEN.filter(HA.aktuell).sort((a,b)=>a.bis.localeCompare(b.bis));
+  if(!akt.length){ $("haListe").innerHTML='<div class="empty">Zurzeit ist keine Hausaufgabe aufgegeben.</div>'; return; }
+  $("haListe").innerHTML=akt.map(a=>{
+    const b=HA.bereich(a.app), kinder=(a.fuer&&a.fuer.length?a.fuer.slice().sort((x,y)=>x.localeCompare(y,"de")):namen);
+    let fertig=0;
+    const chips=kinder.map(n=>{ const s=HA.stand(a, ALLE.filter(e=>e.name===n)); if(s.fertig) fertig++;
+      return `<span class="kd ${s.fertig?"ja":s.gemacht?"teil":"nein"}">${s.fertig?"✓ ":""}${esc(n)}${!s.fertig&&s.gemacht?` ${s.gemacht}/${s.noetig}`:""}</span>`; }).join("");
+    const vorbei=HA.heute()>a.bis;
+    return `<div class="haEin"><div class="kopf"><span style="font-size:22px">${b.ic}</span><b>${esc(HA.titel(a))}</b>
+        <span class="${vorbei?"mid":""}" style="font-size:13.5px;color:${vorbei?"":"var(--muted)"}">${vorbei?"war bis":"bis"} ${HA.schoen(a.bis)}${a.text?` · „${esc(a.text)}“`:""}${a.brief?" · 📬 Brief · 1 ⭐ + 5 Min":""}</span>
+        <span style="flex:1"></span><span class="pill ${fertig===kinder.length?"ok":""}" style="background:#1e293b">${fertig} von ${kinder.length} erledigt</span>
+        <button class="ghost" style="padding:5px 10px;font-size:13px" data-weg="${a.id}">Löschen</button></div>
+      <div class="kinder">${chips}</div></div>`;
+  }).join("")+`<div class="status">Grün = erledigt · gelb = angefangen · grau = noch nichts. Gezählt wird ab dem Tag, an dem die Aufgabe aufgegeben wurde; eine Runde zählt ab 8 richtigen Aufgaben.</div>`;
+  $("haListe").querySelectorAll("button[data-weg]").forEach(x=>x.addEventListener("click",()=>{
+    if(confirm("Diese Hausaufgabe löschen?")) speichereHA(AUFGABEN.filter(a=>a.id!==x.dataset.weg));
+  }));
+}
+
+//// ===== Programme öffnen und sperren =====
+// Uhr: offen nur, wenn freigabe.uhr === true (so war es von Anfang an). Alle anderen: gesperrt, wenn freigabe.zu[app] === true.
+let UHR_FREI=false, ZU={};
+let KLASSE=null;       // Namen der eigenen Klasse für den Projektor (einstellungen/freigabe.klasse) – gilt auf jedem Gerät
+const PROGRAMME=[["zerlegen","🧩 Zerlegen"],["halbschriftlich","🪜 Rechenwege"],["plus","➕ Plus"],["minus","➖ Minus"],["einmaleins","✖️ Einmaleins"],["einsdurcheins","➗ Einsdurcheins"],
+                 ["platz","🔍 Fehlende Zahl (Fachwörter)"],["maldurch","✖️ Mal und Geteilt bis 1000"],["sach","📖 Sachaufgaben"],["uhr","🕒 Uhr-Trainer"],["geld","💶 Geld"],["laengen","📏 Längen"],["gewichte","⚖️ Gewichte"],["schrift","✍️ Schriftlich rechnen"],["kalender","📅 Kalender und Zeit"],["mix","🎲 Bunte Mischung (alle Themen gemischt)"],["zoo","🦁 Mein Zoo (Spiel)"],["blitz","⚡ Blitzrechnen"],["sach2","📚 Sachaufgaben in zwei Schritten"],["zahlen","🔢 Zahlen bis 1000"],["strahl","📍 Zahlenstrahl"],["stellen","🧱 Stellenwerte"],["paeckchen","🕵️ Entdecker-Päckchen"],["geo","📐 Formen und Körper"],["daten","📊 Daten und Zufall"],["turm","🏙️ Mein Wolkenkratzer (Spiel)"],["rallye","🏎️ Rechen-Rallye"],
+                 ["einstufung","🧪 Einstufung (Eingangstest)"],["eltern","👨‍👩‍👧 Elternseite"],["advent","🎄 Adventskalender (Dezember)"]];
+function istGesperrt(app){ return app==="uhr" ? !UHR_FREI : ZU[app]===true; }
+function zeigeFreigabe(){
+  $("sperrListe").innerHTML=`<table><tbody>`+PROGRAMME.map(([app,name])=>{ const zu=istGesperrt(app);
+    return `<tr><td class="nm">${name}</td><td class="${zu?"mid":"ok"}">${zu?"🚧 gesperrt – „öffnet bald“":"✅ offen"}</td>
+      <td style="text-align:right"><button class="${zu?"":"ghost"}" style="padding:6px 12px;font-size:13.5px" data-prog="${app}">${zu?"Für die Kinder öffnen":"Sperren"}</button></td></tr>`; }).join("")+`</tbody></table>`;
+  $("sperrListe").querySelectorAll("button[data-prog]").forEach(b=>b.addEventListener("click", async ()=>{
+    const app=b.dataset.prog, name=PROGRAMME.find(p=>p[0]===app)[1], zu=istGesperrt(app);
+    if(!confirm(zu ? `„${name}“ jetzt für alle Kinder öffnen?` : `„${name}“ für die Kinder sperren?\n\nSie sehen dann die Kachel mit „öffnet bald“.`)) return;
+    const neu = app==="uhr" ? {key:KEY, uhr:zu} : {key:KEY, zu:{[app]:!zu}};
+    try{ await db.collection("einstellungen").doc("freigabe").set(neu, {merge:true}); }
+    catch(err){ alert("⚠️ Fehler: "+(err.code||err)); }
+  }));
+}
+zeigeFreigabe();
+
+//// ===== Schulmodus · Zeit-Gutscheine (27.11.2026, siehe zeit.js) =====
+let SCHUL=null, ZEIT=[];
+function schulHeute(){ const d=new Date(), p=x=>String(x).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function schulWoche(){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+3-(d.getDay()+6)%7);
+  const w1=new Date(d.getFullYear(),0,4); const n=1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7); return `${d.getFullYear()}-W${String(n).padStart(2,"0")}`; }
+const schulAn=()=>!!(SCHUL && SCHUL.an && SCHUL.tag===schulHeute());
+// (01.12.2026) Guthaben darf auch negativ sein: „Restzeit auf 0“ bei einem Kind mit Hausaufgaben-Minuten (die als −300 s im Verbrauch stecken)
+function schulGut(n){ return (SCHUL && SCHUL.woche===schulWoche() && SCHUL.minuten && SCHUL.minuten[n]!=null) ? (+SCHUL.minuten[n]||0) : 0; }
+function schulVerbraucht(n){ const w=schulWoche(); return ZEIT.filter(e=>e.name===n && e.woche===w).reduce((s,e)=>s+(+e.sek||0),0); }
+// 01.12.2026: Minuten für erledigte Hausaufgaben (zeit-Einträge mit „ha“ und −300 s) – nur für die Anzeige getrennt
+function schulBonus(n){ const w=schulWoche(); return ZEIT.filter(e=>e.name===n && e.woche===w && e.ha).reduce((s,e)=>s-(+e.sek||0),0); }
+const mmss=s=>{ const neg=s<0; s=Math.abs(Math.round(s)); return (neg?"−":"")+Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+// (30.11.2026, Wunsch der Lehrkraft) Minuten verfallen nicht mehr: in einer neuen Woche wird der Rest der alten Woche übernommen.
+// Das macht die Lehrkraft-Seite, sobald alle Durchgänge geladen sind (sie kennt den Verbrauch aller Geräte).
+let DATEN_DA=false, UEBERTRAG_LAEUFT=false;
+function schulRestAlt(){ const S=SCHUL||{}, min={}; if(!S.minuten || !S.woche) return min;
+  const alleN=new Set(Object.keys(S.minuten).concat(ZEIT.filter(e=>e.ha && e.woche===S.woche).map(e=>e.name)));   // auch Kinder, die nur Hausaufgaben-Minuten haben
+  [...alleN].forEach(n=>{ const v=ZEIT.filter(e=>e.name===n && e.woche===S.woche).reduce((s,e)=>s+(+e.sek||0),0), r=(+S.minuten[n]||0)*60-v;
+    if(r>0) min[n]=Math.round(r/60*100)/100; }); return min; }
+function schulBasis(){ const S=SCHUL||{}; return S.woche===schulWoche() ? Object.assign({}, S.minuten||{}) : schulRestAlt(); }
+async function schulUebertrag(){
+  const S=SCHUL; if(!DATEN_DA || UEBERTRAG_LAEUFT || window.__DEMO || !S || !S.woche || S.woche===schulWoche() || !S.minuten) return;
+  UEBERTRAG_LAEUFT=true;
+  try{ await db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", an:!!S.an, tag:S.tag||"", klasse:Array.isArray(S.klasse)?S.klasse:(KLASSE||[]), auftrag:S.auftrag||[], auftragTag:S.auftragTag||"", von:S.von||"", woche:schulWoche(), minuten:schulRestAlt(), uebertragAus:S.woche}); }catch(e){}
+  UEBERTRAG_LAEUFT=false;
+}
+function renderSchul(){
+  if(!entsperrt || !$("schulListe")) return;
+  schulUebertrag();
+  const an=schulAn();
+  $("schulKopf").innerHTML=`<div class="row" style="margin-bottom:12px;align-items:center;gap:12px">
+      <span style="font-size:17px;font-weight:700" class="${an?"ok":""}">${an?"🟢 Schulmodus ist AN (heute)":"⚪ Schulmodus ist aus"}</span>
+      <button id="schulSchalter" class="${an?"ghost":""}" style="padding:9px 16px">${an?"Schulmodus ausschalten":"🏫 Schulmodus jetzt einschalten"}</button>
+      <button id="schulKlasse" class="ghost" style="padding:9px 16px">👥 Meine Klasse${KLASSE?" ("+KLASSE.length+")":" festlegen"}</button></div>
+    ${KLASSE?"":`<div class="status" style="color:#f59e0b;margin:-4px 0 10px">Tipp: Lege zuerst fest, wer zu deiner Klasse gehört – dann gilt der Schulmodus nur für diese Kinder und nur sie stehen in der Liste.</div>`}`;
+  $("schulSchalter").onclick=async ()=>{
+    // Die Klassenliste wird mitgeschickt: der Schulmodus gilt nur für diese Kinder (ohne Liste: für alle)
+    try{ await db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", an:!an, tag:schulHeute(), klasse:KLASSE||[]}, {merge:true}); }
+    catch(err){ alert("⚠️ Nicht gespeichert: "+(err.code||err)); return; }
+    if(!an) saFrage(); };   // 04.12.2026: beim Einschalten gleich nach der Aufgabe für heute fragen
+  renderSchulAuftrag();
+  $("schulKlasse").onclick=()=>{ zeigeProjektor(); setTimeout(()=>{ const b=$("projWahl"); if(b) b.click(); }, 50); };
+  // Klasse geändert, während der Schulmodus läuft? Liste im Schulmodus nachziehen
+  if(an && JSON.stringify(SCHUL.klasse||[])!==JSON.stringify(KLASSE||[]))
+    db.collection("einstellungen").doc("schulzeit").set({klasse:KLASSE||[]}, {merge:true}).catch(()=>{});
+  const namen=[...new Set(KLASSE || kinderNamen().concat(Object.keys((SCHUL&&SCHUL.woche===schulWoche()&&SCHUL.minuten)||{})))]
+    .filter(n=>n && !/^zz/i.test(n)).sort((a,b)=>a.localeCompare(b,"de"));
+  if(!namen.length){ $("schulListe").innerHTML='<div class="empty">Noch keine Kinder.</div>'; return; }
+  const SA_HEUTE=schulAuftrag();
+  const saStand=n=>{ const rows=ALLE.filter(e=>e.name===n), f=SA_HEUTE.map(a=>HA.stand({app:a.app, teil:a.teil||"", art:"ueben", anzahl:1, von:schulHeute(), bis:schulHeute()}, rows).fertig);
+    return f.every(Boolean) ? '<b class="ok">✅ geschafft</b>' : f.map(x=>x?"✅":"⬜").join(" "); };
+  const kn=(n,m,t)=>`<button class="ghost" style="padding:6px 12px;font-size:14px" data-zk="${esc(n)}" data-zm="${m}">${t}</button>`;
+  $("schulListe").innerHTML=`<table><thead><tr><th>Kind</th><th><span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span> diese Woche</th><th>verbraucht</th><th>übrig</th>${SA_HEUTE.length?"<th>🎁 Schulaufgabe</th>":""}<th>Gutschein</th></tr></thead><tbody>`+
+    namen.map(n=>{ const g=schulGut(n), v=schulVerbraucht(n), r=g*60-v, bo=schulBonus(n), vb=v+bo;
+      return `<tr><td class="nm">${esc(n)}</td><td><b>${String(Math.round(g*10)/10).replace(".",",")}</b> Min${g && g%5===0?` <span style="color:var(--muted)">(${g/5} × <span style="display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:#fde047;border:1px solid #a16207;vertical-align:middle;font-size:.85em">👍</span>)</span>`:""}${bo?` <span title="automatisch für erledigte Hausaufgaben" style="white-space:nowrap">+ ${Math.round(bo/60)} Min 📌</span>`:""}</td><td>${vb?mmss(vb):"–"}</td>
+        <td class="${!g&&!v?"":r<=0?"no":r<=120?"mid":"ok"}"><b>${g||v?mmss(Math.max(0,r)):"–"}</b></td>${SA_HEUTE.length?`<td>${saStand(n)}</td>`:""}
+        <td>${kn(n,5,"+5 Min")} ${kn(n,10,"+10")} ${kn(n,-5,"−5")} <button class="ghost" style="padding:6px 10px;font-size:14px" data-znull="${esc(n)}" title="Restzeit dieses Kindes auf 0 setzen">0</button></td></tr>`; }).join("")+"</tbody></table>"+
+    `<div class="row" style="margin-top:10px"><button class="ghost klein" id="schulAlleNull">⏹ Restzeit aller Kinder auf 0 setzen</button></div>`;
+  $("schulListe").querySelectorAll("button[data-zk]").forEach(b=>b.addEventListener("click", ()=>schulGib(b.dataset.zk, +b.dataset.zm, b)));
+  $("schulListe").querySelectorAll("button[data-znull]").forEach(b=>b.addEventListener("click", ()=>{ if(confirm(`Restzeit von ${b.dataset.znull} auf 0 setzen?`)) schulNull([b.dataset.znull]); }));
+  $("schulAlleNull").onclick=()=>{ if(confirm("Die Restzeit ALLER Kinder auf 0 setzen? Das lässt sich nicht rückgängig machen.")) schulNull(namen); };
+}
+// ===== 04.12.2026: Schulaufgabe des Tages (Wunsch der Lehrkraft) =====
+// 1–2 Übungen für heute. Die Kinder bekommen beim Anmelden einen Brief („Los geht's" öffnet die Übung direkt),
+// und bei genau dieser Übung läuft ihre Tablet-Zeit nicht ab (zeit.js) – auch mit 0 Minuten dürfen sie sie machen.
+let SA_APP="strahl", SA_TEIL="";
+const schulAuftrag=()=>(SCHUL && SCHUL.auftragTag===schulHeute() && Array.isArray(SCHUL.auftrag)) ? SCHUL.auftrag : [];
+function saName(a){ const b=HA.bereich(a.app), tn=HA.teilName(a); return `${b.ic} ${b.name}${tn?": "+tn:" (ganzer Bereich)"}`; }
+async function saSpeichern(liste, extra){
+  try{ await db.collection("einstellungen").doc("schulzeit").set(Object.assign({key:KEY, typ:"schulzeit", auftrag:liste, auftragTag:schulHeute()}, extra||{}), {merge:true}); }
+  catch(err){ alert("⚠️ Nicht gespeichert: "+(err.code||err)); }
+}
+// 08.12.2026 (Wunsch der Lehrkraft): Übung per Suchwort finden, ohne zu wissen, in welchem Trainer sie steckt
+// („100 tafel wander“, „wander“, „runden“ …). Sucht in allen Bereichen und Übungen; Umlaute und 100/hundert egal.
+function saNorm(s){ return String(s||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
+  .replace(/\b100\b/g,"hundert").replace(/\b1\s*[x×]\s*1\b/g,"einmaleins").replace(/\b1\s*[:÷]\s*1\b/g,"einsdurcheins").replace(/[^a-z0-9]+/g," ").trim(); }
+function saTreffer(q, nur){
+  const w=saNorm(q).split(" ").filter(Boolean); if(!w.length) return [];
+  const alle=[];
+  HA.BEREICHE.filter(b=>b.app!=="zoo").forEach(b=>{ const t=HA.TEILE[b.app];
+    alle.push({app:b.app, teil:"", txt:saNorm(b.name+" "+b.app)});
+    if(t) t.liste.forEach(x=>alle.push({app:b.app, teil:String(x[0]), txt:saNorm(b.name+" "+b.app+" "+x[1])})); });
+  return alle.filter(a=>w.every(x=>a.txt.includes(x)) && (!nur || nur(a)))
+    .sort((a,b)=>(!!b.teil)-(!!a.teil)).slice(0,14);
+}
+function saSucheBau(wo, waehle, nur){
+  const inp=wo.querySelector(".saSuche"), out=wo.querySelector(".saTreffer"); if(!inp||!out) return;
+  const zeig=()=>{ const r=saTreffer(inp.value, nur);
+    out.innerHTML=!inp.value.trim()?"":r.length?r.map((a,i)=>`<button type="button" class="ghost" data-st="${i}" style="display:block;width:100%;text-align:left;padding:8px 12px;margin:3px 0;font-size:15px">${esc(saName(a))}</button>`).join("")
+      :`<div class="status">Nichts gefunden – anderes Wort probieren (z. B. nur „wander“).</div>`;
+    out.querySelectorAll("[data-st]").forEach(b=>b.addEventListener("click", ()=>waehle(r[+b.dataset.st]))); };
+  inp.addEventListener("input", zeig); zeig(); }
+function renderSchulAuftrag(){
+  const box=$("schulAuftrag"); if(!box) return;
+  if(box.contains(document.activeElement) && document.activeElement.tagName==="INPUT") return;   // gerade beim Tippen der Unterschrift: nicht neu zeichnen
+  const A=schulAuftrag(), an=schulAn(), t=HA.TEILE[SA_APP];
+  box.innerHTML=`<div style="border:2px solid #22c55e;border-radius:14px;padding:12px 14px;margin:0 0 14px;background:rgba(34,197,94,.08)">
+    <div style="font-weight:800;font-size:16px;margin-bottom:4px">🎁 Aufgabe für heute <small style="font-weight:400;color:var(--muted)">– die Kinder bekommen beim Start einen Brief, „Los geht's“ öffnet die Übung sofort. Bei dieser Übung läuft ihre Zeit nicht ab, auch mit 0 Minuten.</small></div>
+    ${A.length?A.map((a,i)=>`<div class="row" style="align-items:center;gap:10px;margin:6px 0"><span style="font-size:15.5px"><b>${i+1}.</b> ${esc(saName(a))}</span><button class="ghost klein" data-saweg="${i}" title="entfernen">✕</button></div>`).join("")
+      :`<div class="status" style="margin:4px 0 8px">Noch keine Aufgabe für heute – die Kinder üben frei mit ihren Minuten.</div>`}
+    ${A.length<2?`<div style="margin-top:8px"><label class="kl">🔎 Übung suchen <span style="font-weight:400;color:var(--muted)">(Antippen = als Aufgabe für heute)</span></label>
+      <input class="saSuche" placeholder="z. B. hundertertafel wandern, runden, uhr viertel …" style="max-width:460px;width:100%;padding:9px 12px;font-size:16px;border-radius:10px"><div class="saTreffer" style="max-width:560px"></div></div>
+      <div class="row" style="gap:8px;align-items:end;flex-wrap:wrap;margin-top:6px">
+      <div><label class="kl">Bereich</label><select id="saApp">${HA.BEREICHE.filter(b=>b.app!=="zoo").map(b=>`<option value="${b.app}"${b.app===SA_APP?" selected":""}>${b.ic} ${b.name}</option>`).join("")}</select></div>
+      <div><label class="kl">Welche Übung?</label><select id="saTeil"${t?"":" disabled"}><option value="">der ganze Bereich</option>${t?t.liste.map(x=>`<option value="${x[0]}"${String(x[0])===String(SA_TEIL)?" selected":""}>${esc(x[1])}</option>`).join(""):""}</select></div>
+      <button id="saDazu" style="padding:9px 16px">➕ ${A.length?"Zweite Aufgabe dazu":"Als Aufgabe für heute"}</button></div>`:""}
+    <label style="display:flex;gap:9px;align-items:center;margin-top:10px;font-size:15px;cursor:pointer;font-weight:700"><input type="checkbox" id="saPflicht"${SCHUL&&SCHUL.pflicht?" checked":""} style="width:20px;height:20px"> 🔒 Erst die Schulaufgabe – alle anderen Übungen erst danach <small style="font-weight:400;color:var(--muted)">(bis dahin läuft keine Zeit; geschafft = eine Runde mit mind. 8 richtigen bzw. bestandener Test, danach läuft die Tablet-Zeit)</small></label>
+    <div class="row" style="gap:8px;align-items:center;margin-top:10px;font-size:14px"><label for="saVon">Unterschrift im Brief:</label>
+      <input id="saVon" value="${esc((SCHUL&&SCHUL.von)||"Herr Svyetnyenko")}" maxlength="40" style="max-width:220px"></div>
+    ${an?"":`<div class="status" style="color:#f59e0b;margin-top:6px">Gilt, sobald der Schulmodus an ist (oben einschalten).</div>`}</div>`;
+  box.querySelectorAll("[data-saweg]").forEach(b=>b.addEventListener("click", ()=>{ const l=A.slice(); l.splice(+b.dataset.saweg,1); saSpeichern(l); }));
+  const ap=$("saApp"); if(ap) ap.addEventListener("change", ()=>{ SA_APP=ap.value; SA_TEIL=""; renderSchulAuftrag(); });
+  const tl=$("saTeil"); if(tl) tl.addEventListener("change", ()=>{ SA_TEIL=tl.value; });
+  const dz=$("saDazu"); if(dz) dz.addEventListener("click", ()=>{
+    const neu={app:SA_APP, teil:SA_TEIL};
+    if(A.some(a=>a.app===neu.app && String(a.teil||"")===String(neu.teil))) return;
+    const v=$("saVon").value.trim().slice(0,40);
+    saSpeichern(A.concat([neu]).slice(0,2), {von:v||"Herr Svyetnyenko"}); });
+  const pf=$("saPflicht"); pf.addEventListener("change", ()=>{ db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", pflicht:pf.checked}, {merge:true}).catch(err=>alert("⚠️ Nicht gespeichert: "+(err.code||err))); });
+  saSucheBau(box, a=>{ if(A.some(x=>x.app===a.app && String(x.teil||"")===String(a.teil))) return;
+    saSpeichern(A.concat([{app:a.app, teil:a.teil}]).slice(0,2), {von:($("saVon").value.trim().slice(0,40))||"Herr Svyetnyenko"}); });
+  const vo=$("saVon"); vo.addEventListener("change", ()=>{ db.collection("einstellungen").doc("schulzeit").set({von:vo.value.trim().slice(0,40)}, {merge:true}).catch(()=>{}); });
+}
+// 04.12.2026 (Wunsch der Lehrkraft): Beim Einschalten des Schulmodus gleich fragen, welche Aufgabe die Kinder heute zuerst machen.
+// Vorschläge: die aktuellen Hausaufgaben (mit genauer Übung), dazu eine freie Auswahl. Höchstens 2.
+function saFrage(){
+  const alt=document.getElementById("saFrage"); if(alt) alt.remove();
+  const schon=schulAuftrag(), key=a=>a.app+"|"+(a.teil||""); if(schon.length>=2) return;
+  const ha=[], gesehen=new Set(schon.map(key));
+  (AUFGABEN||[]).filter(a=>HA.aktuell(a) && a.app && a.art!=="mine").forEach(a=>{ const x={app:a.app, teil:a.teil||""}; if(!gesehen.has(key(x))){ gesehen.add(key(x)); ha.push(x); } });
+  let app=SA_APP, teil=SA_TEIL, such="";
+  const o=document.createElement("div"); o.id="saFrage";
+  o.style.cssText="position:fixed;inset:0;z-index:5000;background:rgba(2,6,23,.75);display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;overflow:auto";
+  const zeichne=()=>{ const tl=HA.TEILE[app];
+    o.innerHTML=`<div style="background:var(--card);border:2px solid #22c55e;border-radius:18px;padding:18px;max-width:560px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+      <div style="font-size:19px;font-weight:800;margin-bottom:4px">🏫 Schulmodus ist an – 🎁 Aufgabe für heute?</div>
+      <div style="color:var(--muted);font-size:14px;margin-bottom:12px">Die Kinder bekommen beim Start einen Brief, „Los geht's“ öffnet die Übung sofort. Bei dieser Übung läuft ihre Zeit nicht ab. Höchstens 2 Aufgaben.</div>
+      ${schon.length?`<div style="margin-bottom:10px">${schon.map(a=>`<div>✅ ${esc(saName(a))}</div>`).join("")}</div>`:""}
+      ${ha.length?`<div style="font-weight:700;margin:6px 0">📌 Aus den Hausaufgaben:</div>${ha.map((a,i)=>`<label style="display:flex;gap:9px;align-items:center;padding:7px 0;font-size:15.5px;cursor:pointer"><input type="checkbox" data-saha="${i}"${!schon.length&&i===0?" checked":""} style="width:20px;height:20px"> ${esc(saName(a))}</label>`).join("")}`:""}
+      <div style="font-weight:700;margin:10px 0 6px">${ha.length?"…oder etwas anderes:":"Welche Übung?"}</div>
+      <input class="saSuche" placeholder="🔎 suchen, z. B. hundertertafel wandern" value="${esc(such)}" style="width:100%;margin-bottom:4px"><div class="saTreffer"></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">
+        <select id="sfApp"><option value="">– nichts –</option>${HA.BEREICHE.filter(b=>b.app!=="zoo").map(b=>`<option value="${b.app}"${b.app===app?" selected":""}>${b.ic} ${b.name}</option>`).join("")}</select>
+        <select id="sfTeil"${tl?"":" disabled"}><option value="">der ganze Bereich</option>${tl?tl.liste.map(x=>`<option value="${x[0]}"${String(x[0])===String(teil)?" selected":""}>${esc(x[1])}</option>`).join(""):""}</select></div>
+      <label style="display:flex;gap:9px;align-items:center;margin-top:14px;font-size:15.5px;cursor:pointer;font-weight:700"><input type="checkbox" id="sfPflicht"${!SCHUL||SCHUL.pflicht!==false?" checked":""} style="width:20px;height:20px"> 🔒 Erst die Schulaufgabe – andere Übungen erst danach (dann läuft die Zeit)</label>
+      <div class="row" style="gap:10px;margin-top:16px;flex-wrap:wrap"><button id="sfOk" style="padding:10px 18px">✔ Übernehmen</button><button id="sfNein" class="ghost" style="padding:10px 18px">Heute ohne Aufgabe</button></div>
+      <div id="sfHinweis" class="status" style="color:#f59e0b;margin-top:8px"></div></div>`;
+    o.querySelector("#sfApp").addEventListener("change", e=>{ app=e.target.value; teil=""; zeichne(); });
+    o.querySelector("#sfTeil").addEventListener("change", e=>{ teil=e.target.value; });
+    o.querySelector("#sfNein").addEventListener("click", ()=>o.remove());
+    saSucheBau(o, a=>{ app=a.app; teil=a.teil; such=""; zeichne(); });
+    o.querySelector(".saSuche").addEventListener("input", e=>{ such=e.target.value; });
+    o.querySelector("#sfOk").addEventListener("click", ()=>{
+      const neu=schon.slice();
+      o.querySelectorAll("[data-saha]").forEach(c=>{ if(c.checked) neu.push(ha[+c.dataset.saha]); });
+      if(app && !neu.some(a=>key(a)===app+"|"+teil)) neu.push({app, teil});
+      if(neu.length>2){ o.querySelector("#sfHinweis").textContent="Bitte höchstens 2 Aufgaben auswählen."; return; }
+      const pfl={pflicht:o.querySelector("#sfPflicht").checked};
+      if(neu.length>schon.length) saSpeichern(neu, Object.assign(pfl, (SCHUL&&SCHUL.von)?{}:{von:"Herr Svyetnyenko"}));
+      else db.collection("einstellungen").doc("schulzeit").set(pfl, {merge:true}).catch(()=>{});
+      o.remove(); });
+  };
+  app=""; teil="";                                      // freie Auswahl erst leer: „Übernehmen“ ohne Wahl speichert nichts
+  zeichne(); o.addEventListener("click", e=>{ if(e.target===o) o.remove(); }); document.body.appendChild(o);
+}
+async function schulGib(name, m, knopf){
+  const w=schulWoche(), basis=schulBasis(), alt=+basis[name]||0, neu=Math.max(0, alt+m); if(neu===alt) return;
+  if(knopf) knopf.disabled=true;
+  const ref=db.collection("einstellungen").doc("schulzeit");
+  // Ganzes Dokument schreiben: in einer neuen Woche verfällt das alte Guthaben (bei „merge" bliebe es in der Liste stehen)
+  const S=SCHUL||{}, min=basis; min[name]=neu;
+  try{ await ref.set({key:KEY, typ:"schulzeit", an:!!S.an, tag:S.tag||"", klasse:Array.isArray(S.klasse)?S.klasse:(KLASSE||[]), auftrag:S.auftrag||[], auftragTag:S.auftragTag||"", von:S.von||"", woche:w, minuten:min}); }
+  catch(err){ alert("⚠️ Nicht gespeichert: "+(err.code||err)); }
+  if(knopf) knopf.disabled=false;
+}
+// (30.11.2026) aus dem Brief: mehreren Kindern auf einmal Minuten gutschreiben (ein Schreibvorgang, damit sich nichts überschreibt)
+// Restzeit auf 0: Guthaben = bisher Verbrauchtes (so stimmen „verbraucht“ und „übrig“ weiter)
+async function schulNull(namen){
+  const w=schulWoche(), S=SCHUL||{}, min=schulBasis();
+  namen.forEach(n=>{ const v=schulVerbraucht(n); if(v) min[n]=Math.round(v/60*100)/100; else delete min[n]; });   // v < 0: nur Hausaufgaben-Minuten – dann negatives Guthaben, Rest = 0
+  try{ await db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", an:!!S.an, tag:S.tag||"", klasse:Array.isArray(S.klasse)?S.klasse:(KLASSE||[]), auftrag:S.auftrag||[], auftragTag:S.auftragTag||"", von:S.von||"", woche:w, minuten:min}); }
+  catch(err){ alert("⚠️ Nicht gespeichert: "+(err.code||err)); }
+}
+async function schulGibMehrere(namen, m){
+  const w=schulWoche(), S=SCHUL||{}, min=schulBasis();
+  namen.forEach(n=>{ min[n]=Math.max(0, (+min[n]||0)+m); });
+  try{ await db.collection("einstellungen").doc("schulzeit").set({key:KEY, typ:"schulzeit", an:!!S.an, tag:S.tag||"", klasse:Array.isArray(S.klasse)?S.klasse:(KLASSE||[]), auftrag:S.auftrag||[], auftragTag:S.auftragTag||"", von:S.von||"", woche:w, minuten:min}); return true; }
+  catch(err){ alert("⚠️ Minuten nicht gutgeschrieben: "+(err.code||err)); return false; }
+}
+setInterval(()=>{ if(schulAn()) renderSchul(); }, 30000);
+
+// (27.11.2026) Sterne- und Tank-Liste: nur Kinder, die noch in der Kinderliste stehen (Geheimtiere, auch aus anderen Klassen)
+// oder in „Meine Klasse" – gelöschte und ausprobierte Namen (und Zz…-Tests) nicht. Vorher wurde die Liste immer länger.
+function klassenFilter(namen){
+  const konten=KONTEN.filter(k=>hatTier(k)); const weg=new Set(verwaisteKonten());
+  const da=new Set(konten.filter(k=>!weg.has(k)).map(k=>normN(k.name)).concat((KLASSE||[]).map(normN)));
+  return namen.filter(n=>n && !/^zz/i.test(n) && (!konten.length || da.has(normN(n)))); }
+
+//// ===== Sterne der Klasse (nur für die Lehrkraft) =====
+function renderSterne(){
+  const namen=klassenFilter([...new Set(ALLE.map(e=>e.name).concat(GESCHENKE.map(e=>e.name)))]);
+  if(!namen.length){ $("sterneListe").innerHTML='<div class="empty">Noch keine Kinder.</div>'; return; }
+  const liste=namen.map(n=>({n, s:Sterne.stand(ALLE.filter(e=>e.name===n).concat(GESCHENKE.filter(e=>e.name===n)))}))
+    .sort((a,b)=>b.s.silber-a.s.silber || b.s.gold-a.s.gold || a.n.localeCompare(b.n,"de"));
+  const kn=(k,t,sil,gol)=>`<button class="ghost" style="padding:5px 10px;font-size:13px" data-kind="${esc(k)}" data-sil="${sil}" data-gol="${gol}">${t}</button>`;
+  $("sterneListe").innerHTML=`<table><thead><tr><th>Kind</th><th>⭐ Sterne</th><th>🌟 Gold</th><th>heute</th><th>Übungstage</th><th>Sticker</th><th>verschenken</th></tr></thead><tbody>`+
+    liste.map(x=>`<tr><td class="nm">${esc(x.n)}</td><td><b>${x.s.silber}</b></td><td><b>${x.s.gold}</b></td>
+      <td class="${x.s.heute?"ok":""}">${x.s.heute?"+"+x.s.heute:"–"}</td><td>${x.s.tage}</td><td>${x.s.sticker+Math.min(30,x.s.gold)}</td>
+      <td>${kn(x.n,"+5 ⭐",5,0)} ${kn(x.n,"+10 ⭐",10,0)} ${kn(x.n,"+1 🌟",0,1)} ${kn(x.n,"andere …","?","?")}</td></tr>`).join("")+"</tbody></table>";
+  $("sterneListe").querySelectorAll("button[data-kind]").forEach(b=>b.addEventListener("click",()=>{
+    let sil=b.dataset.sil, gol=b.dataset.gol;
+    if(sil==="?"){
+      const t=prompt(`Sterne für ${b.dataset.kind}:\n\nZahl = silberne Sterne (z. B. 20)\nZahl mit g = goldene Sterne (z. B. 2g)\nMit Minus davor wird abgezogen.`, "20");
+      if(t===null) return;
+      const m=String(t).trim().match(/^(-?\d+)\s*(g?)$/i);
+      if(!m || !+m[1] || Math.abs(+m[1])>2000){ alert("Bitte eine Zahl eingeben, z. B. 20 oder 2g."); return; }
+      sil = m[2] ? 0 : +m[1]; gol = m[2] ? +m[1] : 0;
+    }
+    schenkeSterne(b.dataset.kind, +sil, +gol);
+  }));
+  const letzte=GESCHENKE.filter(e=>e.app==="sterngeschenk").sort((a,b)=>ts(b).localeCompare(ts(a))).slice(0,8);
+  $("sternGaben").innerHTML = letzte.length
+    ? `<div style="color:var(--muted);font-size:13px;margin-bottom:6px">Zuletzt verschenkt:</div><div class="chips">`+
+      letzte.map(e=>`<span class="chip">${esc(e.name)} <b>${e.silber?(e.silber>0?"+":"")+e.silber+" ⭐":""}${e.gold?(e.gold>0?" +":" ")+e.gold+" 🌟":""}</b>${e.grund?` · ${esc(e.grund)}`:""} · ${e.datum}
+        <a data-weg="${esc(e._id)}" title="rückgängig machen" style="cursor:pointer;color:#fca5a5;margin-left:6px">✕</a></span>`).join("")+`</div>`
+    : "";
+  $("sternGaben").querySelectorAll("a[data-weg]").forEach(a=>a.addEventListener("click", async ()=>{
+    if(!confirm("Dieses Geschenk rückgängig machen?")) return;
+    try{ await db.collection("ergebnisse").doc(a.dataset.weg).delete(); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); }
+  }));
+}
+async function schenkeSterne(name, silber, gold){
+  const n=new Date(), p=x=>String(x).padStart(2,"0");
+  const e={ key:KEY, app:"sterngeschenk", modus:"Geschenk", name:name, silber:silber, gold:gold, grund:$("sGrund").value.trim().slice(0,60),
+            datum:`${p(n.getDate())}.${p(n.getMonth()+1)}.${n.getFullYear()}`, zeit:`${p(n.getHours())}:${p(n.getMinutes())}` };
+  const id=`sterngeschenk_${e.datum}_${e.zeit}_${name}_${Date.now()%100000}`.replace(/[\/\s.]/g,"_");
+  try{ await db.collection("ergebnisse").doc(id).set(e); }
+  catch(err){ alert("⚠️ Nicht gespeichert: "+(err.code||err)); }
+}
+
+//// ===== Tank auffüllen =====
+function renderTank(){
+  const namen=klassenFilter([...new Set(ALLE.map(e=>e.name).concat(GESCHENKE.map(e=>e.name)))]).sort((a,b)=>a.localeCompare(b,"de"));
+  if(!namen.length){ $("tankListe").innerHTML='<div class="empty">Noch keine Kinder.</div>'; return; }
+  $("tankListe").innerHTML=`<table><thead><tr><th>Kind</th><th>im Tank</th><th>verdient</th><th>geschenkt</th><th>verfahren</th><th>auffüllen</th></tr></thead><tbody>`+
+    namen.map(n=>{
+      const s=Tank.stand(ALLE.filter(e=>e.name===n).concat(GESCHENKE.filter(e=>e.name===n)));
+      return `<tr><td class="nm">${esc(n)}</td><td class="${s.rest<1?"no":s.rest<=5?"mid":"ok"}"><b>${s.rest}</b></td>
+        <td>${s.verdient}</td><td>${s.geschenkt||"–"}</td><td>${s.verbraucht}</td>
+        <td>${[20,50,100,200].map(m=>`<button class="ghost" style="padding:5px 10px;font-size:13px" data-gabe="${m}" data-kind="${esc(n)}">+${m}</button>`).join(" ")}
+            <button class="ghost" style="padding:5px 10px;font-size:13px" data-gabe="?" data-kind="${esc(n)}">andere …</button></td></tr>`;
+    }).join("")+"</tbody></table>";
+  $("tankListe").querySelectorAll("button[data-gabe]").forEach(b=>b.addEventListener("click",()=>{
+    let m=b.dataset.gabe;
+    if(m==="?"){
+      const t=prompt(`Wie viele Punkte für ${b.dataset.kind}?\n\n(Mit Minus davor wird etwas abgezogen, z. B. -20)`, "30");
+      if(t===null) return;
+      m=parseInt(t,10);
+      if(!m || Math.abs(m)>5000){ alert("Bitte eine Zahl zwischen -5000 und 5000 eingeben."); return; }
+    }
+    schenke(b.dataset.kind, +m);
+  }));
+  const letzte=GESCHENKE.filter(e=>e.app==="tankgeschenk").sort((a,b)=>ts(b).localeCompare(ts(a))).slice(0,8);
+  $("gabenListe").innerHTML = letzte.length
+    ? `<div style="color:var(--muted);font-size:13px;margin-bottom:6px">Zuletzt verschenkt:</div><div class="chips">`+
+      letzte.map(e=>`<span class="chip">${esc(e.name)} <b>${e.menge>0?"+":""}${e.menge}</b>${e.grund?` · ${esc(e.grund)}`:""} · ${e.datum}
+        <a data-weg="${esc(e._id)}" title="rückgängig machen" style="cursor:pointer;color:#fca5a5;margin-left:6px">✕</a></span>`).join("")+`</div>`
+    : "";
+  $("gabenListe").querySelectorAll("a[data-weg]").forEach(a=>a.addEventListener("click", async ()=>{
+    if(!confirm("Dieses Geschenk rückgängig machen?")) return;
+    try{ await db.collection("ergebnisse").doc(a.dataset.weg).delete(); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); }
+  }));
+}
+async function schenke(name, menge){
+  const n=new Date(), p=x=>String(x).padStart(2,"0");
+  const e={ key:KEY, app:"tankgeschenk", modus:"Geschenk", name:name, menge:menge, grund:$("gGrund").value.trim().slice(0,60),
+            datum:`${p(n.getDate())}.${p(n.getMonth()+1)}.${n.getFullYear()}`, zeit:`${p(n.getHours())}:${p(n.getMinutes())}` };
+  const id=`tankgeschenk_${e.datum}_${e.zeit}_${name}_${Date.now()%100000}`.replace(/[\/\s.]/g,"_");
+  try{ await db.collection("ergebnisse").doc(id).set(e); }
+  catch(err){ alert("⚠️ Nicht gespeichert: "+(err.code||err)); }
+}
+
+//// ===== Geheimtiere =====
+const TIERBILD={hund:"🐶",katze:"🐱",hase:"🐰",fuchs:"🦊",baer:"🐻",panda:"🐼",loewe:"🦁",frosch:"🐸",affe:"🐵",pinguin:"🐧",einhorn:"🦄",schildkroete:"🐢",
+  tiger:"🐯",koala:"🐨",elefant:"🐘",eule:"🦉",delfin:"🐬",pferd:"🐴",maus:"🐭",schwein:"🐷",schlange:"🐍",fisch:"🐠",tintenfisch:"🐙",marienkaefer:"🐞"};
+let KONTEN=[], RUF="", GEHEIM={}, GERAET={};
+// Ab 24.11.2026 liegt das Tier geschützt in geheim/<id> (nur die Lehrkraft liest es). Alte Konten haben es noch offen im Feld „tier".
+const hatTier=k=>!!(k && (k.tier || k.hatTier));
+const tierVon=k=>k.tier || GEHEIM[k._id] || "";
+function ladeGeheim(){ if(!(window.Sicher && Sicher.lehrer())) return;
+  db.collection("geheim").where("key","==",KEY).onSnapshot(snap=>{ GEHEIM={}; snap.forEach(d=>GEHEIM[d.id]=(d.data()||{}).tier||""); if(entsperrt) renderTiere(); }, ()=>{}); }
+// Kam der Hilferuf von einem Gerät, auf dem sich dieses Kind schon einmal richtig angemeldet hat?
+function pruefeGeraet(k){ const key=k._id+"__"+(k.hilfeUid||"");
+  if(!k.hilfeUid){ GERAET[key]="?"; return; } if(GERAET[key]) return; GERAET[key]="…";
+  db.collection("beweis").doc(key).get().then(d=>{ GERAET[key]=d.exists?"ja":"nein"; renderHilfe(); }).catch(()=>{ GERAET[key]="?"; renderHilfe(); }); }
+function geraetText(k){ const g=GERAET[k._id+"__"+(k.hilfeUid||"")];
+  return g==="ja" ? `<small style="color:#86efac">✅ von einem Gerät, auf dem ${esc(k.name)} schon angemeldet war</small>`
+       : g==="nein" ? `<small style="color:#fca5a5">⚠️ von einem <b>unbekannten</b> Gerät – lieber persönlich nachfragen</small>`
+       : g==="…" ? `<small>Gerät wird geprüft …</small>` : `<small>Gerät nicht prüfbar</small>`; }
+async function tierZuruecksetzen(id, name){
+  try{ await db.collection("geheim").doc(id).delete(); }catch(e){}
+  await db.collection("einstellungen").doc(id).set({key:KEY, name, hatTier:false, tier:"", fehl:0, zurueckAm:Date.now()});
+}
+// Die Lehrkraft gibt dem Kind selbst ein neues Tier und sagt es ihm persönlich – dann kann kein anderes Kind das Konto übernehmen.
+function tierFestlegen(id, name){
+  const m=$("pinModal");
+  m.innerHTML=`<h3>🐾 Neues Geheimtier für ${esc(name)}</h3><p>Wählen Sie ein Tier aus und sagen Sie es dem Kind persönlich.</p>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${Object.keys(TIERBILD).map(t=>`<button class="ghost" data-fest="${t}" style="font-size:26px;padding:6px 0">${TIERBILD[t]}</button>`).join("")}</div>
+    <div style="margin-top:12px"><button class="ghost" id="festAb">Abbrechen</button></div>`;
+  $("pinOverlay").classList.remove("hide");
+  $("festAb").onclick=()=>$("pinOverlay").classList.add("hide");
+  m.querySelectorAll("button[data-fest]").forEach(b=>b.onclick=async ()=>{
+    const t=b.dataset.fest;
+    try{ await db.collection("geheim").doc(id).set({key:KEY, tier:t});
+         await db.collection("einstellungen").doc(id).set({key:KEY, name, hatTier:true, fehl:0, seit:new Date().toISOString().slice(0,10), zurueckAm:Date.now(), festAm:Date.now()});
+         m.innerHTML=`<h3>Neues Tier für ${esc(name)}</h3><div style="font-size:90px;line-height:1.1">${TIERBILD[t]}</div><p>Bitte sagen Sie es dem Kind persönlich. Auf dem Gerät des Kindes geht es von selbst weiter.</p><button id="festOk">Fertig</button>`;
+         $("festOk").onclick=()=>$("pinOverlay").classList.add("hide"); }
+    catch(err){ alert("⚠️ Fehler: "+(err.code||err)); }
+  });
+}
+// Kinder, die auf „Ich habe mein Tier vergessen" getippt haben – oben auf der Seite und in der Geheimtier-Karte
+function renderHilfe(){
+  const h=KONTEN.filter(k=>hatTier(k) && k.hilfe).sort((a,b)=>a.hilfe-b.hilfe);
+  h.forEach(pruefeGeraet);
+  const zeile=k=>`<div class="hilfeZeile"><span>🙋 <b>${esc(k.name)}</b> hat das Geheimtier vergessen <small>· ${esc(k.hilfeAm||"")}</small><br>${geraetText(k)}</span>
+      <span><button data-hreset="${esc(k._id)}" data-name="${esc(k.name)}">↺ Kind wählt neu</button> <button data-hfest="${esc(k._id)}" data-name="${esc(k.name)}">🐾 Tier selbst festlegen</button> <button class="ghost" data-hweg="${esc(k._id)}">nicht jetzt</button></span></div>`;
+  const html=h.length?h.map(zeile).join(""):"";
+  $("hilfeListe").innerHTML=html; $("hilfeOben").innerHTML=html; $("hilfeOben").classList.toggle("hide", !h.length);
+  document.querySelectorAll("button[data-hreset]").forEach(b=>b.onclick=async ()=>{
+    b.disabled=true;
+    try{ await tierZuruecksetzen(b.dataset.hreset, b.dataset.name); }
+    catch(err){ b.disabled=false; alert("⚠️ Fehler: "+(err.code||err)); }
+  });
+  document.querySelectorAll("button[data-hfest]").forEach(b=>b.onclick=()=>tierFestlegen(b.dataset.hfest, b.dataset.name));
+  document.querySelectorAll("button[data-hweg]").forEach(b=>b.onclick=async ()=>{
+    try{ await db.collection("einstellungen").doc(b.dataset.hweg).update({hilfe:firebase.firestore.FieldValue.delete(), hilfeAm:firebase.firestore.FieldValue.delete()}); }
+    catch(err){ alert("⚠️ Fehler: "+(err.code||err)); }
+  });
+}
+// Einmalig: offene Tiere in den geschützten Bereich verschieben
+async function tiereSchuetzen(){
+  const alt=KONTEN.filter(k=>k.tier);
+  if(!alt.length) return;
+  if(!confirm(`${alt.length} Geheimtiere in den geschützten Bereich verschieben?\n\nFür die Kinder ändert sich nichts.`)) return;
+  try{
+    for(let i=0;i<alt.length;i+=200){ const b=db.batch();
+      alt.slice(i,i+200).forEach(k=>{ b.set(db.collection("geheim").doc(k._id), {key:KEY, tier:k.tier});
+        b.update(db.collection("einstellungen").doc(k._id), {hatTier:true, tier:firebase.firestore.FieldValue.delete()}); });
+      await b.commit(); }
+    alert("✅ Erledigt: Die Geheimtiere sind jetzt geschützt.");
+  }catch(err){ alert("⚠️ Fehler: "+(err.code||err)+"\n\nSind Sie mit Ihrem Lehrkraft-Konto angemeldet und sind die neuen Regeln veröffentlicht?"); }
+}
+async function neuesThema(){
+  const a="abcdefghijkmnpqrstuvwxyz23456789"; let t="mathe-"; const r=new Uint32Array(14); crypto.getRandomValues(r); r.forEach(x=>t+=a[x%a.length]);
+  try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, ruf:t}, {merge:true}); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); }
+}
+function renderRuf(){
+  const box=$("rufInhalt"); if(!box) return;
+  if(!RUF){
+    box.innerHTML=`<div class="status" style="margin-top:0">Wenn ein Kind auf <b>„Ich habe mein Tier vergessen"</b> tippt, steht es sofort oben auf dieser Seite.
+      Zusätzlich kann Ihr Handy eine Nachricht bekommen – über die kostenlose App <b>ntfy</b> (ohne Konto). Der Name des Kindes wird dabei <b>nicht</b> verschickt.</div>
+      <button id="rufAn" style="margin-top:10px">📱 Handy-Nachricht einschalten</button>`;
+    $("rufAn").onclick=neuesThema;
+    return;
+  }
+  box.innerHTML=`<ol style="margin:0 0 10px;padding-left:20px;line-height:1.7">
+      <li>App <b>ntfy</b> installieren (kostenlos: App Store / Google Play).</li>
+      <li>In der App auf <b>+</b> tippen und dieses Thema abonnieren:<br><code style="font-size:17px;user-select:all;background:#0b1220;padding:3px 8px;border-radius:6px">${esc(RUF)}</code> <button class="ghost" id="rufKopie">kopieren</button></li>
+      <li><button class="ghost" id="rufTest">Test-Nachricht senden</button> <span id="rufMeld" class="status"></span></li></ol>
+    <div class="status">Das Thema ist wie ein geheimer Kanalname – bitte nicht weitergeben. <a href="#" id="rufNeu">Neues Thema erzeugen</a> · <a href="#" id="rufAus">ausschalten</a></div>`;
+  $("rufKopie").onclick=()=>{ try{ navigator.clipboard.writeText(RUF); $("rufKopie").textContent="✓ kopiert"; }catch(e){} };
+  $("rufTest").onclick=()=>{ fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:RUF,title:"🐾 Test",message:"So sieht die Nachricht aus, wenn ein Kind sein Geheimtier vergessen hat.",click:location.href.replace(/[#?].*$/,"")+"#tiere",tags:["raising_hand"]})})
+      .then(r=>$("rufMeld").textContent=r.ok?"✓ gesendet – kommt sie auf dem Handy an?":"⚠️ nicht gesendet ("+r.status+")").catch(()=>$("rufMeld").textContent="⚠️ keine Verbindung"); };
+  const setz=async v=>{ try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, ruf:v}, {merge:true}); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); } };
+  $("rufNeu").onclick=e=>{ e.preventDefault(); if(confirm("Neues Thema erzeugen? Danach müssen Sie es in der ntfy-App neu abonnieren.")) neuesThema(); };
+  $("rufAus").onclick=e=>{ e.preventDefault(); if(confirm("Handy-Nachrichten ausschalten?")) setz(""); };
+}
+// (26.11.2026) Geheimtier-Konten gehören zu Namen. Wird ein Name gelöscht (oder hat er gar keine Einträge mehr), soll auch sein Geheimtier weg –
+// sonst wird die Liste mit Fantasie-Namen immer länger. Falls die Regeln das Löschen nicht erlauben, wird das Konto als gelöscht markiert.
+const normN=n=>String(n||"").trim().toLowerCase();
+async function kontenLoeschen(liste){
+  let n=0;
+  for(const k of liste){
+    try{ await db.collection("geheim").doc(k._id).delete(); }catch(e){}
+    try{ await db.collection("einstellungen").doc(k._id).delete(); n++; }
+    catch(e){ try{ await db.collection("einstellungen").doc(k._id).set({key:KEY, name:k.name, geloescht:true}); n++; }catch(e2){} }
+  }
+  return n;
+}
+function verwaisteKonten(){
+  if(!ALLE.length) return [];                      // erst wenn die Ergebnisse geladen sind
+  const da=new Set(ALLE.concat(GESCHENKE).map(e=>normN(e.name)).concat((KLASSE||[]).map(normN)));
+  return KONTEN.filter(k=>!da.has(normN(k.name)));
+}
+function renderTiere(){
+  renderHilfe(); renderRuf();
+  const box=$("tiere");
+  const weg=verwaisteKonten(), mit=KONTEN.filter(k=>hatTier(k) && !weg.includes(k)).sort((a,b)=>String(a.name).localeCompare(String(b.name),"de"));
+  const aufraeumen = weg.length ? `<div style="margin:0 0 12px;padding:10px 12px;border:1px solid rgba(251,191,36,.5);border-radius:12px">🧹 <b>${weg.length} ${weg.length===1?"Geheimtier gehört":"Geheimtiere gehören"} zu Namen ohne Ergebnisse</b> (gelöscht oder nur ausprobiert, nicht in „Meine Klasse“):
+      <div style="font-size:13px;color:var(--muted);margin:4px 0 8px">${weg.map(k=>esc(k.name)).sort((a,b)=>a.localeCompare(b,"de")).join(", ")}</div>
+      <button id="tiereAufraeumen">🧹 Diese ${weg.length} entfernen</button></div>` : "";
+  const offen=KONTEN.filter(k=>k.tier).length;
+  const aufr=()=>{ if($("tiereAufraeumen")) $("tiereAufraeumen").onclick=async ()=>{
+      if(!confirm(`Diese ${weg.length} Geheimtiere entfernen?
+
+${weg.map(k=>k.name).join(", ")}
+
+Meldet sich so ein Name wieder an, sucht er sich einfach ein neues Tier aus.`)) return;
+      const n=await kontenLoeschen(weg); if(n<weg.length) alert(`⚠️ ${weg.length-n} konnten nicht entfernt werden.`); }; };
+  if(!mit.length){ box.innerHTML=aufraeumen+'<div class="empty">Noch kein Kind hat ein Geheimtier gewählt. Das passiert automatisch bei der nächsten Anmeldung.</div>'; aufr(); return; }
+  box.innerHTML=aufraeumen+`<table><thead><tr><th>Kind</th><th>Geheimtier</th><th>gewählt am</th><th>Fehlversuche</th><th></th></tr></thead><tbody>`+
+    mit.map(k=>`<tr><td class="nm">${esc(k.name)}</td><td style="font-size:22px">${TIERBILD[tierVon(k)]||"🔒"}</td><td>${esc(k.seit||"–")}</td>
+      <td class="${k.fehl?"warn":""}">${k.fehl?`⚠️ ${k.fehl}× falsch getippt${k.fehlAm?" · zuletzt "+esc(k.fehlAm):""}`:"–"}</td>
+      <td><button class="ghost" data-reset="${esc(k._id)}" data-name="${esc(k.name)}">Zurücksetzen</button> <button class="ghost" data-fest="${esc(k._id)}" data-name="${esc(k.name)}">festlegen</button></td></tr>`).join("")+`</tbody></table>
+    <div class="status">Viele Fehlversuche bei einem Namen können bedeuten, dass ein anderes Kind hineinwollte.</div>`+
+    (offen && window.Sicher && Sicher.lehrer() ? `<div style="margin-top:12px"><button id="tiereSchutz">🔐 ${offen} Geheimtiere schützen (einmalig)</button>
+      <div class="status">Verschiebt die Tiere in einen Bereich, den nur Sie lesen können. Erst nach dem Veröffentlichen der neuen Regeln drücken.</div></div>` : "");
+  if($("tiereSchutz")) $("tiereSchutz").onclick=tiereSchuetzen; aufr();
+  box.querySelectorAll("button[data-fest]").forEach(b=>b.addEventListener("click", ()=>tierFestlegen(b.dataset.fest, b.dataset.name)));
+  box.querySelectorAll("button[data-reset]").forEach(b=>b.addEventListener("click", async ()=>{
+    if(!confirm(`Geheimtier von „${b.dataset.name}" zurücksetzen?\n\nBeim nächsten Anmelden sucht sich das Kind ein neues Tier aus.`)) return;
+    try{ await tierZuruecksetzen(b.dataset.reset, b.dataset.name); }
+    catch(err){ alert("⚠️ Fehler: "+(err.code||err)); }
+  }));
+}
+
+//// ===== Sicherung =====
+$("sicherBtn").addEventListener("click", ()=>{
+  if(!ALLE.length){ alert("Keine Daten zum Sichern."); return; }
+  const d=new Date(), p=x=>String(x).padStart(2,"0");
+  const daten={ art:"mathe-trainer-sicherung", erstellt:d.toISOString(), anzahl:ALLE.length, ergebnisse:ALLE.concat(GESCHENKE) };
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(daten)],{type:"application/json"}));
+  a.download=`mathe-trainer-sicherung-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  try{ localStorage.setItem("lehrer_sicherung", d.toISOString()); }catch(e){}
+  sicherHinweis();
+});
+function sicherHinweis(){
+  let t=""; try{ t=localStorage.getItem("lehrer_sicherung")||""; }catch(e){}
+  const tageHer = t ? Math.floor((Date.now()-new Date(t))/86400000) : null;
+  $("sicherBtn").textContent = tageHer===null ? "💾 Sicherung (noch nie)" : tageHer>=14 ? `💾 Sicherung (vor ${tageHer} Tagen)` : "💾 Sicherung";
+  $("sicherBtn").style.borderColor = (tageHer===null || tageHer>=14) ? "var(--warn)" : "";
+}
+$("ladeBtn").addEventListener("click", ()=>$("ladeDatei").click());
+$("ladeDatei").addEventListener("change", async ev=>{
+  const datei=ev.target.files[0]; ev.target.value="";
+  if(!datei) return;
+  try{
+    const daten=JSON.parse(await datei.text());
+    if(daten.art!=="mathe-trainer-sicherung" || !Array.isArray(daten.ergebnisse)) throw "Das ist keine Sicherungsdatei von MatheEule.";
+    const da=new Set(ALLE.concat(GESCHENKE).map(e=>e._id));
+    const fehlt=daten.ergebnisse.filter(e=>e && e._id && !da.has(e._id));
+    if(!fehlt.length){ alert("In der Datenbank fehlt nichts – alle Durchgänge aus der Sicherung sind noch vorhanden."); return; }
+    if(!confirm(`${fehlt.length} Durchgänge aus der Sicherung fehlen in der Datenbank.\n\nSollen sie wiederhergestellt werden? Vorhandene Daten werden dabei nicht verändert.`)) return;
+    for(let i=0;i<fehlt.length;i+=400){
+      const b=db.batch();
+      fehlt.slice(i,i+400).forEach(e=>{ const x=Object.assign({},e,{key:KEY}); delete x._id; b.set(db.collection("ergebnisse").doc(e._id), x); });
+      await b.commit();
+    }
+    alert(`✅ ${fehlt.length} Durchgänge wiederhergestellt.`);
+  }catch(err){ alert("⚠️ Wiederherstellen nicht möglich: "+(err.code||err.message||err)); }
+});
+sicherHinweis();
+
+//// ===== Rechenwege: an welchem Schritt scheitert welches Kind? =====
+function renderWege(){
+  const r=ALLE.filter(e=>e.app==="halbschriftlich");
+  const box=$("wege");
+  if(!r.length){ box.innerHTML='<div class="hhLeer">Noch niemand hat die Rechenwege geübt.</div>'; return; }
+  const proKind={};
+  r.forEach(e=>{
+    const n=e.name;
+    if(!proKind[n]) proKind[n]={laeufe:0, richtig:0, gesamt:0, schritte:{}, letzte:e.datum};
+    const k=proKind[n];
+    k.laeufe++;
+    k.richtig += (+e.richtig||0);
+    k.gesamt  += (+e.richtig||0)+(+e.falsch||0);
+    Object.entries(e.schrittfehler||{}).forEach(([s,c])=>{ k.schritte[s]=(k.schritte[s]||0)+(+c||0); });
+    k.letzte=e.datum;
+  });
+  const namen=Object.keys(proKind).sort((a,b)=>a.localeCompare(b,"de"));
+  const gesamtSchritte={};
+  namen.forEach(n=>Object.entries(proKind[n].schritte).forEach(([s,c])=>{ gesamtSchritte[s]=(gesamtSchritte[s]||0)+c; }));
+  const topKlasse=Object.entries(gesamtSchritte).sort((a,b)=>b[1]-a[1])[0];
+  let html=`<table><tr><th>Kind</th><th>Durchgänge</th><th>richtig</th><th>Hakt am meisten bei</th><th>zuletzt</th></tr>`;
+  namen.forEach(n=>{
+    const k=proKind[n];
+    const proz=k.gesamt?Math.round(k.richtig/k.gesamt*100):0;
+    const sort=Object.entries(k.schritte).sort((a,b)=>b[1]-a[1]);
+    const schwach = sort.length ? `<b>${sort[0][0]}</b> (${sort[0][1]}×)`+(sort.length>1?` · ${sort.slice(1).map(([s,c])=>`${s} ${c}×`).join(", ")}`:"") : "–";
+    const cls = proz>=90?"ok":(proz<70?"no":"");
+    html+=`<tr><td><b>${esc(n)}</b></td><td>${k.laeufe}</td><td class="${cls}">${proz} %</td><td>${schwach}</td><td>${k.letzte}</td></tr>`;
+  });
+  html+=`</table>`;
+  if(topKlasse) html+=`<div class="status">In der ganzen Klasse scheitert am häufigsten der Schritt <b>${topKlasse[0]}</b> (${topKlasse[1]}× insgesamt) – lohnt sich als gemeinsame Übung.</div>`;
+  box.innerHTML=html;
+}
+
+//// ===== Rechen-Rallye: gemeinsames Rundenkonto =====
+const RSTRECKE=["–","🏙️ Stadt","🌳 Landstraße","⛰️ Bergpass","🏁 Rennstrecke","🏆 Formel 1"];
+function renderRallye(){
+  const r=ALLE.filter(e=>e.app==="rallye");
+  const box=$("rallye");
+  if(!r.length){ box.innerHTML='<div class="hhLeer">Noch niemand ist die Rechen-Rallye gefahren.</div>'; return; }
+  const summe=r.reduce((s,e)=>s+(+e.runden||0),0);
+  const ziel=(Math.floor(summe/100)+1)*100;
+  const proKind={};
+  r.forEach(e=>{
+    const n=e.name; if(!proKind[n]) proKind[n]={runden:0,strecke:0,best:0};
+    proKind[n].runden += (+e.runden||0);
+    proKind[n].strecke = Math.max(proKind[n].strecke, +e.strecke||0);
+    const b=+e.bestzeit||0; if(b && (!proKind[n].best || b<proKind[n].best)) proKind[n].best=b;
+  });
+  const namen=Object.keys(proKind).sort((a,b)=>a.localeCompare(b,"de"));
+  let html=`<div style="text-align:center;margin:6px 0 4px">
+      <div style="font-size:46px;font-weight:800;color:#fbbf24;line-height:1">${summe}</div>
+      <div style="color:var(--muted);font-size:15px">Runden hat unsere Klasse zusammen geschafft</div>
+      <div style="height:12px;border-radius:999px;background:#0b1220;border:1px solid var(--card2);margin:12px auto 6px;max-width:460px;overflow:hidden">
+        <div style="height:100%;width:${Math.min(100,summe/ziel*100)}%;background:linear-gradient(90deg,#38bdf8,#22c55e)"></div></div>
+      <div style="color:var(--muted);font-size:13px">Nächstes gemeinsames Ziel: <b>${ziel} Runden</b></div>
+    </div>`;
+  html+=`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px">`+
+    namen.map(n=>{
+      const k=proKind[n];
+      return `<span style="background:#0b1220;border:1px solid var(--card2);border-radius:999px;padding:8px 14px;font-size:14px">
+        <b>${esc(n)}</b> · ${k.runden} ${k.runden===1?"Runde":"Runden"} · ${RSTRECKE[k.strecke]||"–"}${k.best?` · ⏱ ${k.best} s`:""}</span>`;
+    }).join("")+`</div>`;
+  html+=`<div class="status">${namen.length===1?"1 Kind fährt":namen.length+" Kinder fahren"} mit · die Strecke wählt jedes Kind selbst – wer sicher fährt, wird von der Rallye gefragt, ob er die nächste probieren möchte.</div>`;
+  box.innerHTML=html;
+}
+
+//// ===== Skyline der Klasse (Mein Wolkenkratzer) =====
+function renderHochhaus(){
+  const box=$("hochhaus"), m=ALLE.filter(e=>e.app==="turm" && e.bestanden==="Ja" && e.name && !/^zz/i.test(e.name) && (!KLASSE || KLASSE.includes(e.name)));
+  if(!m.length){ box.innerHTML='<div class="hhLeer">Noch hat niemand am Wolkenkratzer gebaut.</div>'; return; }
+  const st={}; m.forEach(e=>{ const n=e.name, et=+e.etage||0; if(!st[n]||et>st[n]) st[n]=et; });
+  const kinder=Object.entries(st).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"de")), max=Math.max(...kinder.map(k=>k[1]));
+  const S=TurmDaten.STAEDTE, R=TurmDaten.REISE, B=46, G=12, eh=Math.max(2.5, Math.min(9, 300/Math.max(max,1))), H=Math.round(max*eh)+120, W=kinder.length*(B+G)+G;
+  let s=`<rect width="${W}" height="${H}" fill="#7dd3fc"/><rect y="${H-38}" width="${W}" height="38" fill="#4ade80"/><rect y="${H-22}" width="${W}" height="22" fill="#475569"/>`;
+  kinder.forEach(([name,h],i)=>{ const x=G+i*(B+G), boden=H-38;
+    for(let e=1;e<=h;e++){ const c=S[Math.floor((e-1)/R)%S.length], y=boden-e*eh; s+=`<rect x="${x}" y="${y.toFixed(1)}" width="${B}" height="${(eh+.4).toFixed(1)}" fill="${c.wand}"/>`;
+      if(eh>=5) s+=`<rect x="${x+8}" y="${(y+eh*.25).toFixed(1)}" width="8" height="${(eh*.5).toFixed(1)}" fill="#fde68a"/><rect x="${x+B-16}" y="${(y+eh*.25).toFixed(1)}" width="8" height="${(eh*.5).toFixed(1)}" fill="#fde68a"/>`; }
+    const top=boden-h*eh, akt=S[Math.floor(h/R)%S.length];
+    s+=`<path d="M${x-2} ${top.toFixed(1)} L${x+B/2} ${(top-16).toFixed(1)} L${x+B+2} ${top.toFixed(1)} Z" fill="#334155"/>`;
+    s+=`<text x="${x+B/2}" y="${(top-22).toFixed(1)}" font-size="13" font-weight="800" text-anchor="middle" fill="#0f172a">${h}</text><text x="${x+B/2}" y="${(top-38).toFixed(1)}" font-size="16" text-anchor="middle">${akt.b}</text>`;
+    s+=`<text x="${x+B/2}" y="${H-7}" font-size="11" font-weight="700" text-anchor="middle" fill="#f1f5f9">${esc(name.split(" ")[0].slice(0,9))}</text>`; });
+  box.innerHTML=`<div style="overflow-x:auto;border-radius:14px"><svg viewBox="0 0 ${W} ${H}" style="display:block;margin:0 auto;min-width:${Math.min(W,900)}px;width:min(100%,${Math.round(W*1.4)}px);height:auto" role="img" aria-label="Skyline der Klasse">${s}</svg></div>`+
+    `<div class="status">${kinder.length} Kind${kinder.length===1?"":"er"} bauen mit · höchstes Haus: <b>${max}</b> Etagen · die Farbe zeigt die Stadt der Weltreise, oben das Symbol der Stadt, in der gerade gebaut wird${KLASSE?" · nur Kinder aus „Meine Klasse“":""}</div>`;
+}
+$("beamerBtn").addEventListener("click", ()=>{
+  document.body.classList.toggle("beamer");
+  $("beamerBtn").textContent = document.body.classList.contains("beamer") ? "✖ Vollbild beenden" : "🔍 Vollbild für den Beamer";
+});
+
+//// ===== Namen zusammenführen =====
+// Vorschläge: "Aian Silo" -> "Aian",  "Noura Amara" -> "Noura"
+function vorschlaege(){
+  const namen=[...new Set(ALLE.map(e=>e.name))], out=[];
+  namen.forEach(a=>namen.forEach(b=>{
+    if(a===b) return;
+    if(a.toLowerCase().startsWith(b.toLowerCase()+" ")) out.push([a,b]);
+  }));
+  return out;
+}
+function fuelleNamen(){
+  const namen=[...new Set(ALLE.map(e=>e.name))].sort((a,b)=>a.localeCompare(b,"de"));
+  ["mVon","mNach"].forEach(id=>{
+    const s=$(id), v=s.value;
+    s.innerHTML=namen.map(n=>`<option${n===v?" selected":""}>${esc(n)}</option>`).join("");
+  });
+  const vs=vorschlaege(), box=$("vorschlaege");
+  box.innerHTML = vs.length
+    ? '<span style="color:var(--muted);font-size:13px;width:100%">Vorschläge (anklicken):</span>'
+      + vs.map(p=>`<span class="chip sug" data-von="${esc(p[0])}" data-nach="${esc(p[1])}">${esc(p[0])} → ${esc(p[1])}</span>`).join("")
+    : '<span style="color:var(--muted);font-size:13px">Keine offensichtlichen Doppelungen gefunden.</span>';
+  box.querySelectorAll(".chip.sug").forEach(c=>c.addEventListener("click",()=>{
+    $("mVon").value=c.dataset.von; $("mNach").value=c.dataset.nach;
+    $("mStatus").textContent=`Bereit: „${c.dataset.von}" → „${c.dataset.nach}" – auf „Zusammenführen" klicken.`;
+  }));
+}
+async function umbenennen(von, nach){
+  von=String(von||"").trim(); nach=capName(nach);
+  if(!von || !nach){ alert("Bitte beide Namen auswählen."); return; }
+  if(von===nach){ alert("Die Namen sind identisch."); return; }
+  const treffer=ALLE.concat(GESCHENKE).filter(e=>e.name===von && e._id);
+  if(!treffer.length){ alert(`Für „${von}" wurden keine Durchgänge gefunden.`); return; }
+  if(!confirm(`${treffer.length} Durchgänge von „${von}" zu „${nach}" übernehmen?\n\nDanach erscheint alles unter „${nach}".`)) return;
+  $("mStatus").textContent="Wird geändert …";
+  try{
+    for(let i=0;i<treffer.length;i+=400){
+      const b=db.batch();
+      treffer.slice(i,i+400).forEach(e=>b.update(db.collection("ergebnisse").doc(e._id),{name:nach}));
+      await b.commit();
+    }
+    $("mStatus").textContent=`✅ ${treffer.length} Durchgänge von „${von}" nach „${nach}" übernommen.`;
+    $("mNeu").value="";
+  }catch(err){ $("mStatus").textContent="⚠️ Fehler: "+(err.code||err); }
+}
+$("mBtn").addEventListener("click", ()=>umbenennen($("mVon").value, $("mNach").value));
+$("mRename").addEventListener("click", ()=>umbenennen($("mVon").value, $("mNeu").value));
+
+//// ===== Namen löschen =====
+// Die Lehrkraft markiert Namen (Tippfehler, Test-Namen, fremde Kinder) und löscht alle ihre Durchgänge.
+// Vorher lädt der Browser eine Sicherungsdatei herunter; „Gelöschtes zurückholen" schreibt sie wieder in die Datenbank.
+const LOESCHEN=new Set(); let dSort="alt";
+function tsZahl(e){ const p=String(e.datum||"").split("."); return +((p[2]||"0")+(p[1]||"00")+(p[0]||"00")+String(e.zeit||"00:00").replace(":","")); }
+function fuelleLoeschen(){
+  const box=$("dNamen"); if(!box) return;
+  const pro={};
+  ALLE.concat(GESCHENKE).forEach(e=>{ if(!e.name) return; const k=pro[e.name]=pro[e.name]||{n:0,letzt:0,datum:""}; if(e.app!=="tankgeschenk" && e.app!=="sterngeschenk" && e.app!=="heft" && e.app!=="zoobau" && e.app!=="drache" && e.app!=="zeit" && e.app!=="post") k.n++; const t=tsZahl(e); if(t>k.letzt){ k.letzt=t; k.datum=e.datum||""; } });
+  const namen=Object.keys(pro).sort((a,b)=> dSort==="abc" ? a.localeCompare(b,"de") : pro[a].letzt-pro[b].letzt || a.localeCompare(b,"de"));
+  [...LOESCHEN].forEach(n=>{ if(!pro[n]) LOESCHEN.delete(n); });
+  box.innerHTML = namen.length ? namen.map(n=>{ const k=pro[n], meins=KLASSE && KLASSE.includes(n);
+      return `<span class="chip wahl${LOESCHEN.has(n)?" an":""}" data-n="${esc(n)}" style="${LOESCHEN.has(n)?"border-color:#f87171;background:rgba(239,68,68,.16);color:#fecaca":""}">${LOESCHEN.has(n)?"🗑️ ":""}<bdi>${esc(n)}</bdi> <small style="color:var(--muted);font-weight:600">· ${k.n} ${k.n===1?"Runde":"Runden"} · zuletzt ${esc(String(k.datum).slice(0,6))}${meins?" · 👥 Klasse":""}</small></span>`; }).join("")
+    : '<span style="color:var(--muted);font-size:13px">Noch keine Namen.</span>';
+  box.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{ const n=c.dataset.n; LOESCHEN.has(n)?LOESCHEN.delete(n):LOESCHEN.add(n); fuelleLoeschen(); }));
+  const anz=[...LOESCHEN].reduce((s,n)=>s+(pro[n]?pro[n].n:0),0);
+  $("dBtn").disabled=!LOESCHEN.size;
+  $("dBtn").textContent = LOESCHEN.size ? `${LOESCHEN.size} ${LOESCHEN.size===1?"Namen":"Namen"} löschen (${anz} ${anz===1?"Runde":"Runden"})` : "Markierte Namen löschen";
+  $("dFremd").classList.toggle("hide", !KLASSE);
+  $("dSortAlt").classList.toggle("sel", dSort==="alt"); $("dSortAbc").classList.toggle("sel", dSort==="abc");
+}
+function sicherungLaden(dateiname, inhalt){
+  const blob=new Blob([JSON.stringify(inhalt,null,1)],{type:"application/json"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=dateiname; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function namenLoeschen(){
+  const namen=[...LOESCHEN]; if(!namen.length) return;
+  const treffer=ALLE.concat(GESCHENKE).filter(e=>namen.includes(e.name) && e._id);
+  const inKlasse=KLASSE ? namen.filter(n=>KLASSE.includes(n)) : [];
+  const liste=namen.length<=12 ? namen.join(", ") : namen.slice(0,12).join(", ")+` und ${namen.length-12} weitere`;
+  if(!confirm(`${namen.length===1?"Diesen Namen":"Diese "+namen.length+" Namen"} mit allen ${treffer.length} Einträgen löschen?\n\n${liste}`+
+     (inKlasse.length?`\n\n⚠️ ${inKlasse.join(", ")} ${inKlasse.length===1?"gehört":"gehören"} zu „Meine Klasse“ im Projektor!`:"")+
+     `\n\nIhr Browser lädt vorher eine Sicherungsdatei herunter. Damit können Sie alles über „Gelöschtes zurückholen“ wiederherstellen.`)) return;
+  // Sicherung: jeder Eintrag mit seiner Kennung – genau so, wie er in der Datenbank steht
+  const jetzt=new Date(), p=x=>String(x).padStart(2,"0");
+  const sicherung={art:"mathe-trainer-sicherung", key:KEY, erstellt:jetzt.toISOString(), namen, eintraege:treffer.map(e=>{ const x=Object.assign({},e); const id=x._id; delete x._id; x.key=KEY; return {id, daten:x}; })};
+  sicherungLaden(`Sicherung_geloescht_${jetzt.getFullYear()}-${p(jetzt.getMonth()+1)}-${p(jetzt.getDate())}_${p(jetzt.getHours())}${p(jetzt.getMinutes())}.json`, sicherung);
+  $("dStatus").textContent="Wird gelöscht …";
+  try{
+    for(let i=0;i<treffer.length;i+=400){
+      const b=db.batch(); treffer.slice(i,i+400).forEach(e=>b.delete(db.collection("ergebnisse").doc(e._id))); await b.commit();
+    }
+    if(inKlasse.length){ const rest=KLASSE.filter(n=>!inKlasse.includes(n)); await db.collection("einstellungen").doc("freigabe").set({key:KEY, klasse:rest}, {merge:true}); }
+    const kn=namen.map(normN), konten=KONTEN.filter(k=>kn.includes(normN(k.name))); if(konten.length) await kontenLoeschen(konten);   // (26.11.2026) Geheimtier gleich mit
+    LOESCHEN.clear();
+    $("dStatus").innerHTML=`✅ ${namen.length} ${namen.length===1?"Name":"Namen"} mit ${treffer.length} Einträgen gelöscht. Die Sicherungsdatei liegt in Ihrem Download-Ordner.`;
+  }catch(err){ $("dStatus").textContent="⚠️ Fehler beim Löschen: "+(err.code||err)+" – es wurde nichts oder nur ein Teil gelöscht; die Sicherungsdatei ist trotzdem gespeichert."; }
+}
+async function zurueckholen(datei){
+  let s; try{ s=JSON.parse(await datei.text()); }catch(e){ alert("Diese Datei kann ich nicht lesen."); return; }
+  if(!s || s.art!=="mathe-trainer-sicherung" || !Array.isArray(s.eintraege)){ alert("Das ist keine Sicherungsdatei von MatheEule."); return; }
+  if(s.key!==KEY){ alert("Diese Sicherung gehört zu einer anderen Klasse."); return; }
+  if(!confirm(`${(s.namen||[]).join(", ")}\n\n${s.eintraege.length} Einträge wiederherstellen?`)) return;
+  $("dStatus").textContent="Wird zurückgeholt …";
+  try{
+    for(let i=0;i<s.eintraege.length;i+=400){
+      const b=db.batch(); s.eintraege.slice(i,i+400).forEach(x=>{ if(x && x.id && x.daten) b.set(db.collection("ergebnisse").doc(String(x.id)), Object.assign({}, x.daten, {key:KEY})); }); await b.commit();
+    }
+    $("dStatus").textContent=`✅ ${s.eintraege.length} Einträge sind wieder da.`;
+  }catch(err){ $("dStatus").textContent="⚠️ Fehler: "+(err.code||err); }
+}
+$("dBtn").addEventListener("click", namenLoeschen);
+$("dDatei").addEventListener("change", e=>{ const f=e.target.files[0]; e.target.value=""; if(f) zurueckholen(f); });
+$("dSortAlt").addEventListener("click", ()=>{ dSort="alt"; fuelleLoeschen(); });
+$("dSortAbc").addEventListener("click", ()=>{ dSort="abc"; fuelleLoeschen(); });
+$("dKeine").addEventListener("click", ()=>{ LOESCHEN.clear(); fuelleLoeschen(); });
+$("dFremd").addEventListener("click", ()=>{ if(!KLASSE) return; [...new Set(ALLE.concat(GESCHENKE).map(e=>e.name))].forEach(n=>{ if(n && !KLASSE.includes(n)) LOESCHEN.add(n); }); fuelleLoeschen(); });
+
+//// ===== Bedienung =====
+$("zeitraum").addEventListener("click", e=>{
+  const b=e.target.closest("button[data-tage]"); if(!b) return;
+  tage=+b.dataset.tage;
+  $("zeitraum").querySelectorAll("button[data-tage]").forEach(x=>x.classList.toggle("sel", x===b));
+  render();
+});
+$("fKind").addEventListener("change", render);
+$("fApp").addEventListener("change", render);
+$("druckBtn").addEventListener("click", ()=>window.print());
+$("csvBtn").addEventListener("click", ()=>{
+  const rows=$("liste")._rows||[];
+  if(!rows.length){ alert("Keine Daten zum Exportieren."); return; }
+  const head=["Datum","Zeit","Name","Programm","Modus","Übung/Stufe","Richtig","Falsch","Prozent","Ergebnis"];
+  const csv=[head].concat(rows.map(e=>[e.datum,e.zeit,e.name,(APPS[e.app]?APPS[e.app].label:e.app),e.modus,
+      uebungLabel(e),e.richtig,e.falsch,e.prozent,(e.modus==="Test"?e.bestanden:"geübt")]))
+    .map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8;"}));
+  a.download="klassenuebersicht.csv"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+
+//// ===== PIN =====
+function pinDialog(o){
+  return new Promise(resolve=>{
+    const m=$("pinModal");
+    m.innerHTML=`<h3>${o.title}</h3><p>${o.text}</p>
+      <input class="pininput" id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+      <div class="pinerr" id="pinErr"></div>
+      <button id="pinOk">OK</button>
+      ${o.link?`<div style="margin-top:14px;font-size:13px"><a id="pinLink" style="color:var(--muted);cursor:pointer;text-decoration:underline">${o.link}</a></div>`:""}`;
+    $("pinOverlay").classList.remove("hide");
+    const inp=$("pinInput"); inp.focus();
+    inp.addEventListener("input",()=>{ inp.value=inp.value.replace(/\D/g,"").slice(0,4); });
+    $("pinOk").addEventListener("click",()=>{
+      const v=inp.value;
+      if(v.length!==4){ $("pinErr").textContent="Bitte 4 Ziffern eingeben."; return; }
+      const err=o.check(v);
+      if(err){ $("pinErr").textContent=err; inp.value=""; inp.focus(); return; }
+      resolve({value:v});
+    });
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter") $("pinOk").click(); });
+    if(o.link) $("pinLink").addEventListener("click",()=>resolve({link:true}));
+  });
+}
+// Anmeldung der Lehrkraft mit E-Mail und Passwort (Firebase). Nur so darf sie nach der Umstellung ändern, löschen, freischalten.
+function loginDialog(){
+  return new Promise(resolve=>{
+    const m=$("pinModal");
+    m.innerHTML=`<h3>🔒 Klassenübersicht</h3><p>Bitte melden Sie sich als Lehrkraft an. Auf diesem Gerät bleiben Sie danach angemeldet.</p>
+      <input id="lgMail" type="email" autocomplete="username" placeholder="E-Mail" style="width:100%;font-size:17px;padding:11px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text);margin-bottom:8px">
+      <input id="lgPass" type="password" autocomplete="current-password" placeholder="Passwort" style="width:100%;font-size:17px;padding:11px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)">
+      <div class="pinerr" id="lgErr"></div><button id="lgOk">Anmelden</button>
+      <div style="margin-top:14px;font-size:13px"><a id="lgVerg" style="color:var(--muted);cursor:pointer;text-decoration:underline">Passwort vergessen?</a> ·
+        <a id="lgPin" style="color:var(--muted);cursor:pointer;text-decoration:underline">mit PIN (nur ansehen)</a></div>`;
+    $("pinOverlay").classList.remove("hide");
+    const los=async ()=>{ const a=window.Sicher&&Sicher.auth(); if(!a){ $("lgErr").textContent="Anmeldung nicht verfügbar."; return; }
+      $("lgOk").disabled=true; $("lgErr").textContent="";
+      try{ await a.signInWithEmailAndPassword($("lgMail").value.trim(), $("lgPass").value); resolve("konto"); }
+      catch(e){ $("lgOk").disabled=false; $("lgErr").textContent = /wrong-password|invalid-credential|user-not-found|invalid-login/.test(e.code||"") ? "E-Mail oder Passwort stimmt nicht." : "Anmeldung nicht möglich ("+(e.code||e)+")."; } };
+    $("lgOk").onclick=los; $("lgPass").addEventListener("keydown",e=>{ if(e.key==="Enter") los(); });
+    $("lgVerg").onclick=async ()=>{ const a=window.Sicher&&Sicher.auth(), mail=$("lgMail").value.trim(); if(!mail){ $("lgErr").textContent="Bitte zuerst die E-Mail eintragen."; return; }
+      try{ await a.sendPasswordResetEmail(mail); $("lgErr").style.color="#86efac"; $("lgErr").textContent="E-Mail zum Zurücksetzen ist unterwegs."; }catch(e){ $("lgErr").textContent="Das hat nicht geklappt ("+(e.code||e)+")."; } };
+    $("lgPin").onclick=()=>resolve("pin");
+  });
+}
+function lehrerHinweis(){ const b=$("nurAnsehen"); if(b) b.classList.toggle("hide", !!(window.Sicher&&Sicher.lehrer())); }
+async function entsperren(){
+  if(window.Sicher){ await Promise.race([Sicher.bereit, new Promise(r=>setTimeout(r,6000))]); }
+  if(window.Sicher && Sicher.lehrer()){ entsperrt=true; datenStart(); $("pinOverlay").classList.add("hide"); lehrerHinweis(); ladeGeheim(); render(); renderSchul(); zuTieren(); return; }
+  if(window.Sicher && Sicher.auth()){ const w=await loginDialog(); if(w==="konto"){ entsperrt=true; datenStart(); $("pinOverlay").classList.add("hide"); lehrerHinweis(); ladeGeheim(); render(); renderSchul(); zuTieren(); return; } }
+  lehrerHinweis();
+  while(true){
+    const r=await pinDialog({ title:"🔒 Klassenübersicht", text:"Diese Seite ist nur für die Lehrkraft. Bitte die 4-stellige PIN eingeben.",
+      check:v=> v===pin ? null : "Falsche PIN.", link:"PIN vergessen?" });
+    if(r.value){ entsperrt=true; datenStart(); $("pinOverlay").classList.add("hide"); render(); renderSchul(); zuTieren(); return; }
+    const s=await pinDialog({ title:"🛟 Super-PIN", text:"Bitte die Super-PIN eingeben. Die PIN selbst kann in einem Trainer über „PIN ändern“ neu gesetzt werden.",
+      check:v=> v===SUPER_PIN ? null : "Falsche Super-PIN." });
+    if(s.value){ entsperrt=true; datenStart(); $("pinOverlay").classList.add("hide"); render(); renderSchul(); zuTieren(); return; }
+  }
+}
+
+//// ===== Lernstandstests („Wo stehe ich?") nach Monaten =====
+let T_ZU=[], T_SCHL=null, T_MONAT="";
+const monatVon=e=>e.monat || (()=>{ const p=String(e.datum||"").split("."); return p.length===3 ? `${p[2]}-${p[1]}` : ""; })();
+const MONATE=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const monatName=m=>{ const [j,mm]=m.split("-"); return `${MONATE[(+mm)-1]||mm} ${j}`; };
+const schluessel=()=>T_SCHL||Lernstand.SCHLUESSEL_STD;
+function testsDesMonats(m){ return ALLE.filter(e=>e.app==="standort" && e.aufgaben && monatVon(e)===m).sort((a,b)=>a.name.localeCompare(b.name,"de") || ts(a).localeCompare(ts(b))); }
+function renderTests(){
+  if(!$("tListe")) return;
+  const d=new Date(), jetzt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+  const monate=[...new Set(ALLE.filter(e=>e.app==="standort").map(monatVon).concat([jetzt]))].filter(Boolean).sort().reverse();
+  if(!T_MONAT || !monate.includes(T_MONAT)) T_MONAT=jetzt;
+  $("tMonat").innerHTML=monate.map(m=>`<option value="${m}"${m===T_MONAT?" selected":""}>${monatName(m)}${T_ZU.includes(m)?" 🔒":""}</option>`).join("");
+  const liste=testsDesMonats(T_MONAT), zu=T_ZU.includes(T_MONAT);
+  const kinder=KLASSE || [...new Set(ALLE.map(e=>e.name))].sort((a,b)=>a.localeCompare(b,"de"));
+  const mit=new Set(liste.map(e=>e.name)), ohne=kinder.filter(n=>!mit.has(n));
+  const s=schluessel();
+  $("tZu").textContent = zu ? "🔓 Monat wieder öffnen" : "🔒 Monat abschließen";
+  $("tNotenAlle").disabled = zu || !liste.some(e=>!e.note);
+  $("tAlleDruck").disabled = !liste.length;
+  $("tInfo").innerHTML = `${zu?"🔒 <b>Abgeschlossen</b> – Noten sind gesperrt. ":""}<b>${liste.length}</b> ${liste.length===1?"Test":"Tests"} von <b>${mit.size}</b> ${mit.size===1?"Kind":"Kindern"} im ${monatName(T_MONAT)}`+
+    (ohne.length ? ` · noch ohne Test${KLASSE?"":" (alle bekannten Namen)"}: ${ohne.map(n=>`<span class="chip off" style="padding:2px 9px;font-size:12.5px">${esc(n)}</span>`).join(" ")}` : (kinder.length?" · 🎉 alle haben einen Test gemacht":""))+
+    `<br>Notenschlüssel: 1 ab ${s[0]} % · 2 ab ${s[1]} % · 3 ab ${s[2]} % · 4 ab ${s[3]} % · 5 ab ${s[4]} % · darunter 6${T_SCHL?"":" <i>(Standard – bitte nach dem Protokoll der Fachkonferenz anpassen)</i>"}`;
+  $("tListe").innerHTML = liste.length
+    ? `<table><thead><tr><th>Kind</th><th>Test</th><th>Datum</th><th>Punkte</th><th>%</th><th>schwach in</th><th>Vorschlag</th><th>Note</th><th></th></tr></thead><tbody>`+
+      liste.map(e=>{ const st=e.themen||Lernstand.themenStand(e.aufgaben), schwach=Object.keys(st).filter(t=>Lernstand.ampel(st[t])==="r").map(t=>Lernstand.THEMEN[t]?Lernstand.THEMEN[t].ic:t).join(" ");
+        const v=Lernstand.noteAus(e.prozent, s), cls=e.prozent>=77?"ok":e.prozent>=50?"mid":"no";
+        return `<tr><td class="nm">${esc(e.name)}</td><td>${esc(Lernstand.testName(e.test))}</td><td>${esc(e.datum)} ${esc(e.zeit||"")}</td><td>${e.richtig} / ${e.max}</td><td class="${cls}">${e.prozent} %</td>
+          <td title="rot = wiederholen">${schwach||"–"}</td><td>${v}</td>
+          <td><select data-note="${e._id}"${zu?" disabled":""}><option value="">–</option>${[1,2,3,4,5,6].map(n=>`<option${String(e.note)===String(n)?" selected":""}>${n}</option>`).join("")}</select></td>
+          <td style="white-space:nowrap"><button class="ghost" style="padding:5px 10px;font-size:13px" data-blatt="${e._id}">Ansehen · Drucken</button> <button class="ghost" style="padding:5px 10px;font-size:13px" data-verlauf="${esc(e.name)}" title="Lernverlauf: gleiche Aufgabenarten über die Monate">📈 Verlauf</button></td></tr>`; }).join("")+`</tbody></table>`
+    : `<div class="empty">Im ${monatName(T_MONAT)} hat noch niemand den Test gemacht. Die Kinder finden ihn auf der Startseite: „🧪 Wo stehe ich?".</div>`;
+  $("tListe").querySelectorAll("select[data-note]").forEach(sel=>sel.addEventListener("change", async ()=>{
+    const v=sel.value; try{ await db.collection("ergebnisse").doc(sel.dataset.note).update(v ? {note:+v} : {note:firebase.firestore.FieldValue.delete()}); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); } }));
+  $("tListe").querySelectorAll("button[data-blatt]").forEach(b=>b.addEventListener("click",()=>zeigeTestBlaetter(liste.filter(e=>e._id===b.dataset.blatt))));
+  $("tListe").querySelectorAll("button[data-verlauf]").forEach(b=>b.addEventListener("click",()=>zeigeVerlauf(b.dataset.verlauf)));
+}
+// Blätter im großen Fenster zeigen (eins oder alle), von dort drucken – Exemplar der Lehrkraft mit Note
+function zeigeTestBlaetter(liste, sofortDrucken){
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken${liste.length>1?` (${liste.length} Blätter)`:""}</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>`+
+    liste.map(e=>Lernstand.blattHTML(e,{note:true})).join("");
+  $("blatt").classList.remove("hide"); document.body.classList.add("blattOffen"); $("blatt").scrollTop=0;
+  $("blattDruck").addEventListener("click",()=>window.print());
+  $("blattZu").addEventListener("click",()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); });
+  if(sofortDrucken) setTimeout(()=>window.print(), 300);
+}
+$("tMonat").addEventListener("change",()=>{ T_MONAT=$("tMonat").value; renderTests(); });
+// Lernverlauf: nur gleiche Aufgabenarten werden verglichen (neue, schwerere Arten = „neu", kein Rückschritt)
+function zeigeVerlauf(name){
+  const alle=ALLE.filter(e=>e.app==="standort" && e.aufgaben && (!name || e.name===name));
+  const html=Lernstand.verlaufHTML(alle, name ? {titel:"Lernverlauf Mathematik", unter:`${name} · ${alle.length} ${alle.length===1?"Test":"Tests"}`}
+                                              : {titel:"Lernverlauf der Klasse", unter:`${new Set(alle.map(e=>e.name)).size} Kinder · ${alle.length} Tests`, klasse:true});
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>`+html;
+  $("blatt").classList.remove("hide"); document.body.classList.add("blattOffen"); $("blatt").scrollTop=0;
+  $("blattDruck").addEventListener("click",()=>window.print());
+  $("blattZu").addEventListener("click",()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); });
+}
+$("tVerlaufKlasse").addEventListener("click",()=>zeigeVerlauf(""));
+$("tAlleDruck").addEventListener("click",()=>{ const l=testsDesMonats(T_MONAT); if(l.length) zeigeTestBlaetter(l, true); });
+$("tNotenAlle").addEventListener("click", async ()=>{
+  const l=testsDesMonats(T_MONAT).filter(e=>!e.note); if(!l.length) return;
+  if(!confirm(`Für ${l.length} ${l.length===1?"Test":"Tests"} ohne Note die Note nach dem Notenschlüssel eintragen?\nSchon eingetragene Noten bleiben, wie sie sind.`)) return;
+  try{ const b=db.batch(); l.forEach(e=>b.update(db.collection("ergebnisse").doc(e._id),{note:Lernstand.noteAus(e.prozent, schluessel())})); await b.commit(); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); }
+});
+$("tZu").addEventListener("click", async ()=>{
+  const zu=T_ZU.includes(T_MONAT);
+  if(!zu && !confirm(`${monatName(T_MONAT)} abschließen?\nDie Blätter bleiben sichtbar und druckbar, die Noten werden gesperrt.`)) return;
+  const neu = zu ? T_ZU.filter(m=>m!==T_MONAT) : T_ZU.concat([T_MONAT]);
+  try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, testMonateZu:neu}, {merge:true}); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); }
+});
+$("tSchlBtn").addEventListener("click",()=>{
+  const box=$("tSchl"); if(!box.classList.contains("hide")){ box.classList.add("hide"); return; }
+  const s=schluessel();
+  box.innerHTML=`<div class="kopf"><b>⚙️ Notenschlüssel</b><small style="color:var(--muted)">Mindest-Prozent für jede Note – nach dem Beschluss der Fachkonferenz</small></div>
+    <div class="row">${[1,2,3,4,5].map((n,i)=>`<label class="kl" style="margin:0">Note ${n} ab</label><input type="text" inputmode="numeric" data-schl="${i}" value="${s[i]}" style="width:64px"> %`).join(" ")}</div>
+    <div class="row" style="margin-top:10px"><button id="tSchlSpeichern">Speichern</button><button class="ghost" id="tSchlStd">Standard (92 · 77 · 60 · 45 · 25)</button></div>`;
+  box.classList.remove("hide");
+  const sichern=async werte=>{ try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, notenSchluessel:werte}, {merge:true}); box.classList.add("hide"); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); } };
+  $("tSchlSpeichern").addEventListener("click",()=>{ const w=[...box.querySelectorAll("input[data-schl]")].map(i=>parseInt(i.value,10));
+    if(w.some(x=>!(x>=0 && x<=100)) || w.some((x,i)=>i && x>=w[i-1])){ alert("Bitte fünf Zahlen von 0 bis 100 eingeben, jede kleiner als die vorige (z. B. 92, 77, 60, 45, 25)."); return; }
+    sichern(w); });
+  $("tSchlStd").addEventListener("click",()=>sichern(Lernstand.SCHLUESSEL_STD.slice()));
+});
+
+//// ===== Start =====
+(function init(){
+  try{
+    firebase.initializeApp(CONFIG);
+    db=firebase.firestore();
+    db.collection("einstellungen").doc("pin").onSnapshot(d=>{
+      const p=d.exists?String((d.data()||{}).pin||""):"";
+      pin=/^\d{4}$/.test(p)?p:"0000";
+      if(!entsperrt && !$("pinModal").innerHTML) entsperren();
+    }, ()=>{ $("status").textContent="⚠️ Einstellungen nicht erreichbar."; pin=pin||"0000"; if(!entsperrt && !$("pinModal").innerHTML) entsperren(); });
+    // 14.12.2026: alle anderen Daten lädt erst datenStart() nach der Anmeldung – vorher kommt nichts in den Browser
+  }catch(e){ $("status").textContent="⚠️ Fehler: "+e; }
+})();
+// 14.12.2026 (Hinweis einer Kollegin/eines Kollegen): vor der Anmeldung wurden Namen, Briefe und Sterne schon in die Seite geladen.
+// Jetzt starten die Abfragen erst, wenn die Seite entsperrt ist.
+var DATEN_LAEUFT=false;
+function datenStart(){
+  if(DATEN_LAEUFT || !db) return; DATEN_LAEUFT=true;
+  try{
+    db.collection("einstellungen").where("key","==",KEY).onSnapshot(snap=>{
+      KONTEN=[]; SCHUL=null; snap.forEach(d=>{ if(d.id==="schulzeit") SCHUL=d.data(); if(d.id.indexOf("tier_")===0){ const x=d.data(); x._id=d.id; if(!x.geloescht) KONTEN.push(x); }
+                                    if(d.id==="freigabe"){ UHR_FREI=(d.data()||{}).uhr===true; RUF=String((d.data()||{}).ruf||""); ZU=(d.data()||{}).zu||{}; KLASSE=Array.isArray((d.data()||{}).klasse) && (d.data()||{}).klasse.length ? (d.data()||{}).klasse : null; zeigeFreigabe(); if(entsperrt){ try{ renderSterne(); renderTank(); }catch(e){} }
+                                      AUFGABEN=Array.isArray((d.data()||{}).aufgaben) ? d.data().aufgaben : []; if(entsperrt) renderHA();
+                                      MELD=(d.data()||{}).meldung||null; zeigeMeld();
+                                      LOB=Array.isArray((d.data()||{}).lob) ? d.data().lob : []; MED_EIN=(d.data()||{}).medEin||{}; renderLob(); POST=Array.isArray((d.data()||{}).post) ? d.data().post : []; renderPost();
+                                      TURM_TH=Array.isArray((d.data()||{}).turmThemen) ? d.data().turmThemen : []; renderTurmThemen();
+                                      T_ZU=Array.isArray((d.data()||{}).testMonateZu) ? d.data().testMonateZu : []; T_SCHL=Array.isArray((d.data()||{}).notenSchluessel) && d.data().notenSchluessel.length===5 ? d.data().notenSchluessel : null;
+                                      if(entsperrt) renderTests(); } });
+      if(entsperrt){ renderTiere(); try{ renderSterne(); renderTank(); }catch(e){} }
+      renderSchul();
+    }, ()=>{});
+    // (25.11.2026) Nicht mehr bei jedem Öffnen alle Einträge lesen: Vorrat (sicher.js) merkt sie sich und holt nur Neues.
+    let letzteSig="";
+    const nimm=liste=>{
+      ALLE=[]; GESCHENKE=[]; ZEIT=[]; let sig=0;
+      liste.sort((a,b)=>a._id<b._id?-1:a._id>b._id?1:0);   // gleiche Reihenfolge wie früher vom Server (nach Dokument-ID)
+      liste.forEach(y=>{ const x=Object.assign({}, y); x.name=capName(x.name); delete x.key; delete x.geaendert;
+        if(/^gast-\d+$/i.test(x.name||"")) return;   // 29.11.2026: Gäste (Gast-Modus) erscheinen nicht in der Klasse
+        if(x.app==="zeit"){ ZEIT.push(x); return; }   // Schulmodus: verbrauchte Sekunden, kein Durchgang
+        sig=Math.max(sig, typeof y.geaendert==="number"?y.geaendert:0);
+        ((x.app==="tankgeschenk"||x.app==="sterngeschenk"||x.app==="heft"||x.app==="zoobau"||x.app==="drache"||x.app==="post")?GESCHENKE:ALLE).push(x); /* heft = Sticker-Sammelheft, kein Durchgang */ });
+      const tageMitDaten=new Set(ALLE.map(e=>e.datum)).size;
+      $("status").textContent=`✅ Verbunden · ${ALLE.length} Durchgänge aus ${tageMitDaten} Tagen · aktualisiert sich automatisch`;
+      // Im Schulmodus melden die Geräte alle 30 s ihre Zeit – dafür nicht jedes Mal die ganze Seite neu zeichnen
+      const s=ALLE.length+"|"+GESCHENKE.length+"|"+sig;
+      if(entsperrt && s!==letzteSig) render();
+      DATEN_DA=true; letzteSig=s; renderSchul(); try{ renderPost(); renderLob(); }catch(e){}
+    };
+    const fehlt=err=>{ $("status").textContent="⚠️ Keine Verbindung: "+(err.code||err); };
+    if(window.Vorrat && !window.__DEMO) Vorrat.beobachte(db, KEY, nimm, fehlt);   // Demo: nie in den echten Vorrat schreiben
+    else db.collection("ergebnisse").where("key","==",KEY).onSnapshot(snap=>{ const l=[]; snap.forEach(d=>l.push(Object.assign({_id:d.id}, d.data()))); nimm(l); }, fehlt);
+  }catch(e){ $("status").textContent="⚠️ Fehler: "+e; }
+}
+</script>
+</body>
+</html>

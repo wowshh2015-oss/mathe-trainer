@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rechen-Rallye">
+<title>Rechen-Rallye</title>
+<script src="anmeldung.js?v=20261204a"></script>
+<script src="komfort.js?v=20261208b"></script>
+<script src="wiederholung.js"></script>
+<script src="sterne.js?v=20261203b"></script>
+<script src="hilfe.js?v=20261208b"></script>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#334155;
+    --text:#f1f5f9; --muted:#94a3b8;
+    --accent:#38bdf8; --accent2:#0284c7;
+    --good:#22c55e; --bad:#ef4444; --gold:#fbbf24;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#12324a 0%,var(--bg) 60%);
+    color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:24px}
+  .app{width:100%;max-width:680px}
+  h1{font-size:28px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+  .card{background:var(--card);border-radius:18px;padding:22px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.05);margin-bottom:16px}
+  label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+  input[type=text]{width:100%;font-size:20px;padding:13px 16px;border-radius:12px;border:2px solid var(--card2);background:#0b1220;color:var(--text);outline:none}
+  input[type=text]:focus{border-color:var(--accent)}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;font-size:18px;font-weight:700;
+    padding:15px 20px;color:#042433;background:linear-gradient(180deg,var(--accent),var(--accent2));transition:.15s}
+  button:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button.full{width:100%}
+  button.ghost{background:transparent;color:var(--text);border:2px solid var(--card2);font-weight:600}
+  button.klein{font-size:15px;padding:10px 14px}
+  .hide{display:none!important}
+  .backbtn{background:transparent;border:none;color:var(--muted);font-size:14px;font-weight:600;padding:0;margin-bottom:12px;cursor:pointer;text-decoration:none;display:inline-block}
+  .backbtn:hover{color:var(--text)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chips .lbl{color:var(--muted);font-size:12px;width:100%}
+  .chip{cursor:pointer;background:#0b1220;border:1px solid var(--card2);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600}
+  .chip:hover{border-color:var(--accent)}
+
+  /* ===== Welten-Auswahl ===== */
+  .welten{display:flex;gap:10px;margin:4px 0 2px}
+  .welt{flex:1;cursor:pointer;background:#0b1220;border:2px solid var(--card2);border-radius:14px;
+    padding:14px 8px;text-align:center;font-weight:700;font-size:14px;transition:.15s}
+  .welt .ic{display:block;font-size:30px;margin-bottom:4px}
+  .welt:hover{border-color:var(--accent)}
+  .welt.an{border-color:var(--accent);background:rgba(56,189,248,.12)}
+
+  /* ===== Strecken ===== */
+  .strecken{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .strecke{display:flex;align-items:center;gap:12px;cursor:pointer;background:#0b1220;
+    border:2px solid var(--card2);border-radius:14px;padding:12px 14px;transition:.15s}
+  .strecke:hover{border-color:var(--accent)}
+  .strecke.an{border-color:var(--accent);background:rgba(56,189,248,.12)}
+  .strecke.zu{opacity:.45;cursor:not-allowed}
+  .strecke .ic{font-size:26px;width:32px;text-align:center;flex:none}
+  .strecke .tx{flex:1;min-width:0}
+  .strecke .tx b{display:block;font-size:16px}
+  .strecke .tx span{display:block;font-size:13px;color:var(--muted)}
+  .strecke .zahl{flex:none;text-align:right;font-size:12px;color:var(--muted);line-height:1.4}
+  .strecke .zahl b{display:block;font-size:17px;color:var(--gold)}
+
+  /* ===== Die Bahn ===== */
+  .bahn{position:relative;height:200px;border-radius:16px;overflow:hidden;border:1px solid #23304a}
+  .bahn.auto   {background:linear-gradient(180deg,#14233f 0%,#28446b 62%,#3a5f85 100%)}
+  .bahn.pferd  {background:linear-gradient(180deg,#152b33 0%,#2b5547 62%,#3f7355 100%)}
+  .bahn.rakete {background:linear-gradient(180deg,#05060f 0%,#10132b 60%,#1b1f3d 100%)}
+  .deko{position:absolute;left:0;right:0;bottom:62px;height:70px;z-index:0;opacity:.5}
+  .bahn.rakete .deko{bottom:0;height:100%;opacity:.85;
+    background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fff,transparent),radial-gradient(1.4px 1.4px at 31% 42%,#fff,transparent),
+      radial-gradient(1.8px 1.8px at 58% 12%,#fff,transparent),radial-gradient(1.3px 1.3px at 79% 34%,#fff,transparent),
+      radial-gradient(1.5px 1.5px at 44% 62%,#fff,transparent),radial-gradient(1.2px 1.2px at 91% 54%,#fff,transparent),
+      radial-gradient(1.5px 1.5px at 22% 72%,#fff,transparent),radial-gradient(1.3px 1.3px at 67% 78%,#fff,transparent)}
+  .dekoreihe{position:absolute;bottom:0;left:0;display:flex;gap:46px;font-size:34px;line-height:1;
+    animation:scroll-deko 9s linear infinite;animation-play-state:paused;white-space:nowrap}
+  .fahrt .dekoreihe{animation-play-state:running}
+  @keyframes scroll-deko{ from{transform:translateX(0)} to{transform:translateX(-160px)} }
+
+  .strasse{position:absolute;left:0;right:0;bottom:0;height:62px;z-index:1;
+    border-top:3px solid rgba(255,255,255,.22)}
+  .bahn.auto   .strasse{background:linear-gradient(180deg,#434a58,#2d323c)}
+  .bahn.pferd  .strasse{background:linear-gradient(180deg,#8a6a3c,#5f4826)}
+  .bahn.rakete .strasse{display:none}
+  .mittellinie{position:absolute;left:0;right:-200px;top:28px;height:5px;z-index:2;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 26px,transparent 26px 56px);
+    animation:scroll-linie .5s linear infinite;animation-play-state:paused}
+  .bahn.pferd .mittellinie{background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 14px,transparent 14px 48px)}
+  .bahn.rakete .mittellinie{display:none}
+  .fahrt .mittellinie{animation-play-state:running}
+  @keyframes scroll-linie{ from{transform:translateX(0)} to{transform:translateX(-56px)} }
+
+  .fahrzeug{position:absolute;bottom:22px;width:78px;height:44px;z-index:5;
+    transition:left .75s cubic-bezier(.3,.9,.4,1);filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
+  .bahn.pferd .fahrzeug{height:50px;bottom:20px}
+  .bahn.rakete .fahrzeug{bottom:72px}
+  .bahn.rakete .hindernis{bottom:66px}
+  .bahn.rakete .dekoreihe{gap:34px}
+  .fahrzeug.wackel{animation:wackel .45s ease-in-out}
+  @keyframes wackel{ 0%,100%{transform:translateX(0) rotate(0)} 25%{transform:translateX(-7px) rotate(-5deg)}
+    60%{transform:translateX(5px) rotate(4deg)} }
+  .fahrzeug .flamme{position:absolute;left:-16px;bottom:12px;font-size:19px;opacity:0;transition:.2s}
+  .fahrt .fahrzeug .flamme{opacity:1;animation:flacker .22s linear infinite}
+  @keyframes flacker{ 0%,100%{transform:scaleX(1)} 50%{transform:scaleX(.6)} }
+
+  .hindernis{position:absolute;left:30%;bottom:24px;z-index:4;min-width:132px;padding:16px 14px;
+    text-align:center;font-size:27px;font-weight:800;letter-spacing:.5px;color:#fff;
+    transition:transform .5s,opacity .5s,left .75s cubic-bezier(.3,.9,.4,1);
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+  .hindernis .blank{display:inline-block;min-width:.95em;padding:0 .1em;border:3px dashed var(--gold);
+    border-radius:10px;color:var(--gold);line-height:1.05}
+  .bahn.auto .hindernis{background:linear-gradient(180deg,#8b8f99,#555a66);
+    border-radius:40% 46% 18% 22%/46% 40% 22% 26%;border:3px solid #9aa0ad;text-shadow:0 2px 3px #0009}
+  .bahn.pferd .hindernis{background:linear-gradient(180deg,#b5813f,#8a5c27);
+    border-radius:8px;border:3px solid #d8a35a;box-shadow:0 10px 0 -4px #6b4620;text-shadow:0 2px 3px #0009}
+  .bahn.rakete .hindernis{background:radial-gradient(circle at 34% 30%,#7b8296,#3b4154);
+    border-radius:48% 40% 44% 52%/44% 50% 42% 48%;border:3px solid #8c93a8;text-shadow:0 2px 3px #0009}
+  .hindernis.weg{transform:translate(70px,-60px) rotate(55deg) scale(.3);opacity:0}
+
+  /* ===== Gemalte Hintergründe (zwei Ebenen, endlos) und gemalte Hindernisse ===== */
+  .bgOben{position:absolute;left:0;right:0;top:0;overflow:hidden;z-index:0}
+  .bgBand{position:absolute;top:0;bottom:0;left:0;width:calc(100% + var(--k));background-repeat:repeat-x;background-size:var(--k) 100%;
+    animation:bandlauf 10s linear infinite;animation-play-state:paused;will-change:transform}
+  .fahrt .bgBand{animation-play-state:running}
+  @keyframes bandlauf{ from{transform:translateX(0)} to{transform:translateX(calc(-1 * var(--k)))} }
+  .bahn .strasse.bild{background:none;border-top:none;overflow:hidden}
+  .strasse.bild .mittellinie{top:46%;height:4px;opacity:.55}
+  .bahn.pferd .strasse.bild .mittellinie{display:none}                       /* Wiese: keine Fahrbahn-Striche */
+  .bahn.bildHind .hindernis{--hb:190px;width:var(--hb);height:calc(var(--hb) * var(--hs));min-width:0;box-sizing:border-box;
+    background:var(--hbild) center/100% 100% no-repeat;border:none;border-radius:0;box-shadow:none;bottom:10px;
+    padding:calc(var(--hb) * var(--hs) * var(--to)) calc(var(--hb) * (1 - var(--tr))) calc(var(--hb) * var(--hs) * (1 - var(--tu))) calc(var(--hb) * var(--tl));
+    display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;font-size:26px}
+  @media (max-width:520px){ .bahn.bildHind .hindernis{--hb:160px;font-size:22px} }
+  @media (max-width:400px){ .bahn.bildHind .hindernis{--hb:142px;font-size:21px} }
+  /* Pferde: die Tafel im Springhindernis ist schmaler – das Hindernis etwas größer, damit lange Aufgaben lesbar bleiben */
+  /* Weltraum-Reise: das Ziel steht rechts im Hintergrund und wächst mit jeder Runde (--zg = Anteil der Bahnhöhe) */
+  .zielobj{position:absolute;z-index:0;pointer-events:none;height:calc(var(--zg) * 100%);width:auto;max-width:70%;object-fit:contain;
+    top:50%;right:4%;transform:translateY(-50%);transition:height 1.2s ease;filter:drop-shadow(0 0 10px rgba(0,0,0,.6))}
+  .zielobj.licht{mix-blend-mode:screen;filter:none}
+  .zielobj.zurueck{right:auto;left:-6%;opacity:.9}
+  /* Deutschlandreise: Wahrzeichen steht auf dem Land hinter der Straße (--sb = Anteil der Straße), wächst mit --zg */
+  .zielobj.land{top:auto;transform:none;right:3%;bottom:calc(var(--sb) * 100% - 3px);height:calc(var(--zg) * (100% - var(--sb) * 100%));
+    max-width:48%;object-position:right bottom;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+  .strasse.bild.gemalt .mittellinie{display:none}
+  .reise{margin-top:10px;background:#0b1220;border:1px solid var(--card2);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45}
+  .rleiste{display:flex;align-items:center;gap:0;margin:9px 2px 8px;position:relative}
+  .rleiste::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;background:#334155}
+  .rp{position:relative;flex:1;height:18px;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .rp::after{content:"";width:8px;height:8px;border-radius:50%;background:#475569}
+  .rp.da::after{background:#fbbf24}
+  .rp.naechst::after{background:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.3)}
+  .rp:not(:empty)::after{display:none}
+  .rfakt{color:#cbd5e1}
+  /* Asteroid: fast quadratisch, helle Tafel – darum kleiner und dunkle Schrift */
+  .bahn.rakete.bildHind .hindernis{--hb:176px;bottom:12px;color:#1e293b;text-shadow:none}
+  .bahn.rakete.bildHind .hindernis .blank{border-color:#b45309;color:#b45309}
+  @media (max-width:520px){ .bahn.rakete.bildHind .hindernis{--hb:160px} }
+  @media (max-width:400px){ .bahn.rakete.bildHind .hindernis{--hb:148px} }
+  .bahn.rakete .fahrzeug{width:116px;height:66px;bottom:64px}
+  @media (max-width:520px){ .bahn.rakete .fahrzeug{width:96px;height:56px} }
+  .bahn.pferd.bildHind .hindernis{--hb:256px}
+  @media (max-width:520px){ .bahn.pferd.bildHind .hindernis{--hb:216px} }
+  @media (max-width:400px){ .bahn.pferd.bildHind .hindernis{--hb:170px} }
+
+  .boxstop{position:absolute;inset:0;z-index:9;background:rgba(5,10,22,.88);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px}
+  .boxstop .wz{font-size:40px;animation:dreh 1.1s linear infinite}
+  @keyframes dreh{ from{transform:rotate(0)} to{transform:rotate(360deg)} }
+  .boxstop .t1{font-size:16px;font-weight:700;color:var(--accent)}
+  .boxstop .t2{font-size:30px;font-weight:800;color:var(--gold)}
+  .boxstop .t3{font-size:14px;color:var(--muted)}
+
+  .ziel{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;
+    font-size:74px;opacity:0;pointer-events:none}
+  .ziel.an{animation:zielflagge 1.1s ease-out}
+  @keyframes zielflagge{ 0%{opacity:0;transform:scale(.4)} 35%{opacity:1;transform:scale(1.15)}
+    100%{opacity:0;transform:scale(1.6)} }
+
+  .kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .rundenbadge{font-size:34px;font-weight:800;line-height:1}
+  .rundenbadge small{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
+  .herzen{font-size:26px;letter-spacing:3px}
+  .herzen .weg{opacity:.25;filter:grayscale(1)}
+  .fortschritt{display:flex;gap:5px;margin:14px 0 0}
+  .fortschritt i{flex:1;height:8px;border-radius:999px;background:#0b1220;border:1px solid var(--card2)}
+  .fortschritt i.ok{background:var(--good);border-color:var(--good)}
+  .zeitbalken{height:6px;border-radius:999px;background:#0b1220;border:1px solid var(--card2);margin-top:8px;overflow:hidden}
+  .zeitbalken i{display:block;height:100%;background:var(--accent);transition:width .25s linear}
+  .antwortzeile{display:flex;gap:12px;margin-top:14px}
+  .antwortzeile input{flex:1;font-size:30px;text-align:center}
+  .rueck{height:26px;text-align:center;font-size:17px;font-weight:700;margin-top:10px}
+  .info{background:#0b1220;border-radius:12px;padding:12px 14px;font-size:14px;color:var(--muted);line-height:1.5}
+  .gross{font-size:26px;font-weight:800;text-align:center;margin:4px 0 10px}
+  .btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .btnrow button{flex:1}
+  .stufe{display:inline-block;background:rgba(56,189,248,.14);color:#7dd3fc;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+  .status{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+  .credit{text-align:center;color:var(--muted);font-size:13px;margin:22px 0 6px}
+  .credit a{color:var(--muted)}
+
+  /* ===== Baustelle / PIN ===== */
+  .pinOverlay{position:fixed;inset:0;background:rgba(5,10,22,.85);z-index:999;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;overscroll-behavior:contain}
+  .pinModal{margin:auto;background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:26px;max-width:380px;width:100%;text-align:center;box-shadow:var(--shadow)}
+  .pinModal h3{margin:0 0 8px;font-size:20px}
+  .pinModal p{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.5}
+  .pininput{width:100%;font-size:30px;text-align:center;letter-spacing:12px;padding:12px;border-radius:12px;
+    border:2px solid var(--card2);background:#0b1220;color:var(--text);outline:none}
+  .pinerr{color:var(--bad);font-size:13px;min-height:18px;margin:8px 0}
+  .baustelle{text-align:center;padding:12px 0}
+  .baustelle .zeichen{font-size:62px;line-height:1}
+  .baustelle h2{margin:12px 0 8px;font-size:23px}
+  .baustelle p{color:var(--muted);margin:0 auto 18px;font-size:15px;line-height:1.6;max-width:420px}
+  .testhinweis{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);color:#fcd34d;
+    border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:14px;text-align:center}
+
+  /* ===== Garage ===== */
+  .gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:6px}
+  .ding{position:relative;background:#0b1220;border:2px solid var(--card2);border-radius:14px;
+    padding:10px 6px 8px;text-align:center;cursor:pointer;transition:.15s}
+  .ding:hover{border-color:var(--accent)}
+  .ding.an{border-color:var(--accent);background:rgba(56,189,248,.12)}
+  .ding.zu{opacity:.4;cursor:not-allowed}
+  .ding .bild{height:42px;display:flex;align-items:center;justify-content:center;margin-bottom:5px}
+  .ding .bild svg{width:68px;height:40px}
+  .ding .nm{font-size:12px;font-weight:700;line-height:1.25}
+  .ding .ab{font-size:11px;color:var(--muted);margin-top:2px}
+  .farben{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px}
+  .tuning{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:8px}
+  .teil{background:#0b1220;border:2px solid var(--card2);border-radius:14px;padding:9px 10px;cursor:pointer;display:flex;align-items:center;gap:9px}
+  .teil .ti{font-size:26px;line-height:1;flex:none} .teil b{display:block;font-size:14px} .teil small{display:block;font-size:12px;color:var(--muted)}
+  .teil.an{border-color:#fbbf24;background:rgba(251,191,36,.12)} .teil.an small{color:#fde68a}
+  .teil.zu{cursor:default;opacity:.55} .teil.zu .ti{filter:grayscale(1)}
+  .tuneVorschau{display:flex;justify-content:center;align-items:center;height:96px;margin:8px 0 4px;background:linear-gradient(180deg,#14233f,#28446b);border-radius:14px}
+  .tuneVorschau svg{width:130px;height:74px;overflow:visible}
+  .fahrzeug svg{overflow:visible} .ding .bild svg{overflow:visible}
+  .farbe{width:40px;height:40px;border-radius:50%;cursor:pointer;border:3px solid transparent;position:relative}
+  .farbe.an{border-color:#fff}
+  .farbe.zu{opacity:.35;cursor:not-allowed}
+  .farbe span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#000a}
+  .rundenzaehler{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+  .rundenzaehler b{font-size:30px;color:var(--gold)}
+  h3{font-size:16px;margin:18px 0 6px}
+  h3:first-child{margin-top:0}
+
+  /* ===== Pokale & Profi-Garage ===== */
+  .titelzeile{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(251,191,36,.04));
+    border:1px solid rgba(251,191,36,.38);border-radius:14px;padding:10px 14px;margin:-2px 0 12px}
+  .titelzeile .pk{font-size:38px;line-height:1;flex:none;animation:pokalWipp 2.6s ease-in-out infinite}
+  .titelzeile .tt{flex:1;min-width:0;font-size:13px;color:var(--muted);line-height:1.45}
+  .titelzeile .tt b{display:block;font-size:17px;color:var(--gold)}
+  @keyframes pokalWipp{ 0%,100%{transform:rotate(-6deg) scale(1)} 50%{transform:rotate(6deg) scale(1.08)} }
+  .profiinfo{background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.38);color:#e9d5ff;
+    border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.5;margin:0 0 12px}
+  .profiinfo b{color:#f5d0fe}
+  .profitag{display:inline-block;background:rgba(168,85,247,.22);color:#e9d5ff;border-radius:999px;
+    padding:1px 8px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:1px}
+  .ding.profi{border-color:rgba(168,85,247,.5)}
+  .ding.profi.an{border-color:#c084fc;background:rgba(168,85,247,.16)}
+  .ding.legende{border-color:rgba(251,191,36,.55)} .ding.legende.an{border-color:#fbbf24;background:rgba(251,191,36,.14)}
+  .farbe.profi span{color:#fff;text-shadow:0 1px 2px #000}
+  .pokale{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:6px}
+  .pokal{background:#0b1220;border:2px solid var(--card2);border-radius:14px;padding:10px 6px;text-align:center}
+  .pokal .p1{font-size:34px;line-height:1.1}
+  .pokal .p2{font-size:12.5px;font-weight:800;margin-top:4px}
+  .pokal .p3{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3}
+  .pokal.ja{border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.08)}
+  .pokal.nein .p1{filter:grayscale(1);opacity:.35}
+  .pokalGross{text-align:center;margin:0 0 12px}
+  .pokalGross .p1{font-size:92px;line-height:1;display:inline-block;animation:pokalRein 1.1s cubic-bezier(.2,1.4,.4,1) both,pokalWipp 2.6s 1.1s ease-in-out infinite}
+  .pokalGross .p2{font-size:24px;font-weight:800;color:var(--gold);margin-top:8px}
+  @keyframes pokalRein{ 0%{transform:scale(0) rotate(-200deg);opacity:0} 100%{transform:scale(1) rotate(0);opacity:1} }
+
+  @media (max-width:430px){
+    body{padding:14px}
+    .bahn{height:176px}
+    .hindernis{font-size:22px;min-width:108px;padding:13px 11px}
+    .fahrzeug{width:64px;height:38px}
+    .rundenbadge{font-size:28px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🏎️ Rechen-Rallye</h1>
+  <p class="sub">Runde für Runde – 5 Hindernisse pro Runde. Fahre so lange du magst.</p>
+
+  <!-- ===== BAUSTELLE ===== -->
+  <div id="baustelle" class="card hide">
+    <div class="baustelle">
+      <div class="zeichen">🚧</div>
+      <h2>Die Rechen-Rallye wird gerade gebaut</h2>
+      <p>Hier entsteht ein neues Spiel. Ganz bald könnt ihr losfahren –
+         schaut einfach in ein paar Tagen noch einmal vorbei!</p>
+      <a class="backbtn" href="index.html">← Zurück zu den Trainern</a>
+      <div style="margin-top:20px"><button class="ghost klein" id="testBtn">🔑 Zum Testen freischalten</button></div>
+    </div>
+  </div>
+
+  <!-- ===== START ===== -->
+  <div id="start" class="card">
+    <a class="backbtn" id="menuLink" href="index.html">← Alle Trainer</a>
+    <div class="testhinweis hide" id="testhinweis">🚧 Testmodus – für die Kinder ist die Rallye noch gesperrt.</div>
+    <label for="name">Name des Kindes</label>
+    <input type="text" id="name" placeholder="z. B. Anna" autocomplete="off">
+    <div class="chips" id="nameChips"></div>
+
+    <div id="startBox" class="hide" style="margin-top:18px">
+      <div class="rundenzaehler"><b id="gesamtRunden">0</b><span class="sub" style="margin:0">Runden insgesamt gefahren</span></div>
+      <div id="titelZeile"></div>
+      <div id="profiZeile"></div>
+      <div id="tankZeile"></div>
+
+      <h3>Womit möchtest du fahren?</h3>
+      <div class="welten" id="welten"></div>
+
+      <h3>Welche Strecke?</h3>
+      <div class="strecken" id="strecken"></div>
+
+      <div class="bahn" id="vorschau" style="margin-top:14px"></div>
+      <div id="reiseKarte"></div>
+
+      <button class="full" id="startBtn" style="margin-top:14px">Losfahren ▶</button>
+      <div class="btnrow">
+        <button class="ghost klein" id="garageBtn">🔧 Garage</button>
+      </div>
+      <div class="info" style="margin-top:14px">❤️❤️❤️ Für <b>jedes Hindernis</b> hast du 3 Herzen. Eine falsche Antwort kostet ein Herz –
+        das Hindernis <b>bleibt stehen</b>, du probierst es noch einmal.
+        Nach drei Fehlversuchen geht es in die <b>Box</b>: dort siehst du die Lösung und fährst dasselbe Hindernis gleich noch einmal an.
+        <b>Eine Runde verlierst du nie.</b><br>
+        🔧 Alle paar Runden gibt es etwas Neues für die Garage.</div>
+      <div class="status" id="status">Verbinde …</div>
+    </div>
+  </div>
+
+  <!-- ===== GARAGE ===== -->
+  <div id="garage" class="card hide">
+    <button class="backbtn" id="garageZu">← Zurück</button>
+    <div class="rundenzaehler"><b id="garRunden">0</b><span class="sub" style="margin:0">Runden insgesamt – dafür gibt es das hier</span></div>
+    <div id="garageInhalt"></div>
+  </div>
+
+  <!-- ===== SPIEL ===== -->
+  <div id="spiel" class="card hide">
+    <div class="kopf">
+      <div class="rundenbadge" id="rundeGross">Runde 1<small id="rundeStufe"></small></div>
+      <div class="herzen" id="herzen"></div>
+    </div>
+    <div class="bahn" id="bahn"></div>
+    <div class="fortschritt" id="fortschritt"></div>
+    <div class="zeitbalken hide" id="zeitbalken"><i id="zeitfuell"></i></div>
+    <div class="antwortzeile">
+      <input type="text" id="antwort" inputmode="numeric" autocomplete="off" placeholder="?">
+      <button id="okBtn">OK</button>
+    </div>
+    <div class="rueck" id="rueck"></div>
+    <div class="btnrow"><button class="ghost klein" id="pauseBtn">⏸ Aufhören</button></div>
+  </div>
+
+  <!-- ===== ANGEBOT: nächste Strecke ===== -->
+  <div id="angebot" class="card hide">
+    <div class="pokalGross hide" id="angPokal"></div>
+    <div class="gross" id="angTitel">🏁 Das läuft richtig gut!</div>
+    <div class="info" id="angText"></div>
+    <div class="btnrow">
+      <button id="angJa"></button>
+      <button class="ghost" id="angNein">Hier weiterfahren</button>
+    </div>
+  </div>
+
+  <footer class="credit">Entwickelt von <strong style="color:var(--accent)">@P.Svyetnyenko</strong> · <a href="index.html">MatheEule</a></footer>
+</div>
+
+<div id="pinOverlay" class="pinOverlay hide"><div class="pinModal" id="pinModal"></div></div>
+
+<!-- Sonderlackierungen der Profi-Garage: einmal global, nie mit display:none (sonst malt Safari/Chrome sie nicht) -->
+<svg width="0" height="0" style="position:absolute;left:-9999px" aria-hidden="true"><defs>
+  <linearGradient id="lk-silber" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f8fafc"/><stop offset=".35" stop-color="#94a3b8"/><stop offset=".6" stop-color="#e2e8f0"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+  <linearGradient id="lk-gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fef9c3"/><stop offset=".3" stop-color="#eab308"/><stop offset=".6" stop-color="#fde047"/><stop offset="1" stop-color="#a16207"/></linearGradient>
+  <linearGradient id="lk-feuer" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fde047"/><stop offset=".45" stop-color="#f97316"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>
+  <linearGradient id="lk-eis" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f0f9ff"/><stop offset=".35" stop-color="#7dd3fc"/><stop offset=".65" stop-color="#e0f2fe"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+  <linearGradient id="lk-neon" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#a3e635"/><stop offset=".5" stop-color="#22d3ee"/><stop offset="1" stop-color="#e879f9"/></linearGradient>
+  <linearGradient id="lk-regenbogen" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ef4444"/><stop offset=".2" stop-color="#f97316"/><stop offset=".4" stop-color="#facc15"/>
+    <stop offset=".6" stop-color="#22c55e"/><stop offset=".8" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+  <linearGradient id="lk-rb" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ef4444"/><stop offset=".2" stop-color="#f97316"/><stop offset=".4" stop-color="#facc15"/>
+    <stop offset=".6" stop-color="#22c55e"/><stop offset=".8" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+  <linearGradient id="lk-diamant" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#a5f3fc"/><stop offset=".5" stop-color="#f5d0fe"/>
+    <stop offset=".75" stop-color="#ffffff"/><stop offset="1" stop-color="#67e8f9"/></linearGradient>
+  <pattern id="lk-galaxie" patternUnits="userSpaceOnUse" width="24" height="24">
+    <rect width="24" height="24" fill="#3b0764"/><circle cx="18" cy="18" r="9" fill="#6d28d9" opacity=".55"/>
+    <circle cx="4" cy="5" r="1.2" fill="#fff"/><circle cx="15" cy="3" r=".8" fill="#f0abfc"/><circle cx="19" cy="14" r="1.2" fill="#fff"/>
+    <circle cx="8" cy="17" r=".9" fill="#a5b4fc"/><circle cx="12" cy="10" r=".7" fill="#fff"/><circle cx="3" cy="21" r=".8" fill="#fff"/></pattern>
+</defs></svg>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="sicher.js?v=20261202a"></script>
+<script src="tank.js"></script>
+<script src="weltraum-reise.js?v=20261123a"></script>
+<script src="deutschland-reise.js?v=20261125a"></script>
+<script>
+//// ===== Verbindung =====
+const KEY="HL-GH7G-3T7W-N5S5-BV3C";
+const CONF={ apiKey:"AIzaSyC8EzUrPYV3j6tsgFIR3LQBlF5YLLZgkQI", authDomain:"mathe-trainer-5ad4f.firebaseapp.com",
+             projectId:"mathe-trainer-5ad4f", appId:"1:322708616948:web:cafd973192eb25a459d0a1" };
+const APP="rallye", PRO_RUNDE=5, HERZEN=3, BOX_SEK=5, F1_RUNDEN=20, F1_ETAGE=50;
+// Solange true, sehen die Kinder nur die Baustelle. Zum Freigeben: auf false setzen.
+const BAUSTELLE=false, SUPER_PIN="4785";
+let lehrerPin="";
+const $=id=>document.getElementById(id);
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function capName(s){ return String(s||"").trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s\-])(\S)/g,(m,p,c)=>p+c.toUpperCase()); }
+
+let db=null, unsub=null, MEINE=[], playerName="", cloudOk=false, marathonEtage=0;
+let ANDERE=[], tankBereit=false;      // Durchgänge aus den anderen Programmen – daraus wird der Tank berechnet
+let welt="auto", fahrzeugId="a1", farbe="#e23b3b", strecke=1;
+let aufgaben=[], idx=0, richtig=0, herzen=HERZEN, falsch=[], gestellt=[], fehlerListe=[];
+let rundeNr=1, sauberSerie=0, rundeOhneFehler=true, rundeStart=0, sitzungRunden=0;
+let timer=null, zeitRest=0, letzteFalsch=null, inBox=false;
+let ersterFehler=true, boxenRunde=0;   // Herzen gehören zum Hindernis, nicht zur Runde
+
+//// ===== Strecken =====
+// Jede Strecke wird mit den gefahrenen Runden schwerer (ab = Runden auf dieser Strecke)
+const STRECKEN=[
+  {nr:1, ic:"🏙️", name:"Stadt",       kurz:"Plus & Minus bis 20", sek:0, stufen:[
+    {ab:0,  typen:["plus20ohne","minus20ohne"]},
+    {ab:5,  typen:["plus20ohne","minus20ohne","plus20","minus20"]},
+    {ab:15, typen:["plus20","minus20"]},
+    {ab:30, typen:["plus20","minus20","zerlegen20"]} ]},
+  {nr:2, ic:"🌳", name:"Landstraße",  kurz:"bis 100 ohne Übergang & Zerlegen", sek:0, stufen:[
+    {ab:0,  typen:["plus100ohne","minus100ohne","zerlegen20"]},
+    {ab:5,  typen:["plus100ohne","minus100ohne","zerlegen20","zehner"]},
+    {ab:15, typen:["plus100ohne","minus100ohne","zerlegen100"]},
+    {ab:30, typen:["plus100ohne","minus100ohne","plus100","minus100"]} ]},
+  {nr:3, ic:"⛰️", name:"Bergpass",    kurz:"bis 100 mit Übergang", sek:0, stufen:[
+    {ab:0,  typen:["plus100","minus100"]},
+    {ab:5,  typen:["plus100","minus100","zerlegen100"]},
+    {ab:20, typen:["plus100","minus100","plus1000","minus1000"]} ]},
+  {nr:4, ic:"🏁", name:"Rennstrecke", kurz:"Einmaleins", sek:0, stufen:[
+    {ab:0,  typen:["kern"]},
+    {ab:5,  typen:["kern","mal"]},
+    {ab:15, typen:["malSchwer","geteilt"]},
+    {ab:30, typen:["malSchwer","geteiltSchwer","malZehner"]} ]},
+  {nr:5, ic:"🏆", name:"Formel 1",    kurz:"Einmaleins, Geteilt & bis 1000 – auf Zeit", sek:15, stufen:[
+    {ab:0,  typen:["mal","geteilt","plus1000","minus1000"]},
+    {ab:15, typen:["malSchwer","geteiltSchwer","plus1000","minus1000"]},
+    {ab:30, typen:["malSchwer","geteiltSchwer","malZehner","grossMal"]} ]}
+];
+function st(n){ return STRECKEN.find(s=>s.nr===n) || STRECKEN[0]; }
+function levelFuer(n){ const r=rundenAuf(n), s=st(n); let i=0; s.stufen.forEach((x,k)=>{ if(r>=x.ab) i=k; }); return i; }
+// Formel 1: 20 Runden am Bergpass ODER auf der Rennstrecke (oder Etage 50 im Marathon)
+function f1Offen(){ return rundenAuf(3)>=F1_RUNDEN || rundenAuf(4)>=F1_RUNDEN || marathonEtage>=F1_ETAGE; }
+function streckeOffen(n){ return n<5 ? true : f1Offen(); }
+
+//// ===== Garage =====
+// Alle 20 Runden ein neues Fahrzeug, dazwischen (bei 25, 45, 65 …) eine neue Farbe –
+// so wartet immer etwas Neues, auch nach hundert Runden.
+const STUFEN=[0,20,40,60,80,100,120,140,160,180];
+const AUTO_NAMEN  =["Käfer","Stadtflitzer","Familienbus","Geländewagen","Pick-up","Sportwagen","Cabrio","Rallye-Wagen","Formel-Wagen","Super-Formel"];
+const PFERD_NAMEN =["Pony","Fohlen","Reitpferd","Haflinger","Pferd mit Decke","Springpferd","Rennpferd","Ritterpferd","Einhorn","Pegasus"];
+// 23.11.2026 (mit der Lehrkraft): echte Raumschiffe in der Garage, eigene Entwürfe für Profi/Legende – keine Film-Schiffe
+const RAKETE_NAMEN=["Apollo","Crew Dragon","Cygnus","Orion","Mondfähre","Dream Chaser","Starship","Space Shuttle","Ufo","Expeditionsschiff"];
+const FAHRZEUGE=[];
+STUFEN.forEach((ab,i)=>{
+  FAHRZEUGE.push({id:"a"+(i+1), welt:"auto",   name:AUTO_NAMEN[i],   ab:ab});
+  FAHRZEUGE.push({id:"p"+(i+1), welt:"pferd",  name:PFERD_NAMEN[i],  ab:ab});
+  FAHRZEUGE.push({id:"r"+(i+1), welt:"rakete", name:RAKETE_NAMEN[i], ab:ab});
+});
+// ===== Profi-Garage =====
+// Nach 180 Runden ist die Grund-Garage voll. Ab dann zählen nur noch Profi-Runden:
+// Runden auf Bergpass, Rennstrecke und Formel 1 – also dort, wo es mathematisch etwas zu lernen gibt.
+const GARAGE_VOLL=180, PROFI_STRECKEN=[3,4,5];
+const PROFI_STUFEN=[20,50,90,130,180];
+// 22.11.2026 (mit der Lehrkraft): Profi = echte Fahrzeuge, Legende = Fantasie-Fahrzeuge.
+// Limousine zuerst (der Monster-Truck ist spannender und kommt danach), Mondauto zu Profi, Raketenauto und Schwebeauto zu Legende.
+const AUTO_PROFI  =["Limousine","Monster-Truck","Renn-Laster","Dünen-Buggy","Mondauto"];
+const PFERD_PROFI =["Zebra-Pferd","Feuerpferd","Regenbogen-Einhorn","Drachenpferd","Sternen-Pegasus"];
+const RAKETE_PROFI=["Pfeilgleiter","Mantaschiff","Hexa-Frachter","Doppelfrachter","Ringschiff"];
+PROFI_STUFEN.forEach((pab,i)=>{
+  FAHRZEUGE.push({id:"a"+(i+11), welt:"auto",   name:AUTO_PROFI[i],   ab:GARAGE_VOLL, pab:pab});
+  FAHRZEUGE.push({id:"p"+(i+11), welt:"pferd",  name:PFERD_PROFI[i],  ab:GARAGE_VOLL, pab:pab});
+  FAHRZEUGE.push({id:"r"+(i+11), welt:"rakete", name:RAKETE_PROFI[i], ab:GARAGE_VOLL, pab:pab});
+});
+// ===== Legenden-Garage =====
+// Ist auch die Profi-Garage voll (180 Profi-Runden), kommen noch einmal 15 Fahrzeuge – wieder nur für Profi-Runden.
+const LEGENDE_STUFEN=[220,260,300,350,400];
+const AUTO_LEGENDE  =["Schwebeauto","Amphibienauto","Flügelauto","Raketenauto","Legenden-Bolide"];
+const PFERD_LEGENDE =["Wolkenpferd","Eispferd","Ritter-Einhorn","Blitzpferd","Königspferd"];
+const RAKETE_LEGENDE=["Sonnensegler","Kometenjäger","Generationsschiff","Kristallschiff","Legenden-Kreuzer"];
+LEGENDE_STUFEN.forEach((pab,i)=>{
+  FAHRZEUGE.push({id:"a"+(i+16), welt:"auto",   name:AUTO_LEGENDE[i],   ab:GARAGE_VOLL, pab:pab, legende:true});
+  FAHRZEUGE.push({id:"p"+(i+16), welt:"pferd",  name:PFERD_LEGENDE[i],  ab:GARAGE_VOLL, pab:pab, legende:true});
+  FAHRZEUGE.push({id:"r"+(i+16), welt:"rakete", name:RAKETE_LEGENDE[i], ab:GARAGE_VOLL, pab:pab, legende:true});
+});
+const FARBEN=[
+  {c:"#e23b3b", name:"Rot",     ab:0},
+  {c:"#3b82f6", name:"Blau",    ab:0},
+  {c:"#eab308", name:"Gelb",    ab:25},
+  {c:"#22c55e", name:"Grün",    ab:45},
+  {c:"#a855f7", name:"Lila",    ab:65},
+  {c:"#ec4899", name:"Pink",    ab:85},
+  {c:"#14b8a6", name:"Türkis",  ab:105},
+  {c:"#f97316", name:"Orange",  ab:125},
+  {c:"#f1f5f9", name:"Weiß",    ab:145},
+  {c:"#1f2937", name:"Schwarz", ab:165},
+  // Sonderlackierungen (Profi-Runden)
+  {c:"url(#lk-silber)",    name:"Silber",    ab:GARAGE_VOLL, pab:10,  css:"linear-gradient(135deg,#f8fafc,#94a3b8 35%,#e2e8f0 60%,#64748b)"},
+  {c:"url(#lk-gold)",      name:"Gold",      ab:GARAGE_VOLL, pab:35,  css:"linear-gradient(135deg,#fef9c3,#eab308 30%,#fde047 60%,#a16207)"},
+  {c:"url(#lk-feuer)",     name:"Feuer",     ab:GARAGE_VOLL, pab:70,  css:"linear-gradient(180deg,#fde047,#f97316 45%,#b91c1c)"},
+  {c:"url(#lk-eis)",       name:"Eis",       ab:GARAGE_VOLL, pab:110, css:"linear-gradient(135deg,#f0f9ff,#7dd3fc 35%,#e0f2fe 65%,#0ea5e9)"},
+  {c:"url(#lk-neon)",      name:"Neon",      ab:GARAGE_VOLL, pab:155, css:"linear-gradient(90deg,#a3e635,#22d3ee,#e879f9)"},
+  {c:"url(#lk-regenbogen)",name:"Regenbogen",ab:GARAGE_VOLL, pab:205, css:"linear-gradient(90deg,#ef4444,#f97316,#facc15,#22c55e,#3b82f6,#a855f7)"},
+  {c:"url(#lk-galaxie)",   name:"Galaxie",   ab:GARAGE_VOLL, pab:250, css:"radial-gradient(1.5px 1.5px at 30% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 60%,#fff,transparent),radial-gradient(1px 1px at 45% 80%,#fff,transparent),radial-gradient(circle at 70% 70%,#6d28d9,#3b0764 70%)"},
+  {c:"url(#lk-diamant)",   name:"Diamant",   ab:GARAGE_VOLL, pab:300, css:"linear-gradient(135deg,#fff,#a5f3fc 25%,#f5d0fe 50%,#fff 75%,#67e8f9)"}
+];
+// ===== Pokale =====
+const TITEL=[
+  {ic:"🥉", name:"Rallye-Fahrer",   ziel:"50 Runden",                 ok:(g,p)=>g>=50},
+  {ic:"🥈", name:"Rallye-Ass",      ziel:"100 Runden",                ok:(g,p)=>g>=100},
+  {ic:"🥇", name:"Rallye-Meister",  ziel:"180 Runden – Garage voll",  ok:(g,p)=>g>=GARAGE_VOLL},
+  {ic:"🏆", name:"Rallye-Champion", ziel:"100 Profi-Runden",          ok:(g,p)=>p>=100},
+  {ic:"👑", name:"Rallye-Legende",  ziel:"300 Profi-Runden",          ok:(g,p)=>p>=300}
+];
+// Nach der Legende: alle 100 Profi-Runden ein Stern dazu – das Ziel geht nie aus
+function legendenSterne(p){ return p>=300 ? Math.floor((p-300)/100) : 0; }
+function titelStand(g,p){
+  const erreicht=TITEL.filter(t=>t.ok(g,p));
+  const akt=erreicht[erreicht.length-1]||null, naechster=TITEL.find(t=>!t.ok(g,p))||null;
+  return {akt, naechster, sterne:legendenSterne(p), anzahl:erreicht.length};
+}
+function titelName(t,sterne){ return t ? t.name+(t===TITEL[TITEL.length-1]&&sterne?" "+"⭐".repeat(Math.min(sterne,5))+(sterne>5?"×"+sterne:""):"") : ""; }
+function nochBis(t,g,p){
+  if(!t) return {zahl:100-((p-300)%100), was:"Profi-Runden bis zum nächsten ⭐"};
+  const m=String(t.ziel).match(/^(\d+)/), z=+m[1];
+  return t.ziel.includes("Profi") ? {zahl:z-p, was:`Profi-Runden bis ${t.ic} ${t.name}`}
+                                  : {zahl:z-g, was:`Runden bis ${t.ic} ${t.name}`};
+}
+const WELTEN=[
+  {id:"auto",   ic:"🏎️", name:"Rennstrecke"},
+  {id:"pferd",  ic:"🐴", name:"Reitweg"},
+  {id:"rakete", ic:"🚀", name:"Weltraum"}
+];
+const BOOST_AB=30;
+function gesamtRunden(){ return MEINE.reduce((s,e)=>s+(+e.runden||0),0); }
+function rundenAuf(n){ return MEINE.filter(e=>+e.strecke===n).reduce((s,e)=>s+(+e.runden||0),0); }
+function boost(){ return gesamtRunden()>=BOOST_AB; }
+function profiRunden(){ return MEINE.reduce((s,e)=>s+(+e.profi||0),0); }
+// 23.11.2026 (mit der Lehrkraft): Jede Welt hat ihre eigene Garage. Fahrzeuge gibt es nur für Runden
+// in dieser Welt – so wartet in jeder neuen Welt wieder etwas Neues. Alles, was mit Mathe zu tun hat
+// (Strecken-Level, Formel 1), Farben, Pokale und Boost zählen weiter über alle Welten zusammen.
+function weltVon(e){ return e.welt||"auto"; }
+function weltRunden(w){ w=w||welt; return MEINE.filter(e=>weltVon(e)===w).reduce((s,e)=>s+(+e.runden||0),0); }
+function weltProfi(w){ w=w||welt; return MEINE.filter(e=>weltVon(e)===w).reduce((s,e)=>s+(+e.profi||0),0); }
+function weltName(w){ const x=WELTEN.find(x=>x.id===(w||welt)); return x ? x.ic+" "+x.name : ""; }
+// Ist ein Fahrzeug / eine Farbe bei g Runden und p Profi-Runden offen?
+// Ohne Zahlen: Fahrzeuge nach den Runden ihrer Welt, Farben nach allen Runden.
+function istOffen(x,g,p){
+  if(g===undefined){ if(x.welt){ g=weltRunden(x.welt); p=weltProfi(x.welt); } else { g=gesamtRunden(); p=profiRunden(); } }
+  return x.pab ? (g>=GARAGE_VOLL && p>=x.pab) : x.ab<=g;
+}
+function sperrText(x,g){
+  if(!x.pab) return "🔒 ab "+x.ab+" Runden";
+  return g<GARAGE_VOLL ? "🔒 Profi-Garage" : (x.legende?"👑":"⭐")+" ab "+x.pab+" Profi-R.";
+}
+
+//// ===== Fahrzeug-Bilder =====
+const GLAS='#cde4ff', DUNKEL='#2f3542', LICHT='#fde68a', TECH='#64748b';
+function rad(x,y,r){ return `<circle cx="${x}" cy="${y}" r="${r}" fill="#15181f"/><circle cx="${x}" cy="${y}" r="${(r*0.4).toFixed(1)}" fill="#9aa3b2"/>`; }
+function svgAuto(id,c){
+  const n=+id.slice(1), S=s=>`<svg viewBox="0 0 76 40">${s}</svg>`;
+  const k=`stroke="#0007" stroke-width="1.4"`;
+  switch(n){
+    case 1: return S(`<path d="M7 30 Q7 16 20 11 Q34 6 47 11 Q62 17 69 26 L69 30 Z" fill="${c}" ${k}/>
+      <path d="M17 16 Q27 11 37 14 L37 21 L14 21 Z" fill="${GLAS}" opacity=".9"/>
+      <path d="M41 15 Q52 19 59 24 L41 22 Z" fill="${GLAS}" opacity=".9"/>
+      <circle cx="66" cy="25" r="2.4" fill="${LICHT}"/>${rad(21,31,7)}${rad(56,31,7)}`);
+    case 2: return S(`<path d="M15 31 L15 15 Q15 11 20 11 L44 11 Q49 11 51 15 L57 21 Q62 22 62 26 L62 31 Z" fill="${c}" ${k}/>
+      <rect x="20" y="14.5" width="12" height="7.5" rx="1.5" fill="${GLAS}" opacity=".9"/>
+      <rect x="34.5" y="14.5" width="11" height="7.5" rx="1.5" fill="${GLAS}" opacity=".9"/>
+      <circle cx="59" cy="25" r="2.2" fill="${LICHT}"/>${rad(23,32,6.2)}${rad(54,32,6.2)}`);
+    case 3: return S(`<path d="M7 31 L7 13 Q7 10 11 10 L50 10 Q55 10 58 14 L65 21 Q69 22 69 26 L69 31 Z" fill="${c}" ${k}/>
+      <rect x="11" y="13.5" width="13" height="8" rx="1.5" fill="${GLAS}" opacity=".9"/>
+      <rect x="26" y="13.5" width="12" height="8" rx="1.5" fill="${GLAS}" opacity=".9"/>
+      <path d="M40 13.5 L50 13.5 Q53 13.5 56 17.5 L40 21.5 Z" fill="${GLAS}" opacity=".9"/>
+      <circle cx="66" cy="25" r="2.2" fill="${LICHT}"/>${rad(20,32,6.2)}${rad(57,32,6.2)}`);
+    case 4: return S(`<rect x="18" y="4" width="30" height="3.5" rx="1.75" fill="${DUNKEL}"/>
+      <path d="M10 30 L10 12 Q10 8 15 8 L46 8 Q52 8 55 13 L63 19 Q69 20 69 25 L69 30 Z" fill="${c}" ${k}/>
+      <rect x="15" y="12" width="13" height="8" rx="1.5" fill="${GLAS}" opacity=".9"/>
+      <rect x="30" y="12" width="12" height="8" rx="1.5" fill="${GLAS}" opacity=".9"/>
+      <path d="M44 12 L46 12 Q50 12 53 16 L44 19 Z" fill="${GLAS}" opacity=".9"/>
+      <circle cx="66" cy="24" r="2.4" fill="${LICHT}"/>${rad(21,31,8)}${rad(57,31,8)}`);
+    case 5: return S(`<path d="M8 30 L8 20 L34 20 L34 12 Q34 9 39 9 L50 9 Q55 9 58 13 L65 19 Q69 20 69 25 L69 30 Z" fill="${c}" ${k}/>
+      <path d="M8 20 L8 30 L32 30 L32 20 Z" fill="#0004"/>
+      <rect x="38" y="12.5" width="11" height="7.5" rx="1.5" fill="${GLAS}" opacity=".9"/>
+      <path d="M51 12.5 L51 12.5 Q55 13 57 17 L51 19 Z" fill="${GLAS}" opacity=".9"/>
+      <circle cx="66" cy="24" r="2.2" fill="${LICHT}"/>${rad(19,31,7)}${rad(57,31,7)}`);
+    case 6: return S(`<path d="M5 29 Q5 24 11 23 L22 21 Q28 13 38 13 L49 13 Q57 14 63 21 L69 24 Q72 25 72 28 L72 30 Q72 31 70 31 L7 31 Q5 31 5 29 Z" fill="${c}" ${k}/>
+      <path d="M26 20 Q31 15 38 15 L46 15 Q51 16 55 20 Z" fill="${GLAS}" opacity=".9"/>
+      <circle cx="68" cy="26" r="2.2" fill="${LICHT}"/>${rad(20,31,7)}${rad(57,31,7)}`);
+    case 7: return S(`<path d="M5 29 Q5 24 11 23 L22 21 L27 18 L50 18 Q59 19 64 23 L69 25 Q72 26 72 28.5 L72 30 Q72 31 70 31 L7 31 Q5 31 5 29 Z" fill="${c}" ${k}/>
+      <path d="M27 18 L50 18 L49 22 L28 22 Z" fill="#0006"/>
+      <path d="M31 18 Q33.5 13.5 36 18 Z M40 18 Q42.5 13.5 45 18 Z" fill="${DUNKEL}"/>
+      <path d="M50 18 L56 13 L58 18 Z" fill="${GLAS}" opacity=".9" stroke="#0005" stroke-width="1"/>
+      <circle cx="68" cy="26" r="2.2" fill="${LICHT}"/>${rad(20,31,7)}${rad(57,31,7)}`);
+    case 8: return S(`<rect x="8" y="12" width="15" height="4" rx="1.5" fill="${DUNKEL}"/>
+      <path d="M6 30 Q6 23 13 22 L23 20 Q29 12 39 12 L50 12 Q58 13 64 20 L70 23 Q73 24 73 28 L73 30 Z" fill="${c}" ${k}/>
+      <path d="M27 19 Q32 14.5 39 14.5 L47 14.5 Q52 15 56 19 Z" fill="${GLAS}" opacity=".9"/>
+      <circle cx="33" cy="25" r="4.5" fill="#fff" opacity=".92"/><text x="33" y="27.4" font-size="6.5" font-weight="800" text-anchor="middle" fill="#111">7</text>
+      <rect x="60" y="8" width="4" height="4" rx="1" fill="${LICHT}"/><rect x="65" y="8" width="4" height="4" rx="1" fill="${LICHT}"/>
+      <circle cx="69" cy="26" r="2.2" fill="${LICHT}"/>${rad(20,31,7.4)}${rad(57,31,7.4)}`);
+    case 9: return S(`<rect x="9.5" y="12" width="4" height="13" fill="${TECH}"/>
+      <rect x="2" y="9" width="19" height="4" rx="1.5" fill="${c}" ${k}/>
+      <path d="M10 29 L40 29 L58 27 L66 26 Q68 25.6 68 24.6 Q68 23.6 66 23.4 L44 21 L38 16 Q35 14 31 14 L26 14 Q22 14 21 18 L19 23 L12 24 Q10 24.6 10 26.6 Z" fill="${c}" ${k}/>
+      <path d="M25 18 L32 18 L34.5 21 L23 21 Z" fill="${GLAS}" opacity=".9"/>
+      <rect x="65.5" y="26" width="3" height="4" fill="${TECH}"/>
+      <rect x="60" y="29" width="15" height="4" rx="1.5" fill="${c}" ${k}/>
+      ${rad(19,30,8)}${rad(55,30,8)}`);
+    // ===== Profi-Garage =====
+    case 11: return S(`<rect x="14" y="17" width="48" height="3.4" rx="1.5" fill="${TECH}"/>
+      <path d="M17 20 L22 25 M59 20 L54 25" stroke="${TECH}" stroke-width="2.4"/>
+      <path d="M5 19 L5 10 Q5 8 8 8 L37 8 L41 2.5 Q42 1 45 1 L57 1 Q60 1 62 4 L65 9 Q70 10 70 13 L70 19 Z" fill="${c}" ${k}/>
+      <path d="M44.5 3.6 L56 3.6 Q58 3.6 59.3 6 L60.6 8.6 L43 8.6 Z" fill="${GLAS}" opacity=".9"/>
+      <path d="M9 14 L33 14" stroke="#fff" stroke-width="2" opacity=".5" stroke-linecap="round"/>
+      <circle cx="67" cy="13" r="2.2" fill="${LICHT}"/>
+      <circle cx="18" cy="29" r="10.4" fill="#15181f" stroke="#2b303b" stroke-width="2.4" stroke-dasharray="3 2.2"/><circle cx="18" cy="29" r="4" fill="#9aa3b2"/>
+      <circle cx="58" cy="29" r="10.4" fill="#15181f" stroke="#2b303b" stroke-width="2.4" stroke-dasharray="3 2.2"/><circle cx="58" cy="29" r="4" fill="#9aa3b2"/>`);
+    case 12: return S(`<path d="M2 30 Q2 24 8 23 L17 22 L23 15.5 Q25 14 29 14 L52 14 Q55.5 14 58 17.5 L61.5 22 L69 23 Q74 24 74 28 L74 30 Q74 31.5 72 31.5 L4 31.5 Q2 31.5 2 30 Z" fill="${c}" ${k}/>
+      <path d="M25 21 L28 16.5 L36 16.5 L36 21 Z M38 16.5 L46 16.5 L46 21 L38 21 Z M48 16.5 L52 16.5 Q54 16.5 56 19 L57.5 21 L48 21 Z" fill="${GLAS}" opacity=".9"/>
+      <path d="M5 26 L71 26" stroke="#e2e8f0" stroke-width="1.2" opacity=".75"/>      <circle cx="71" cy="25" r="2" fill="${LICHT}"/>${rad(14,32,6.2)}${rad(61,32,6.2)}`);
+    case 13: return S(`<path d="M3 30 L3 18 L38 18 L38 30 Z" fill="${c}" ${k}/>
+      <path d="M3 18 L38 18 L38 22 L3 22 Z" fill="#0004"/>
+      <circle cx="20" cy="25" r="4.4" fill="#fff" opacity=".92"/><text x="20" y="27.4" font-size="6.5" font-weight="800" text-anchor="middle" fill="#111">1</text>
+      <rect x="36.5" y="0" width="3" height="11" rx="1.2" fill="${TECH}"/>
+      <path d="M40 30 L40 8 Q40 5 44 5 L59 5 Q63 5 65 9 L70 18 Q73 19 73 23 L73 30 Z" fill="${c}" ${k}/>
+      <path d="M57 8 L61 8 Q63 8 64 10 L67.5 17 L57 17 Z" fill="${GLAS}" opacity=".9"/>
+      <rect x="42" y="2" width="16" height="3" rx="1.5" fill="${DUNKEL}"/>
+      <circle cx="70.5" cy="23" r="2" fill="${LICHT}"/>${rad(12,31,6.6)}${rad(28,31,6.6)}${rad(61,31,6.6)}`);
+    case 14: return S(`<ellipse cx="38" cy="36" rx="27" ry="2.6" fill="#38bdf8" opacity=".55"/>
+      <rect x="11" y="26" width="15" height="4.4" rx="2.2" fill="${TECH}"/><rect x="50" y="26" width="15" height="4.4" rx="2.2" fill="${TECH}"/>
+      <rect x="13" y="30" width="11" height="2" rx="1" fill="#7dd3fc"/><rect x="52" y="30" width="11" height="2" rx="1" fill="#7dd3fc"/>
+      <path d="M3 24 Q3 19 11 18 L23 16 Q30 9 40 9 L50 9 Q60 10 66 17 L72 20 Q75 22 73 25 L70 27.5 L8 27.5 Q3 27.5 3 24 Z" fill="${c}" ${k}/>
+      <path d="M27 16 Q32 11.5 40 11.5 L48 11.5 Q55 12 60 16 Z" fill="${GLAS}" opacity=".9"/>
+      <path d="M9 22.5 L68 22.5" stroke="#7dd3fc" stroke-width="1.5" opacity=".85"/>
+      <circle cx="71" cy="22.5" r="1.8" fill="${LICHT}"/>`);
+    case 15: return S(`<path d="M17 22 L11 7 L21 7 L28 21 Z" fill="${c}" ${k}/>
+      <rect x="6" y="12.5" width="19" height="9" rx="4.5" fill="#94a3b8" stroke="#0006" stroke-width="1"/>
+      <rect x="3" y="14" width="4.5" height="6" rx="1" fill="${DUNKEL}"/>
+      <path d="M3.5 15 L0 17 L3.5 19 Z" fill="#f97316"/>
+      <path d="M13 30 Q13 23 19 22 L28 21 Q33 13 42 13 L52 13 Q60 14 66 21 L71 23 Q74 24 74 28 L74 30 Z" fill="${c}" ${k}/>
+      <path d="M32 20 Q36 15.5 42 15.5 L50 15.5 Q55 16 59 20 Z" fill="${GLAS}" opacity=".9"/>
+      <path d="M30 25 L64 25" stroke="#fff" stroke-width="1.6" opacity=".5"/>
+      <circle cx="71" cy="26" r="2" fill="${LICHT}"/>${rad(25,31,7)}${rad(61,31,7)}`);
+    // ===== Legenden-Garage =====
+    case 16: return S(`<path d="M24 19 L28 6.5 L45 6.5 L49 19" stroke="${TECH}" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+      <rect x="27" y="3.2" width="19" height="2.8" rx="1.4" fill="${DUNKEL}"/><circle cx="31" cy="2.2" r="1.5" fill="${LICHT}"/><circle cx="36.5" cy="2.2" r="1.5" fill="${LICHT}"/><circle cx="42" cy="2.2" r="1.5" fill="${LICHT}"/>
+      <path d="M8 27 Q8 21 14 20 L24 18 L52 18 Q62 19 68 23 Q70 25 69 28 L8 28 Z" fill="${c}" ${k}/>
+      <circle cx="36" cy="13.5" r="3.6" fill="#ef4444"/><rect x="36" y="12.5" width="4" height="2" rx="1" fill="${GLAS}"/>
+      <path d="M14 23 L62 23" stroke="#fff" stroke-width="1.4" opacity=".45"/>
+      <circle cx="66" cy="24" r="2" fill="${LICHT}"/>${rad(16,30,9)}${rad(59,30,9)}`);
+    case 17: return S(`<path d="M0 37 Q6 33.5 12 37 T24 37 T36 37 T48 37 T60 37 T72 37 T84 37" stroke="#38bdf8" stroke-width="2.4" fill="none"/>
+      <rect x="0" y="26.6" width="7" height="2" fill="${TECH}"/><ellipse cx="1.8" cy="27.6" rx="1.6" ry="5" fill="#94a3b8"/>
+      <path d="M6 30 Q5 22 12 20 L22 19 Q28 11 38 11 L48 11 Q56 12 61 19 L68 21 Q73 22 72 28 L69 33 L12 33 Z" fill="${c}" ${k}/>
+      <path d="M26 18 Q31 13.5 38 13.5 L46 13.5 Q51 14 55 18 Z" fill="${GLAS}" opacity=".9"/>
+      <path d="M9 27 L70 27" stroke="#fff" stroke-width="1.4" opacity=".5"/><circle cx="25" cy="23" r="2.2" fill="#f8fafc" stroke="#0005" stroke-width="1"/>
+      <circle cx="69" cy="23.5" r="2" fill="${LICHT}"/>${rad(21,33,5.6)}${rad(56,33,5.6)}`);
+    case 18: return S(`<path d="M36 19 Q28 1 9 1 Q17 7 15 11 Q5 9 2 14 Q14 15 16 21 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M29 16 Q24 9 17 6 M24 18 Q18 14 11 12" stroke="#cbd5e1" stroke-width="1.1" fill="none"/>
+      <path d="M5 29 Q5 24 11 23 L22 21 Q28 13 38 13 L49 13 Q57 14 63 21 L69 24 Q72 25 72 28 L72 30 Q72 31 70 31 L7 31 Q5 31 5 29 Z" fill="${c}" ${k}/>
+      <path d="M26 20 Q31 15 38 15 L46 15 Q51 16 55 20 Z" fill="${GLAS}" opacity=".9"/>
+      <circle cx="68" cy="26" r="2.2" fill="${LICHT}"/>${rad(20,31,7)}${rad(57,31,7)}`);
+    case 19: return S(`<path d="M55 1.5 Q64 5 59 13 Z" fill="#e2e8f0" stroke="${TECH}" stroke-width="1"/><path d="M57 8 L52 18" stroke="${TECH}" stroke-width="1.8"/>
+      <rect x="3" y="11" width="15" height="6" fill="#1e3a8a" stroke="#93c5fd" stroke-width=".8"/><path d="M8 11 V17 M13 11 V17" stroke="#93c5fd" stroke-width=".6"/><path d="M10.5 17 L12 19" stroke="${TECH}" stroke-width="1.6"/>
+      <path d="M20 19 L24 9 L42 9 L46 19 Z" fill="${GLAS}" opacity=".75" stroke="#0005" stroke-width="1"/>
+      <rect x="5" y="19" width="64" height="7" rx="2" fill="${c}" ${k}/>
+      <path d="M14 26 V28 M37 26 V28 M60 26 V28" stroke="${TECH}" stroke-width="2.4"/>
+      <circle cx="67" cy="22.5" r="1.8" fill="${LICHT}"/>${rad(14,31,5.6)}${rad(37,31,5.6)}${rad(60,31,5.6)}`);
+    case 20: return S(`<path d="M10 27 Q2 23 4 28 Q-1 29 4 31.5 Q0 34 8 32 Z" fill="#f97316"/><path d="M10 28 Q5 26.5 6.5 29 Q4 30.5 9 31 Z" fill="#fde047"/>
+      <rect x="9.5" y="10" width="4" height="15" fill="${TECH}"/>
+      <rect x="1" y="5" width="21" height="4" rx="1.5" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+      <path d="M10 29 L40 29 L58 27 L66 26 Q68 25.6 68 24.6 Q68 23.6 66 23.4 L44 21 L38 16 Q35 14 31 14 L26 14 Q22 14 21 18 L19 23 L12 24 Q10 24.6 10 26.6 Z" fill="${c}" ${k}/>
+      <path d="M21 25 L44 22.5" stroke="#fbbf24" stroke-width="2" opacity=".95"/>
+      <path d="M25 18 L32 18 L34.5 21 L23 21 Z" fill="${GLAS}" opacity=".9"/>
+      <path d="M24 13 L25.2 7.5 L27.6 10.6 L29.6 6.4 L31.6 10.6 L34 7.5 L35.2 13 Z" fill="#fbbf24" stroke="#b45309" stroke-width=".8"/>
+      <rect x="65.5" y="26" width="3" height="4" fill="${TECH}"/>
+      <rect x="59" y="29" width="16" height="4.5" rx="1.5" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+      ${rad(19,30,8.4)}${rad(55,30,8.4)}`);
+    default: return S(`<rect x="9.5" y="10" width="4" height="15" fill="${TECH}"/>
+      <rect x="1" y="5" width="21" height="4" rx="1.5" fill="${c}" ${k}/>
+      <rect x="3" y="11" width="17" height="3.5" rx="1.5" fill="${TECH}"/>
+      <path d="M10 29 L40 29 L58 27 L66 26 Q68 25.6 68 24.6 Q68 23.6 66 23.4 L44 21 L38 16 Q35 14 31 14 L26 14 Q22 14 21 18 L19 23 L12 24 Q10 24.6 10 26.6 Z" fill="${c}" ${k}/>
+      <path d="M21 25 L44 22.5" stroke="#fff" stroke-width="1.6" opacity=".55"/>
+      <path d="M25 18 L32 18 L34.5 21 L23 21 Z" fill="${GLAS}" opacity=".9"/>
+      <path d="M22 14.5 Q28.5 9 36 14.5" stroke="${TECH}" stroke-width="2.6" fill="none"/>
+      <rect x="65.5" y="26" width="3" height="4" fill="${TECH}"/>
+      <rect x="59" y="29" width="16" height="4.5" rx="1.5" fill="${c}" ${k}/>
+      <path d="M9 27 Q3 25.5 6 28.5 Q0 27.5 3 30.5" stroke="#f97316" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      ${rad(19,30,8.4)}${rad(55,30,8.4)}`);
+  }
+}
+// Alle Pferde teilen denselben Körper – unterschiedlich sind Mähne, Decke, Horn, Flügel …
+function svgPferd(id,c){
+  const n=+id.slice(1);
+  const O={
+    1:{mane:"#2b2016", gr:.88},                                  // Pony
+    2:{mane:"#4a3826", gr:.8, duenn:true},                       // Fohlen
+    3:{mane:"#2b2016", sattel:"#7c3aed"},                        // Reitpferd
+    4:{mane:"#f5deb3", gr:1},                                    // Haflinger
+    5:{mane:"#2b2016", decke:"#0ea5e9"},                         // Pferd mit Decke
+    6:{mane:"#2b2016", sattel:"#b45309", bandagen:true},         // Springpferd
+    7:{mane:"#1f2937", sattel:"#dc2626", schlank:true},          // Rennpferd
+    8:{mane:"#334155", panzer:true, sattel:"#64748b"},           // Ritterpferd
+    9:{mane:"#f9a8d4", horn:true, glitzer:true},                 // Einhorn
+    10:{mane:"#fde68a", horn:true, fluegel:true, glitzer:true},  // Pegasus
+    11:{mane:"#111827", streifen:true},                          // Zebra-Pferd
+    12:{mane:"#f97316", feuer:true},                             // Feuerpferd
+    13:{mane:"url(#lk-rb)", horn:true, glitzer:true},            // Regenbogen-Einhorn
+    14:{mane:"#1f2937", drache:true},                            // Drachenpferd
+    15:{mane:"#fde68a", horn:true, fluegel:"gold", glitzer:true, sterne:true}, // Sternen-Pegasus
+    16:{mane:"#e0f2fe", wolken:true, glitzer:true},              // Wolkenpferd
+    17:{mane:"#7dd3fc", eis:true},                               // Eispferd
+    18:{mane:"#334155", panzer:true, horn:true, sattel:"#1d4ed8", glitzer:true}, // Ritter-Einhorn
+    19:{mane:"#facc15", blitz:true},                             // Blitzpferd
+    20:{mane:"#fde68a", fluegel:"gold", krone:true, umhang:true, glitzer:true}   // Königspferd
+  }[n] || {mane:"#2b2016"};
+  const m=O.mane, gr=O.gr||1;
+  const bein=O.schlank?4.6:5.5, koerper=O.duenn?.86:1;
+  const sattel = O.sattel ? `<path d="M27 18 Q33 13 39 18 L38 22 L28 22 Z" fill="${O.sattel}"/>
+     <path d="M30 22 L30 27" stroke="#0006" stroke-width="1.6"/>
+     <rect x="28.4" y="26.6" width="3.2" height="2.2" rx="1" fill="#0006"/>` : "";
+  const decke = O.decke ? `<path d="M22 18 Q32 13 42 18 L41 28 L23 28 Z" fill="${O.decke}" opacity=".95"/>
+     <path d="M22 23 h19" stroke="#fff" stroke-width="1.6" opacity=".7"/>` : "";
+  const panzer = O.panzer ? `<path d="M50 6 L58 2 L62 8 L54 12 Z" fill="#94a3b8"/>
+     <path d="M20 17 Q31 11 44 15 L44 19 Q31 15 20 21 Z" fill="#94a3b8" opacity=".9"/>` : "";
+  const bandagen = O.bandagen ? `<path d="M21.5 40 h4 M47.5 40 h4" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round"/>` : "";
+  const horn = O.horn ? `<path d="M60 3 L66 -6 L64 4 Z" fill="#fcd34d" stroke="#f59e0b" stroke-width=".8"/>` : "";
+  const fl1 = O.fluegel==="gold" ? "#fde68a" : "#f8fafc", fl2 = O.fluegel==="gold" ? "#d97706" : "#cbd5e1";
+  const fluegel = O.fluegel ? `<path d="M41 19 Q36 3 21 1 Q27 7 25 13 Q18 8 11 10 Q19 14 19 20 Q28 17 35 22 Z"
+       fill="${fl1}" opacity=".97" stroke="${fl2}" stroke-width=".9" stroke-linejoin="round"/>
+     <path d="M33 18 Q31 10 26 6 M28 20 Q24 15 19 13" stroke="${fl2}" stroke-width="1.1" fill="none"/>` : "";
+  const glitzer = O.glitzer ? `<circle cx="14" cy="14" r="1.6" fill="#fcd34d"/><circle cx="68" cy="24" r="1.3" fill="#fcd34d"/>
+     <circle cx="24" cy="8" r="1.1" fill="#fff"/>` : "";
+  const streifen = O.streifen ? `<path d="M25 18.5 Q23 25 25.5 32.5 M31 16.5 Q29 24 31.5 33.5 M37 16 Q35 24 37.5 33.5 M43 16.5 Q41 24 43.5 33 M48 19 Q46.5 25 48.5 30
+       M46 14.5 L50.5 18.5 M49 10.5 L54 14.5 M53 6.5 L57.5 10" stroke="#111827" stroke-width="2.1" fill="none" stroke-linecap="round" opacity=".7"/>` : "";
+  const feuer = O.feuer ? `<path d="M18 21 Q6 15 3 25 Q8 22 9.5 27 Q2 30 5 39 Q11 31 17 27 Z" fill="#f97316"/>
+     <path d="M17 22.5 Q10 20 8.5 26 Q12 24.5 13 28 Z" fill="#fde047"/>
+     <path d="M53 4 Q49 -1 47 6 Q44 3 43.5 10 Q40 10 42 17 L49 15 Z" fill="#f97316"/>
+     <path d="M51 6 Q48.5 4 47.5 9 Q46 8.5 46 13 L49.5 12 Z" fill="#fde047"/>
+     <path d="M20 47 h6 M43.5 47 h6" stroke="#fb923c" stroke-width="3.4" stroke-linecap="round"/>` : "";
+  const drache = O.drache ? `<path d="M40 18 L31 1 L29 9 L23 3 L22 11 L15 7 L19 20 Z" fill="#4c1d95" stroke="#2e1065" stroke-width=".9" stroke-linejoin="round"/>
+     <path d="M31 2 L29 17 M23 4 L25 18" stroke="#2e1065" stroke-width="1" fill="none"/>
+     <path d="M47 13 L48 9 L50 11.5 L51.5 7 L53 9.5 L54 5 L55.5 7" stroke="#4c1d95" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+     <circle cx="62" cy="9" r="1.7" fill="#ef4444"/>` : "";
+  const sterne = O.sterne ? `<path d="M22 18 Q32 13 42 18 L41 28 L23 28 Z" fill="#1e3a8a" opacity=".95"/>
+     <path d="M27 21 l.9 1.9 2 .2 -1.5 1.3 .5 2 -1.9 -1.1 -1.8 1.1 .5 -2 -1.5 -1.3 2 -.2 Z" fill="#fde047"/>
+     <path d="M36 22 l.7 1.4 1.5 .2 -1.1 1 .4 1.5 -1.5 -.8 -1.3 .8 .3 -1.5 -1.1 -1 1.5 -.2 Z" fill="#fde047"/>
+     <circle cx="32" cy="19.5" r=".8" fill="#fff"/><circle cx="38.5" cy="26.5" r=".7" fill="#fff"/>` : "";
+  const wolken = O.wolken ? `<g fill="#f8fafc" stroke="#cbd5e1" stroke-width=".8"><circle cx="15" cy="47" r="4.2"/><circle cx="22" cy="45.5" r="5"/><circle cx="29" cy="47.5" r="3.8"/>
+     <circle cx="41" cy="47.5" r="3.8"/><circle cx="48" cy="45.5" r="5"/><circle cx="55" cy="47" r="4.2"/></g>
+     <g fill="#f8fafc" opacity=".9"><circle cx="9" cy="12" r="3"/><circle cx="13" cy="10.5" r="3.6"/><circle cx="17" cy="12" r="2.8"/></g>` : "";
+  const flocke=(x,y,s)=>`<path d="M${x} ${y-s} V${y+s} M${x-s} ${y} H${x+s} M${x-s*.7} ${y-s*.7} L${x+s*.7} ${y+s*.7} M${x+s*.7} ${y-s*.7} L${x-s*.7} ${y+s*.7}" stroke="#f0f9ff" stroke-width="1" stroke-linecap="round"/>`;
+  const eis = O.eis ? `${flocke(29,23,3)}${flocke(39,26,2.4)}${flocke(34,19,1.8)}${flocke(12,12,2.6)}${flocke(68,22,2)}
+     <path d="M46 18 L47 23 L48 18 M43 21 L44 25 L45 21" stroke="#e0f2fe" stroke-width="1.2" fill="none"/>` : "";
+  const blitz = O.blitz ? `<path d="M13 3 L7 15 L11.5 15 L6 27 L16 12.5 L11.5 12.5 L16 3 Z" fill="#facc15" stroke="#a16207" stroke-width=".7" stroke-linejoin="round"/>
+     <path d="M66 18 L63 24 L65.5 24 L62.5 30 L68 22.5 L65.5 22.5 L68 18 Z" fill="#facc15" stroke="#a16207" stroke-width=".6"/>
+     <path d="M28 21 L34 25 L31 26 L38 30" stroke="#fde047" stroke-width="1.6" fill="none" stroke-linejoin="round"/>` : "";
+  const umhang = O.umhang ? `<path d="M20 18 Q31 12 44 16 L42 30 Q30 34 18 30 Z" fill="#b91c1c" opacity=".97"/>
+     <path d="M18.5 29.5 Q30 34 42 29.5" stroke="#fbbf24" stroke-width="1.8" fill="none"/>
+     <circle cx="24" cy="27" r=".9" fill="#fff"/><circle cx="30" cy="28.5" r=".9" fill="#fff"/><circle cx="36" cy="28.5" r=".9" fill="#fff"/>` : "";
+  const krone = O.krone ? `<path d="M53.5 3 L54 -4.5 L56.6 -1.2 L58.8 -6 L61 -1.2 L63.5 -4.5 L64 3 Z" fill="#fbbf24" stroke="#b45309" stroke-width=".7" stroke-linejoin="round"/>
+     <circle cx="58.8" cy="0.8" r="1" fill="#ef4444"/>` : "";
+  return `<svg viewBox="0 0 76 50"><g transform="translate(${((1-gr)*38).toFixed(1)},${((1-gr)*50).toFixed(1)}) scale(${gr})">
+    <g opacity=".6">
+      <path d="M27 31 L26 38 L28 45" stroke="${c}" stroke-width="${bein}" fill="none" stroke-linecap="round"/>
+      <path d="M43 31 L44 38 L42 45" stroke="${c}" stroke-width="${bein}" fill="none" stroke-linecap="round"/></g>
+    <path d="M18 21 Q8 23 6 36" stroke="${m}" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+    <path d="M19 19 Q29 14 43 16 Q51 17 51 24 Q51 ${(32*koerper+2).toFixed(1)} 43 34 L25 34 Q17 32 17 26 Q17 21 19 19 Z" fill="${c}"/>
+    <path d="M22 32 L21 39 L23 46" stroke="${c}" stroke-width="${bein}" fill="none" stroke-linecap="round"/>
+    <path d="M47 32 L48 39 L46 46" stroke="${c}" stroke-width="${bein}" fill="none" stroke-linecap="round"/>
+    <path d="M20 47 h6 M43.5 47 h6" stroke="#2b2016" stroke-width="3" stroke-linecap="round"/>
+    ${bandagen}
+    <path d="M43 15 L53 5 L60 9 L51 22 Z" fill="${c}"/>
+    <path d="M52 4 Q62 2 67 7 Q71 10 70 13 Q69 16 65 15 L56 13 Q50 9 52 4 Z" fill="${c}"/>
+    <path d="M56 5 L56 0 L60 4 Z" fill="${c}"/>
+    <circle cx="62" cy="9" r="1.6" fill="#1b1b1b"/><circle cx="68" cy="12" r="1.1" fill="#1b1b1b" opacity=".6"/>
+    <path d="M53 5 Q49 11 46 18" stroke="${m}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M57 5 Q60 6 61 9" stroke="${m}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    ${streifen}${horn}${decke}${sterne}${umhang}${sattel}${panzer}${fluegel}${drache}${feuer}${eis}${blitz}${krone}${glitzer}${wolken}
+  </g></svg>`;
+}
+function svgRakete(id,c){
+  const n=+id.slice(1), S=s=>`<svg viewBox="0 0 76 44">${s}</svg>`;
+  const k=`stroke="#0006" stroke-width="1.4"`, ST="#475569";
+  const luke=(x,y,r,ring)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#0b1220" stroke="${ring||GLAS}" stroke-width="2.4"/>`;
+  switch(n){
+    case 1: return S(`<path d="M20 16 L48 13 Q62 15 70 22 Q62 29 48 31 L20 28 Q16 22 20 16 Z" fill="${c}" ${k}/>
+      ${luke(48,22,5.4)}<path d="M24 17 L15 8 L17 19 Z" fill="${ST}"/><path d="M24 27 L15 36 L17 25 Z" fill="${ST}"/>`);
+    case 2: return S(`<path d="M14 15 L46 11 Q64 13 71 22 Q64 31 46 33 L14 29 Q9 22 14 15 Z" fill="${c}" ${k}/>
+      ${luke(45,22,6)}${luke(28,22,3.6)}
+      <rect x="18" y="3" width="3.4" height="12" rx="1.7" fill="#94a3b8"/><circle cx="19.7" cy="2.4" r="2.4" fill="#fbbf24"/>
+      <path d="M20 16 L10 7 L13 19 Z" fill="${ST}"/><path d="M20 28 L10 37 L13 25 Z" fill="${ST}"/>`);
+    case 3: return S(`<path d="M10 20 L44 10 Q65 13 73 22 Q65 31 44 34 L10 24 Q6 22 10 20 Z" fill="${c}" ${k}/>
+      ${luke(50,22,5.2,"#7dd3fc")}
+      <path d="M26 16 L14 4 L18 18 Z" fill="${ST}"/><path d="M26 28 L14 40 L18 26 Z" fill="${ST}"/>
+      <rect x="12" y="20" width="9" height="4.5" rx="2" fill="#7dd3fc" opacity=".85"/>`);
+    case 4: return S(`<path d="M14 24 L30 12 L44 10 Q66 12 73 22 Q66 32 44 34 L30 32 L14 24 Z" fill="${c}" ${k}/>
+      <path d="M30 12 L44 10 L44 34 L30 32 Z" fill="#fff" opacity=".18"/>
+      ${luke(52,22,5)}<path d="M28 22 L6 10 L10 22 L6 34 Z" fill="${ST}"/>
+      <rect x="22" y="4" width="4" height="9" rx="2" fill="${ST}"/>`);
+    case 5: return S(`<rect x="12" y="11" width="34" height="22" rx="4" fill="${c}" ${k}/>
+      <path d="M46 13 Q66 15 73 22 Q66 29 46 31 Z" fill="${c}" ${k}/>
+      <rect x="16" y="15" width="8" height="6" rx="1.5" fill="#0b1220" opacity=".55"/>
+      <rect x="16" y="23" width="8" height="6" rx="1.5" fill="#0b1220" opacity=".55"/>
+      <rect x="28" y="15" width="8" height="6" rx="1.5" fill="#0b1220" opacity=".55"/>
+      <rect x="28" y="23" width="8" height="6" rx="1.5" fill="#0b1220" opacity=".55"/>
+      ${luke(57,22,4.4)}<rect x="6" y="14" width="7" height="16" rx="2" fill="${ST}"/>`);
+    case 6: return S(`<path d="M10 22 L40 12 Q64 14 73 22 Q64 30 40 32 Z" fill="${c}" ${k}/>
+      <path d="M40 12 Q56 16 58 22 Q56 28 40 32 Z" fill="#0b1220" opacity=".3"/>
+      ${luke(50,22,5.2,"#7dd3fc")}
+      <path d="M26 18 L8 3 L13 20 Z" fill="${ST}"/><path d="M26 26 L8 41 L13 24 Z" fill="${ST}"/>
+      <rect x="12" y="19" width="10" height="6" rx="2" fill="#7dd3fc" opacity=".9"/>`);
+    case 7: return S(`<path d="M16 22 Q16 14 26 13 L48 11 Q68 14 74 22 Q68 30 48 33 L26 31 Q16 30 16 22 Z" fill="${c}" ${k}/>
+      <path d="M20 22 Q20 17 28 16 L48 14 L48 30 L28 28 Q20 27 20 22 Z" fill="#fff" opacity=".16"/>
+      ${luke(54,22,5,"#fbbf24")}
+      <path d="M30 13 L24 2 L36 11 Z" fill="${ST}"/><path d="M30 31 L24 42 L36 33 Z" fill="${ST}"/>
+      <rect x="8" y="18" width="9" height="8" rx="3" fill="#fbbf24" opacity=".9"/>`);
+    case 8: return S(`<ellipse cx="40" cy="26" rx="30" ry="8" fill="${c}" ${k}/>
+      <path d="M26 24 Q32 11 48 11 Q62 11 68 24 Z" fill="#0b1220" opacity=".55"/>
+      <path d="M28 23 Q34 14 47 14 Q59 14 65 23 Z" fill="${GLAS}" opacity=".55"/>
+      <circle cx="18" cy="27" r="2.4" fill="#fbbf24"/><circle cx="34" cy="31" r="2.4" fill="#fbbf24"/>
+      <circle cx="50" cy="31" r="2.4" fill="#fbbf24"/><circle cx="64" cy="27" r="2.4" fill="#fbbf24"/>`);
+    case 9: return S(`<path d="M8 22 L26 10 L48 8 Q70 12 75 22 Q70 32 48 36 L26 34 Z" fill="${c}" ${k}/>
+      <path d="M26 10 L48 8 L48 36 L26 34 Z" fill="#0b1220" opacity=".25"/>
+      ${luke(58,22,5.6,"#7dd3fc")}${luke(38,16,3,"#7dd3fc")}${luke(38,28,3,"#7dd3fc")}
+      <path d="M24 10 L10 0 L16 12 Z" fill="${ST}"/><path d="M24 34 L10 44 L16 32 Z" fill="${ST}"/>
+      <rect x="4" y="17" width="10" height="4.5" rx="2" fill="#7dd3fc" opacity=".9"/>
+      <rect x="4" y="23" width="10" height="4.5" rx="2" fill="#7dd3fc" opacity=".9"/>`);
+    // ===== Profi-Garage =====
+    case 11: return S(`<path d="M24 30 L13 40 M52 30 L63 40" stroke="${TECH}" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="9" y="39" width="8" height="2.6" rx="1.3" fill="${TECH}"/><rect x="59" y="39" width="8" height="2.6" rx="1.3" fill="${TECH}"/>
+      <rect x="20" y="20" width="36" height="11" rx="2" fill="${c}" ${k}/>
+      <path d="M20 20 L56 20 L56 31 L20 31 Z" fill="#0003"/>
+      <path d="M25 8 L51 8 L58 20 L18 20 Z" fill="${c}" ${k}/>
+      ${luke(38,14,4)}
+      <rect x="36.8" y="1" width="2.4" height="7" fill="#94a3b8"/><circle cx="38" cy="1.5" r="1.8" fill="#fbbf24"/>
+      <rect x="32" y="31" width="12" height="3" fill="${ST}"/><path d="M34 34 L38 41 L42 34 Z" fill="#f97316" opacity=".9"/>`);
+    case 12: return S(`<path d="M13 22 L2 11 L5 22 L2 33 Z" fill="${c}" ${k}/>
+      <path d="M10 22 Q14 10 36 10 Q62 10 71 22 Q66 34 40 34 Q20 34 10 22 Z" fill="${c}" ${k}/>
+      <path d="M18 27 Q40 37 66 26 Q52 32.5 32 31.5 Q24 31 18 27 Z" fill="#fff" opacity=".4"/>
+      <circle cx="61" cy="19" r="1.9" fill="#0b1220"/>
+      ${luke(44,20,3.8)}${luke(32,20,3)}
+      <path d="M50 10 Q48 4 43 3 M50 10 Q52 4 57 3 M50 10 L50 2" stroke="#7dd3fc" stroke-width="1.6" fill="none" stroke-linecap="round"/>`);
+    case 13: return S(`<path d="M10 22 L1 18 L5 22 L1 26 Z" fill="#f97316"/>
+      <path d="M30 14 L21 1 L38 8 L45 13.5 Z" fill="${c}" ${k} opacity=".9"/>
+      <path d="M30 30 L21 43 L38 36 L45 30.5 Z" fill="${c}" ${k} opacity=".9"/>
+      <path d="M8 22 L26 13 L50 14 Q58 16 60 22 Q58 28 50 30 L26 31 Z" fill="${c}" ${k}/>
+      <path d="M56 16 L68 12 L75 16 L70 19 L75 22 L66 25.5 L57 27.5 Z" fill="${c}" ${k}/>
+      <path d="M62 13.5 L59.5 6 L65.5 12 Z" fill="#fbbf24"/>
+      <circle cx="67" cy="15" r="1.5" fill="#fbbf24"/>
+      <path d="M22 18 l3 2.5 l3 -2.5 l3 2.5 l3 -2.5 l3 2.5 l3 -2.5" stroke="#0005" stroke-width="1.2" fill="none"/>
+      ${luke(46,22,3.6,"#fbbf24")}`);
+    case 14: return S(`<path d="M8 22 Q38 10 68 22" stroke="#fbbf24" stroke-width="3.2" fill="none" opacity=".8"/>
+      <circle cx="38" cy="22" r="13" fill="${c}" ${k}/>
+      <path d="M28 14 Q34 10 42 11" stroke="#fff" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>
+      ${luke(38,19,4.2)}
+      <path d="M8 22 Q38 36 68 22" stroke="#fbbf24" stroke-width="3.4" fill="none"/>
+      <circle cx="8" cy="22" r="2" fill="#fde68a"/><circle cx="68" cy="22" r="2" fill="#fde68a"/>`);
+    case 15: return S(`<rect x="0" y="14" width="7" height="4" rx="1.5" fill="#7dd3fc"/><rect x="0" y="20" width="7" height="4" rx="1.5" fill="#7dd3fc"/><rect x="0" y="26" width="7" height="4" rx="1.5" fill="#7dd3fc"/>
+      <path d="M6 15 L20 9 L56 8 Q72 12 76 22 Q72 32 56 36 L20 35 L6 29 Z" fill="${c}" ${k}/>
+      <path d="M24 9 L44 8.5 L42 15 L26 15.5 Z" fill="#0b1220" opacity=".4"/>
+      <path d="M12 22 L66 22" stroke="#7dd3fc" stroke-width="1.6" opacity=".9"/>
+      <circle cx="22" cy="27.5" r="1.4" fill="#fde68a"/><circle cx="29" cy="28" r="1.4" fill="#fde68a"/><circle cx="36" cy="28" r="1.4" fill="#fde68a"/><circle cx="43" cy="28" r="1.4" fill="#fde68a"/>
+      <path d="M30 9 L24 1 L38 8.5 Z M30 35 L24 43 L38 35.5 Z" fill="${ST}"/>
+      ${luke(62,22,4.6,"#fcd34d")}`);
+    // ===== Legenden-Garage =====
+    case 16: return S(`<rect x="35.8" y="1" width="2.4" height="28" fill="${TECH}"/>
+      <path d="M39 2 Q58 11 61 26 L39 26 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+      <path d="M35 5 Q22 13 17 26 L35 26 Z" fill="#e0f2fe" stroke="#cbd5e1" stroke-width="1"/>
+      <path d="M49 11 l1.3 2.7 3 .3 -2.2 2 .6 3 -2.7 -1.5 -2.6 1.5 .6 -3 -2.2 -2 3 -.3 Z" fill="#fbbf24"/>
+      <path d="M7 27 L71 27 Q67 37 56 38 L21 38 Q11 37 7 27 Z" fill="${c}" ${k}/>
+      ${luke(24,32.5,2.4)}${luke(36,32.5,2.4)}${luke(48,32.5,2.4)}
+      <path d="M8 29 L1 26 L4 32 L1 38 L10 35 Z" fill="#f97316"/>`);
+    case 17: return S(`<path d="M12 18 L3 22 L12 26 Z" fill="#f97316"/>
+      <path d="M20 13 L11 3 L27 13 Z" fill="${ST}"/><path d="M20 31 L11 41 L27 31 Z" fill="${ST}"/>
+      <rect x="11" y="12" width="42" height="20" rx="6" fill="${c}" ${k}/>
+      <path d="M52 11 L75 22 L52 33 Z" fill="#94a3b8" stroke="#0006" stroke-width="1.2"/>
+      <path d="M56.5 13.5 L59.5 30.5 M62.5 16.5 L64.5 27.5 M68 19.5 L69 24.5" stroke="#475569" stroke-width="1.4"/>
+      ${luke(33,22,4.8)}<circle cx="20" cy="22" r="1.6" fill="#fde68a"/><circle cx="45" cy="22" r="1.6" fill="#fde68a"/>`);
+    case 18: return S(`<rect x="1" y="15" width="16" height="14" fill="#1e3a8a" stroke="#93c5fd" stroke-width=".8"/><path d="M6.3 15 V29 M11.7 15 V29 M1 22 H17" stroke="#93c5fd" stroke-width=".6"/>
+      <rect x="59" y="15" width="16" height="14" fill="#1e3a8a" stroke="#93c5fd" stroke-width=".8"/><path d="M64.3 15 V29 M69.7 15 V29 M59 22 H75" stroke="#93c5fd" stroke-width=".6"/>
+      <rect x="16" y="20.8" width="44" height="2.4" fill="${TECH}"/>
+      <circle cx="38" cy="22" r="15" fill="none" stroke="#0006" stroke-width="7"/><circle cx="38" cy="22" r="15" fill="none" stroke="${c}" stroke-width="5"/>
+      <path d="M38 7 V37 M23 22 H53" stroke="${TECH}" stroke-width="1.6"/>
+      <circle cx="38" cy="22" r="6.4" fill="${c}" ${k}/>${luke(38,22,2.8)}
+      <circle cx="38" cy="7" r="1.6" fill="#fbbf24"/><circle cx="38" cy="37" r="1.6" fill="#fbbf24"/>`);
+    case 19: return S(`<path d="M40 18 Q30 2 12 0 Q20 6 18 10 Q8 6 2 10 Q14 14 16 19 Z" fill="#f97316" stroke="#c2410c" stroke-width=".8"/>
+      <path d="M36 17 Q28 7 17 4 Q22 9 21 12 Q14 10 9 11.5 Q18 15 19 18.5 Z" fill="#fde047"/>
+      <path d="M40 26 Q30 42 12 44 Q20 38 18 34 Q8 38 2 34 Q14 30 16 25 Z" fill="#f97316" stroke="#c2410c" stroke-width=".8"/>
+      <path d="M36 27 Q28 37 17 40 Q22 35 21 32 Q14 34 9 32.5 Q18 29 19 25.5 Z" fill="#fde047"/>
+      <path d="M15 22 L4 16 L8 22 L4 28 Z" fill="#ef4444"/>
+      <path d="M13 22 Q20 15 40 15 Q62 15 71 22 Q62 29 40 29 Q20 29 13 22 Z" fill="${c}" ${k}/>
+      <path d="M70 20 L76 22 L70 24 Z" fill="#fbbf24"/>${luke(54,22,3.6,"#fbbf24")}`);
+    case 20: return S(`<rect x="0" y="15.5" width="6" height="4" rx="1.5" fill="#f97316"/><rect x="0" y="24.5" width="6" height="4" rx="1.5" fill="#f97316"/>
+      <path d="M22 12 L12 2 L31 11 Z" fill="#fbbf24"/><path d="M22 32 L12 42 L31 33 Z" fill="#fbbf24"/>
+      <path d="M5 22 L18 12 L52 9.5 Q72 13 76 22 Q72 31 52 34.5 L18 32 Z" fill="${c}" ${k}/>
+      <path d="M18 12.5 L18 31.5" stroke="#fbbf24" stroke-width="2.4"/><path d="M11 22 L70 22" stroke="#fbbf24" stroke-width="1.5"/>
+      <path d="M34 10 L35 3.5 L38 7 L40.5 2 L43 7 L46 3.5 L47 10 Z" fill="#fbbf24" stroke="#b45309" stroke-width=".7" stroke-linejoin="round"/>
+      ${luke(59,22,4.4,"#fcd34d")}${luke(45,16.5,2.3,"#fcd34d")}${luke(45,27.5,2.3,"#fcd34d")}`);
+    default: return S(`<path d="M18 22 L44 9 Q70 13 76 22 Q70 31 44 35 Z" fill="${c}" ${k}/>
+      <path d="M44 9 Q62 15 64 22 Q62 29 44 35 Z" fill="#fff" opacity=".2"/>
+      ${luke(56,22,5,"#fcd34d")}
+      <path d="M30 16 L14 4 L20 18 Z" fill="#fcd34d"/><path d="M30 28 L14 40 L20 26 Z" fill="#fcd34d"/>
+      <path d="M18 22 L2 16 L12 22 L2 28 Z" fill="#f97316" opacity=".95"/>
+      <circle cx="26" cy="22" r="2" fill="#fff"/><circle cx="36" cy="14" r="1.4" fill="#fcd34d"/><circle cx="36" cy="30" r="1.4" fill="#fcd34d"/>`);
+  }
+}
+//// ===== Tuning: Extras für jedes Fahrzeug – freigeschaltet mit goldenen Sternen 🌟 =====
+// Goldene Sterne gibt es fürs Lernen (Tests, Blitz-Ziele, sicher gelernte Aufgaben …) – so lohnt sich Lernen auch in der Rallye.
+const TUNING=[
+  {id:"neon",    ic:"💡", name:"Neon-Licht",      gold:5,  text:"leuchtet unter dem Fahrzeug"},
+  {id:"glitzer", ic:"✨", name:"Glitzer",         gold:10,  text:"funkelnde Sterne rundherum"},
+  {id:"nummer",  ic:"🏁", name:"Rennnummer",      gold:15, text:"deine eigene Startnummer"},
+  {id:"feuer",   ic:"🔥", name:"Feuerspur",       gold:25, text:"Flammen hinter dir", schweif:true},
+  {id:"blitze",  ic:"⚡", name:"Blitze",          gold:35, text:"knisternde Blitze"},
+  {id:"regenbogen",ic:"🌈",name:"Regenbogen-Spur", gold:50, text:"ein Regenbogen hinter dir", schweif:true},
+  {id:"krone",   ic:"👑", name:"Krone",           gold:65, text:"für echte Champions"},
+  {id:"aura",    ic:"🌟", name:"Gold-Aura",       gold:80, text:"goldenes Leuchten"}
+];
+// gemerkt je Kind (auf einem gemeinsamen Schul-iPad hat jedes Kind sein eigenes Tuning)
+let TUNE={}, tuneFuer=null;
+function tuneKey(){ return "rallye_tuning_"+String(playerName||"").toLowerCase(); }
+function tune(){ if(tuneFuer!==playerName){ tuneFuer=playerName; try{ TUNE=JSON.parse(localStorage.getItem(tuneKey())||"{}")||{}; }catch(e){ TUNE={}; } } return TUNE; }
+function meinGold(){ try{ return Sterne.stand(tankRows()).gold; }catch(e){ return 0; } }
+function tuneOffen(x, gold){ return gold>=x.gold; }
+// legt die eingeschalteten Extras um ein Fahrzeugbild (alle Fahrzeuge schauen nach rechts)
+function mitTuning(svg, id, tune, gold){
+  const an=TUNING.filter(x=>tune && tune[x.id] && tuneOffen(x, gold)).map(x=>x.id); if(!an.length) return svg;
+  const w=id[0], H = w==="p" ? 50 : w==="r" ? 44 : 40, my = w==="p" ? 26 : w==="r" ? 22 : 24, cx=38;
+  let hinten="", vorn="";
+  if(an.includes("aura")) hinten+=`<ellipse cx="${cx}" cy="${H/2}" rx="44" ry="${H*0.62}" fill="#fde047" opacity=".16"/><ellipse cx="${cx}" cy="${H/2}" rx="40" ry="${H*0.56}" fill="none" stroke="#fbbf24" stroke-width="1.6" opacity=".55" stroke-dasharray="3 3"/>`;
+  if(an.includes("neon")) hinten+=`<ellipse cx="${cx}" cy="${H+1}" rx="36" ry="4.4" fill="#22d3ee" opacity=".28"/><ellipse cx="${cx}" cy="${H+0.5}" rx="28" ry="2.2" fill="#67e8f9" opacity=".85"/>`;
+  if(an.includes("regenbogen")) hinten+=["#ef4444","#f97316","#facc15","#22c55e","#3b82f6","#a855f7"].map((f,i)=>`<path d="M4 ${my-5+i*2} Q-8 ${my-8+i*2} -24 ${my-4+i*2}" stroke="${f}" stroke-width="2.1" fill="none" stroke-linecap="round"/>`).join("");
+  else if(an.includes("feuer")) hinten+=`<path d="M4 ${my-6} Q-6 ${my-10} -18 ${my-2} Q-10 ${my} -20 ${my+5} Q-6 ${my+9} 4 ${my+6} Z" fill="#f97316"/><path d="M4 ${my-3} Q-4 ${my-5} -11 ${my} Q-4 ${my+5} 4 ${my+3} Z" fill="#fde047"/>`;
+  const stern=(x,y,s,f)=>`<path d="M${x} ${y-s} L${x+s*.28} ${y-s*.28} L${x+s} ${y} L${x+s*.28} ${y+s*.28} L${x} ${y+s} L${x-s*.28} ${y+s*.28} L${x-s} ${y} L${x-s*.28} ${y-s*.28} Z" fill="${f}"/>`;
+  if(an.includes("glitzer")) vorn+=stern(6,4,4,"#fde68a")+stern(72,6,3.4,"#fff")+stern(76,H-10,2.6,"#fde68a")+stern(22,-2,2.4,"#fff");
+  if(an.includes("blitze")) vorn+=`<path d="M64 -6 L59 3 L62.5 3 L58 12 L66 0.5 L62.5 0.5 L66 -6 Z" fill="#facc15" stroke="#a16207" stroke-width=".6"/><path d="M14 -4 L11 2 L13.4 2 L10.5 8 L15.8 0.6 L13.4 0.6 L15.8 -4 Z" fill="#facc15" stroke="#a16207" stroke-width=".6"/>`;
+  if(an.includes("nummer")){ const nr=Math.max(1,Math.min(99,+tune.nr||7)), x = w==="p" ? 31 : w==="r" ? 30 : 40, y = w==="p" ? 25 : w==="r" ? 22 : 25;
+    vorn+=`<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#111" stroke-width=".8"/><text x="${x}" y="${y+2.4}" font-size="${nr>9?6:7}" font-weight="900" text-anchor="middle" fill="#111" font-family="Arial,sans-serif">${nr}</text>`; }
+  if(an.includes("krone")){ const x = w==="p" ? 58.8 : 38, y = w==="p" ? 1 : w==="r" ? 7 : 8;
+    vorn+=`<path d="M${x-6} ${y} L${x-5.5} ${y-6.5} L${x-2.6} ${y-3.2} L${x} ${y-8} L${x+2.6} ${y-3.2} L${x+5.5} ${y-6.5} L${x+6} ${y} Z" fill="#fbbf24" stroke="#b45309" stroke-width=".7" stroke-linejoin="round"/><circle cx="${x}" cy="${y-1.8}" r="1" fill="#ef4444"/>`; }
+  const i=svg.indexOf(">")+1, e=svg.lastIndexOf("</svg>");
+  return svg.slice(0,i)+hinten+svg.slice(i,e)+vorn+svg.slice(e);
+}
+// ===== Gemalte Modelle (vom Lehrer gemalt, Teil zum Umfärben in Magenta) =====
+// bilder/rallye/<id>_s.webp = Schatten des Lack-Teils in Grau (128 = genau die gewählte Farbe), <id>_r.webp = alles andere.
+// Die Farbe (auch Verläufe wie Gold oder Regenbogen) liegt unter den Schatten, Mischung „hard-light".
+const BILD_FZ={};
+for(let i=1;i<=20;i++) BILD_FZ["r"+i]=1;      // 23.11.2026: alle 20 Raketen gemalt
+for(let i=1;i<=20;i++) BILD_FZ["p"+i]=1;                 // alle 20 Pferde realistisch (22.11.2026) (Pony, Reitpferd, Einhorn, Pegasus)
+for(let i=1;i<=20;i++) BILD_FZ["a"+i]=1;      // 22.11.2026: alle 20 Autos gemalt (realistischer Stil)
+let bildNr=0;
+function svgBild(id,c){
+  const H = id[0]==="p" ? 50 : id[0]==="r" ? 44 : 40, m="fzm"+(++bildNr), q="bilder/rallye/"+id;
+  const im=(t,extra)=>`<image href="${q}_${t}.webp" x="0" y="0" width="76" height="${H}" preserveAspectRatio="xMidYMax meet"${extra||""}/>`;
+  return `<svg viewBox="0 0 76 ${H}"><defs><mask id="${m}" maskUnits="userSpaceOnUse" x="0" y="0" width="76" height="${H}" style="mask-type:alpha">${im("s")}</mask></defs>
+    <g style="isolation:isolate"><rect x="0" y="0" width="76" height="${H}" fill="${c}" mask="url(#${m})"/>${im("s",' style="mix-blend-mode:hard-light"')}</g>${im("r")}</svg>`;
+}
+function fahrzeugSVG(id,c){
+  if(BILD_FZ[id]) return svgBild(id,c);
+  if(id[0]==="a") return svgAuto(id,c);
+  if(id[0]==="p") return svgPferd(id,c);
+  return svgRakete(id,c);
+}
+function flammeIcon(){ return welt==="rakete" ? "🔥" : welt==="pferd" ? "💨" : "💨"; }
+
+//// ===== Aufgaben =====
+function rnd(lo,hi){ return lo+Math.floor(Math.random()*(hi-lo+1)); }
+function carries(a,b){ while(a>0||b>0){ if(a%10+b%10>=10) return true; a=Math.floor(a/10); b=Math.floor(b/10);} return false; }
+function borrows(a,b){ while(b>0){ if(a%10<b%10) return true; a=Math.floor(a/10); b=Math.floor(b/10);} return false; }
+const BOX='<span class="blank">?</span>';
+
+function mkPlus(zr,ueb){
+  for(let i=0;i<500;i++){
+    const a=rnd(1,zr-1), b=rnd(1,zr-1);
+    if(a+b>zr) continue;
+    const c=carries(a,b);
+    if(ueb==="ohne"&&c) continue;
+    if(ueb==="mit"&&!c) continue;
+    return {html:`${a} + ${b}`, text:`${a} + ${b}`, antwort:a+b, key:Math.min(a,b)+"+"+Math.max(a,b)};
+  }
+  return {html:"1 + 1", text:"1 + 1", antwort:2, key:"1+1"};
+}
+function mkMinus(zr,ueb){
+  for(let i=0;i<500;i++){
+    const a=rnd(2,zr), b=rnd(1,a-1);
+    const c=borrows(a,b);
+    if(ueb==="ohne"&&c) continue;
+    if(ueb==="mit"&&!c) continue;
+    return {html:`${a} − ${b}`, text:`${a} − ${b}`, antwort:a-b, key:a+"−"+b};
+  }
+  return {html:"2 − 1", text:"2 − 1", antwort:1, key:"2−1"};
+}
+function mkMal(){ const a=rnd(1,10), b=rnd(1,10);
+  return {html:`${a} × ${b}`, text:`${a} × ${b}`, antwort:a*b, key:Math.min(a,b)+"×"+Math.max(a,b)}; }
+function mkKern(){
+  let a,b;
+  if(Math.random()<0.25){ a=rnd(2,10); b=a; }
+  else { const k=[1,2,5,10]; a=k[rnd(0,3)]; b=rnd(1,10); if(Math.random()<0.5){ const t=a; a=b; b=t; } }
+  return {html:`${a} × ${b}`, text:`${a} × ${b}`, antwort:a*b, key:Math.min(a,b)+"×"+Math.max(a,b)};
+}
+function mkGeteilt(){ const a=rnd(1,10), b=rnd(1,10);
+  return {html:`${a*b} ÷ ${b}`, text:`${a*b} ÷ ${b}`, antwort:a, key:(a*b)+"÷"+b}; }
+// ohne die leichten Faktoren 1, 2 und 10
+function mkMalSchwer(){ const a=rnd(3,9), b=rnd(3,9);
+  return {html:`${a} × ${b}`, text:`${a} × ${b}`, antwort:a*b, key:Math.min(a,b)+"×"+Math.max(a,b)}; }
+function mkGeteiltSchwer(){ const a=rnd(3,9), b=rnd(3,9);
+  return {html:`${a*b} ÷ ${b}`, text:`${a*b} ÷ ${b}`, antwort:a, key:(a*b)+"÷"+b}; }
+function mkMalZehner(){ const a=rnd(2,9), z=rnd(2,9)*10;
+  return {html:`${a} × ${z}`, text:`${a} × ${z}`, antwort:a*z, key:a+"×"+z}; }
+function mkGrossMal(){ const a=rnd(11,19), b=rnd(3,9);
+  return {html:`${a} × ${b}`, text:`${a} × ${b}`, antwort:a*b, key:a+"×"+b}; }
+function mkZerlegen(zr){
+  if(zr===20){
+    const z=rnd(11,20), t=rnd(Math.max(1,z-10), Math.min(10,z-1)), f=Math.random()<0.5;
+    return {html: f?`${t} + ${BOX} = ${z}`:`${z} = ${t} + ${BOX}`, text:`${z} = ${t} + ?`, antwort:z-t, key:z+"="+t};
+  }
+  const a=rnd(11,99);
+  const z=(a%10===0)?100:(Math.random()<0.3?100:Math.ceil(a/10)*10);
+  return {html:`${a} + ${BOX} = ${z}`, text:`${a} + ? = ${z}`, antwort:z-a, key:z+"="+a};
+}
+function mkZehner(){
+  const z=rnd(1,9)*10, e=rnd(1,9), f=Math.random()<0.5;
+  return f ? {html:`${z} + ${e}`, text:`${z} + ${e}`, antwort:z+e, key:z+"+"+e}
+           : {html:`${z+e} − ${e}`, text:`${z+e} − ${e}`, antwort:z, key:(z+e)+"−"+e};
+}
+function mkTyp(typ){
+  switch(typ){
+    case "plus20ohne":   return mkPlus(20,"ohne");
+    case "minus20ohne":  return mkMinus(20,"ohne");
+    case "plus20":       return mkPlus(20,"mit");
+    case "minus20":      return mkMinus(20,"mit");
+    case "plus100ohne":  return mkPlus(100,"ohne");
+    case "minus100ohne": return mkMinus(100,"ohne");
+    case "plus100":      return mkPlus(100,"mit");
+    case "minus100":     return mkMinus(100,"mit");
+    case "plus1000":     return mkPlus(1000,"egal");
+    case "minus1000":    return mkMinus(1000,"egal");
+    case "mal":          return mkMal();
+    case "kern":         return mkKern();
+    case "geteilt":      return mkGeteilt();
+    case "zerlegen20":   return mkZerlegen(20);
+    case "zerlegen100":  return mkZerlegen(100);
+    case "zehner":       return mkZehner();
+    case "malSchwer":    return mkMalSchwer();
+    case "geteiltSchwer":return mkGeteiltSchwer();
+    case "malZehner":    return mkMalZehner();
+    case "grossMal":     return mkGrossMal();
+  }
+  return mkPlus(20,"ohne");
+}
+function typenFuer(n){ return st(n).stufen[levelFuer(n)].typen.slice(); }
+function baueAufgaben(n){
+  const typen=typenFuer(n), q=[], seen=new Set();
+  let guard=0;
+  while(q.length<PRO_RUNDE+4 && guard++<600){
+    const t=mkTyp(typen[Math.floor(Math.random()*typen.length)]);
+    if(seen.has(t.key)) continue;
+    seen.add(t.key); q.push(t);
+  }
+  while(q.length<PRO_RUNDE+4) q.push(mkTyp(typen[0]));
+  return q;
+}
+
+//// ===== Bahn zeichnen =====
+// Die Umgebung richtet sich nach der Welt, der Streckentyp kommt als Akzent dazu
+const DEKO={
+  auto:  ["🏢","🏠","🏬","🌳","🏢","🏪"],
+  pferd: ["🌳","🌲","🐦","🏡","🌾","🐑"],
+  rakete:["⭐","🪐","✨","☄️","🌙","🛰️"]
+};
+// Im Weltraum gibt es keinen Boden: die Objekte schweben verteilt über die ganze Höhe
+const RAUM_Y=[-8,-96,-44,-132,-66,-114,-22,-78,-140,-52,-104,-30];
+const RAUM_GR=[30,19,25,15,27,17,22,32,14,24,18,28];
+// Gemalte Hintergründe je Welt und Strecke (bilder/rallye/bg_<welt><nr>_oben/_strasse.webp, aus hintergrund_bauen.py):
+// strasse = Anteil der Straße an der Bildhöhe, seite = Kachelbreite / Bildhöhe. Fehlt eine Strecke, nimmt die Welt ihr erstes Bild.
+const BG_BILD={ auto1:{strasse:0.2841, seite:1.8417}, pferd1:{strasse:0.3224, seite:4.0},
+  // Deutschlandreise (25.11.2026): eine Landschaft je Region, die Straße ist schon gemalt (gemalt:1 = ohne extra Mittellinie)
+  denord:{strasse:0.3167, seite:2.9167, gemalt:1}, deost:{strasse:0.2771, seite:2.9167, gemalt:1},
+  dewest:{strasse:0.2729, seite:2.9167, gemalt:1}, desued:{strasse:0.2812, seite:2.9167, gemalt:1} };
+// 25.11.2026: Stadtpanoramen der Lehrkraft – je Stadt ein Bild (bg_de_<id>_oben/_strasse.webp, aus pano_bauen.py)
+Object.assign(BG_BILD, {"de_kiel": {strasse: 0.2812, seite: 3.1}, "de_schwerin": {strasse: 0.2812, seite: 2.9771}, "de_berlin": {strasse: 0.2792, seite: 3.1146}, "de_potsdam": {strasse: 0.275, seite: 2.9042}, "de_dresden": {strasse: 0.2667, seite: 2.9042}, "de_erfurt": {strasse: 0.2792, seite: 3.0771}, "de_magdeburg": {strasse: 0.2792, seite: 2.9979}, "de_hannover": {strasse: 0.2792, seite: 2.9562}, "de_bremen": {strasse: 0.2792, seite: 3.1146}, "de_duesseldorf": {strasse: 0.2708, seite: 2.9042}, "de_koeln": {strasse: 0.2792, seite: 2.9396}, "de_mainz": {strasse: 0.2792, seite: 3.0021}, "de_wiesbaden": {strasse: 0.2812, seite: 3.1187}, "de_frankfurt": {strasse: 0.2812, seite: 3.1}, "de_saarbruecken": {strasse: 0.2792, seite: 3.1146}, "de_stuttgart": {strasse: 0.2792, seite: 3.1104}, "de_nuernberg": {strasse: 0.2812, seite: 3.1}, "de_muenchen": {strasse: 0.2792, seite: 3.0958}, "de_zugspitze": {strasse: 0.2812, seite: 2.9896}});
+// Gemalte Hindernisse: seite = Höhe/Breite, tafel = leere Tafel (links, oben, rechts, unten als Anteil) – dort steht die Aufgabe
+const HIND_BILD={ auto:{seite:0.49, tafel:[0.124,0.095,0.877,0.57]}, pferd:{seite:0.5, tafel:[0.236,0.274,0.765,0.719]},
+  rakete:{seite:0.96, tafel:[0.132,0.311,0.847,0.681]} };
+function bgFuer(){
+  // Auto: das Panorama der Stadt, in die man gerade fährt (am Ende: Zugspitze) – davor wächst ihr Wahrzeichen
+  // Start in Hamburg (Wunsch der Lehrkraft): die ersten 10 Runden die Speicherstadt, danach Kiel
+  if(welt==="auto" && DE_STRASSE){ const r=reiseStand("auto"); if(inHamburg(r)) return "auto1";
+    const b="de_"+(r.ende?r.hier:r.ziel).id; if(BG_BILD[b]) return b; }
+  if(BG_BILD[welt+strecke]) return welt+strecke; for(let n=1;n<=5;n++) if(BG_BILD[welt+n]) return welt+n; return null; }
+
+//// ===== Deutschlandreise (25.11.2026, Bilder von der Lehrkraft) =====
+// Wie die Weltraum-Reise: jedes neue Auto = eine neue Stadt. Das Wahrzeichen der nächsten Stadt steht rechts
+// auf dem Land und wird mit jeder Runde größer. Landschaft je Region (Hamburg behält die Speicherstadt).
+// Bilder: bilder/rallye/de_<id>.webp (seite = Höhe/Breite). Karte und Steckbriefe: deutschland-reise.js
+// 25.11.2026: Landschaften + einzelnes Wahrzeichen auf der Fahrbahn gefielen der Lehrkraft nicht – vorerst aus (Hamburg-Bild bleibt).
+// Danach malte sie 19 Stadtpanoramen im Stil von Hamburg – damit wieder an.
+const DE_STRASSE=true;
+const STADT=[
+  {id:"hamburg",name:"Hamburg",bg:"auto1",seite:0.986,fakt:"Hamburg hat über 2 500 Brücken – mehr als Venedig und Amsterdam zusammen."},
+  {id:"kiel",name:"Kiel",bg:"denord",seite:0.886,fakt:"Jedes Jahr im Juni ist in Kiel die Kieler Woche – das größte Segelfest der Welt."},
+  {id:"schwerin",name:"Schwerin",bg:"denord",seite:0.719,fakt:"Das Schweriner Schloss steht auf einer Insel im See."},
+  {id:"berlin",name:"Berlin",bg:"deost",seite:0.95,fakt:"Berlin ist die Hauptstadt Deutschlands. Auf dem Brandenburger Tor steht ein Wagen mit vier Pferden."},
+  {id:"potsdam",name:"Potsdam",bg:"deost",seite:0.633,fakt:"„Sanssouci“ ist Französisch und heißt „ohne Sorge“."},
+  {id:"dresden",name:"Dresden",bg:"deost",seite:1.443,fakt:"Die Frauenkirche in Dresden wurde wieder aufgebaut – die alten Steine sind dunkler als die neuen."},
+  {id:"erfurt",name:"Erfurt",bg:"deost",seite:0.695,fakt:"Auf der Krämerbrücke in Erfurt stehen Häuser, in denen Menschen wohnen."},
+  {id:"magdeburg",name:"Magdeburg",bg:"deost",seite:0.807,fakt:"In Magdeburg fahren Schiffe auf einer Brücke über die Elbe."},
+  {id:"hannover",name:"Hannover",bg:"denord",seite:0.862,fakt:"Im Rathaus von Hannover fährt ein Aufzug schräg im Bogen bis in die Kuppel."},
+  {id:"bremen",name:"Bremen",bg:"denord",seite:0.974,fakt:"Im Märchen kommen die Bremer Stadtmusikanten nie in Bremen an!"},
+  {id:"duesseldorf",name:"Düsseldorf",bg:"dewest",seite:1.141,fakt:"Lichter am Düsseldorfer Rheinturm zeigen die Uhrzeit an."},
+  {id:"koeln",name:"Köln",bg:"dewest",seite:1.037,fakt:"Am Kölner Dom wurde über 600 Jahre lang gebaut."},
+  {id:"mainz",name:"Mainz",bg:"dewest",seite:1.002,fakt:"In Mainz erfand Johannes Gutenberg den Buchdruck mit beweglichen Buchstaben."},
+  {id:"wiesbaden",name:"Wiesbaden",bg:"dewest",seite:0.59,fakt:"In Wiesbaden kommt heißes Wasser aus der Erde – aus über 20 Quellen."},
+  {id:"frankfurt",name:"Frankfurt",bg:"dewest",seite:1.017,fakt:"Frankfurt hat die meisten Hochhäuser Deutschlands."},
+  {id:"saarbruecken",name:"Saarbrücken",bg:"dewest",seite:0.95,fakt:"Saarbrücken liegt ganz nah an Frankreich."},
+  {id:"stuttgart",name:"Stuttgart",bg:"desued",seite:1.321,fakt:"Der Stuttgarter Fernsehturm war der erste Fernsehturm der Welt aus Beton."},
+  {id:"nuernberg",name:"Nürnberg",bg:"desued",seite:0.807,fakt:"Von Nürnberg nach Fürth fuhr 1835 die erste Eisenbahn in Deutschland."},
+  {id:"muenchen",name:"München",bg:"desued",seite:0.912,fakt:"Im Rathausturm von München tanzen bunte Figuren zum Glockenspiel."},
+  {id:"zugspitze",name:"Zugspitze",bg:"desued",seite:0.743,fakt:"Die Zugspitze ist mit 2 962 Metern der höchste Berg Deutschlands.",nach:"auf die Zugspitze",kurz:"die Zugspitze"}];
+STADT.forEach(z=>{ z.nach=z.nach||"nach "+z.name; z.kurz=z.kurz||z.name; });
+// Weltraum- oder Deutschlandreise: ziel = nächster Ort, hier = erreichter Ort
+function reiseZiele(w){ return w==="auto" ? STADT : ZIELE; }
+// Auto: das Wahrzeichen der nächsten Stadt steht rechts auf dem Land (unten = Straßenkante) und wächst mit jeder Runde
+function inHamburg(r){ return r.i===0 && r.t<0.5; }
+function landZielHTML(strasse){
+  const r=reiseStand("auto"); if(inHamburg(r)) return "";                 // Hamburg: die Elbphilharmonie ist schon im Bild
+  const t = r.i===0 ? (r.t-0.5)/0.5 : r.t;                                 // Kiel: wächst ab Runde 10 bis zur Ankunft
+  const z=r.ende?r.hier:r.ziel, gr=r.ende?0.95:0.3+0.62*t;
+  return `<img class="zielobj land" src="bilder/rallye/de_${z.id}.webp" alt="" style="--zg:${gr.toFixed(3)};--sb:${strasse.toFixed(4)};--zs:${z.seite}">`;
+}
+function deReiseKarteHTML(){
+  const r=reiseStand("auto");
+  const punkte=STADT.map((z,k)=>`<span class="rp${k<=r.i?" da":""}${k===r.i+1?" naechst":""}" title="${z.name}">${k===r.i?"🚗":""}</span>`).join("");
+  return `<div class="reise"><div class="rkopf">🗺️ <b>Deine Reise durch Deutschland</b> · ${r.ende?"Du bist am Ziel: ganz oben auf der Zugspitze!":`Du fährst von ${r.hier.name} ${r.ziel.nach}`}</div>
+    <div class="rleiste">${punkte}</div>
+    <div class="rfakt">💡 <b>Wusstest du?</b> ${r.hier.fakt}</div>
+    <button class="ghost" id="karteBtn" style="width:100%;margin-top:9px">🗺️ Deutschlandkarte öffnen – alles über die Städte, in denen du warst</button></div>`;
+}
+
+//// ===== Weltraum-Reise (23.11.2026, Idee der Lehrkraft) =====
+// Jedes neue Raumschiff = ein neues Reiseziel: von der Sonne an allen Planeten vorbei bis zur Andromeda-Galaxie.
+// Gezählt werden nur Runden im Weltraum. Das nächste Ziel wird mit jeder Runde größer, beim neuen Schiff ist man da.
+// Bilder: bilder/rallye/ziel_<id>.webp (licht = auf Schwarz, wird mit „screen" eingeblendet), Himmel bg_raum1–3.webp
+const ZIELE=[
+  {id:"sonne",name:"die Sonne",licht:1},{id:"merkur",name:"Merkur"},{id:"venus",name:"Venus"},{id:"erde_mond",name:"Erde und Mond"},
+  {id:"mars",name:"Mars"},{id:"asteroiden",name:"der Asteroidengürtel"},{id:"jupiter",name:"Jupiter"},{id:"saturn",name:"Saturn"},
+  {id:"uranus",name:"Uranus"},{id:"neptun",name:"Neptun"},{id:"pluto_charon",name:"Pluto und Charon"},{id:"kuiperguertel",name:"der Kuipergürtel",licht:1},
+  {id:"heliopause",name:"der Rand des Sonnensystems",licht:1},{id:"oortsche_wolke",name:"die Oortsche Wolke",licht:1},
+  {id:"alpha_centauri",name:"Alpha Centauri",licht:1},{id:"orionnebel",name:"der Orionnebel",licht:1},{id:"plejaden",name:"die Plejaden",licht:1},
+  {id:"schwarzes_loch",name:"ein Schwarzes Loch",licht:1},{id:"milchstrasse",name:"die Milchstraße",licht:1},{id:"andromeda",name:"die Andromeda-Galaxie",licht:1}];
+const ZIEL_DA={}; ZIELE.forEach(z=>ZIEL_DA[z.id]=1);         // 23.11.2026: alle 20 Ziele gemalt
+const HIMMEL={raum1:6.0, raum2:6.0, raum3:6.0};                                    // seite = Kachelbreite / Höhe; raum1 Ziele 1–5, raum2 6–12, raum3 13–20
+// Wo ist die Reise? i = Nummer des Raumschiffs (0–19), t = 0…1 Weg zum nächsten Ziel
+function reiseStand(w){
+  w = w || (welt==="auto" ? "auto" : "rakete"); const Z=reiseZiele(w);
+  const L=FAHRZEUGE.filter(f=>f.welt===w), g=weltRunden(w), p=weltProfi(w);
+  let i=0; L.forEach((f,k)=>{ if(istOffen(f,g,p)) i=k; });
+  const cur=L[i], nxt=L[i+1]; let t=1;
+  if(nxt) t = !nxt.pab ? (g-cur.ab)/(nxt.ab-cur.ab) : g<GARAGE_VOLL ? 0 : (p-(cur.pab||0))/(nxt.pab-(cur.pab||0));
+  return {i, t:Math.max(0,Math.min(1,t)), ziel:Z[Math.min(i+1,Z.length-1)], hier:Z[i], ende:!nxt};
+}
+// „Wusstest du?" – ein kurzer, richtiger Satz pro Ziel (von der Lehrkraft zu prüfen)
+const FAKTEN=[
+  "Die Sonne ist ein Stern. Über eine Million Erden würden in sie hineinpassen.",
+  "Merkur ist der kleinste Planet und der Sonne am nächsten. Ein Jahr dauert dort nur 88 Tage.",
+  "Auf der Venus ist es heißer als in jedem Backofen – über 400 Grad! Ihre dicken Wolken halten die Wärme fest.",
+  "Die Erde ist der einzige Planet, auf dem wir Leben kennen. Der Mond braucht etwa 27 Tage für eine Runde um die Erde.",
+  "Mars heißt der Rote Planet, weil sein Boden rostrot ist. Dort steht der höchste Vulkan im Sonnensystem: der Olympus Mons.",
+  "Zwischen Mars und Jupiter kreisen unzählige Felsbrocken. Der größte heißt Ceres – er ist ein Zwergplanet.",
+  "Jupiter ist der größte Planet. Der Große Rote Fleck ist ein Sturm, in den die ganze Erde hineinpassen würde.",
+  "Saturns Ringe bestehen aus Eis und Gestein – von winzigen Körnchen bis zu Brocken so groß wie ein Haus.",
+  "Uranus rollt auf der Seite um die Sonne, wie ein liegender Ball. Er ist eiskalt.",
+  "Auf Neptun wehen die stärksten Winde im Sonnensystem. Für eine Runde um die Sonne braucht er etwa 165 Jahre.",
+  "Pluto ist ein Zwergplanet. Auf ihm gibt es eine große helle Fläche in Herzform.",
+  "Hinter Neptun liegt der Kuipergürtel: ein riesiger Ring aus Eisbrocken. Auch Pluto gehört dazu.",
+  "Hier hört der Wind der Sonne auf – das ist der Rand des Sonnensystems. Die Raumsonde Voyager 1 ist 2012 als Erste hindurchgeflogen.",
+  "Ganz weit draußen umgibt eine riesige Wolke aus Eisbrocken das Sonnensystem. Von dort kommen viele Kometen.",
+  "Alpha Centauri ist das nächste Sternsystem. Sein Licht braucht über 4 Jahre bis zu uns.",
+  "Im Orionnebel entstehen gerade neue Sterne. Im Winter sieht man ihn als kleinen hellen Fleck im Sternbild Orion.",
+  "Die Plejaden heißen auch Siebengestirn. Mit bloßem Auge sieht man sechs oder sieben Sterne – in Wirklichkeit sind es über tausend.",
+  "Ein Schwarzes Loch zieht alles an – sogar das Licht kann nicht entkommen. Darum ist es schwarz.",
+  "Unsere Sonne ist einer von über 100 Milliarden Sternen der Milchstraße. Von außen sieht sie aus wie eine riesige Spirale.",
+  "Die Andromeda-Galaxie ist unsere große Nachbar-Galaxie. Ihr Licht ist 2,5 Millionen Jahre zu uns unterwegs."];
+ZIELE.forEach((z,i)=>z.fakt=FAKTEN[i]);
+// Dativ für „von … zu …" und Kurzname ohne Artikel
+const DATIV=["der Sonne","Merkur","der Venus","der Erde","dem Mars","dem Asteroidengürtel","Jupiter","Saturn","Uranus","Neptun",
+  "Pluto und Charon","dem Kuipergürtel","dem Rand des Sonnensystems","der Oortschen Wolke","Alpha Centauri","dem Orionnebel","den Plejaden",
+  "einem Schwarzen Loch","der Milchstraße","der Andromeda-Galaxie"];
+ZIELE.forEach((z,i)=>{ z.dat=DATIV[i]; z.kurz=z.name.replace(/^(der|die|das|ein) /,""); z.kurz=z.kurz[0].toUpperCase()+z.kurz.slice(1); });
+function mitPraep(p,dat){ return (p+" "+dat).replace(/^von dem /,"vom ").replace(/^zu dem /,"zum ").replace(/^zu der /,"zur "); }
+// Zeile in „Neu freigeschaltet": Text nach \n ist eine Erklärung (nicht fett)
+function neuZeile(x){ const [a,b]=String(x).split("\n"); return `<b>${a}</b>`+(b?`<br><span style="font-size:14px;color:#cbd5e1">${b}</span>`:""); }
+// Reisekarte für die Startseite der Weltraum-Welt: alle 20 Ziele, das Schiff dazwischen
+function reiseKarteHTML(){
+  const r=reiseStand();
+  const punkte=ZIELE.map((z,k)=>`<span class="rp${k<=r.i?" da":""}${k===r.i+1?" naechst":""}" title="${z.name}">${k===r.i?"🚀":""}</span>`).join("");
+  return `<div class="reise"><div class="rkopf">🗺️ <b>Deine Reise</b> · ${r.ende?"Du bist am Ziel der Reise!":`Du fliegst ${mitPraep("von",r.hier.dat)} ${mitPraep("zu",r.ziel.dat)}`}</div>
+    <div class="rleiste">${punkte}</div>
+    <div class="rfakt">💡 <b>Wusstest du?</b> ${r.hier.fakt}</div>
+    <button class="ghost" id="karteBtn" style="width:100%;margin-top:9px">🗺️ Sternenkarte öffnen – alles über die Orte, an denen du warst</button></div>`;
+}
+function himmelFuer(i){ const n = i<5 ? 1 : i<12 ? 2 : 3; for(const k of ["raum"+n,"raum1","raum2","raum3"]) if(HIMMEL[k]) return k; return null; }
+function zielHTML(){
+  const r=reiseStand(); let h="";
+  const bild=(z,cls,gr)=>ZIEL_DA[z.id] ? `<img class="zielobj ${cls}${z.licht?" licht":""}" src="bilder/rallye/ziel_${z.id}.webp" alt="" style="--zg:${gr.toFixed(3)}">` : "";
+  if(r.i===0 && !r.ende) h+=bild(ZIELE[0],"zurueck",1.1-0.8*r.t);   // die Sonne bleibt hinten zurück
+  h+=bild(r.ende?r.hier:r.ziel,"vorn",r.ende?1:0.28+0.67*r.t);      // das nächste Ziel kommt näher
+  return h;
+}
+const BAND_TEMPO={oben:26, strasse:120};      // Pixel pro Sekunde: Kulisse langsam, Straße schnell (Tiefe)
+function baendStellen(box){
+  const hm = welt==="rakete" ? himmelFuer(reiseStand().i) : null;
+  const k=bgFuer(); if(!k && !hm) return; const H=box.clientHeight||200, w=(hm?HIMMEL[hm]:BG_BILD[k].seite)*H;
+  box.querySelectorAll(".bgBand").forEach(b=>{ b.style.setProperty("--k", w.toFixed(1)+"px");
+    b.style.animationDuration=(w/BAND_TEMPO[b.dataset.e]).toFixed(2)+"s"; });
+}
+window.addEventListener("resize", ()=>{ const b=$("bahn"); if(b) baendStellen(b); });
+// lange Aufgaben verkleinern, bis sie auf die Tafel passen
+function aufTafel(h){
+  if(!h.closest(".bildHind")) return; h.style.fontSize="";
+  let fs=parseFloat(getComputedStyle(h).fontSize);
+  while(h.scrollWidth>h.clientWidth+1 && fs>12){ fs-=1; h.style.fontSize=fs+"px"; }
+}
+function bahnHTML(){
+  const hm = welt==="rakete" ? himmelFuer(reiseStand().i) : null;
+  if(hm){   // Weltraum: Sternenhimmel über die ganze Höhe, davor das Reiseziel
+    return `<div class="bgOben" style="bottom:0"><div class="bgBand" data-e="oben" style="background-image:url(bilder/rallye/bg_${hm}.webp)"></div></div>
+      ${zielHTML()}
+      <div class="fahrzeug fz" style="left:6%">${mitTuning(fahrzeugSVG(fahrzeugId,farbe), fahrzeugId, tune(), meinGold())}${boost()?`<span class="flamme">${flammeIcon()}</span>`:""}</div>
+      <div class="hindernis hide hind"></div>
+      <div class="ziel zielflagge">🏁</div>`;
+  }
+  const bg=bgFuer();
+  if(bg){
+    const p=(BG_BILD[bg].strasse*100).toFixed(2), q="bilder/rallye/bg_"+bg;
+    return `<div class="bgOben" style="bottom:${p}%"><div class="bgBand" data-e="oben" style="background-image:url(${q}_oben.webp)"></div></div>
+      ${welt==="auto" && DE_STRASSE ? landZielHTML(BG_BILD[bg].strasse) : ""}
+      <div class="strasse bild${BG_BILD[bg].gemalt?" gemalt":""}" style="height:${p}%"><div class="bgBand" data-e="strasse" style="background-image:url(${q}_strasse.webp)"></div><div class="mittellinie"></div></div>
+      <div class="fahrzeug fz" style="left:6%">${mitTuning(fahrzeugSVG(fahrzeugId,farbe), fahrzeugId, tune(), meinGold())}${boost()?`<span class="flamme">${flammeIcon()}</span>`:""}</div>
+      <div class="hindernis hide hind"></div>
+      <div class="ziel zielflagge">🏁</div>`;
+  }
+  const basis=(DEKO[welt]||DEKO.auto);
+  const deko=basis.concat(basis).map((d,i)=> welt==="rakete"
+    ? `<span style="transform:translateY(${RAUM_Y[i%RAUM_Y.length]}px);font-size:${RAUM_GR[i%RAUM_GR.length]}px">${d}</span>`
+    : `<span>${d}</span>`).join("");
+  return `<div class="deko"><div class="dekoreihe">${deko}</div></div>
+    <div class="strasse"><div class="mittellinie"></div></div>
+    <div class="fahrzeug fz" style="left:6%">${mitTuning(fahrzeugSVG(fahrzeugId,farbe), fahrzeugId, tune(), meinGold())}${boost()?`<span class="flamme">${flammeIcon()}</span>`:""}</div>
+    <div class="hindernis hide hind"></div>
+    <div class="ziel zielflagge">🏁</div>`;
+}
+// Vorschau und Spielbahn gibt es gleichzeitig – daher immer in der Spielbahn suchen
+const bq=s=>$("bahn").querySelector(s);
+function zeichneBahn(box){
+  const hb=HIND_BILD[welt];
+  box.className="bahn "+welt+(hb?" bildHind":"");
+  if(hb){ box.style.setProperty("--hbild",`url(bilder/rallye/hind_${welt}.webp)`); box.style.setProperty("--hs",hb.seite);
+    ["tl","to","tr","tu"].forEach((n,i)=>box.style.setProperty("--"+n, hb.tafel[i])); }
+  box.innerHTML=bahnHTML();
+  baendStellen(box);
+}
+// Wo steht das Fahrzeug (in % der Bahnbreite)? Der Weg wird so begrenzt, dass das Hindernis davor immer
+// ganz auf den Bildschirm passt – früher rutschte es auf dem Handy in den letzten Runden über den Rand.
+function fahrzeugLinks(stelle, hindBreite){
+  const b=$("bahn"), W=(b&&b.clientWidth)||600, f=bq(".fz"), fw=(f&&f.offsetWidth)||78, start=W*0.06;
+  const ende = stelle>=PRO_RUNDE ? W-fw-6 : W-(hindBreite||160)-fw-14;     // am Ziel darf es ganz nach rechts
+  const x = start + Math.min(stelle,PRO_RUNDE-1)/(PRO_RUNDE-1) * Math.max(0, ende-start);
+  return stelle>=PRO_RUNDE ? (W-fw-6)/W*100 : x/W*100;
+}
+function fahrzeugNach(stelle){          // 0 … PRO_RUNDE
+  const f=bq(".fz"); if(!f) return;
+  const h=bq(".hind"); f.style.left = fahrzeugLinks(stelle, h && h.offsetWidth) + "%";
+}
+function fahrtAn(ms){
+  const b=$("bahn"); if(!b) return;
+  b.classList.add("fahrt");
+  setTimeout(()=>b.classList.remove("fahrt"), ms);
+}
+
+//// ===== Anzeige =====
+function zeige(id){ ["start","garage","spiel","angebot"].forEach(s=>$(s).classList.toggle("hide", s!==id)); }
+function zeichneHerzen(){
+  let h=""; for(let i=0;i<HERZEN;i++) h+=`<span class="${i<herzen?"":"weg"}">❤️</span>`;
+  $("herzen").innerHTML=h;
+}
+function zeichneFortschritt(){
+  let h=""; for(let i=0;i<PRO_RUNDE;i++) h+=`<i class="${i<richtig?"ok":""}"></i>`;
+  $("fortschritt").innerHTML=h;
+}
+function zeigeWelten(){
+  $("welten").innerHTML=WELTEN.map(w=>
+    `<div class="welt${w.id===welt?" an":""}" data-w="${w.id}"><span class="ic">${w.ic}</span>${w.name}</div>`).join("");
+  $("welten").querySelectorAll(".welt").forEach(el=>el.addEventListener("click",()=>{
+    welt=el.dataset.w;
+    const liste=FAHRZEUGE.filter(f=>f.welt===welt && istOffen(f));
+    if(!liste.some(f=>f.id===fahrzeugId)) fahrzeugId=liste[liste.length-1].id;
+    merken(); zeigeStart();
+  }));
+}
+function zeigeStrecken(){
+  const g=weltRunden();
+  $("strecken").innerHTML=STRECKEN.map(s=>{
+    const offen=streckeOffen(s.nr), r=rundenAuf(s.nr), bz=bestzeit(s.nr);
+    const rechts = offen
+      ? `<b>${r}</b>${r===1?"Runde":"Runden"}<br>Level ${levelFuer(s.nr)+1} von ${s.stufen.length}${bz?`<br>⏱ ${bz} s`:""}`
+      : `🔒<br>ab ${F1_RUNDEN} Runden<br>Bergpass oder<br>Rennstrecke`;
+    return `<div class="strecke${s.nr===strecke?" an":""}${offen?"":" zu"}" data-s="${s.nr}">
+      <span class="ic">${s.ic}</span>
+      <span class="tx"><b>${s.nr}. ${s.name}${g>=GARAGE_VOLL-30 && PROFI_STRECKEN.includes(s.nr)?'<span class="profitag">⭐ Profi</span>':""}</b><span>${s.kurz}</span></span>
+      <span class="zahl">${rechts}</span></div>`;
+  }).join("");
+  $("strecken").querySelectorAll(".strecke").forEach(el=>el.addEventListener("click",()=>{
+    const n=+el.dataset.s;
+    if(!streckeOffen(n)) return;
+    strecke=n; merken(); zeigeStart();
+  }));
+}
+// Das gemerkte Fahrzeug muss in seiner Welt auch wirklich offen sein (seit es eigene Garagen pro Welt gibt)
+function pruefeFahrzeug(){
+  if(db && !cloudOk) return;   // erst wenn die Runden geladen sind – sonst ginge das gewählte Fahrzeug verloren
+  const liste=FAHRZEUGE.filter(f=>f.welt===welt && istOffen(f));
+  if(liste.length && !liste.some(f=>f.id===fahrzeugId)){ fahrzeugId=liste[liste.length-1].id; merken(); }
+}
+function zeigeStart(){
+  pruefeFahrzeug();
+  const g=gesamtRunden();
+  $("gesamtRunden").textContent=g;
+  zeigeTitelUndProfi();
+  zeigeWelten(); zeigeStrecken();
+  zeichneBahn($("vorschau"));
+  $("reiseKarte").innerHTML = welt==="rakete" ? reiseKarteHTML() : welt==="auto" ? deReiseKarteHTML() : "";
+  if(welt==="rakete"){ const k=$("reiseKarte").querySelector(".reise");
+    k.style.cursor="pointer"; k.onclick=()=>{ if(window.Reise) Reise.oeffnen(reiseStand()); }; }
+  if(welt==="auto"){ const k=$("reiseKarte").querySelector(".reise");
+    k.style.cursor="pointer"; k.onclick=()=>{ if(window.DReise) DReise.oeffnen(reiseStand("auto")); }; }
+  const h=$("vorschau").querySelector(".hind");
+  if(h){ h.classList.remove("hide"); h.innerHTML="7 + 8"; }
+  zeigeTank();
+  $("startBtn").textContent = tankRest()<1 ? `${(TANKWORT[welt]||TANKWORT.auto)[0]} Erst tanken – dann geht es weiter`
+                                           : `${st(strecke).ic} ${st(strecke).name} – losfahren ▶`;
+  $("startBox").classList.remove("hide");
+}
+// Was kommt als Nächstes in die Garage dieser Welt – und wie viele Profi-Runden fehlen noch?
+function naechstesDing(g,p){
+  let best=null;
+  FAHRZEUGE.filter(f=>f.welt===welt).forEach(x=>{
+    if(istOffen(x,g,p)) return;
+    const fehlt = !x.pab ? x.ab-g : (g<GARAGE_VOLL ? null : x.pab-p);
+    if(fehlt===null) return;
+    if(!best || fehlt<best.fehlt) best={x, fehlt, profi:!!x.pab};
+  });
+  return best;
+}
+function zeigeTitelUndProfi(){
+  const g=gesamtRunden(), p=profiRunden(), t=titelStand(g,p);
+  const n=nochBis(t.naechster,g,p);
+  $("titelZeile").innerHTML = t.akt
+    ? `<div class="titelzeile"><span class="pk">${t.akt.ic}</span><span class="tt"><b>${titelName(t.akt,t.sterne)}</b>
+        Noch <b style="display:inline;font-size:13px">${n.zahl}</b> ${n.was}</span></div>`
+    : `<div class="info" style="margin:-2px 0 12px">🏆 Noch <b>${n.zahl}</b> ${n.was} – deinem ersten Pokal!</div>`;
+  const wg=weltRunden(), wp=weltProfi();
+  if(wg===0 && g>0){
+    const erstes=FAHRZEUGE.find(f=>f.welt===welt);
+    const wort={auto:["auf der Rennstrecke","dein erstes Auto"],pferd:["auf dem Reitweg","dein erstes Pferd"],rakete:["im Weltraum","dein erstes Raumschiff"]}[welt]||["hier","dein erstes Fahrzeug"];
+    $("profiZeile").innerHTML=`<div class="profiinfo">✨ <b>Willkommen ${wort[0]}!</b> Hier beginnt eine neue Reise – ${wort[1]} (${erstes.name}) wartet schon.
+      Jede Runde in dieser Welt bringt dich zum nächsten neuen Fahrzeug. Deine Pokale, Farben und Strecken bleiben dir.</div>`;
+    return;
+  }
+  if(wg<GARAGE_VOLL){
+    const nd=naechstesDing(wg,wp);
+    const reise = welt==="rakete" ? ` · 🪐 nächstes Reiseziel: <b>${reiseStand().ziel.kurz}</b>`
+                : welt==="auto" && !reiseStand("auto").ende ? ` · 🗺️ nächstes Reiseziel: <b>${reiseStand("auto").ziel.kurz}</b>` : "";
+    $("profiZeile").innerHTML = nd ? `<div class="info" style="margin:-2px 0 12px">${weltName()}: <b>${wg}</b> Runde${wg===1?"":"n"} in dieser Welt · noch <b>${nd.fehlt}</b> bis <b>${nd.x.name}</b>${reise}</div>` : "";
+    return;
+  }
+  const nd=naechstesDing(wg,wp);
+  const naechst = nd ? `Als Nächstes: <b>${nd.x.name}</b> – noch <b>${nd.fehlt}</b> Profi-Runde${nd.fehlt===1?"":"n"}.`
+                     : `Die Profi-Garage ist komplett – jetzt geht es um die Sterne der Legende!`;
+  const warnung = PROFI_STRECKEN.includes(strecke) ? ""
+    : `<br>⚠️ Auf ${st(strecke).ic} ${st(strecke).name} zählen <b>keine</b> Profi-Runden. Dafür auf ⛰️ Bergpass, 🏁 Rennstrecke oder 🏆 Formel 1 fahren.`;
+  $("profiZeile").innerHTML=`<div class="profiinfo">⭐ <b>Profi-Runden ${weltName()}: ${wp}</b> · ${naechst}${warnung}</div>`;
+}
+// ===== Tank: eine Runde kostet 1, aufgefüllt wird auf dem Lernweg (tank.js) =====
+const TANKWORT={ auto:["⛽","Der Tank"], pferd:["🥕","Der Futtersack"], rakete:["🔋","Der Akku"] };
+function tankRows(){ return ANDERE.concat(MEINE); }
+// Ohne Verbindung wird niemand ausgebremst
+function tankRest(){ return (db && cloudOk && tankBereit) ? Tank.stand(tankRows()).rest : Infinity; }
+function zeigeTank(){
+  if(tankRest()===Infinity){ $("tankZeile").innerHTML=""; return; }
+  const w=TANKWORT[welt]||TANKWORT.auto;
+  $("tankZeile").innerHTML=Tank.boxHTML(tankRows(), playerName, {ic:w[0], wort:w[1], einheit:["Runde","Runden"], kosten:1});
+}
+// Geschenke der Lehrkraft kommen sofort an – auch wenn das Kind gerade vor dem leeren Tank sitzt
+let unsubGabe=null;
+function hoereGeschenke(){
+  if(!db || !playerName) return;
+  if(unsubGabe){ try{ unsubGabe(); }catch(e){} unsubGabe=null; }
+  unsubGabe=db.collection("ergebnisse").where("key","==",KEY).where("app","==","tankgeschenk").where("name","==",playerName)
+    .onSnapshot(snap=>{
+      ANDERE=ANDERE.filter(e=>e.app!=="tankgeschenk"); snap.forEach(d=>ANDERE.push(d.data()));
+      if(tankBereit && !$("start").classList.contains("hide") && $("spiel").classList.contains("hide")) zeigeStart();
+    }, ()=>{});
+}
+function ladeAndere(){
+  if(!db || !playerName) return;
+  (window.Vorrat ? Vorrat.snap(db,KEY,playerName,null) : db.collection("ergebnisse").where("key","==",KEY).where("name","==",playerName).get()).then(s=>{
+    ANDERE=[]; let m=0;
+    s.forEach(d=>{ const x=d.data(); if(x.app===APP) return; ANDERE.push(x);
+      if((x.app==="marathon" || x.app==="turm") && x.bestanden==="Ja") m=Math.max(m,+x.etage||0); });
+    marathonEtage=m; tankBereit=true;
+    if(!$("start").classList.contains("hide")) zeigeStart();
+  }).catch(()=>{});
+}
+// Kommt das Kind vom Tanken zurück, den Stand neu holen
+addEventListener("pageshow", e=>{ if(e.persisted) ladeAndere(); });
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && $("spiel").classList.contains("hide")) ladeAndere(); });
+function merken(){
+  try{
+    localStorage.setItem("rallye_welt",welt);
+    localStorage.setItem("rallye_fz",fahrzeugId);
+    localStorage.setItem("rallye_farbe",farbe);
+    localStorage.setItem("rallye_strecke",String(strecke));
+  }catch(e){}
+}
+function bestzeit(n){
+  const z=MEINE.filter(e=>+e.strecke===n && +e.bestzeit>0).map(e=>+e.bestzeit);
+  return z.length ? Math.min(...z) : 0;
+}
+
+//// ===== Garage =====
+function zeigeGarage(){
+  const g=gesamtRunden(), p=profiRunden(), t=titelStand(g,p);
+  $("garRunden").textContent=g;
+  let h=`<div class="info">🏠 <b>Jede Welt hat ihre eigene Garage.</b> Neue Fahrzeuge gibt es nur für Runden in ihrer Welt.
+    Farben, Pokale, Strecken und Tuning gelten überall.</div>`;
+  h += g>=GARAGE_VOLL
+    ? `<div class="profiinfo">⭐ Du hast <b>${p} Profi-Runde${p===1?"":"n"}</b> für die Sonderlackierungen.
+        Profi-Runden gibt es nur auf ⛰️ Bergpass, 🏁 Rennstrecke und 🏆 Formel 1 – in einer Welt, deren Garage schon voll ist.</div>`
+    : `<div class="profiinfo">⭐ Bei <b>${GARAGE_VOLL} Runden</b> in einer Welt öffnet dort die <b>Profi-Garage</b> – mit 5 Profi- und 5 Legenden-Fahrzeugen.</div>`;
+  WELTEN.forEach(w=>{
+    const wg=weltRunden(w.id), wp=weltProfi(w.id);
+    const stand = wg<GARAGE_VOLL ? `${wg} Runde${wg===1?"":"n"} · noch ${GARAGE_VOLL-wg} bis zur Profi-Garage`
+      : wp>=LEGENDE_STUFEN[0] ? `${wg} Runden · ${wp} Profi-Runden · 👑 Legenden-Garage offen`
+      : `${wg} Runden · ⭐ ${wp} Profi-Runde${wp===1?"":"n"} · 👑 ab ${LEGENDE_STUFEN[0]}`;
+    h+=`<h3>${w.ic} ${w.name} <span style="font-weight:400;font-size:13px;text-transform:none;letter-spacing:0">· ${stand}</span></h3><div class="gitter">`;
+    FAHRZEUGE.filter(f=>f.welt===w.id).forEach(f=>{
+      const offen=istOffen(f,wg,wp);
+      h+=`<div class="ding${f.pab?" profi":""}${f.legende?" legende":""}${f.id===fahrzeugId?" an":""}${offen?"":" zu"}" data-f="${f.id}" data-w="${w.id}">
+            <div class="bild">${fahrzeugSVG(f.id, offen?farbe:"#64748b")}</div>
+            <div class="nm">${f.name}</div>
+            <div class="ab">${offen?"bereit":sperrText(f,wg)}</div></div>`;
+    });
+    h+=`</div>`;
+  });
+  h+=`<h3>🎨 Farbe</h3><div class="farben">`;
+  FARBEN.forEach(f=>{
+    const offen=istOffen(f,g,p);
+    h+=`<div class="farbe${f.pab?" profi":""}${f.c===farbe?" an":""}${offen?"":" zu"}" data-c="${f.c}" title="${f.name}${f.pab?" (ab "+f.pab+" Profi-Runden)":""}"
+          style="background:${f.css||f.c}">${offen?"":`<span>${f.pab?"⭐"+f.pab:f.ab}</span>`}</div>`;
+  });
+  h+=`</div>`;
+  h+=`<h3>🏆 Pokale</h3><div class="pokale">`;
+  TITEL.forEach(x=>{
+    const ja=x.ok(g,p);
+    h+=`<div class="pokal ${ja?"ja":"nein"}"><div class="p1">${x.ic}</div><div class="p2">${ja?titelName(x,t.sterne):x.name}</div>
+          <div class="p3">${ja?"✓ geschafft":x.ziel}</div></div>`;
+  });
+  h+=`</div>`;
+  tune(); const gold=meinGold(), naechstesTeil=TUNING.find(x=>!tuneOffen(x,gold));
+  h+=`<h3>🔧 Tuning</h3><div class="info">${ boost()
+      ? "✅ <b>Boost</b> ist freigeschaltet – zwischen den Hindernissen bist du jetzt deutlich schneller unterwegs."
+      : `🔒 <b>Boost</b> ab ${BOOST_AB} Runden – dann flitzt du zwischen den Hindernissen.` }</div>
+    <div class="profiinfo" style="margin-top:10px">🌟 <b>Tuning gibt es für goldene Sterne.</b> Du hast <b>${gold}</b> 🌟.
+      ${naechstesTeil ? `Noch <b>${naechstesTeil.gold-gold}</b> 🌟 bis <b>${naechstesTeil.ic} ${naechstesTeil.name}</b>.` : "Du hast alle Tuning-Teile!"}
+      <br>Goldene Sterne bekommst du fürs Lernen: bestandene Tests, Blitz-Ziele und Aufgaben, die richtig sicher sitzen.</div>
+    <div class="tuneVorschau">${mitTuning(fahrzeugSVG(fahrzeugId,farbe), fahrzeugId, TUNE, gold)}</div>
+    <div class="tuning">${TUNING.map(x=>{ const offen=tuneOffen(x,gold), an=offen && TUNE[x.id];
+      return `<div class="teil${an?" an":""}${offen?"":" zu"}" data-t="${x.id}"><span class="ti">${x.ic}</span><span><b>${x.name}</b><small>${!offen?`🔒 ab ${x.gold} 🌟`:an?"✓ an":x.text}</small></span></div>`; }).join("")}</div>
+    ${tuneOffen(TUNING[2],gold) ? `<div class="row" style="margin-top:10px;display:flex;align-items:center;gap:10px;justify-content:center">🏁 Deine Nummer: <button class="ghost klein" id="nrMinus">−</button><b id="nrZahl" style="font-size:20px;min-width:30px;text-align:center">${Math.max(1,Math.min(99,+TUNE.nr||7))}</b><button class="ghost klein" id="nrPlus">+</button></div>` : ""}`;
+  $("garageInhalt").innerHTML=h;
+  $("garageInhalt").querySelectorAll(".ding").forEach(el=>el.addEventListener("click",()=>{
+    if(el.classList.contains("zu")) return;
+    fahrzeugId=el.dataset.f; welt=el.dataset.w; merken(); zeigeGarage();
+  }));
+  $("garageInhalt").querySelectorAll(".farbe").forEach(el=>el.addEventListener("click",()=>{
+    if(el.classList.contains("zu")) return;
+    farbe=el.dataset.c; merken(); zeigeGarage();
+  }));
+  const tuneMerken=()=>{ try{ localStorage.setItem(tuneKey(), JSON.stringify(TUNE)); }catch(e){} const y=scrollY; zeigeGarage(); scrollTo(0,y); };
+  $("garageInhalt").querySelectorAll(".teil").forEach(el=>el.addEventListener("click",()=>{
+    if(el.classList.contains("zu")) return;
+    const x=TUNING.find(z=>z.id===el.dataset.t), neu=!TUNE[x.id];
+    if(neu && x.schweif) TUNING.filter(z=>z.schweif).forEach(z=>{ TUNE[z.id]=false; });      // nur eine Spur auf einmal
+    TUNE[x.id]=neu; tuneMerken();
+  }));
+  const nr=d=>{ TUNE.nr=Math.max(1,Math.min(99,(+TUNE.nr||7)+d)); tuneMerken(); };
+  if($("nrMinus")){ $("nrMinus").addEventListener("click",()=>nr(-1)); $("nrPlus").addEventListener("click",()=>nr(1)); }
+}
+$("garageBtn").addEventListener("click", ()=>{ zeige("garage"); zeigeGarage(); });
+$("garageZu").addEventListener("click", ()=>{ zeige("start"); zeigeStart(); });
+
+//// ===== Runde starten =====
+function starteRunde(){
+  if(tankRest()<1){          // Tank leer: zurück zum Start, dort stehen die Tank-Angebote
+    zeige("start"); zeigeStart();
+    const b=$("tkBox"); if(b) b.scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  aufgaben=baueAufgaben(strecke); idx=0; richtig=0; herzen=HERZEN;
+  falsch=[]; gestellt=[]; fehlerListe=[]; rundeOhneFehler=true; inBox=false;
+  ersterFehler=true; boxenRunde=0;
+  rundeStart=Date.now();
+  rundeNr=rundenAuf(strecke)+1;
+  const tr=tankRest();
+  $("rundeGross").innerHTML=`Runde ${rundeNr}<small>${st(strecke).ic} ${st(strecke).name}${tr===Infinity?"":` · ${(TANKWORT[welt]||TANKWORT.auto)[0]} ${tr}`}</small>`;
+  zeichneBahn($("bahn"));
+  zeige("spiel");
+  baendStellen($("bahn"));        // erst jetzt ist die Bahn sichtbar und hat ihre echte Höhe
+  zeichneHerzen(); zeichneFortschritt();
+  naechstesHindernis(true);
+}
+$("startBtn").addEventListener("click", starteRunde);
+
+// neu=true: nächstes Hindernis (frische Herzen) · neu=false: dasselbe Hindernis noch einmal
+function naechstesHindernis(neu){
+  if(richtig>=PRO_RUNDE){ rundeFertig(); return; }
+  const a=aufgaben[idx % aufgaben.length];
+  if(neu){ herzen=HERZEN; ersterFehler=true; gestellt.push(a.key); }
+  const h=bq(".hind");
+  h.classList.remove("weg","hide");
+  h.innerHTML=a.html;
+  aufTafel(h);
+  // immer direkt vor dem Fahrzeug – und ganz auf dem Bildschirm
+  { const b=$("bahn"), W=b.clientWidth||600, hw=h.offsetWidth||160, f=bq(".fz"), fw=(f&&f.offsetWidth)||78;
+    const links=fahrzeugLinks(richtig, hw)/100*W + fw + 8;
+    h.style.left = (Math.min(links, W-hw-6)/W*100) + "%"; }
+  zeichneHerzen();
+  $("rueck").textContent="";
+  $("antwort").value=""; $("antwort").disabled=false; $("okBtn").disabled=false;
+  $("antwort").focus();
+  starteZeit();
+}
+function starteZeit(){
+  stoppZeit();
+  const sek=st(strecke).sek;
+  $("zeitbalken").classList.toggle("hide", !sek);
+  if(!sek) return;
+  zeitRest=sek;
+  $("zeitfuell").style.width="100%";
+  timer=setInterval(()=>{
+    zeitRest-=0.25;
+    $("zeitfuell").style.width=Math.max(0,(zeitRest/sek*100))+"%";
+    if(zeitRest<=0){ stoppZeit(); zeitAbgelaufen(); }
+  },250);
+}
+function stoppZeit(){ if(timer){ clearInterval(timer); timer=null; } }
+function zeitAbgelaufen(){
+  if($("antwort").disabled) return;
+  const a=aufgaben[idx % aufgaben.length];
+  $("antwort").disabled=true; $("okBtn").disabled=true;
+  verarbeiteFalsch(a, "⏱ Zeit vorbei – noch einmal!");
+}
+
+$("okBtn").addEventListener("click", pruefe);
+$("antwort").addEventListener("keydown", e=>{ if(e.key==="Enter") pruefe(); });
+function pruefe(){
+  if($("antwort").disabled || inBox) return;
+  const roh=$("antwort").value.trim();
+  if(roh==="") return;
+  const a=aufgaben[idx % aufgaben.length];
+  const ok = parseInt(roh,10)===a.antwort;
+  stoppZeit();
+  $("antwort").disabled=true; $("okBtn").disabled=true;
+  if(ok){
+    richtig++;
+    const h=bq(".hind"); h.classList.add("weg");
+    $("rueck").style.color="var(--good)"; $("rueck").textContent="Frei! Weiter geht's 👍";
+    zeichneFortschritt();
+    const fahrzeit = boost()?420:700;
+    fahrtAn(fahrzeit);
+    fahrzeugNach(richtig);
+    idx++;
+    setTimeout(()=>naechstesHindernis(true), fahrzeit+120);
+  }else{
+    verarbeiteFalsch(a, "Autsch! Das Hindernis steht noch – probier es noch einmal 💪");
+  }
+}
+// Das Hindernis bleibt stehen, bis es gelöst ist. Erst nach drei Fehlversuchen hilft die Box.
+function verarbeiteFalsch(a, meldung){
+  herzen--; rundeOhneFehler=false;
+  if(ersterFehler){ falsch.push(a.key); fehlerListe.push(`${a.text} = ${a.antwort}`); ersterFehler=false; }
+  letzteFalsch=a;
+  $("rueck").style.color="var(--bad)"; $("rueck").textContent=meldung;
+  const f=bq(".fz"); if(f){ f.classList.add("wackel"); setTimeout(()=>f.classList.remove("wackel"),460); }
+  zeichneHerzen();
+  if(herzen<=0) setTimeout(boxenstopp, 900);
+  else setTimeout(()=>naechstesHindernis(false), 1300);
+}
+
+//// ===== Boxenstopp =====
+const BOXTEXT={ auto:["🔧","Boxenstopp – wird repariert!"], pferd:["🧰","Pause beim Hufschmied!"], rakete:["🛠️","Im Reparatur-Dock!"] };
+function boxenstopp(){
+  inBox=true; boxenRunde++;
+  const b=$("bahn");
+  const [ic,titel]=BOXTEXT[welt]||BOXTEXT.auto;
+  const a=letzteFalsch;
+  const ov=document.createElement("div");
+  ov.className="boxstop"; ov.id="boxOv";
+  ov.innerHTML=`<div class="wz">${ic}</div><div class="t1">${titel}</div>
+    <div class="t2">Merke: ${a?a.text+" = "+a.antwort:""}</div>
+    <div class="t3">Weiter in <b id="boxSek">${BOX_SEK}</b> s – dann kommt genau diese Aufgabe noch einmal.</div>`;
+  b.appendChild(ov);
+  // anschauliche Hilfe unter der Bahn (hilfe.js) – dann bleibt die Box etwas länger offen
+  let hilfe=null;
+  try{ const k=a ? Hilfe.kasten(a.key) : ""; if(k){ $("fortschritt").insertAdjacentHTML("afterend", k); hilfe=$("fortschritt").nextElementSibling; } }catch(e){}
+  let s = hilfe ? BOX_SEK+6 : BOX_SEK;
+  $("boxSek").textContent=s;
+  const iv=setInterval(()=>{
+    s--;
+    const el=$("boxSek"); if(el) el.textContent=s;
+    if(s<=0){
+      clearInterval(iv);
+      ov.remove(); if(hilfe) hilfe.remove();
+      herzen=HERZEN; inBox=false;
+      zeichneHerzen();
+      naechstesHindernis(false);   // dasselbe Hindernis – jetzt kennt das Kind die Lösung
+    }
+  },1000);
+}
+
+//// ===== Runde fertig =====
+function rundeFertig(){
+  stoppZeit();
+  const dauer=Math.round((Date.now()-rundeStart)/1000);
+  const zf=bq(".zielflagge");
+  if(zf){ zf.classList.remove("an"); void zf.offsetWidth; zf.classList.add("an"); }
+  sitzungRunden++;
+  sauberSerie = rundeOhneFehler ? sauberSerie+1 : 0;
+  const vorher=gesamtRunden(), pVorher=profiRunden(), f1Vorher=f1Offen(), levelVorher=levelFuer(strecke);
+  const wVorher=weltRunden(), wpVorher=weltProfi(), reiseVorher=reiseStand().i;
+  const tVorher=titelStand(vorher,pVorher);
+  let sternVor=null; try{ sternVor=Sterne.stand(tankRows()); }catch(e){}
+  speichere(dauer);
+  try{ if(sternVor) Sterne.zeigeUnterschied(sternVor, Sterne.stand(tankRows()), playerName, true); }catch(e){}
+  const nachher=gesamtRunden(), pNachher=profiRunden(), wNachher=weltRunden(), wpNachher=weltProfi();
+  const tNachher=titelStand(nachher,pNachher);
+  $("rueck").style.color="var(--gold)";
+  $("rueck").textContent=`🏁 Runde ${rundeNr} geschafft – ${dauer} s`+(wpNachher>wpVorher?` · ⭐ Profi-Runde ${wpNachher}`:"");
+  const neuFrei = freigeschaltetZwischen({g:vorher,p:pVorher,wg:wVorher,wp:wpVorher}, {g:nachher,p:pNachher,wg:wNachher,wp:wpNachher});
+  if(welt==="rakete" && reiseStand().i>reiseVorher){ const z=reiseStand().hier;
+    neuFrei.unshift(`🪐 Angekommen: ${z.kurz}!\n💡 Wusstest du? ${z.fakt}`); }
+  if(welt==="auto" && reiseStand("auto").i>reiseVorher){ const z=reiseStand("auto").hier;
+    neuFrei.unshift(`🗺️ Angekommen: ${z.kurz}!\n💡 Wusstest du? ${z.fakt}`); }
+  if(!f1Vorher && f1Offen()) neuFrei.push("🏆 Strecke Formel 1");
+  if(levelFuer(strecke)>levelVorher) neuFrei.push(`⬆️ ${st(strecke).name}: Level ${levelFuer(strecke)+1} – jetzt wird es schwerer`);
+  if(wVorher<GARAGE_VOLL && wNachher>=GARAGE_VOLL) neuFrei.push(`⭐ Die Profi-Garage ${weltName()} ist offen!`);
+  if(wpVorher<LEGENDE_STUFEN[0] && wpNachher>=LEGENDE_STUFEN[0]) neuFrei.push(`👑 Die Legenden-Garage ${weltName()} ist offen!`);
+  // neuer Pokal (oder neuer Legenden-Stern)?
+  const neuerPokal = tNachher.anzahl>tVorher.anzahl || tNachher.sterne>tVorher.sterne ? tNachher : null;
+  if(neuFrei.length || neuerPokal) konfetti();
+  else if(nachher%10===0) konfetti();
+  setTimeout(()=>{
+    if(neuerPokal){ zeigeAngebotPokal(neuerPokal, neuFrei); return; }
+    if(neuFrei.length){ zeigeAngebotNeu(neuFrei); return; }
+    if(sauberSerie>=3 && streckeWechselMoeglich()){ zeigeAngebotStrecke(); return; }
+    starteRunde();
+  }, 1300);
+}
+// v/n = Stand vorher/nachher: g,p über alle Welten (Farben, Boost), wg,wp nur in der aktuellen Welt (Fahrzeuge)
+function freigeschaltetZwischen(v,n){
+  const neu=[];
+  FAHRZEUGE.filter(f=>f.welt===welt).forEach(f=>{ if(!istOffen(f,v.wg,v.wp) && istOffen(f,n.wg,n.wp)) neu.push(`${f.welt==="auto"?"🏎️":f.welt==="pferd"?"🐴":"🚀"} ${f.name}`); });
+  FARBEN.forEach(f=>{ if(!istOffen(f,v.g,v.p) && istOffen(f,n.g,n.p)) neu.push(`🎨 ${f.pab?"Sonderlackierung":"Farbe"} ${f.name}`); });
+  if(BOOST_AB>v.g && BOOST_AB<=n.g) neu.push("🔧 Boost");
+  return neu;
+}
+function zeigeAngebotPokal(t, liste){
+  zeige("angebot");
+  $("angPokal").innerHTML=`<div class="p1">${t.akt.ic}</div><div class="p2">${titelName(t.akt,t.sterne)}</div>`;
+  $("angPokal").classList.remove("hide");
+  $("angTitel").textContent = t.sterne && t.akt===TITEL[TITEL.length-1] ? "⭐ Ein neuer Stern!" : "🏆 Neuer Pokal!";
+  const n=nochBis(t.naechster, gesamtRunden(), profiRunden());
+  $("angText").innerHTML=`Wahnsinn, ${esc(playerName)}! Du bist jetzt <b>${titelName(t.akt,t.sterne)}</b>.
+    Dein Pokal steht ab sofort in deiner Garage und auf der Startseite von MatheEule.<br><br>
+    Nächstes Ziel: noch <b>${n.zahl}</b> ${n.was}.`+
+    (liste.length ? `<br><br>Außerdem neu:<br>`+liste.map(neuZeile).join("<br>") : "");
+  $("angJa").textContent="🔧 Zur Garage";
+  $("angJa").onclick=()=>{ $("angPokal").classList.add("hide"); zeige("garage"); zeigeGarage(); };
+  $("angNein").textContent="Weiterfahren ▶";
+  $("angNein").onclick=()=>{ $("angPokal").classList.add("hide"); starteRunde(); };
+}
+function streckeWechselMoeglich(){
+  return strecke<5 && streckeOffen(strecke+1);
+}
+function zeigeAngebotNeu(liste){
+  zeige("angebot");
+  $("angTitel").textContent="🎁 Neu in deiner Garage!";
+  const g=weltRunden(), p=weltProfi();
+  $("angText").innerHTML=(g>GARAGE_VOLL ? `Du hast jetzt <b>${p} Profi-Runde${p===1?"":"n"}</b> in der Welt ${weltName()} gefahren. Freigeschaltet:<br><br>`
+                                        : `Du hast jetzt <b>${g} Runden</b> in der Welt ${weltName()} gefahren. Freigeschaltet:<br><br>`)+
+    liste.map(neuZeile).join("<br>");
+  $("angJa").textContent="🔧 Zur Garage";
+  $("angJa").onclick=()=>{ zeige("garage"); zeigeGarage(); };
+  $("angNein").textContent="Weiterfahren ▶";
+  $("angNein").onclick=()=>{ starteRunde(); };
+}
+function zeigeAngebotStrecke(){
+  const n=strecke+1, s=st(n);
+  zeige("angebot");
+  $("angTitel").textContent="🏁 Das läuft richtig gut!";
+  $("angText").innerHTML=`Du hast <b>3 Runden hintereinander ohne Fehler</b> geschafft. Stark!<br><br>
+    Möchtest du einmal die Strecke <b>${s.ic} ${s.name}</b> probieren? Dort gibt es ${s.kurz}.<br><br>
+    Du kannst <b>jederzeit wieder zurück</b> – deine Runden bleiben alle erhalten.`;
+  $("angJa").textContent=`${s.ic} ${s.name} probieren ▶`;
+  $("angJa").onclick=()=>{ strecke=n; sauberSerie=0; merken(); starteRunde(); };
+  $("angNein").onclick=()=>{ sauberSerie=0; starteRunde(); };
+}
+$("pauseBtn").addEventListener("click", ()=>{ stoppZeit(); inBox=false; zeige("start"); zeigeStart(); });
+
+//// ===== Speichern =====
+// Pro Kind · Strecke · Tag ein Eintrag, der mit jeder Runde fortgeschrieben wird.
+function heute(){ const n=new Date(), p=x=>String(x).padStart(2,"0");
+  return `${p(n.getDate())}.${p(n.getMonth()+1)}.${n.getFullYear()}`; }
+function jetzt(){ const n=new Date(), p=x=>String(x).padStart(2,"0");
+  return `${p(n.getHours())}:${p(n.getMinutes())}`; }
+function speichere(dauer){
+  const datum=heute(), gVorher=weltRunden();
+  // Pro Welt ein eigener Eintrag, damit jede Garage ihre Runden behält
+  let e=MEINE.find(x=>x.datum===datum && +x.strecke===strecke && weltVon(x)===welt);
+  if(!e){
+    e={ key:KEY, app:APP, name:playerName, datum:datum, modus:"Rallye",
+        strecke:strecke, stufe:st(strecke).name, welt:welt,
+        runden:0, richtig:0, falsch:0, boxenstopps:0, bestzeit:0,
+        gestellt:[], fehler:[] };
+    MEINE.push(e);
+  }
+  e.zeit=jetzt();
+  e.runden=(+e.runden||0)+1;
+  // Profi-Runde: erst wenn die Grund-Garage DIESER Welt voll ist, und nur auf den schweren Strecken
+  if(gVorher>=GARAGE_VOLL && PROFI_STRECKEN.includes(strecke)) e.profi=(+e.profi||0)+1;
+  e.richtig=(+e.richtig||0)+richtig;
+  e.falsch=(+e.falsch||0)+falsch.length;
+  e.boxenstopps=(+e.boxenstopps||0)+boxenRunde;
+  e.bestzeit = e.bestzeit ? Math.min(+e.bestzeit, dauer) : dauer;
+  e.welt=welt;
+  e.gestellt=(e.gestellt||[]).concat(gestellt).slice(-400);
+  e.fehler=(e.fehler||[]).concat(falsch).slice(-200);
+  const ges=(+e.richtig)+(+e.falsch);
+  e.prozent = ges ? Math.round(e.richtig/ges*100) : 0;
+  if(!db) return;
+  // Autos behalten die alte ID (alte Einträge bleiben gültig), Pferde und Raketen bekommen ihre eigene.
+  // Ein alter Eintrag von heute (vor der Umstellung) kann die Auto-ID schon für eine andere Welt belegen – nie überschreiben
+  let id=e._id;
+  if(!id){
+    id=`${APP}_${datum}_${playerName}_s${strecke}${welt==="auto"?"":"_"+welt}`.replace(/[\/\s.]/g,"_");
+    if(MEINE.some(x=>x!==e && x._id===id)) id+="_"+welt;
+  }
+  e._id=id;
+  const daten=Object.assign({},e); delete daten._id;
+  db.collection("ergebnisse").doc(id).set(daten)
+    .catch(err=>{ $("status").textContent="⚠️ Nicht gespeichert: "+(err.code||err); });
+}
+
+//// ===== Baustelle / Test-Zugang =====
+function testFrei(){ try{ return localStorage.getItem("rallye_test_frei")==="1"; }catch(e){ return false; } }
+function pinDialog(o){
+  return new Promise(resolve=>{
+    const m=$("pinModal");
+    m.innerHTML=`<h3>${o.title}</h3><p>${o.text}</p>
+      <input class="pininput" id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+      <div class="pinerr" id="pinErr"></div>
+      <button id="pinOk">OK</button>
+      <div style="margin-top:14px;font-size:13px"><a id="pinAb" style="color:var(--muted);cursor:pointer;text-decoration:underline">Abbrechen</a></div>`;
+    $("pinOverlay").classList.remove("hide");
+    const inp=$("pinInput"); inp.focus();
+    inp.addEventListener("input",()=>{ inp.value=inp.value.replace(/\D/g,"").slice(0,4); });
+    $("pinOk").addEventListener("click",()=>{
+      const v=inp.value;
+      if(v.length!==4){ $("pinErr").textContent="Bitte 4 Ziffern eingeben."; return; }
+      const err=o.check(v);
+      if(err){ $("pinErr").textContent=err; inp.value=""; inp.focus(); return; }
+      resolve({value:v});
+    });
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter") $("pinOk").click(); });
+    $("pinAb").addEventListener("click",()=>resolve({ab:true}));
+  });
+}
+function oeffneTest(){
+  $("baustelle").classList.add("hide");
+  $("start").classList.remove("hide");
+  $("testhinweis").classList.remove("hide");
+  if(!$("name").value) $("name").focus();
+}
+$("testBtn").addEventListener("click", async ()=>{
+  const r=await pinDialog({ title:"🔑 Test-Zugang",
+    text:"Die Rallye ist noch nicht für die Kinder freigegeben. Bitte die Lehrer-PIN eingeben.",
+    check:v=> (v===lehrerPin || v===SUPER_PIN) ? null : "Falsche PIN." });
+  $("pinOverlay").classList.add("hide");
+  if(r.ab) return;
+  try{ localStorage.setItem("rallye_test_frei","1"); }catch(e){}
+  oeffneTest();
+});
+
+//// ===== Namen =====
+$("name").addEventListener("input", ()=>{ playerName=capName($("name").value); });
+$("name").addEventListener("change", ()=>{
+  $("name").value=capName($("name").value); playerName=$("name").value;
+  try{ if(playerName) localStorage.setItem("mathe_name",playerName); }catch(e){}
+  verbindeKind();
+});
+function chipsZeigen(namen){
+  const box=$("nameChips");
+  if(!namen.length){ box.innerHTML=""; return; }
+  box.innerHTML='<span class="lbl">Oder Namen anklicken:</span>'+namen.map(n=>`<span class="chip">${esc(n)}</span>`).join("");
+  box.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+    $("name").value=c.textContent; $("name").dispatchEvent(new Event("change"));
+  }));
+}
+
+//// ===== Cloud =====
+function verbindeKind(){
+  if(!playerName) return;
+  if(!db){   // ohne Cloud trotzdem spielbar – es wird nur nichts gespeichert
+    $("status").textContent="⚠️ Keine Verbindung – du kannst fahren, die Runden werden aber nicht gespeichert.";
+    zeigeStart(); return;
+  }
+  if(unsub){ try{ unsub(); }catch(e){} unsub=null; }
+  // Alle anderen Durchgänge des Kindes: Marathon-Stand (Formel 1) und Tank
+  ladeAndere(); hoereGeschenke();
+  unsub=db.collection("ergebnisse").where("key","==",KEY).where("app","==",APP).where("name","==",playerName)
+    .onSnapshot(snap=>{
+      const lokal=MEINE.filter(e=>!e._id);
+      MEINE=[]; snap.forEach(d=>{ const x=d.data(); x._id=d.id; MEINE.push(x); });
+      lokal.forEach(e=>MEINE.push(e));
+      cloudOk=true;
+      const g=gesamtRunden();
+      $("status").textContent=`☁️ Verbunden · ${g} ${g===1?"Runde":"Runden"} gespeichert`;
+      if(!$("spiel").classList.contains("hide") || !$("angebot").classList.contains("hide")) return;
+      if(!$("garage").classList.contains("hide")){ zeigeGarage(); return; }
+      zeigeStart();
+    }, err=>{ $("status").textContent="⚠️ Keine Verbindung: "+(err.code||err); zeigeStart(); });
+}
+(function init(){
+  const gesperrt = BAUSTELLE && !testFrei();
+  if(gesperrt){ $("baustelle").classList.remove("hide"); $("start").classList.add("hide"); }
+  else if(BAUSTELLE) $("testhinweis").classList.remove("hide");
+  try{
+    welt=localStorage.getItem("rallye_welt")||"auto";
+    fahrzeugId=localStorage.getItem("rallye_fz")||"a1";
+    farbe=localStorage.getItem("rallye_farbe")||"#e23b3b";
+    strecke=+(localStorage.getItem("rallye_strecke")||1)||1;
+  }catch(e){}
+  if(!FAHRZEUGE.some(f=>f.id===fahrzeugId && f.welt===welt)) fahrzeugId=FAHRZEUGE.find(f=>f.welt===welt).id;
+  try{
+    firebase.initializeApp(CONF);
+    db=firebase.firestore();
+    // Kein Offline-Cache: auf iPad/iPhone (Safari) blockiert enablePersistence jede Verbindung zur Datenbank
+    db.collection("einstellungen").doc("pin").get().then(d=>{
+      const p=d.exists?String((d.data()||{}).pin||""):"";
+      lehrerPin=/^\d{4}$/.test(p)?p:"";
+    }).catch(()=>{});
+  }catch(e){ $("status").textContent="⚠️ Fehler: "+e; }
+  const m=location.hash.match(/name=([^&]+)/);
+  let n = m ? decodeURIComponent(m[1]) : "";
+  if(!n){ try{ n=localStorage.getItem("mathe_name")||""; }catch(e){} }
+  if(n){ $("name").value=capName(n); playerName=capName(n);
+    $("menuLink").href="index.html#name="+encodeURIComponent(playerName);
+    zeigeStart(); setTimeout(verbindeKind, 400); }
+  else $("name").focus();
+})();
+
+//// ===== Konfetti =====
+function konfetti(){
+  const c=document.createElement("canvas");
+  c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";
+  document.body.appendChild(c);
+  const x=c.getContext("2d");
+  const re=()=>{ c.width=innerWidth; c.height=innerHeight; }; re(); addEventListener("resize",re);
+  const col=["#38bdf8","#22c55e","#fbbf24","#ef4444","#a855f7","#ec4899"], ps=[];
+  for(let i=0;i<140;i++) ps.push({x:Math.random()*c.width,y:-20-Math.random()*c.height,r:6+Math.random()*8,
+    c:col[(Math.random()*col.length)|0],vy:2+Math.random()*4,vx:-2+Math.random()*4,rot:Math.random()*Math.PI,vr:-.2+Math.random()*.4});
+  const end=Date.now()+3000;
+  (function f(){
+    x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{ p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr; if(p.y>c.height+20){p.y=-20;p.x=Math.random()*c.width;}
+      x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore(); });
+    if(Date.now()<end) requestAnimationFrame(f); else { removeEventListener("resize",re); c.remove(); }
+  })();
+}
+</script>
+</body>
+</html>
