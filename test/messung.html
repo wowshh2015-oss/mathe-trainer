@@ -65,10 +65,11 @@ $("los").addEventListener("click", async ()=>{
     $("tab").insertAdjacentHTML("beforeend", `<tr><td>${seite.name}</td><td>${vers.name}</td><td>${runde}</td><td>${fmt(r.bereit)}</td><td>${fmt(r.fertig)}</td></tr>`);
     $("f").src="about:blank"; await new Promise(r=>setTimeout(r,1500));
   }
-  const mittel=l=>{ const v=(l||[]).map(x=>x.bereit).filter(x=>x!=null); return v.length? v.reduce((a,b)=>a+b,0)/v.length : null; };
-  let html="<b>Ergebnis (Durchschnitt „bereit nach“):</b><br>";
-  SEITEN.forEach(s=>{ const a=mittel(erg[s.id+"alt"]), n=mittel(erg[s.id+"neu"]);
-    html+=`${s.name}: alt ${fmt(a)} → neu ${fmt(n)}`+(a!=null&&n!=null?` <span class="${n<a?"gut":"schlecht"}">(${n<a?"schneller":"langsamer"} um ${Math.abs(a-n).toFixed(1).replace(".",",")} s)</span>`:"")+"<br>"; });
+  const mittel=(l,f)=>{ const v=(l||[]).map(x=>x[f]).filter(x=>x!=null); return v.length? v.reduce((a,b)=>a+b,0)/v.length : null; };
+  const vgl=(a,n)=>a!=null&&n!=null&&Math.abs(a-n)>=0.3 ? ` <span class="${n<a?"gut":"schlecht"}">(${n<a?"schneller":"langsamer"} um ${Math.abs(a-n).toFixed(1).replace(".",",")} s)</span>` : (a!=null&&n!=null?" (gleich)":"");
+  let html="<b>Ergebnis (Durchschnitt):</b><br>";
+  SEITEN.forEach(s=>{ const ab=mittel(erg[s.id+"alt"],"bereit"), nb=mittel(erg[s.id+"neu"],"bereit"), af=mittel(erg[s.id+"alt"],"fertig"), nf=mittel(erg[s.id+"neu"],"fertig");
+    html+=`<b>${s.name}</b> – bereit: alt ${fmt(ab)} → neu ${fmt(nb)}${vgl(ab,nb)} · alles geladen: alt ${fmt(af)} → neu ${fmt(nf)}${vgl(af,nf)}<br>`; });
   html+="<br>Bitte ein Bildschirmfoto von dieser Seite machen und schicken.";
   $("fazit").innerHTML=html; $("fazit").style.display="block"; $("los").disabled=false; $("f").src="about:blank";
 });
