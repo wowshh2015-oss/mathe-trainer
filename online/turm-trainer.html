@@ -140,6 +140,7 @@
   .ak.s2{border-color:#60a5fa} .ak.s3{border-color:#e5a50a;box-shadow:0 0 8px rgba(229,165,10,.45)}
   .ak .anz{position:absolute;top:2px;right:4px;background:#0f766e;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
   .ak.fehlt{background:#e5e7eb;border-color:#cbd5e1;color:#64748b} .ak.fehlt .ersatz{background:#cbd5e1;color:#64748b;font-weight:900}
+  .ak.schatten img{filter:grayscale(1) blur(3px);opacity:.5} .ak.schatten{font-size:11.5px}
   .albumBalken{height:12px;background:#e5e7eb;border-radius:8px;overflow:hidden;margin:6px 0 2px} .albumBalken i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#eab308)}
   /* Goldener Schlüssel und Drachenbuch (27.11.2026) */
   .schluessel{margin-top:14px;border:3px solid #e5a50a;border-radius:18px;padding:14px 16px;background:linear-gradient(135deg,#fff7d6,#fde68a);box-shadow:0 0 14px rgba(229,165,10,.35);color:#5b3a06}
@@ -235,7 +236,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="sicher.js?v=20261202a"></script>
 <script src="tank.js"></script>
-<script src="turm.js?v=20261128b"></script>
+<script src="turm.js?v=20261215a"></script>
 <script src="post.js?v=20261204b"></script>
 <script src="turm-info.js"></script>
 <script src="hausaufgabe.js?v=20261210a"></script>
@@ -268,9 +269,16 @@ function runde(e){ return Math.floor((e-1)/(REISE*STAEDTE.length))+1; }
 const ZIMMER=TurmDaten.ZIMMER;
 const ZN={}; (TurmDaten.ZIMMER_ALT||[]).concat(ZIMMER).forEach(z=>ZN[z[0]]=z);   // alte Zimmer bleiben sichtbar
 const SW=["","","⭐ selten","🌟 einzigartig"];
+// Saison-Zimmer (15.12.2026): Weihnachtszimmer kommen nur vom 1.12. bis 6.1. – und dann etwas öfter
+const SAISON=TurmDaten.SAISON||{};
+const saisonAn=k=>!!(SAISON[k] && SAISON[k].an(new Date()));
+const zimmerJetzt=()=>ZIMMER.filter(z=>!z[4] || saisonAn(z[4]));
 function dreiZimmer(besitz){
-  const l=[], nimm=s=>{ let pool=ZIMMER.filter(z=>z[3]===s && !l.includes(z) && !(s===3 && besitz[z[0]]));
-      if(!pool.length) pool=ZIMMER.filter(z=>z[3]===2 && !l.includes(z));                 // alle einzigartigen schon da → ein seltenes
+  const da=zimmerJetzt(), l=[], nimm=s=>{
+      let basis=da; const sz=da.filter(z=>z[4]);                       // in der Saison: ein Teil der Angebote nur aus den Saison-Zimmern
+      if(sz.length && Math.random()<(SAISON[sz[0][4]].EXTRA||0)){ const p=sz.filter(z=>z[3]===s && !l.includes(z) && !(s===3 && besitz[z[0]])); if(p.length) basis=sz; }
+      let pool=basis.filter(z=>z[3]===s && !l.includes(z) && !(s===3 && besitz[z[0]]));
+      if(!pool.length) pool=da.filter(z=>z[3]===2 && !l.includes(z));                 // alle einzigartigen schon da → ein seltenes
       const neu=pool.filter(z=>!besitz[z[0]]); const w=(neu.length && Math.random()<0.75)?neu:pool; return w[Math.floor(Math.random()*w.length)]; };
   for(let k=0;k<3;k++){ const x=Math.random(); l.push(nimm(x<0.08?3:x<0.33?2:1)); }
   return l;
@@ -830,12 +838,17 @@ $("albumBtn").addEventListener("click", ()=>{
   const karte=z=>{ const n=b[z[0]]||0;
     if(!n) return `<div class="ak fehlt s${z[3]}"><span class="ersatz">?</span>${z[3]===3?"🌟 einzigartig":z[3]===2?"⭐ selten":"noch nicht gefunden"}</div>`;
     return `<div class="ak s${z[3]}">${n>1?`<span class="anz">${n}×</span>`:""}${BILD.zimmer.includes(z[0]) ? `<img src="bilder/turm/zimmer_${z[0]}.webp" alt="" loading="lazy">` : `<span class="ersatz">${z[1]}</span>`}${z[1]} ${esc(z[2])}</div>`; };
-  const gruppe=(s,titel)=>{ const l=ZIMMER.filter(z=>z[3]===s), h=l.filter(z=>b[z[0]]).length;
+  const gruppe=(s,titel)=>{ const l=ZIMMER.filter(z=>z[3]===s && !z[4]), h=l.filter(z=>b[z[0]]).length;
     return `<div class="albumKopf">${titel} <small>${h} von ${l.length}</small></div><div class="album">${l.map(karte).join("")}</div>`; };
+  // Saison-Zimmer: eigener Block. Außerhalb der Saison: fehlende als Schatten „kommt im Dezember wieder", gebaute bleiben sichtbar.
+  const saisonBlock=k=>{ const S=SAISON[k], l=ZIMMER.filter(z=>z[4]===k).sort((x,y)=>y[3]-x[3]), h=l.filter(z=>b[z[0]]).length, an=saisonAn(k);
+    const k2=z=>(an || b[z[0]]) ? karte(z) : `<div class="ak fehlt schatten s${z[3]}">${BILD.zimmer.includes(z[0]) ? `<img src="bilder/turm/zimmer_${z[0]}.webp" alt="" loading="lazy">` : `<span class="ersatz">?</span>`}${esc(S.wieder)}</div>`;
+    return `<div class="albumKopf">${S.titel} <small>${h} von ${l.length}${an?" · nur "+esc(S.bis):""}</small></div><div class="album">${l.map(k2).join("")}</div>`; };
+  const saisons=Object.keys(SAISON).filter(k=>ZIMMER.some(z=>z[4]===k)), jetzt=saisons.filter(saisonAn), spaeter=saisons.filter(k=>!saisonAn(k));
   $("extraTitel").innerHTML="📒 Mein Zimmer-Album";
   $("extraInhalt").innerHTML=`<div class="info">Du hast <b>${hat} von ${alle}</b> Zimmern gefunden.${hat<alle?" Bau weiter – vielleicht ist das nächste Zimmer ein neues!":" Wow – du hast alle Zimmer! 🏆"}
       <div class="albumBalken"><i style="width:${Math.round(hat/alle*100)}%"></i></div></div>
-    ${gruppe(3,"🌟 Einzigartige Zimmer")}${gruppe(2,"⭐ Seltene Zimmer")}${gruppe(1,"🏠 Normale Zimmer")}`;
+    ${jetzt.map(saisonBlock).join("")}${gruppe(3,"🌟 Einzigartige Zimmer")}${gruppe(2,"⭐ Seltene Zimmer")}${gruppe(1,"🏠 Normale Zimmer")}${spaeter.map(saisonBlock).join("")}`;
   zeige("extra");
 });
 $("extraZu").addEventListener("click", ()=>{ stillsein(); zeige("start"); zeigeStart(); });
