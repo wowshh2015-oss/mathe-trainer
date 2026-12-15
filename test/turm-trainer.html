@@ -236,7 +236,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="sicher.js?v=20261202a"></script>
 <script src="tank.js"></script>
-<script src="turm.js?v=20261215a"></script>
+<script src="turm.js?v=20261215b"></script>
 <script src="post.js?v=20261204b"></script>
 <script src="turm-info.js"></script>
 <script src="hausaufgabe.js?v=20261210a"></script>
@@ -443,8 +443,16 @@ function hoechste(){ return geschafft().reduce((m,e)=>Math.max(m,+e.etage),0); }
 function zimmerVon(){ const z={}; geschafft().sort((a,b)=>(a._t||0)-(b._t||0)).forEach(e=>{ if(e.zimmer) z[+e.etage]=e.zimmer; }); return z; }
 function besitz(){ const b={}; Object.values(zimmerVon()).forEach(id=>b[id]=(b[id]||0)+1); return b; }
 function dachKey(){ return "turm_dach_"+String(playerName).toLowerCase(); }
-function daecherOffen(h){ return Math.min(DAECHER.length, 1+Math.floor(h/DACH)); }
-function aktDach(h){ let d=null; try{ d=localStorage.getItem(dachKey()); }catch(e){} const n=daecherOffen(h); const i=DAECHER.findIndex(x=>x[0]===d); return i>=0 && i<n ? DAECHER[i][0] : DAECHER[n-1][0]; }
+// Saison-Dächer (15.12.2026): 3. Eintrag = SAISON-Schlüssel; nur in der Saison wählbar, das k-te ab Etage (k+1)·20
+const DAECHER_FEST=DAECHER.filter(d=>!d[2]);
+function daecherOffen(h){ return Math.min(DAECHER_FEST.length, 1+Math.floor(h/DACH)); }
+function saisonDaecher(k){ return DAECHER.filter(d=>d[2]===k); }
+function dachOffen(id,h){ const d=DAECHER.find(x=>x[0]===id); if(!d) return false;
+  if(!d[2]) return DAECHER_FEST.indexOf(d)<daecherOffen(h);
+  return saisonAn(d[2]) && h>=(saisonDaecher(d[2]).indexOf(d)+1)*DACH; }
+function aktDach(h){ let d=null; try{ d=localStorage.getItem(dachKey()); }catch(e){} return d && dachOffen(d,h) ? d : DAECHER_FEST[daecherOffen(h)-1][0]; }
+function neuesDachBei(e){ if(e%DACH) return false; const k=e/DACH; if(k<DAECHER_FEST.length) return true;
+  return Object.keys(SAISON).some(s=>saisonAn(s) && k<=saisonDaecher(s).length); }
 
 //// ===== Der Turm (SVG) =====
 // Eine Etage ist 2:1 – so groß wie die gemalten Bilder. Links bleibt Platz für das Nummernschild.
@@ -745,7 +753,7 @@ function pruefe(gewaehlt, knopf){
 function fertig(ok){
   const dauer=Math.round((Date.now()-startZeit)/1000), e=etage;
   let sternVor=null; try{ sternVor=Sterne.stand(tankRows()); }catch(x){}
-  const reise=ok && istReise(e), dachNeu = ok && e%DACH===0, angebot = ok && !reise ? dreiZimmer(besitz()) : null;
+  const reise=ok && istReise(e), dachNeu = ok && neuesDachBei(e), angebot = ok && !reise ? dreiZimmer(besitz()) : null;
   // 01.12.2026: Ist im Schulmodus die Zeit um, darf das Kind sein Zimmer trotzdem noch aussuchen (zeit.js wartet so lange)
   if(angebot) try{ window.Zeit && Zeit.halten && Zeit.halten(true); }catch(x){}
   speichere(ok, dauer, angebot ? angebot[0][0] : null);       // erst einmal das erste Zimmer – die Wahl wird gleich nachgetragen
@@ -853,7 +861,11 @@ $("dachBtn").addEventListener("click", ()=>{
   const h=hoechste(), n=daecherOffen(h), akt=aktDach(h);
   $("extraTitel").innerHTML="🏗️ Dach wählen";
   $("extraInhalt").innerHTML=`<div class="info">Jede <b>20. Etage</b> schaltet ein neues Dach frei. Tippe auf ein Dach, das du schon hast.</div>
-    <div class="daecher">${DAECHER.map((d,i)=>`<div class="dk${i<n?"":" zu"}${d[0]===akt?" an":""}" data-d="${d[0]}"><svg viewBox="${TX-10} -140 ${TW+20} 150">${dachSVG(d[0],0,"#ef4444")}</svg>${i<n?esc(d[1]):`🔒 ab Etage ${i*DACH}`}</div>`).join("")}</div>`;
+    <div class="daecher">${DAECHER_FEST.map((d,i)=>`<div class="dk${i<n?"":" zu"}${d[0]===akt?" an":""}" data-d="${d[0]}"><svg viewBox="${TX-10} -140 ${TW+20} 150">${dachSVG(d[0],0,"#ef4444")}</svg>${i<n?esc(d[1]):`🔒 ab Etage ${i*DACH}`}</div>`).join("")}</div>`+
+    Object.keys(SAISON).filter(k=>saisonDaecher(k).length).map(k=>{ const S=SAISON[k], an=saisonAn(k), l=saisonDaecher(k), titel=S.titel.replace(/zimmer$/,"dächer");
+      return an ? `<div class="info" style="margin-top:14px">${esc(titel)} – nur ${esc(S.bis)}</div><div class="daecher">${l.map((d,i)=>{ const o=h>=(i+1)*DACH;
+          return `<div class="dk${o?"":" zu"}${d[0]===akt?" an":""}" data-d="${d[0]}"><svg viewBox="${TX-10} -140 ${TW+20} 150">${dachSVG(d[0],0,"#ef4444")}</svg>${o?esc(d[1]):`🔒 ab Etage ${(i+1)*DACH}`}</div>`; }).join("")}</div>`
+        : `<div class="info" style="margin-top:14px;opacity:.7">${esc(titel)}: ${esc(S.wieder)}</div>`; }).join("");
   $("extraInhalt").querySelectorAll(".dk:not(.zu)").forEach(k=>k.addEventListener("click",()=>{ try{ localStorage.setItem(dachKey(), k.dataset.d); }catch(e){} $("dachBtn").click(); }));
   zeige("extra");
 });
