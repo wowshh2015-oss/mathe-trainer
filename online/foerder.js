@@ -185,6 +185,17 @@ window.Foerder=(function(){
     .fbLoes ol{margin:2px 0 8px;padding-left:24px} .fbLoes li{margin:0 0 2px;font-size:13.5px}
     .fbWarum{font-size:12.5px;color:#444;margin:0 0 4px}
     .fbFuss{margin-top:14px;font-size:11px;color:#666}
+    /* 15.12.2026: Lernkontrolle – je Seite gleichmäßig verteilt, Punkte-Kästchen rechts */
+    .fbKontr .fbAufg{list-style:lower-alpha;padding-left:30px} .fbKontr .fbAufg.pk>li{font-size:18px}
+    .fbKAbs{margin:12px 0 4px;break-inside:avoid;page-break-inside:avoid}
+    .fbKTitel{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #999;margin-bottom:6px;font-size:15.5px}
+    .fbKPkt{font-weight:700;white-space:nowrap;font-size:14px}
+    .fbKLoes{columns:2;column-gap:22px;font-size:12.5px;margin-top:10px} .fbKLoes>div{break-inside:avoid;page-break-inside:avoid;margin-bottom:8px}
+    .fbKLoes ol{margin:2px 0 0;padding-left:22px} .fbKLoes li{margin:0;font-size:12.5px!important}
+    .fbKAus{border-collapse:collapse;width:100%;margin:6px 0 4px;font-size:13.5px} .fbKAus th,.fbKAus td{border:1px solid #bbb!important;padding:3px 6px;text-align:left}
+    .fbKAus td:nth-child(n+2),.fbKAus th:nth-child(n+2){text-align:center;width:64px}
+    @media print{ .fbSeite.fbKontr{display:flex;flex-direction:column;min-height:262mm;box-sizing:border-box}
+      .fbKontr .fbKInhalt{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-around} }
     /* 15.12.2026: Klassen-Arbeitsblatt füllt die ganze Seite – Aufgaben verteilen sich, darunter Platz zum Rechnen; größere Zahlen */
     .fbVoll .fbAufg{padding-left:36px} .fbVoll .fbAufg.pk>li{font-size:20px} .fbVoll .fbAufg.pk3>li{font-size:19px} .fbVoll .fbAufg:not(.pk)>li{font-size:16.5px}
     @media print{ .fbSeite.fbVoll{display:flex;flex-direction:column;min-height:262mm;box-sizing:border-box}
@@ -459,5 +470,97 @@ window.Foerder=(function(){
     return kind+`<div class="seite fbSeite fbLoes"><div class="fbKopf"><h3>🔑 Lösungen</h3><div class="nm">für die Lehrkraft · ${datum()}</div></div>${loes}
       <div class="fbFuss">Aufgaben neu erzeugt – „Neue Zahlen“ ergibt ein anderes Blatt.</div></div>`;
   }
-  return {bedarf, blattHTML, lade, tinte, klassenBlatt, DRUCK_APPS, DRUCK_TEILE};
+
+  // ===== 15.12.2026 (Wunsch der Lehrkraft): 📝 Lernkontrolle – Was sollte zur Mitte / zum Ende des Schuljahres sitzen? =====
+  // Genau 2 Seiten (1 Blatt beidseitig), 20–30 Minuten. Für die ganze Klasse (A/B) oder je Kind mit seinen Schwachstellen (⭐).
+  // Plan: [app, Übung, Anzahl, wichtig] – wichtig=0: fällt zuerst weg, wenn der Platz nicht reicht oder ⭐-Themen dazukommen.
+  const KONTROLLE={
+    "1-1":["Klasse 1 · Mitte des Schuljahres",[["zerlegen","10-zerlegen",6,1],["zerlegen","10-partner",6,1],["plus","20o",9,1],["minus","20o",9,1],["platz","3",4,0],["geld","1",3,0],["geo","1",3,0],["sach","1",2,1]]],
+    "1-2":["Klasse 1 · Ende des Schuljahres",[["plus","20m",9,1],["minus","20m",9,1],["zerlegen","20",6,1],["platz","4",4,0],["stellen","1",3,0],["geld","2",3,0],["uhr","2",3,0],["sach","1",2,1]]],
+    "2-1":["Klasse 2 · Mitte des Schuljahres",[["plus","20m",6,1],["minus","20m",6,1],["plus","100m",6,1],["minus","100m",6,1],["zerlegen","100-uebergang",3,0],["stellen","1",3,1],["einmaleins","kern",9,1],["geld","2",3,0],["laengen","3",3,0],["uhr","2",3,0],["sach","2",2,1]]],
+    "2-2":["Klasse 2 · Ende des Schuljahres",[["plus","100m",6,1],["minus","100m",6,1],["einmaleins","mix",9,1],["einsdurcheins","kern",6,1],["zahlen","2",3,0],["halbschriftlich","schrittAdd",2,0],["geld","5",3,0],["laengen","3",3,0],["uhr","4",3,1],["sach","3",2,1]]],
+    "3-1":["Klasse 3 · Mitte des Schuljahres",[["plus","20m",6,1],["minus","100m",6,1],["einmaleins","mix",9,1],["einsdurcheins","mix",6,1],["stellen","6",2,1],["zahlen","23",3,0],["halbschriftlich","schrittAdd",2,1],["halbschriftlich","schrittSub",2,1],["maldurch","2",3,0],["laengen","3",3,0],["kalender","3",3,0],["sach","4",2,1]]],
+    "3-2":["Klasse 3 · Ende des Schuljahres",[["minus","100m",6,1],["einmaleins","mix",6,1],["einsdurcheins","mix",6,1],["zahlen","23",3,0],["halbschriftlich","schrittSub",2,1],["schrift","2",2,1],["schrift","5",2,1],["maldurch","2",3,1],["gewichte","3",3,0],["kalender","8",3,0],["sach2","2",2,1]]],
+    "4-1":["Klasse 4 · Mitte des Schuljahres",[["einmaleins","mix",6,1],["einsdurcheins","mix",6,1],["zahlen","10",3,1],["zahlen","12",3,0],["schrift","2",2,1],["schrift","5",2,1],["schrift","7",2,1],["maldurch","4",3,1],["geld","7",3,0],["laengen","8",3,0],["sach2","5",2,1]]],
+    "4-2":["Klasse 4 · Ende des Schuljahres",[["zahlen","12",3,1],["zahlen","13",3,0],["schrift","5",2,1],["schrift","16",2,1],["schrift","9",2,1],["maldurch","9",2,0],["gewichte","5",3,0],["laengen","8",3,0],["geo","6",2,0],["kalender","8",3,0],["sach2","5",2,1]]]};
+  function kontrollTeil(app, id, n){
+    const b=DRUCK_TEILE[app] ? altBlatt(app, id, n) : window.ZooKopf && ZooKopf.stufeBlatt ? ZooKopf.stufeBlatt(app, id, n) : null; if(!b) return null;
+    const auf=[].concat(...b.teile.map(x=>x.aufgaben)).slice(0,n); if(!auf.length) return null;
+    const sp=b.teile[0].spalten, kurz=auf.every(a=>a.html.length<160 && !/<svg|<table|class="schr|fbReihe/.test(a.html));
+    return {titel:`${APPNAME[app]||app}: ${b.name}`, spalten:sp||(kurz?3:1), aufgaben:auf}; }
+  // Schwachstellen eines Kindes: dieselbe Auswahl wie beim Förderblatt, je Thema 3–4 neue Aufgaben
+  function kontrollExtra(rows, max){
+    const raus=[]; if(!rows || !rows.length) return raus;
+    for(const t of bedarf(rows)){ if(raus.length>=max) break; let th=null;
+      try{ th=t.basis ? basisThema(t) : t.lern ? lernThema(t, 3) : grThema(t, 3); }catch(e){}
+      if(!th || !th.aufgaben.length) continue;
+      const auf=th.aufgaben.slice(0, th.paeckchen?6:3), kurz=auf.every(a=>a.html.length<160 && !/<svg|<table/.test(a.html));
+      raus.push({titel:"⭐ "+th.titel.split(": ")[0].replace(/ \(aus .*\)$/,""), voll:th.titel, spalten:th.paeckchen||kurz?3:1, aufgaben:auf, extra:true}); }
+    return raus; }
+  // HTML eines Abschnitts (Aufgaben a, b, c … und Punkte-Kästchen)
+  function kontrollAbschnitt(x, i){
+    return `<div class="fbKAbs"><div class="fbKTitel"><b>${i+1}. ${esc(x.titel.replace(/^⭐ /,""))}${x.extra?" ⭐":""}</b><span class="fbKPkt">___ / ${x.aufgaben.length}</span></div>
+      <ol type="a" class="fbAufg${x.spalten===3?" pk pk3":x.spalten===2?" pk":""}">${x.aufgaben.map(a=>`<li>${a.html}</li>`).join("")}</ol></div>`; }
+  // Abschnitte auf genau 2 Seiten verteilen: im Browser messen (Druckbreite), unwichtige zuerst weglassen
+  function kontrollSeiten(teile, kopfHTML){
+    const mess=document.createElement("div"); mess.className="seite fbSeite fbKontr";
+    mess.style.cssText="position:absolute;left:-9999px;top:0;width:718px;max-width:718px;padding:0;visibility:hidden;font-size:14.5px;line-height:1.5";
+    // im Blatt-Fenster messen, damit dieselben Schriften und Abstände gelten wie beim Drucken
+    const host=document.getElementById("blatt")||document.body, warZu=host.classList.contains("hide"), druck=document.body.classList.contains("blattOffen");
+    host.classList.remove("hide"); document.body.classList.add("blattOffen"); host.appendChild(mess);
+    const hoehe=html=>{ mess.innerHTML=html; tinte(mess); let s=0; [...mess.children].forEach(c=>{ const r=c.getBoundingClientRect(), cs=getComputedStyle(c); s+=r.height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom); }); return s*1.04; };
+    const kopf=hoehe(kopfHTML), SEITE=1040, FUSS1=40, FUSS2=95;
+    let liste=teile.slice();
+    let h=[];
+    const verteile=()=>{ h=liste.map((x,i)=>hoehe(kontrollAbschnitt(x,i))); let s1=[], s2=[], a=kopf, b=0;
+      liste.forEach((x,i)=>{ if(!s2.length && a+h[i]<=SEITE-FUSS1) { s1.push(x); a+=h[i]; } else { s2.push(x); b+=h[i]; } });
+      return {s1, s2, ok:b<=SEITE-FUSS2}; };
+    let v=verteile();
+    while(!v.ok){ const k=liste.map((x,i)=>i).reverse().find(i=>!liste[i].wichtig && !liste[i].extra && liste[i].app!=="sach" && liste[i].app!=="sach2");
+      if(k!==undefined){ liste.splice(k,1); v=verteile(); continue; }
+      const ex2=liste.map((x,i)=>i).filter(i=>liste[i].extra); if(ex2.length>1){ liste.splice(ex2[ex2.length-1],1); v=verteile(); continue; }
+      // nichts Unwichtiges mehr: im größten Abschnitt eine Aufgabe weniger (mindestens 2 bleiben)
+      let g=-1; liste.forEach((x,i)=>{ if(x.aufgaben.length>2 && (g<0 || h[i]/x.aufgaben.length*(x.aufgaben.length>3?1:1.5)>h[g]/liste[g].aufgaben.length*(liste[g].aufgaben.length>3?1:1.5))) g=i; });
+      if(g<0){ // immer noch zu lang (große Bilder): ein ⭐-Thema weniger (eins bleibt), sonst den letzten Pflicht-Abschnitt vor den Sachaufgaben
+        const ex=liste.map((x,i)=>i).filter(i=>liste[i].extra), pf=liste.map((x,i)=>i).filter(i=>!liste[i].extra && liste[i].app!=="sach" && liste[i].app!=="sach2");
+        const weg=ex.length>1 ? ex[ex.length-1] : pf.length>3 ? pf[pf.length-1] : undefined; if(weg===undefined) break;
+        liste.splice(weg,1); v=verteile(); continue; }
+      liste[g]=Object.assign({}, liste[g], {aufgaben:liste[g].aufgaben.slice(0,-1)}); v=verteile(); }
+    mess.remove(); if(warZu) host.classList.add("hide"); if(!druck) document.body.classList.remove("blattOffen");
+    return {s1:v.s1, s2:v.s2, alle:liste}; }
+  async function kontrolle(stufe, hj, opt){
+    opt=opt||{}; await lade(); stil();
+    const P=KONTROLLE[stufe+"-"+hj]; if(!P) return null;
+    if(P[1].some(p=>p[0]==="sach")) await ladeSach();
+    const kinder=opt.kinder && opt.kinder.length ? opt.kinder : null, V=kinder ? 1 : Math.max(1, Math.min(3, +opt.varianten||1)), VN="ABC";
+    const vorher=window.Thema; window.Thema={hell:true}; let out="", loes="";
+    try{
+      const blaetter=kinder ? kinder.map(k=>({name:k.name, rows:k.rows})) : Array.from({length:V},(_,v)=>({var:V>1?VN[v]:""}));
+      blaetter.forEach(bl=>{
+        let teile=[]; P[1].forEach(([app,id,n,w])=>{ let t=null; try{ t=kontrollTeil(app,id,n); }catch(e){} if(t) teile.push(Object.assign(t,{app, wichtig:!!w})); });
+        // ⭐ bis zu 2 eigene Schwachstellen – dafür fallen unwichtige Abschnitte weg; Sachaufgaben bleiben am Schluss
+        let extra=[]; if(bl.rows){ extra=kontrollExtra(bl.rows, 2);
+          for(let i=0;i<extra.length;i++){ const k=teile.map((x,j)=>j).reverse().find(j=>!teile[j].wichtig); if(k!==undefined) teile.splice(k,1); }
+          const s=teile.findIndex(x=>x.app==="sach"||x.app==="sach2"); teile.splice(s<0?teile.length:s, 0, ...extra); }
+        const titel=`📝 Lernkontrolle · ${P[0]}${bl.var?` · Blatt ${bl.var}`:""}`;
+        const kopf=`<div class="fbKopf"><h3>${esc(titel)}</h3><div class="nm">Name: ${bl.name?`<b>${esc(bl.name)}</b>`:`<span class="fbLinie breit"></span>`} &nbsp; Datum: <span class="fbLinie"></span></div></div>
+          <div class="fbIntro">Rechne in Ruhe. Was du nicht weißt, lässt du aus und machst weiter. Du hast etwa 25 Minuten.</div>`;
+        const {s1, s2, alle}=kontrollSeiten(teile, kopf);
+        let i=0; const abs=l=>l.map(x=>kontrollAbschnitt(x, i++)).join("");
+        const gesamt=alle.reduce((s,x)=>s+x.aufgaben.length,0);
+        out+=`<div class="seite fbSeite fbKontr">${kopf}<div class="fbKInhalt">${abs(s1)}</div><div class="fbFuss">Bitte umdrehen ➜</div></div>
+          <div class="seite fbSeite fbKontr"><div class="fbKInhalt">${abs(s2)}</div>
+          <div class="fbSelbst">So sicher war ich: <span>😀</span><span>🙂</span><span>😐</span> &nbsp; <span class="fbKPkt" style="font-size:16px;margin-left:20px">Punkte: ___ / ${gesamt}</span></div>
+          <div class="fbFuss">MatheEule · Lernkontrolle${bl.var?" · Blatt "+bl.var:""}</div></div>`;
+        if(opt.loesungen!==false){ let j=0;
+          loes+=`<div class="seite fbSeite fbLoes"><div class="fbKopf"><h3>🔑 Lösungen und Auswertung</h3><div class="nm">${esc(P[0])}${bl.name?` · <b>${esc(bl.name)}</b>`:""}${bl.var?` · Blatt ${bl.var}`:""} · ${datum()}</div></div>
+            <table class="fbKAus"><tr><th>Thema</th><th>Punkte</th><th>sicher</th><th>teils</th><th>noch nicht</th></tr>
+            ${alle.map((x,k)=>`<tr><td>${k+1}. ${esc(x.extra?x.voll:x.titel)}${x.extra?" ⭐":""}</td><td>___ / ${x.aufgaben.length}</td><td>☐</td><td>☐</td><td>☐</td></tr>`).join("")}</table>
+            <div class="klein">sicher: fast alles richtig · teils: etwa die Hälfte · noch nicht: kaum etwas richtig.${bl.name?" ⭐ = Thema aus den eigenen Fehlern der letzten Wochen.":""}</div>
+            <div class="fbKLoes">${alle.map(x=>{ j++; return `<div><b>${j}. ${esc(x.titel.replace(/^⭐ /,""))}</b><ol type="a">${x.aufgaben.map(a=>`<li>${esc(a.loes)}</li>`).join("")}</ol></div>`; }).join("")}</div></div>`; }
+      });
+    } finally { window.Thema=vorher; }
+    return out+loes;
+  }
+  return {bedarf, blattHTML, lade, tinte, klassenBlatt, DRUCK_APPS, DRUCK_TEILE, kontrolle, KONTROLLE};
 })();
