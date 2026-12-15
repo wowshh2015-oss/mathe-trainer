@@ -3639,14 +3639,16 @@
   // Es kommen nur Aufgaben, die der Turm zeigen kann: eine Zahl eintippen oder eine Antwort (Text) antippen.
   if(NUR){
     const istRechnen=t=>!!BAU[t] && !istAndere(t);
-    const klar=h=>String(h||"").replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
+    // 15.12.2026: HTML-Zeichen (&lt; &gt;) in Klartext – der Turm zeigt Antworten als Text (auf dem iPad stand „&lt;“ auf dem Knopf)
+    const ent=s=>String(s).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&nbsp;/g," ").replace(/&amp;/g,"&");
+    const klar=h=>ent(String(h||"").replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"")).replace(/\s+/g," ").trim();
     const fuerTurm=a=>{
       if(!a || a.art==="stellen") return null;
       const bild = a.bild ? `<div class="zkBild">${a.bild}</div>` : "";
       if(a.art==="eingabe" && a.felder.length===1 && a.felder[0].f===1 && Number.isFinite(a.soll))
         return {html:a.frage+bild, text:klar(a.frage), antwort:a.soll, einheit:a.felder[0].e||"", key:a.key, erkl:klar(a.erkl)||`${klar(a.frage)} → ${a.soll}`, rechnen:true};
       if(a.art==="wahl" && Array.isArray(a.optionen) && a.optionen.every(o=>typeof o==="string" && !/[<>]/.test(o)) && typeof a.ok==="string")
-        return {html:a.frage+bild, text:klar(a.frage), ok:a.ok, optionen:a.optionen.slice(), key:a.key, erkl:klar(a.erkl)||a.ok, rechnen:true};
+        return {html:a.frage+bild, text:klar(a.frage), ok:ent(a.ok), optionen:a.optionen.map(ent), key:a.key, erkl:klar(a.erkl)||ent(a.ok), rechnen:true};
       return null; };
     // ===== Förderblatt (08.12.2026): dieselben Aufgaben-Bauer, aber als Papier-Aufgabe (lehrer.html, foerder.js) =====
     const LISTEN={geld:GELD, laengen:LAENGEN, gewichte:GEWICHTE, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, sach2:SACH2,
