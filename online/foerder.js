@@ -185,6 +185,12 @@ window.Foerder=(function(){
     .fbLoes ol{margin:2px 0 8px;padding-left:24px} .fbLoes li{margin:0 0 2px;font-size:13.5px}
     .fbWarum{font-size:12.5px;color:#444;margin:0 0 4px}
     .fbFuss{margin-top:14px;font-size:11px;color:#666}
+    /* 15.12.2026: Klassen-Arbeitsblatt füllt die ganze Seite – Aufgaben verteilen sich, darunter Platz zum Rechnen; größere Zahlen */
+    .fbVoll .fbAufg{padding-left:36px} .fbVoll .fbAufg.pk>li{font-size:20px} .fbVoll .fbAufg.pk3>li{font-size:19px} .fbVoll .fbAufg:not(.pk)>li{font-size:16.5px}
+    @media print{ .fbSeite.fbVoll{display:flex;flex-direction:column;min-height:262mm;box-sizing:border-box}
+      .fbVoll .fbAufg{flex:1 1 auto} .fbVoll .fbAufg.pk{grid-auto-rows:1fr;align-items:start}
+      .fbVoll .fbAufg:not(.pk){display:flex;flex-direction:column;justify-content:space-between} .fbVoll .fbAufg>li{margin-bottom:6px}
+      .fbVoll .fbSelbst{margin-top:10px} }
     @media print{ .fbSeite{page-break-after:always;break-after:page} .fbSeite:last-child{page-break-after:auto}
       .fbSeite .tipp{-webkit-print-color-adjust:exact;print-color-adjust:exact} }`;
     document.head.appendChild(s);
@@ -442,7 +448,7 @@ window.Foerder=(function(){
     const titel=`${APPNAME[app]||app}: ${blaetter[0].name}`, VN="ABCD";
     let kind="", loes="";
     blaetter.forEach((b,v)=>{ let nr=0; const var_=V>1?` · Blatt ${VN[v]}`:"";
-      kind+=`<div class="seite fbSeite">
+      kind+=`<div class="seite fbSeite fbVoll">
         <div class="fbKopf"><h3>✏️ ${esc(titel)}${var_}</h3><div class="nm">Name: <span class="fbLinie breit"></span> &nbsp; Datum: <span class="fbLinie"></span></div></div>
         ${b.teile.map(x=>`${mitTipp&&x.tipp?`<div class="tipp"><b>💡 So geht es:</b> ${x.tipp}</div>`:""}
           <ol class="fbAufg${x.spalten===3?" pk pk3":x.spalten===2?" pk":""}" start="${nr+1}">${x.aufgaben.map(a=>{ nr++; return `<li>${a.html}</li>`; }).join("")}</ol>`).join("")}
