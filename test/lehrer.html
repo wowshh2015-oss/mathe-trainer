@@ -455,7 +455,7 @@
 <script src="hausaufgabe.js?v=20261210a"></script>
 <script src="lernstand.js?v=20261129c"></script>
 <script src="foerder.js?v=20261210a"></script>
-<script src="diagnose.js?v=20261215a"></script>
+<script src="diagnose.js?v=20261215b"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -805,13 +805,16 @@ const DIA_EMPF={
   fluechtig:"Kein Wissensproblem – Konzentration, Tempo drosseln",
   dreher:"Zahlen schreiben: Zehner vor Einer",
   verzaehlt:"Zählendes Rechnen ablösen",
-  unsicher:"Beobachten"
+  unsicher:"Beobachten",
+  sachRechenart:"Rechengeschichten: Signalwörter und Handlung besprechen, Geschichte nachspielen oder zeichnen",
+  sachAngabe:"Frage zuerst lesen und unterstreichen – welche Zahlen braucht man wirklich?",
+  sachRechnen:"Textverständnis ist da – das Rechnen selbst üben (siehe Rechenfehler)"
 };
 function renderDiagnose(rows){
   const el=$("diagnose"); if(!el) return;
   const L=(window.Diagnose && Diagnose.LEHRER)||{}, txt=c=>L[c]||c;
   const alle=[]; rows.forEach(e=>(e.diagnose||[]).forEach(d=>alle.push(Object.assign({name:e.name, app:e.app}, d))));
-  if(!alle.length){ el.innerHTML=`<div class="empty">Im gewählten Zeitraum (${zeitLabel()}) gibt es noch keine Diagnosen. Sie entstehen, wenn ein Kind im Üben (nicht im Test) eine Rechenaufgabe falsch löst – zunächst in „Mal und Geteilt“, im Einmaleins und im Einsdurcheins.</div>`; return; }
+  if(!alle.length){ el.innerHTML=`<div class="empty">Im gewählten Zeitraum (${zeitLabel()}) gibt es noch keine Diagnosen. Sie entstehen, wenn ein Kind im Üben (nicht im Test) eine Rechenaufgabe falsch löst – in Plus, Minus, Einmaleins, Einsdurcheins, „Mal und Geteilt“, Rechenwegen und Sachaufgaben.</div>`; return; }
   const zaehle=l=>{ const m={}; l.forEach(d=>{ (m[d.c]=m[d.c]||{c:d.c,n:0,bsp:[]}).n++; if(m[d.c].bsp.length<3) m[d.c].bsp.push(`${d.a} → ${d.x}`); }); return Object.values(m).sort((a,b)=>b.n-a.n); };
   const klasse=zaehle(alle), summe=alle.length;
   let h=`<div class="schwer" style="margin-bottom:12px">`+klasse.slice(0,6).map(x=>`<span><b>${esc(txt(x.c))}</b><small>${x.n}× in der Klasse · ${Math.round(x.n/summe*100)} %</small></span>`).join("")+`</div>`;

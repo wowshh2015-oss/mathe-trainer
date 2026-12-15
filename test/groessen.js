@@ -850,7 +850,7 @@
   function rechen(text, soll, probe, erkl){ return eingabe(`<span class="ziel" style="font-size:34px">${text}</span>`, [F.zahl], soll, {tag:"kopf", sollText:String(soll), erkl, probe, aus:text}); }
   // ---------- 15.12.2026 (Testversion): Diagnose nach einem Fehler (diagnose.js) ----------
   // Nur im Üben, nicht im Test und nicht im Blitzrechnen. Die Prüfaufgaben zählen nicht – gewertet ist die erste Antwort.
-  if(!window.Diagnose){ try{ const s=document.createElement("script"); s.src="diagnose.js?v=20261215a"; document.head.appendChild(s); }catch(e){} }
+  if(!window.Diagnose){ try{ const s=document.createElement("script"); s.src="diagnose.js?v=20261215b"; document.head.appendChild(s); }catch(e){} }
   function probeAufgabe(s, D){
     const n=D.P.erg.length, kopf = s.rolle==="nochmal" ? "🔍 Schau noch einmal ganz genau hin:" : `🔍 Kleine Hilfsfrage ${n}:`;
     return {art:"eingabe", frage:`<div style="font-size:16px;font-weight:800;color:#b45309;margin-bottom:6px">${kopf}</div><span class="ziel" style="font-size:34px">${s.text}</span>`,

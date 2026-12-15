@@ -87,7 +87,7 @@
         const ueber = plus ? (a%10)+(b%10)>=10 : (a%10)<(b%10);
         if(plus && a!==b) S.push(schritt("tausch",b,"plus",a));
         if(!plus) S.push(schritt("umkehr",w,"plus",b));
-        if(ueber){ if(plus){ const g=Math.max(a,b), kl=Math.min(a,b); S.push(schritt("zehn",g,"plus",10-g%10)); S.push(schritt("art",rnd(6,9),"plus",rnd(5,9))); }
+        if(ueber){ if(plus){ const g=Math.max(a,b), kl=Math.min(a,b); S.push(schritt("zehn",g,"plus",10-g%10)); }
                    else { S.push(schritt("zehn",a,"minus",a%10)); } }
       }else{                                                        // zwei-/dreistellig: Zehner und Einer getrennt
         const eA=a%10, eB=b%10, zB=b-eB;
@@ -130,7 +130,10 @@
     minusfehler:"Minus: kleinere von größerer Ziffer abgezogen",
     dreher:"Zahlendreher beim Schreiben",
     verzaehlt:"Um 1 verzählt",
-    unsicher:"Unsicher – alle Prüfaufgaben richtig, Ursache unklar"
+    unsicher:"Unsicher – alle Prüfaufgaben richtig, Ursache unklar",
+    sachRechenart:"Sachaufgabe: Rechenart aus dem Text nicht erkannt",
+    sachAngabe:"Sachaufgabe: überflüssige Zahl benutzt (Frage nicht genau gelesen)",
+    sachRechnen:"Sachaufgabe verstanden – Fehler beim Ausrechnen"
   };
   function urteil(P){
     const {A, hyp}=P, R={}; P.schritte.forEach((s,i)=>{ if(i<P.erg.length) R[s.rolle]=P.erg[i]; });
@@ -194,5 +197,18 @@
       default: return "Die Prüfaufgaben hast du richtig! 👍 Rechne die Aufgabe noch einmal in Ruhe.";
     }
   }
-  window.Diagnose={ ausdruck, plan, naechste, antwort, urteil, vermutung, LEHRER };
+  // Rechenwege (halbschriftlich): Der Weg ist schon in Schritte zerlegt – der erste falsche Schritt zeigt die Ursache, ohne Zusatzfragen.
+  function ausSchritt(name, A, uebergang){
+    const n=String(name||""), mal=A.op==="mal"||A.op==="durch";
+    let c="unsicher";
+    if(/^Zerlegen/.test(n)) c="zerlegen";
+    else if(/Bis zur 10|Zurück zur 10|Über den Zehner/.test(n)) c="uebergang";
+    else if(/Rest dazu|Rest weg/.test(n)) c="einspluseins";
+    else if(/Mal die Einer|Kleine Aufgabe|Mal den Rest/.test(n)) c="einmaleins";
+    else if(/Zehner|Hunderter|Null|Mal mit/.test(n)) c = mal ? "stellen" : "zehner";
+    else if(/Einer/.test(n)) c = uebergang ? "uebergang" : "einspluseins";
+    else if(/Teilsummen|Zusammen/.test(n)) c="addieren";
+    return {code:c, lehrer:LEHRER[c], kind:kindText(c,{A, schritte:[]})};
+  }
+  window.Diagnose={ ausdruck, plan, naechste, antwort, urteil, vermutung, ausSchritt, LEHRER };
 })();

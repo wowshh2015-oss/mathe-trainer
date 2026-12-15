@@ -12,6 +12,7 @@
 <script src="sterne.js?v=20261203b"></script>
 <script src="wiederholung.js"></script>
 <script src="hilfe.js?v=20261208b"></script>
+<script src="diagnose.js?v=20261215b"></script>
 <style>
   :root{
     --bg:#0f172a; --card:#1e293b; --card2:#334155;
@@ -614,7 +615,7 @@ function zeigeMeineInfo(){
 //// ===== Anzeige =====
 function zeige(id){ ["start","training","testwahl","spiel","ergebnis"].forEach(s=>$(s).classList.toggle("hide", s!==id)); }
 
-let erledigt=[], antwortListe=[];      // antwortListe: "Aufgabe|richtig|eingegeben" für falsche Endergebnisse
+let erledigt=[], antwortListe=[], DIAGNOSEN=[], diaDieseAufgabe=null;   // 15.12.2026: Diagnose = erster falscher Schritt      // antwortListe: "Aufgabe|richtig|eingegeben" für falsche Endergebnisse
 function zeichneFortschritt(){
   const gesamt = modus==="Test" ? PRO_TEST : PRO_TRAINING;
   let h="";
@@ -661,7 +662,7 @@ function starte(){
   aufgaben = (modus==="Training" && uebArt==="mine")
     ? baueMeine(anzahl)
     : baueSatz(verfahren, modus==="Test" ? "mix" : uebArt, anzahl);
-  nr=0; richtig=0; falschListe=[]; gestellt=[]; fehler=[]; schrittFehler={}; erledigt=[]; antwortListe=[];
+  nr=0; richtig=0; falschListe=[]; gestellt=[]; fehler=[]; schrittFehler={}; erledigt=[]; antwortListe=[]; DIAGNOSEN=[]; diaDieseAufgabe=null;
   startZeit=Date.now();
   $("spielTitel").textContent = modus==="Test"
     ? `${VERFAHREN[verfahren].name} · ${STUFENNAMEN[stufe]}`
@@ -718,7 +719,12 @@ function pruefeSchritt(){
   if(roh==="") return;
   const ok = parseInt(roh,10)===aktiv.felder[aktFeld].soll;
   felder[aktFeld]={fertig:true, ok:ok, wert:roh};
-  if(!ok){ merkeSchrittFehler(aktFeld); aufgabeOk=false;
+  if(!ok){ merkeSchrittFehler(aktFeld);
+    if(aufgabeOk && window.Diagnose && modus!=="Test"){       // erster falscher Schritt dieser Aufgabe → Ursache
+      const op={"+":"plus","−":"minus","·":"mal",":":"durch"}[(aktiv.kopf.match(/[+−·:]/)||[])[0]]||"plus";
+      const u=Diagnose.ausSchritt(aktiv.felder[aktFeld].name, {a:aktiv.a, b:aktiv.b, op, w:aktiv.ergebnis}, aktiv.ueb==="mit");
+      diaDieseAufgabe=u; DIAGNOSEN.push({a:aktiv.kopf, x:parseInt(roh,10), c:u.code, e:aktiv.felder[aktFeld].name}); }
+    aufgabeOk=false;
     if(aktFeld===felder.length-1) antwortListe.push(`${aktiv.fact}|${aktiv.ergebnis}|${parseInt(roh,10)}`); }
   aktFeld++;
   zeichneWeg();
@@ -749,6 +755,7 @@ function abschliessen(wartezeit){
 let lauf=0;          // ein verspäteter Zeitgeber aus einer abgebrochenen Runde darf die nächste nicht stören
 function zeigeHilfe(a){
   let bild=""; try{ if(a.verf!=="stellenAdd") bild=Hilfe.kasten(a.fact); }catch(e){}     // beim stellenweisen Rechnen passt der Rechenstrich nicht
+  if(diaDieseAufgabe){ bild=`<div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.14);font-weight:700">🔍 ${diaDieseAufgabe.kind}</div>`+bild; diaDieseAufgabe=null; }
   const alt=$("hilfeBox"); if(alt) alt.remove();
   const box=document.createElement("div"); box.id="hilfeBox";
   box.innerHTML=bild+`<div style="text-align:center;margin-top:12px"><button id="hilfeWeiter">Weiter ▶</button></div>`;
@@ -840,7 +847,7 @@ function speichere(prozent, bestanden, dauer){
     stufe: modus==="Test" ? STUFENNAMEN[stufe] : (uebArt==="mine" ? "eigene Fehler" : /^mal/.test(verfahren) ? "halbschriftlich" : UEB[uebArt]),
     richtig:richtig, falsch:(modus==="Test"?PRO_TEST:PRO_TRAINING)-richtig,
     prozent:prozent, bestanden: modus==="Test" ? (bestanden?"Ja":"Nein") : "–",
-    dauer:dauer, gestellt:gestellt.slice(), fehler:fehler.slice(), antworten:antwortListe.slice(),
+    dauer:dauer, gestellt:gestellt.slice(), fehler:fehler.slice(), antworten:antwortListe.slice(), ...(DIAGNOSEN.length?{diagnose:DIAGNOSEN.slice(0,30)}:{}),
     schrittfehler:schrittFehler
   };
   // Sterne sofort zeigen (sterne.js) und den neuen Durchgang gleich in die eigene Liste aufnehmen

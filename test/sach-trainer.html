@@ -12,6 +12,7 @@
 <script src="wiederholung.js"></script>
 <script src="sterne.js?v=20261203b"></script>
 <script src="hilfe.js?v=20261208b"></script>
+<script src="diagnose.js?v=20261215b"></script>
 <style>
   :root{ --bg:#0f172a; --card:#1e293b; --card2:#334155; --text:#f1f5f9; --muted:#94a3b8;
     --accent:#34d399; --good:#22c55e; --bad:#ef4444; --gold:#fbbf24; --shadow:0 10px 30px rgba(0,0,0,.35); }
@@ -347,6 +348,12 @@ function merkeFehler(a, soll, gegeben, art){
   // nur der erste Fehler einer Aufgabe wird für die Auswertung gemerkt
   if(a.gemerkt) return; a.gemerkt=true;
   runde.antworten.push(`${a.sorte.replace("_"," ")} ${a.fact}|${soll}|${gegeben}|sach_${art}`);
+  // 15.12.2026 Diagnose: Die Geschichte ist schon in Schritte zerlegt – der erste falsche Schritt zeigt, ob das Kind
+  // die Aufgabe nicht verstanden hat (Rechenart, überflüssige Zahl) oder nur falsch gerechnet hat.
+  if(runde.modus!=="Test"){ const op={"+":"plus","-":"minus","*":"mal","/":"durch"}[a.op];
+    const d={a:`${a.a} ${ZEICHEN[a.op]} ${a.b}`, x:art==="rechnen"?parseInt(gegeben,10):gegeben, c:{rechenart:"sachRechenart", angabe:"sachAngabe", rechnen:"sachRechnen"}[art]||"unsicher", e:art};
+    if(art==="rechnen" && window.Diagnose){ const v=Diagnose.vermutung(parseInt(gegeben,10), {a:a.a, op, b:a.b, w:a.r}); if(v) d.v=v; }
+    (runde.diagnosen=runde.diagnosen||[]).push(d); }
 }
 function starteZeit(){
   stoppZeit();
@@ -390,6 +397,7 @@ function speichere(proz, bestanden){
     stufe: r.modus==="Test"?"Mittel":(mine?"eigene Fehler":r.st.name), stufeName: mine?"Meine Aufgaben":r.st.name,
     richtig:r.richtig, falsch:r.aufgaben.length-r.richtig, prozent:proz, bestanden: r.modus==="Test"?(bestanden?"Ja":"Nein"):"–",
     dauer:Math.round((Date.now()-r.start)/1000), gestellt:r.gestellt.slice(), fehler:r.fehler.slice(), antworten:r.antworten.slice() };
+  if(r.diagnosen && r.diagnosen.length) eintrag.diagnose=r.diagnosen.slice(0,30);
   try{
     const emp=Sterne.empfohlen(APP); if(emp) eintrag.empfohlen=true;
     const vor=Sterne.stand(MEINE); MEINE.unshift(eintrag); const nachher=Sterne.stand(MEINE);
