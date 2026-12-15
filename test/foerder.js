@@ -479,8 +479,8 @@ window.Foerder=(function(){
     "1-2":["Klasse 1 · Ende des Schuljahres",[["plus","20m",9,1],["minus","20m",9,1],["zerlegen","20",6,1],["platz","4",4,0],["stellen","1",3,0],["geld","2",3,0],["uhr","2",3,0],["sach","1",2,1]]],
     "2-1":["Klasse 2 · Mitte des Schuljahres",[["plus","20m",6,1],["minus","20m",6,1],["plus","100m",6,1],["minus","100m",6,1],["zerlegen","100-uebergang",3,0],["stellen","1",3,1],["einmaleins","kern",9,1],["geld","2",3,0],["laengen","3",3,0],["uhr","2",3,0],["sach","2",2,1]]],
     "2-2":["Klasse 2 · Ende des Schuljahres",[["plus","100m",6,1],["minus","100m",6,1],["einmaleins","mix",9,1],["einsdurcheins","kern",6,1],["zahlen","2",3,0],["halbschriftlich","schrittAdd",2,0],["geld","5",3,0],["laengen","3",3,0],["uhr","4",3,1],["sach","3",2,1]]],
-    "3-1":["Klasse 3 · Mitte des Schuljahres",[["plus","20m",6,1],["minus","100m",6,1],["einmaleins","mix",9,1],["einsdurcheins","mix",6,1],["stellen","6",2,1],["zahlen","23",3,0],["halbschriftlich","schrittAdd",2,1],["halbschriftlich","schrittSub",2,1],["maldurch","2",3,0],["laengen","3",3,0],["kalender","3",3,0],["sach","4",2,1]]],
-    "3-2":["Klasse 3 · Ende des Schuljahres",[["minus","100m",6,1],["einmaleins","mix",6,1],["einsdurcheins","mix",6,1],["zahlen","23",3,0],["halbschriftlich","schrittSub",2,1],["schrift","2",2,1],["schrift","5",2,1],["maldurch","2",3,1],["gewichte","3",3,0],["kalender","8",3,0],["sach2","2",2,1]]],
+    "3-1":["Klasse 3 · Mitte des Schuljahres",[["zahlen","19",4,1],["zahlen","21",4,1],["einmaleins","mix",9,1],["einsdurcheins","mix",6,1],["stellen","6",2,1],["zahlen","23",3,0],["halbschriftlich","schrittAdd",2,1],["halbschriftlich","schrittSub",2,1],["maldurch","2",3,0],["laengen","3",3,0],["kalender","3",3,0],["sach","4",2,1]]],
+    "3-2":["Klasse 3 · Ende des Schuljahres",[["zahlen","21",4,1],["zahlen","20",3,0],["einmaleins","mix",6,1],["einsdurcheins","mix",6,1],["zahlen","23",3,0],["halbschriftlich","schrittSub",2,1],["schrift","2",2,1],["schrift","5",2,1],["maldurch","2",3,1],["gewichte","3",3,0],["kalender","8",3,0],["sach2","2",2,1]]],
     "4-1":["Klasse 4 · Mitte des Schuljahres",[["einmaleins","mix",6,1],["einsdurcheins","mix",6,1],["zahlen","10",3,1],["zahlen","12",3,0],["schrift","2",2,1],["schrift","5",2,1],["schrift","7",2,1],["maldurch","4",3,1],["geld","7",3,0],["laengen","8",3,0],["sach2","5",2,1]]],
     "4-2":["Klasse 4 · Ende des Schuljahres",[["zahlen","12",3,1],["zahlen","13",3,0],["schrift","5",2,1],["schrift","16",2,1],["schrift","9",2,1],["maldurch","9",2,0],["gewichte","5",3,0],["laengen","8",3,0],["geo","6",2,0],["kalender","8",3,0],["sach2","5",2,1]]]};
   function kontrollTeil(app, id, n){
@@ -489,9 +489,14 @@ window.Foerder=(function(){
     const sp=b.teile[0].spalten, kurz=auf.every(a=>a.html.length<160 && !/<svg|<table|class="schr|fbReihe/.test(a.html));
     return {titel:`${APPNAME[app]||app}: ${b.name}`, spalten:sp||(kurz?3:1), aufgaben:auf}; }
   // Schwachstellen eines Kindes: dieselbe Auswahl wie beim Förderblatt, je Thema 3–4 neue Aufgaben
-  function kontrollExtra(rows, max){
+  // Zahlenraum eines Basis-Themas: 1 = bis 20, 2 = bis 100 / Einmaleins, 3 = darüber
+  function themaKlasse(t){ if(!t.basis) return 9; let m=0; t.items.forEach(x=>(String(x.k).match(/\d+/g)||[]).forEach(z=>m=Math.max(m,+z)));
+    if(t.app==="einmaleins"||t.app==="einsdurcheins") return 2; return m<=20 ? 1 : m<=100 ? 2 : 3; }
+  function kontrollExtra(rows, max, stufe){
     const raus=[]; if(!rows || !rows.length) return raus;
     for(const t of bedarf(rows)){ if(raus.length>=max) break; let th=null;
+      // Stoff von 2 Klassen darunter (z. B. 9 + 2 in Klasse 3) nur, wenn es wirklich hakt: mehrere verschiedene Aufgaben, oft falsch oder im Test
+      if(stufe && themaKlasse(t)<=stufe-2 && !(t.items.length>=2 && (t.falsch>=4 || t.test>=2))) continue;
       try{ th=t.basis ? basisThema(t) : t.lern ? lernThema(t, 3) : grThema(t, 3); }catch(e){}
       if(!th || !th.aufgaben.length) continue;
       const auf=th.aufgaben.slice(0, th.paeckchen?6:3), kurz=auf.every(a=>a.html.length<160 && !/<svg|<table/.test(a.html));
@@ -539,7 +544,7 @@ window.Foerder=(function(){
       blaetter.forEach(bl=>{
         let teile=[]; P[1].forEach(([app,id,n,w])=>{ let t=null; try{ t=kontrollTeil(app,id,n); }catch(e){} if(t) teile.push(Object.assign(t,{app, wichtig:!!w})); });
         // ⭐ bis zu 2 eigene Schwachstellen – dafür fallen unwichtige Abschnitte weg; Sachaufgaben bleiben am Schluss
-        let extra=[]; if(bl.rows){ extra=kontrollExtra(bl.rows, 2);
+        let extra=[]; if(bl.rows){ extra=kontrollExtra(bl.rows, 2, stufe);
           for(let i=0;i<extra.length;i++){ const k=teile.map((x,j)=>j).reverse().find(j=>!teile[j].wichtig); if(k!==undefined) teile.splice(k,1); }
           const s=teile.findIndex(x=>x.app==="sach"||x.app==="sach2"); teile.splice(s<0?teile.length:s, 0, ...extra); }
         const titel=`📝 Lernkontrolle · ${P[0]}${bl.var?` · Blatt ${bl.var}`:""}`;
