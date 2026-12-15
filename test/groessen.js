@@ -847,7 +847,21 @@
   }
 
   // reine Rechenaufgabe: große Aufgabe, ein Zahlenfeld
-  function rechen(text, soll, probe, erkl){ return eingabe(`<span class="ziel" style="font-size:34px">${text}</span>`, [F.zahl], soll, {tag:"kopf", sollText:String(soll), erkl, probe}); }
+  function rechen(text, soll, probe, erkl){ return eingabe(`<span class="ziel" style="font-size:34px">${text}</span>`, [F.zahl], soll, {tag:"kopf", sollText:String(soll), erkl, probe, aus:text}); }
+  // ---------- 15.12.2026 (Testversion): Diagnose nach einem Fehler (diagnose.js) ----------
+  // Nur im Üben, nicht im Test und nicht im Blitzrechnen. Die Prüfaufgaben zählen nicht – gewertet ist die erste Antwort.
+  if(!window.Diagnose){ try{ const s=document.createElement("script"); s.src="diagnose.js?v=20261215a"; document.head.appendChild(s); }catch(e){} }
+  function probeAufgabe(s, D){
+    const n=D.P.erg.length, kopf = s.rolle==="nochmal" ? "🔍 Schau noch einmal ganz genau hin:" : `🔍 Kleine Hilfsfrage ${n}:`;
+    return {art:"eingabe", frage:`<div style="font-size:16px;font-weight:800;color:#b45309;margin-bottom:6px">${kopf}</div><span class="ziel" style="font-size:34px">${s.text}</span>`,
+            felder:[F.zahl], soll:s.soll, sollText:String(s.soll), erkl:"", diag:true, key:"dia", typ:"g_dia", tag:"dia"};
+  }
+  function diagStart(a, summe, zusatz){
+    if(!window.Diagnose || !a.aus || summe===null || summe===undefined || runde.modus==="Test" || runde.blitz || WAS==="blitz") return false;
+    const A=Diagnose.ausdruck(a.aus); if(!A || A.w!==a.soll) return false;
+    const P=Diagnose.plan(A, summe), s=Diagnose.naechste(P); if(!s) return false;
+    runde.dia={P, orig:a, zusatz}; runde.dia.schritt=probeAufgabe(s, runde.dia); return true;
+  }
   // ===== 28.11.2026: Tabellen und Zuordnungen, Spiegeln, „Was kann stimmen?", Fahrplan, Geld auf verschiedenen Wegen, Sparschweine =====
   const TD="border:1px solid rgba(128,128,128,.75);padding:6px 11px;text-align:center;min-width:30px", TH=TD+";background:rgba(250,204,21,.24);font-weight:800";
   const FRAG='<b style="color:#f59e0b;font-size:1.15em">?</b>';
@@ -2715,7 +2729,7 @@
     lauf++;
     if(WAS==="blitz") BL = modus==="mine" ? 2 : stufeWahl(st.id);
     const blitz = WAS==="blitz" && modus==="Test";
-    runde={st, modus, aufgaben:blitz ? blitzAufgaben(st) : baueRunde(st, typen), i:0, richtig:0, gestellt:[], fehler:[], antworten:[], verlauf:[], start:Date.now(), fehlerTexte:[], blitz, lv:BL, ziel:WAS==="blitz"?zielFuer(st,BL):0, sofort:0};
+    runde={st, modus, dia:null, diagnosen:[], aufgaben:blitz ? blitzAufgaben(st) : baueRunde(st, typen), i:0, richtig:0, gestellt:[], fehler:[], antworten:[], verlauf:[], start:Date.now(), fehlerTexte:[], blitz, lv:BL, ziel:WAS==="blitz"?zielFuer(st,BL):0, sofort:0};
     $("spielTitel").textContent=(blitz?"⚡ Blitz":modus==="Test"?"Test":modus==="mine"?"Meine Aufgaben":"Üben")+" · "+st.name+(WAS==="blitz" && modus!=="mine" ? " · "+LVN[BL] : "");
     zeige("spiel"); if(blitz) starteBlitz(); naechste();
   }
@@ -2734,10 +2748,11 @@
     }, 200);
   }
   function naechste(){
-    if(runde.i>=runde.aufgaben.length){ fertig(); return; }
+    const diaA = runde.dia && runde.dia.schritt;
+    if(!diaA && runde.i>=runde.aufgaben.length){ fertig(); return; }
     wartet=false;
-    const a=runde.aufgaben[runde.i];
-    if(!a.wiederholt) runde.gestellt.push(a.key);
+    const a=diaA || runde.aufgaben[runde.i];
+    if(!a.wiederholt && !a.diag) runde.gestellt.push(a.key);
     try{ if(localStorage.getItem("uhr_test_frei")==="1") window.__aufgabe=a; }catch(e){}      // nur für automatische Tests (Lehrer-Testschalter)
     $("rueck").textContent=""; $("erkl").innerHTML="";
     const luecke = WAS==="blitz" && a.art==="eingabe" && a.felder.length===1;
@@ -2940,6 +2955,20 @@
     stoppZeit(); wartet=true;
     const zu=document.querySelector("#buehne .bild.weg"); if(zu){ zu.classList.remove("weg"); const d=zu.querySelector(".blickDeckel"); if(d) d.remove(); }
     const lk=$("luecke");
+    // Diagnose läuft: Prüfaufgabe auswerten (zählt nicht), dann die nächste – oder das Urteil
+    if(a.diag && runde.dia){
+      const D=runde.dia, r=$("rueck"); Diagnose.antwort(D.P, ok, summe);
+      const nx=Diagnose.naechste(D.P);
+      if(nx){ D.schritt=probeAufgabe(nx, D); r.style.color=ok?"var(--good)":"#fb923c"; r.textContent= ok ? "✓ Richtig!" : `Hier ist ${a.sollText} richtig.`; wartet=false; spaeter(ok?850:1800); return; }
+      const u=Diagnose.urteil(D.P); runde.dia=null;
+      runde.diagnosen.push({a:`${D.P.A.a} ${{mal:"·",durch:":",plus:"+",minus:"−"}[D.P.A.op]} ${D.P.A.b}`, x:D.P.x, c:u.code, e:u.ergebnisse});
+      if(u.code==="fluechtig"){ r.style.color="var(--good)"; r.innerHTML=u.kind; wartet=false; spaeter(2800); return; }
+      // zurück zur eigentlichen Aufgabe: sie steht wieder oben, mit der richtigen Lösung
+      $("frage").innerHTML=`<div style="font-size:16px;font-weight:800;color:#b45309;margin-bottom:6px">Deine Aufgabe war:</div>`+D.orig.frage;
+      $("buehne").innerHTML=`<div style="font-size:26px;font-weight:900;margin:6px 0;width:100%;text-align:center">= <span style="color:var(--good)">${D.orig.sollText}</span></div>`;
+      r.style.color="var(--text)"; r.textContent=`${ok?"✓ Die letzte Hilfsfrage war richtig. ":""}Bei deiner Aufgabe ist ${D.orig.sollText} richtig.`;
+      erklZeigen(D.orig, `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.14);font-weight:700">🔍 ${u.kind}</div>`+(D.zusatz||"")); return;
+    }
     // Blitzrechnen üben: Beim ersten Fehler darf man es noch einmal probieren – erst beim zweiten kommt die Erklärung
     if(!ok && WAS==="blitz" && runde.modus==="Training" && a.art==="eingabe" && !a.zweiter){
       a.zweiter=true; wartet=false;
@@ -2978,6 +3007,7 @@
     if(a.zusatz2) zusatz=a.zusatz2;
     if(a.zweiFalsch){ zusatz=`<br><b>Achtung:</b> Hinter dem Komma stehen immer <b>zwei</b> Ziffern – 5 ct schreibt man als „05“, 50 ct als „50“.`; art="groesse_komma"; }
     runde.antworten.push(`${a.typ.slice(2)}|${a.sollText}|${gegebenText}|${art}`);
+    if(diagStart(a, summe, zusatz)){ r.style.color="#fb923c"; r.textContent="Das stimmt noch nicht. 🔍 Wir schauen genauer hin …"; wartet=false; spaeter(1500); return; }
     r.style.color="var(--bad)"; r.textContent=`Das stimmt noch nicht. Richtig ist ${a.sollText}.`;
     if(runde.modus==="Test"){ wartet=false; spaeter(runde.blitz?1300:1700); return; }
     erklZeigen(a, zusatz);
@@ -3088,6 +3118,7 @@
       modus:r.modus==="Test"?"Test":"Training", reihe:mine?"mine":"s"+r.st.id, zr:r.st.id, stufe:r.modus==="Test"?(WAS==="blitz"?["Leicht","Mittel","Schwer"][r.lv-1]:"Mittel"):(mine?"eigene Fehler":r.st.name), stufeName:mine?"Meine Aufgaben":r.st.name,
       richtig:r.richtig, falsch:r.aufgaben.length-r.richtig, prozent:proz, bestanden:r.modus==="Test"?(bestanden?"Ja":"Nein"):"–", dauer:Math.round((Date.now()-r.start)/1000),
       gestellt:r.gestellt.slice(), fehler:r.fehler.slice(), antworten:r.antworten.slice() };
+    if(r.diagnosen && r.diagnosen.length) eintrag.diagnose=r.diagnosen.slice(0,30);   // 15.12.2026: Ergebnis der Fehler-Diagnose
     if(r.tiere) eintrag.tiere=r.tiere.slice();           // Mein Zoo: die in dieser Runde gewonnenen Tiere
     if(r.schluessel) eintrag.schluessel=true;            // Runde für den goldenen Schlüssel im Wolkenkratzer
     if(WAS==="blitz" && !mine){ eintrag.lv=r.lv; eintrag.sofort=r.sofort; eintrag.stufeName=`${r.st.name} · ${LVN[r.lv]}`; }
