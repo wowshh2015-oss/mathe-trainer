@@ -277,6 +277,11 @@
     <div id="druckBox"></div>
   </div>
 
+  <div class="card" id="kontrCard">
+    <h2>📝 Lernkontrolle <small>Was sollte jetzt sitzen? · 2 Seiten = 1 Blatt beidseitig · etwa 25 Minuten · auf Wunsch für jedes Kind mit seinen Schwachstellen (⭐) · mit Lösungen und Auswertungsbogen</small></h2>
+    <div id="kontrBox"></div>
+  </div>
+
   <div class="card noprint" id="lobCard">
     <h2>🌟 Goldstern verleihen <small>das Kind sieht ihn beim nächsten Start groß auf dem Bildschirm – und kann ihn in der Klasse gegen Punkte eintauschen · unten auch die Medaillen-Sterne für Lernflammen (kommen automatisch)</small></h2>
     <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
@@ -454,7 +459,7 @@
 <script src="suchindex.js?v=20261210a"></script>
 <script src="hausaufgabe.js?v=20261210a"></script>
 <script src="lernstand.js?v=20261129c"></script>
-<script src="foerder.js?v=20261215a"></script>
+<script src="foerder.js?v=20261215b"></script>
 <script src="diagnose.js?v=20261215b"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
@@ -605,7 +610,7 @@ function render(){
   renderHA();
   renderArten(rows); renderDiagnose(rows);
   renderFoerder();
-  if($("druckBox") && !$("druckBox").innerHTML) renderDruck();
+  if($("druckBox") && !$("druckBox").innerHTML) renderDruck(); if($("kontrBox")) renderKontrolle();
   renderHochhaus(); renderTurmThemen();
   renderRallye();
   renderWege();
@@ -923,6 +928,39 @@ async function zeigeDruck(){
   $("blattDruck").addEventListener("click",()=>window.print());
   $("blattZu").addEventListener("click",zu);
   $("blattNeu").addEventListener("click",()=>zeigeDruck());
+}
+
+//// ===== 15.12.2026: 📝 Lernkontrolle (foerder.js → Foerder.kontrolle) =====
+function renderKontrolle(){
+  const box=$("kontrBox"); if(!box || !window.Foerder || !Foerder.kontrolle || box.dataset.fertig) return; box.dataset.fertig="1";
+  let st="3", hj=(new Date().getMonth()>=7 || new Date().getMonth()<=1) ? "1" : "2"; try{ st=localStorage.getItem("kontr_stufe")||st; }catch(e){}
+  box.innerHTML=`<div class="row" style="gap:8px;align-items:end;flex-wrap:wrap">
+      <div><label class="kl">Klasse</label><select id="koStufe">${[1,2,3,4].map(k=>`<option value="${k}"${String(k)===st?" selected":""}>Klasse ${k}</option>`).join("")}</select></div>
+      <div><label class="kl">Zeitpunkt</label><select id="koHj"><option value="1"${hj==="1"?" selected":""}>Mitte des Schuljahres (Halbjahr)</option><option value="2"${hj==="2"?" selected":""}>Ende des Schuljahres</option></select></div>
+      <div><label class="kl">Für wen?</label><select id="koWer"><option value="1">ganze Klasse – 1 Blatt zum Kopieren</option><option value="2">ganze Klasse – Blatt A und B</option><option value="kinder">jedes Kind einzeln – mit seinen ⭐ Schwachstellen</option></select></div>
+      <label style="display:flex;gap:7px;align-items:center;font-size:14.5px;cursor:pointer"><input type="checkbox" id="koLoes" checked style="width:18px;height:18px"> Lösungen + Auswertungsbogen</label>
+      <button id="koLos" style="padding:9px 16px">📝 Kontrolle erstellen</button></div>
+    <div class="klein" style="color:var(--muted);margin-top:6px">Themen nach dem Stoff der Klasse, Aufgaben wie in den Trainern, immer neue Zahlen. „Jedes Kind einzeln“: bis zu 2 Themen aus seinen Fehlern der letzten 6 Wochen ersetzen weniger wichtige Aufgaben – auch wenn sie aus einer früheren Klasse stammen (z. B. Plus über den Zehner bis 20). Beim Drucken „beidseitig“ wählen: jedes Kind bekommt genau ein Blatt.</div>`;
+  $("koStufe").addEventListener("change", e=>{ try{ localStorage.setItem("kontr_stufe", e.target.value); }catch(x){} });
+  $("koLos").addEventListener("click", ()=>zeigeKontrolle());
+}
+async function zeigeKontrolle(){
+  const st=$("koStufe").value, hj=$("koHj").value, wer=$("koWer").value, loesungen=$("koLoes").checked;
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div><div class="seite">Kontrolle wird erstellt …</div>`;
+  $("blatt").classList.remove("hide"); document.body.classList.add("blattOffen"); $("blatt").scrollTop=0;
+  const zu=()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); };
+  $("blattZu").addEventListener("click",zu);
+  let kinder=null;
+  if(wer==="kinder"){ const grenze=Date.now()-42*864e5, ms=e=>{ const [d,m,y]=String(e.datum||"").split(".").map(Number); return y?new Date(y,m-1,d).getTime():0; };
+    const rows=ALLE.filter(e=>ms(e)>=grenze), namen=[...new Set(rows.map(e=>e.name))].filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n)).sort((a,b)=>a.localeCompare(b,"de"));
+    kinder=namen.map(n=>({name:n, rows:rows.filter(e=>e.name===n)})); }
+  let h=null; try{ h=await Foerder.kontrolle(+st, +hj, {kinder, varianten:wer==="2"?2:1, loesungen}); }catch(e){ console.error(e); }
+  $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken / als PDF (beidseitig)</button><button class="ghost" id="blattNeu" style="color:#fff">🔄 Neue Zahlen</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>`+
+    (h||`<div class="seite">${kinder&&!kinder.length?"In den letzten 6 Wochen hat kein Kind geübt.":"Die Kontrolle ließ sich nicht erstellen."}</div>`);
+  Foerder.tinte($("blatt"));
+  $("blattDruck").addEventListener("click",()=>window.print());
+  $("blattZu").addEventListener("click",zu);
+  $("blattNeu").addEventListener("click",()=>zeigeKontrolle());
 }
 
 //// ===== Goldstern verleihen (29.11.2026) =====
