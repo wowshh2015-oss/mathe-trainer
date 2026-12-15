@@ -895,9 +895,32 @@ function renderKontrolle(){
       <div><label class="kl">Für wen?</label><select id="koWer"><option value="1">ganze Klasse – 1 Blatt zum Kopieren</option><option value="2">ganze Klasse – Blatt A und B</option><option value="kinder">jedes Kind einzeln – mit seinen ⭐ Schwachstellen</option></select></div>
       <label style="display:flex;gap:7px;align-items:center;font-size:14.5px;cursor:pointer"><input type="checkbox" id="koLoes" checked style="width:18px;height:18px"> Lösungen + Auswertungsbogen</label>
       <button id="koLos" style="padding:9px 16px">📝 Kontrolle erstellen</button></div>
+    <div id="koKinder" class="hide" style="margin-top:10px"></div>
     <div class="klein" style="color:var(--muted);margin-top:6px">Themen nach dem Stoff der Klasse, Aufgaben wie in den Trainern, immer neue Zahlen. „Jedes Kind einzeln“: bis zu 2 Themen aus seinen Fehlern der letzten 6 Wochen ersetzen weniger wichtige Aufgaben – auch wenn sie aus einer früheren Klasse stammen (z. B. Plus über den Zehner bis 20). Beim Drucken „beidseitig“ wählen: jedes Kind bekommt genau ein Blatt.</div>`;
   $("koStufe").addEventListener("change", e=>{ try{ localStorage.setItem("kontr_stufe", e.target.value); }catch(x){} });
   $("koLos").addEventListener("click", ()=>zeigeKontrolle());
+  $("koWer").addEventListener("change", koKinderListe);
+}
+// 15.12.2026: „jedes Kind einzeln“ – nur angehakte Kinder (vorgewählt: Meine Klasse; die Auswahl merkt sich das Gerät)
+function koNamen(){ const grenze=Date.now()-42*864e5, ms=e=>{ const [d,m,y]=String(e.datum||"").split(".").map(Number); return y?new Date(y,m-1,d).getTime():0; };
+  return [...new Set((KLASSE||[]).concat(ALLE.filter(e=>ms(e)>=grenze).map(e=>e.name)))].filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n)).sort((a,b)=>a.localeCompare(b,"de")); }
+function koKinderListe(){
+  const box=$("koKinder"); if(!box) return; if($("koWer").value!=="kinder"){ box.classList.add("hide"); return; }
+  let gew=null; try{ gew=JSON.parse(localStorage.getItem("kontr_kinder")||"null"); }catch(e){}
+  if(!Array.isArray(gew)) gew=KLASSE&&KLASSE.length ? KLASSE : [];
+  const namen=koNamen(), kl=new Set(KLASSE||[]);
+  box.innerHTML=`<div class="klein" style="margin-bottom:6px"><b>Für welche Kinder?</b> &nbsp;
+      <button type="button" class="ghost" id="koMeine" style="padding:4px 10px">👥 Meine Klasse${KLASSE?" ("+KLASSE.length+")":""}</button>
+      <button type="button" class="ghost" id="koKeine" style="padding:4px 10px">keine</button>
+      ${KLASSE?"":`<span style="color:#f59e0b">Tipp: Unter „Schulmodus → 👥 Meine Klasse“ einmal festlegen, wer zu deiner Klasse gehört – dann ist sie hier vorgewählt.</span>`}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px 16px">${namen.map(n=>`<label style="display:flex;gap:6px;align-items:center;cursor:pointer;font-size:14.5px${kl.size&&!kl.has(n)?";opacity:.6":""}">
+      <input type="checkbox" data-kok="${esc(n)}" ${gew.includes(n)?"checked":""} style="width:17px;height:17px"> ${esc(n)}</label>`).join("")}</div>
+    <div class="klein" id="koZahl" style="margin-top:4px"></div>`;
+  const merke=()=>{ const l=[...box.querySelectorAll("[data-kok]:checked")].map(x=>x.dataset.kok); try{ localStorage.setItem("kontr_kinder", JSON.stringify(l)); }catch(e){} $("koZahl").textContent=l.length+" Kinder ausgewählt → "+(2*l.length)+" Seiten = "+l.length+" Blätter beidseitig"; };
+  box.querySelectorAll("[data-kok]").forEach(c=>c.addEventListener("change", merke));
+  $("koMeine").addEventListener("click", ()=>{ box.querySelectorAll("[data-kok]").forEach(c=>c.checked=kl.has(c.dataset.kok)); merke(); });
+  $("koKeine").addEventListener("click", ()=>{ box.querySelectorAll("[data-kok]").forEach(c=>c.checked=false); merke(); });
+  box.classList.remove("hide"); merke();
 }
 async function zeigeKontrolle(){
   const st=$("koStufe").value, hj=$("koHj").value, wer=$("koWer").value, loesungen=$("koLoes").checked;
@@ -907,7 +930,8 @@ async function zeigeKontrolle(){
   $("blattZu").addEventListener("click",zu);
   let kinder=null;
   if(wer==="kinder"){ const grenze=Date.now()-42*864e5, ms=e=>{ const [d,m,y]=String(e.datum||"").split(".").map(Number); return y?new Date(y,m-1,d).getTime():0; };
-    const rows=ALLE.filter(e=>ms(e)>=grenze), namen=[...new Set(rows.map(e=>e.name))].filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n)).sort((a,b)=>a.localeCompare(b,"de"));
+    const rows=ALLE.filter(e=>ms(e)>=grenze), namen=[...document.querySelectorAll("#koKinder [data-kok]:checked")].map(x=>x.dataset.kok);
+    if(!namen.length){ $("blatt").querySelector(".seite").textContent="Bitte zuerst Kinder anhaken (oben unter „Für welche Kinder?“)."; return; }
     kinder=namen.map(n=>({name:n, rows:rows.filter(e=>e.name===n)})); }
   let h=null; try{ h=await Foerder.kontrolle(+st, +hj, {kinder, varianten:wer==="2"?2:1, loesungen}); }catch(e){ console.error(e); }
   $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken / als PDF (beidseitig)</button><button class="ghost" id="blattNeu" style="color:#fff">🔄 Neue Zahlen</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div>`+
