@@ -5,7 +5,7 @@
 //  • Seiten (.html) und Programmteile ohne Versionsnummer: zuerst aus dem Netz (höchstens 4 s warten), sonst vom Gerät.
 //  • Datenbank (Firestore, Anmeldung): wird NIE zwischengespeichert.
 // Notbremse: Seite mit ?sw=0 öffnen – dann wird der Zwischenspeicher abgemeldet und gelöscht (anmeldung.js).
-const STAND = "mt-2026-12-14a";
+const STAND = "mt-2026-12-16a";
 const C_FEST = STAND + "-fest", C_SEITEN = STAND + "-seiten";
 
 self.addEventListener("install", e => { self.skipWaiting(); });

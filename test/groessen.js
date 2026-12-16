@@ -3812,6 +3812,16 @@
         while(raus.length<n && versuch++<200 && pool.length){ const typ=pool[i++ % pool.length];
           try{ const a=fuerTurm(baueAufgabe(st,typ)); if(a && !seen.has(a.text)){ seen.add(a.text); raus.push(a); } }catch(e){} }
         return raus; },
+      // 16.12.2026 (Wunsch der Lehrkraft): Aufgaben der Mathe-Expedition auf jeder Etage des Wolkenkratzers – passend zur Klasse des Kindes
+      // (Klasse 2: Stufen 1–3, ab Klasse 3: Stufen 5–9). Die neuen Testheft-Formate (kx_, ky_) kommen dreimal so oft wie die übrigen.
+      expedition(n){
+        const kl=zooStartKlasse()||KLASSEN_STUFE||3; if(kl<2) return [];
+        const ids=kl===2?[1,2,3]:[5,6,7,8,9], raus=[], seen=new Set(), pool=[];
+        EXPEDITION.filter(s=>ids.includes(s.id)).forEach(st=>[...new Set(st.typen)].filter(t=>BAU[t]).forEach(t=>{ for(let k=0;k<(/^k[xy]_/.test(t)?3:1);k++) pool.push([st,t]); }));
+        const l=mische(pool); let versuch=0;
+        while(raus.length<n && versuch<l.length*2){ const [st,typ]=l[versuch++ % l.length];
+          try{ const a=fuerTurm(baueAufgabe(st,typ)); if(a && !seen.has(a.text)){ seen.add(a.text); a.expedition=true; raus.push(a); } }catch(e){} }
+        return raus; },
       istRechnen,
       hat:t=>!!BAU[t],
       // n verschiedene Papier-Aufgaben derselben Art: {name (Stufe), tipp (Erklärung der ersten Aufgabe), aufgaben:[{html, loes}]}

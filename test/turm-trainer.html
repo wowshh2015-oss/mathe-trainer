@@ -241,7 +241,7 @@
 <script src="turm-info.js"></script>
 <script src="hausaufgabe.js?v=20261210a"></script>
 <script>window.GROESSE_NUR=true;</script>
-<script src="groessen.js?v=20261216a"></script>
+<script src="groessen.js?v=20261216b"></script>
 <script>
 //// ===== Verbindung =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -434,8 +434,14 @@ function baueAufgaben(e){ const typen=typenFuer(e), alt=zuletztGefragt(), q=[], 
   while(q.length<ziel) q.push(mkTyp(aus(typen)));
   if(mitRechnen(e)){ const r=rechenAufgaben(Math.ceil(ziel/2));
     if(r.length>=3){ const w=mische(q).slice(0, ziel-r.length), l=[], vorn=Math.random()<0.5;      // abwechselnd Wissen und Rechnen
-      for(let i=0; l.length<ziel && (i<w.length || i<r.length); i++){ const p=vorn?[r[i],w[i]]:[w[i],r[i]]; p.forEach(x=>{ if(x) l.push(x); }); } return l; } }
-  return mische(q); }
+      for(let i=0; l.length<ziel && (i<w.length || i<r.length); i++){ const p=vorn?[r[i],w[i]]:[w[i],r[i]]; p.forEach(x=>{ if(x) l.push(x); }); } return mitExpedition(l); } }
+  return mitExpedition(mische(q)); }
+// 16.12.2026 (Wunsch der Lehrkraft): auf jeder Etage Aufgaben wie im Testheft (Mathe-Expedition) – etwa jede vierte Aufgabe
+function mitExpedition(l){ try{
+  if(!window.ZooKopf || !ZooKopf.expedition) return l;
+  ZooKopf.setze({name:playerName, zoo:ANDERE.filter(x=>x.app==="zoo"), alle:ANDERE.concat(MEINE), klasse:FREIGABE_KL&&FREIGABE_KL.klasse, klassenstufe:FREIGABE_KL&&FREIGABE_KL.klassenstufe});
+  const stellen=[1,5,8,12].filter(i=>i<l.length), k=ZooKopf.expedition(stellen.length);
+  k.forEach((a,j)=>{ l[stellen[j]]=a; }); }catch(e){} return l; }
 
 //// ===== Stand aus den gespeicherten Etagen =====
 function geschafft(){ return MEINE.filter(e=>e.bestanden==="Ja" && +e.etage>0); }
