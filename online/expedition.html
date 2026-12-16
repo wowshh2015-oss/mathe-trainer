@@ -209,14 +209,14 @@ const FUNDE={
 };
 const fundId=(k,i)=>`${k}${String(i+1).padStart(2,"0")}`, istSelten=id=>+id.slice(1)>=10, fundName=id=>FUNDE[id[0]][+id.slice(1)-1];
 // Schiffe: [id, Datei, Name, Preis, Bedingung]
-const SCHIFFE=[      // 17.12.2026: Preise angehoben (Station 5–7 🪙, ganze Insel +20, Siegel einmalig) – eine ganze Reise über alle 5 Inseln ≈ 400 🪙
-  ["boot","schiff_boot","Kleines Segelboot",0],["kutter","schiff_kutter","Fischkutter",25],["katamaran","schiff_katamaran","Katamaran",40],
-  ["yacht","schiff_07_segelyacht","Segelyacht",55],["schoner","schiff_08_schoner","Schoner",70],["dampfer","schiff_dampfer","Raddampfer",85],
-  ["dreimaster","schiff_dreimaster","Dreimaster",100],["brigantine","schiff_09_brigantine","Brigantine",120],["brigg","schiff_10_brigg","Brigg",140],
-  ["karavelle","schiff_11_karavelle","Karavelle",160],["dschunke","schiff_12_dschunke","Dschunke",180,{inseln:2}],["forscher","schiff_forscher","Forscherschiff",200],
-  ["fregatte","schiff_13_fregatte","Fregatte",225,{inseln:3}],["galeone","schiff_14_galeone","Galeone",250,{inseln:3}],["klipper","schiff_15_klipper","Klipper",275,{inseln:4}],
-  ["linienschiff","schiff_16_linienschiff","Großsegler",300,{siegel:"gold"}],["ozean","schiff_17_ozeandampfer","Ozeandampfer",330,{inseln:5}],
-  ["eisbrecher","schiff_18_eisbrecher","Expeditions-Eisbrecher",360,{inseln:5,siegel:"gold"}]
+const SCHIFFE=[      // 17.12.2026 (Wunsch der Lehrkraft): Münzen wie am Anfang, dafür deutlich teurere Schiffe
+  ["boot","schiff_boot","Kleines Segelboot",0],["kutter","schiff_kutter","Fischkutter",50],["katamaran","schiff_katamaran","Katamaran",80],
+  ["yacht","schiff_07_segelyacht","Segelyacht",120],["schoner","schiff_08_schoner","Schoner",160],["dampfer","schiff_dampfer","Raddampfer",200],
+  ["dreimaster","schiff_dreimaster","Dreimaster",250],["brigantine","schiff_09_brigantine","Brigantine",300],["brigg","schiff_10_brigg","Brigg",360],
+  ["karavelle","schiff_11_karavelle","Karavelle",420],["dschunke","schiff_12_dschunke","Dschunke",480,{inseln:2}],["forscher","schiff_forscher","Forscherschiff",550],
+  ["fregatte","schiff_13_fregatte","Fregatte",620,{inseln:3}],["galeone","schiff_14_galeone","Galeone",700,{inseln:3}],["klipper","schiff_15_klipper","Klipper",780,{inseln:4}],
+  ["linienschiff","schiff_16_linienschiff","Großsegler",860,{siegel:"gold"}],["ozean","schiff_17_ozeandampfer","Ozeandampfer",950,{inseln:5}],
+  ["eisbrecher","schiff_18_eisbrecher","Expeditions-Eisbrecher",1000,{inseln:5,siegel:"gold"}]
 ];
 const SCHIFF=Object.fromEntries(SCHIFFE.map(s=>[s[0],s]));
 const SIEGEL_RANG={bronze:1,silber:2,gold:3}, SIEGEL_NAME={bronze:"Bronze",silber:"Silber",gold:"Gold"};
@@ -387,7 +387,7 @@ function dreiFunde(k, s, selten2){
   return l; }
 function fertig(ok){
   const s0=stand(), k=inselAkt, st=s0.inseln[k], station=st.naechste+1, ko=kompassInsel(s0);
-  const voll = ok && station===STATIONEN, muenzen = ok ? 5+(herzen===HERZEN?2:0)+(voll?20:0) : 0;
+  const voll = ok && station===STATIONEN, muenzen = ok ? 10+(herzen===HERZEN?5:0)+(voll?30:0) : 0;
   const angebot = ok ? dreiFunde(k, s0, ko.k===k) : [];
   const e=speichere({ modus:"Insel", insel:k, station, reise:st.runde, reihe:"insel_"+k, stufe:INSELN[k].name, stufeName:`${INSELN[k].name} · Station ${station}`,
     bestanden: ok?"Ja":"Nein", muenzen, fund: angebot[0]||null });
@@ -409,7 +409,7 @@ function fertig(ok){
     $("weiterBtn").onclick = voll ? ()=>{ modus="zurueck"; zeigeMeer(); } : ()=>starte("Insel"); };
   if(!angebot.length){ $("ergTitel").innerHTML=`🎉 Station ${station} geschafft!`; $("ergText").innerHTML=`<b>+${muenzen} 🪙</b> – auf dieser Insel hast du schon alles gefunden!`; danach(); return; }
   $("ergTitel").innerHTML=`🎉 Station ${station} geschafft! Was nimmst du mit?`;
-  $("ergText").innerHTML=`<b>+${muenzen} 🪙</b>${herzen===HERZEN?" (mit allen Herzen: +2 extra)":""} · Such dir <b>einen Fund</b> für dein Logbuch aus.`;
+  $("ergText").innerHTML=`<b>+${muenzen} 🪙</b>${herzen===HERZEN?" (mit allen Herzen: +5 extra)":""} · Such dir <b>einen Fund</b> für dein Logbuch aus.`;
   $("weiterBtn").classList.add("hide"); $("endeBtn").classList.add("hide");
   $("ergOben").innerHTML=`<div class="wahl3">${angebot.map(id=>`<div class="fk${istSelten(id)?" selten":""}" data-f="${id}"><img src="${B}fund_${id}.webp" alt="">${esc(fundName(id))}${istSelten(id)?"<small>⭐ selten</small>":""}</div>`).join("")}</div>`;
   $("ergOben").querySelectorAll(".fk").forEach(el=>el.addEventListener("click", ()=>{
@@ -419,14 +419,14 @@ function fertig(ok){
     $("ergText").innerHTML=`Steht jetzt in deinem Logbuch. <b>+${muenzen} 🪙</b>`; $("weiterBtn").classList.remove("hide"); if(istSelten(id)) konfetti(); danach(); }));
 }
 function fertigFahrt(){
-  const proz=Math.round(richtig/aufgaben.length*100), siegel = proz>=90?"gold":proz>=75?"silber":proz>=60?"bronze":null, s0=stand(), neuSiegel = siegel && !(s0.siegel && SIEGEL_RANG[s0.siegel]>=SIEGEL_RANG[siegel]), muenzen = richtig + (neuSiegel ? {bronze:10,silber:20,gold:40}[siegel] : 0);
+  const proz=Math.round(richtig/aufgaben.length*100), siegel = proz>=90?"gold":proz>=75?"silber":proz>=60?"bronze":null, s0=stand(), neuSiegel = siegel && !(s0.siegel && SIEGEL_RANG[s0.siegel]>=SIEGEL_RANG[siegel]), muenzen = richtig*2;
   speichere({ modus:"Fahrt", reihe:"fahrt", stufe:"Große Fahrt", stufeName:`Große Fahrt · ${richtig} von ${aufgaben.length}`, bestanden: siegel?"Ja":"Nein", muenzen, siegel });
   zeige("ergebnis"); $("weiterBtn").classList.remove("hide"); $("endeBtn").classList.remove("hide");
   $("ergTitel").innerHTML = siegel ? `⛵ Große Fahrt: ${SIEGEL_NAME[siegel]}-Siegel!` : `⛵ Große Fahrt: ${richtig} von ${aufgaben.length}`;
   $("ergOben").innerHTML = siegel ? `<img class="gr" style="max-width:220px" src="${B}siegel_${siegel}.webp" alt="Siegel">` : "";
   const fehlerInsel={}; falsch.forEach(key=>{ const k=inselVonTyp(typVon(key)); if(k) fehlerInsel[k]=(fehlerInsel[k]||0)+1; });
   const schwach=Object.keys(fehlerInsel).sort((a,b)=>fehlerInsel[b]-fehlerInsel[a])[0];
-  $("ergText").innerHTML=`<b>${richtig} von ${aufgaben.length}</b> richtig (${proz} %)${muenzen?` · <b>+${muenzen} 🪙</b>${neuSiegel?" (mit Bonus für das neue Siegel)":""}`:""}<br>`+
+  $("ergText").innerHTML=`<b>${richtig} von ${aufgaben.length}</b> richtig (${proz} %)${muenzen?` · <b>+${muenzen} 🪙</b>`:""}<br>`+
     (siegel ? (s0.siegel && SIEGEL_RANG[s0.siegel]>=SIEGEL_RANG[siegel] ? "Das Siegel steht schon in deinem Logbuch." : "Das Siegel kommt in dein Logbuch!") : "Ab 60 % gibt es ein Siegel – versuch es bald nochmal!")+
     (schwach?`<br>🧭 Die meisten Fehler gab es auf der <b>${INSELN[schwach].name}</b> – dort lohnt sich Üben.`:"");
   if(siegel) konfetti();
@@ -462,7 +462,7 @@ $("hafenBtn").addEventListener("click", zeigeHafen);
 function zeigeHafen(){
   const s=stand();
   $("extraTitel").innerHTML=`⚓ Hafen · <span class="muenzen">🪙 ${s.geld}</span>`;
-  $("extraInhalt").innerHTML=`<div class="info" style="margin-bottom:10px">Münzen 🪙 bekommst du für jede geschaffte Station (5, mit allen Herzen 7), für eine ganze Insel (+20) und bei der Großen Fahrt 1 für jede richtige Antwort – dazu einmalig für jedes neue Siegel (Bronze 10, Silber 20, Gold 40). Gekaufte Schiffe bleiben dir – du kannst jederzeit wechseln.</div>
+  $("extraInhalt").innerHTML=`<div class="info" style="margin-bottom:10px">Münzen 🪙 bekommst du für jede geschaffte Station (10, mit allen Herzen 15), für eine ganze Insel (+30) und bei der Großen Fahrt 2 für jede richtige Antwort. Gekaufte Schiffe bleiben dir – du kannst jederzeit wechseln.</div>
     <div class="flotte">${SCHIFFE.map(sch=>{ const hat=s.gekauft.has(sch[0]), b=bedingung(sch,s), aktiv=s.aktiv===sch[0];
       const knopf = hat ? (aktiv ? `<button disabled>⛵ Dein Schiff</button>` : `<button class="ghost" data-w="${sch[0]}">Damit segeln</button>`)
         : b ? `<button disabled>🔒 ${sch[3]} 🪙</button>` : `<button class="gold" data-k="${sch[0]}" ${s.geld<sch[3]?"disabled":""}>Kaufen · ${sch[3]} 🪙</button>`;
