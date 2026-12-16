@@ -176,6 +176,12 @@
   .zmPaar{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-end} .zmPaar small{display:block;text-align:center;color:var(--muted);font-size:12.5px;margin-top:2px}
   @media (max-width:430px){ body{padding:60px 14px 14px} .stufe{flex-wrap:wrap} .stufe .kn{width:100%;justify-content:flex-start} .eingabe input{width:86px} }`;
   if(!NUR) document.head.appendChild(css);
+  // 17.12.2026: Im Turm und in der Expedition (NUR) fehlten die Regeln für die Aufgabenbilder – z. B. stand das 3×3-Lage-Gitter
+  // als eine lange Reihe da. Darum dort nur die Bild-Regeln (Gitter, Zahlenmauern, Karten, Päckchen, Tabellen) übernehmen.
+  if(NUR){ try{ const b=document.createElement("style");
+    b.textContent=css.textContent.split("\n").filter(z=>/^\s*\.(zm|wbPaar|lageGitter|zKarten|knHinw|knTab|pk|zmPaar|lineal)\b/.test(z)).join("\n")
+      +"\n.zkBild .lageGitter span{background:#fffaf0;border-color:#cbd5e1} .zkBild .zm i.leer{background:#0b1220}";
+    document.head.appendChild(b); }catch(e){} }
   if(!NUR) document.body.insertAdjacentHTML("afterbegin", `<div class="app">
     <h1>${TITEL[0]} ${TITEL[1]}</h1><p class="sub">${TITEL[2]}</p>
     <div id="start" class="card">
