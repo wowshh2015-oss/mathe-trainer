@@ -566,6 +566,17 @@
     {id:10, name:"Klasse 3 · Probeheft", kurz:"bunt gemischt wie im Testheft – alle Bereiche", sek:100,
       typen:["kx_plus3","kx_minus3","z3_mitte","kx_aufteilen","kx_reihen3","zo_regel","ky_waageG","ky_preis","zs_dauer","l_einheit","f_ansicht","f_lage","d_diaUnterschied","ky_mischung","d_sicher","q_bus"]}
   ];
+  const INSEL_TYPEN={
+    2:{z:{st:1,typen:["z_strahl","kx_mitte","kx_mitte","rf_plus","rf_minus","z_vergleich","z_zehnerNachbar","s_setze"]},
+       m:{st:1,typen:["kx_reihen2","kx_reihen2","zo_folge","zo_regel","zm_deck","zm_unten","zo_tab"]},
+       g:{st:2,typen:["g_euro","g_ausCent","ky_waageT","ky_waageT","l_einheit","l_messen","u_wortUhr","u_uhrPaar","w_schwerer"]},
+       f:{st:3,typen:["f_lage","f_lageWo","f_lage","f_gebaeude","f_form2","f_sym"]},
+       d:{st:3,typen:["d_diaLesen","d_diaMax","d_strich","d_diaUnterschied","d_sicher"]}},
+    3:{z:{st:5,typen:["kx_plus3","kx_minus3","z3_mitte","t_setze","z_hze","z_stelle3","z_vorNach1000","kx_aufteilen","kx_aufteilen","rf_minus","rf_mal"]},
+       m:{st:6,typen:["kx_reihen3","kx_reihen3","zo_folge","zo_regel","zo_tab","zm_deck","zm_mitte"]},
+       g:{st:7,typen:["ky_waageG","ky_waageG","ky_waageT","zs_dauer","zs_vor","l_einheit","w_kgInG","g_ctKomma","g_rueckgeld"]},
+       f:{st:8,typen:["f_ansicht","f_ansicht","f_gebaeude","f_bauplanWahl","f_planFeld","f_lage","f_spiegelWahl","f_koerpernetz"]},
+       d:{st:9,typen:["d_diaLesen","d_diaUnterschied","d_diaSumme","d_tabLesen","d_sicher","d_wahrsch","ky_mischung","ky_mischung","d_kombi"]}}};
   const STUFEN = {expedition:EXPEDITION, geld:GELD, gewichte:GEWICHTE, laengen:LAENGEN, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, mix:MIX, sach2:SACH2, strahl:STRAHL, zoo:ZOO, blitz:BLITZ, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH}[WAS];
   const stufe=id=>STUFEN.find(s=>s.id===id);
   // [wen/was kaufst du, Preis in Cent, wer/was kostet]
@@ -3821,6 +3832,28 @@
         const l=mische(pool); let versuch=0;
         while(raus.length<n && versuch<l.length*2){ const [st,typ]=l[versuch++ % l.length];
           try{ const a=fuerTurm(baueAufgabe(st,typ)); if(a && !seen.has(a.text)){ seen.add(a.text); a.expedition=true; raus.push(a); } }catch(e){} }
+        return raus; },
+      // 16.12.2026: Expedition – wie fuerTurm, aber auch Auswahl mit Bildern (SVG) und Eingaben mit mehreren Feldern (€ + ct, Uhr . min)
+      fuerInsel(a){
+        if(!a) return null; const bild = a.bild ? `<div class="zkBild">${a.bild}</div>` : "";
+        if(a.art==="wahl" && Array.isArray(a.optionen) && typeof a.ok==="string" && a.optionen.includes(a.ok) && a.optionen.some(o=>typeof o!=="string" || /[<>]/.test(o)))
+          return {html:a.frage+bild, text:klar(a.frage), optionen:a.optionen.slice(), ok:a.ok, roh:true, key:a.key, erkl:klar(a.erkl)||""};
+        if(a.art==="eingabe" && a.felder.length>1 && a.felder.length<=3 && a.felder.every(f=>Number.isFinite(f.f)) && Number.isFinite(a.soll))
+          return {html:a.frage+bild, text:klar(a.frage), felder:a.felder.map(f=>({f:f.f, e:f.e||""})), antwort:a.soll, key:a.key, erkl:klar(a.erkl)||`${klar(a.frage)} → ${a.sollText||a.soll}`};
+        return fuerTurm(a); },
+      // 16.12.2026: Expedition zu den 5 Inseln (expedition.html) – Aufgaben je Insel und Klasse (z Zahlen, m Muster, g Größen, f Formen, d Daten)
+      inselTypen(ins){ const kl=Math.min(3, Math.max(2, zooStartKlasse()||KLASSEN_STUFE||3)); return INSEL_TYPEN[kl][ins]||[]; },
+      insel(ins, n, schwach){
+        const kl=Math.min(3, Math.max(2, zooStartKlasse()||KLASSEN_STUFE||3)), def=INSEL_TYPEN[kl][ins]; if(!def) return [];
+        const st=EXPEDITION.find(s=>s.id===def.st)||EXPEDITION[0], oft=new Set(schwach||[]), pool=[];
+        def.typen.filter(t=>BAU[t]).forEach(t=>{ for(let k=0;k<(oft.has(t)?3:1);k++) pool.push(t); });
+        const l=mische(pool), raus=[], seen=new Set(), jeTyp={}; let v=0;
+        while(raus.length<n && v<l.length*6){ const typ=l[v++ % l.length]; if((jeTyp[typ]||0)>=Math.max(2,Math.ceil(n/3))) continue;
+          try{ let roh=baueAufgabe(st,typ);
+            if(roh && roh.art==="luecken" && Array.isArray(roh.teile) && roh.teile.filter(t=>t.frei).length===1){       // eine Lücke → Zahl eintippen
+              const f=roh.teile.find(t=>t.frei), box=(v,leer)=>`<span style="display:inline-block;min-width:46px;padding:6px 4px;margin:2px;border:2px solid ${leer?"#0e7490":"#94a3b8"};border-radius:6px;text-align:center;font-weight:800;${leer?"background:#cffafe":""}">${leer?"?":v}</span>`;
+              roh=Object.assign({}, roh, {art:"eingabe", felder:[{f:1}], soll:+f.z, bild:(roh.bild||"")+`<div style="font-size:19px;line-height:1.6">${roh.teile.map(t=>(t.vor||"")+box(t.z,t.frei)).join("")}</div>`}); }
+            const a=this.fuerInsel(roh); if(a && !seen.has(a.text)){ seen.add(a.text); a.typ=typ; a.insel=ins; jeTyp[typ]=(jeTyp[typ]||0)+1; raus.push(a); } }catch(e){} }
         return raus; },
       istRechnen,
       hat:t=>!!BAU[t],
