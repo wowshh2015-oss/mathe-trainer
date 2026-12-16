@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minus-Trainer</title>
-<script src="anmeldung.js?v=20261204a"></script>
+<script src="anmeldung.js?v=20261216a"></script>
 <script src="komfort.js?v=20261208b"></script>
 <script src="wiederholung.js"></script>
-<script src="sterne.js?v=20261203b"></script>
+<script src="sterne.js?v=20261216a"></script>
 <script src="hilfe.js?v=20261208b"></script>
+<script src="diagnose.js?v=20261215b"></script>
 <script src="entdecken.js?v=20261124d"></script>
 <style>
   :root{
@@ -433,6 +434,8 @@ let mode="test";
 let selectedLevel=null, selectedZr=null, selectedReihe=null, playerName="";
 let order=[], idx=0, score=0, correct=0, wrong=0, mistakes=[];
 let askedFacts=[], wrongFacts=[];
+// 15.12.2026 (Testversion): Diagnose nach einem Fehler im Training (diagnose.js) – 2–3 Prüfaufgaben, zählen nicht
+let DIA=null, DIAGNOSEN=[];
 let timer=null, totalTime=0, pCorrect=10, pWrong=-5;
 
 // Aufgabe = [a,b].  Plus: 47+38 und 38+47 sind dieselbe Aufgabe. Minus: nicht.
@@ -618,13 +621,16 @@ function buildMine(){
 }
 function beginQuiz(){
   idx=0; score=0; correct=0; wrong=0; mistakes=[];
-  askedFacts=[]; wrongFacts=[]; window.falschGegeben=[];
+  askedFacts=[]; wrongFacts=[]; window.falschGegeben=[]; DIA=null; DIAGNOSEN=[];
   $("timerbar").classList.toggle("hide", mode!=="test");
   $("livescore").classList.toggle("hide", mode!=="test");
   show("quiz");
   nextQuestion();
 }
 function nextQuestion(){
+  if(DIA && DIA.s){ const s=DIA.s, n=DIA.P.erg.length;
+    $("question").textContent=s.text; $("progress").textContent = s.rolle==="nochmal" ? "🔍 Schau noch einmal ganz genau hin" : `🔍 Kleine Hilfsfrage ${n}`;
+    $("answer").value=""; $("answer").disabled=false; $("okBtn").disabled=false; $("answer").focus(); return; }
   if(idx>=order.length){ finish(); return; }
   const [a,b]=order[idx];
   $("question").textContent = `${a} ${OP.sym} ${b}`;
@@ -659,6 +665,7 @@ function nochmalFrage(){ idx--; nochmalLaeuft=true; nextQuestion(); const fb=$("
 function submit(timeout){
   if(mode==="test") clearInterval(timer);
   $("answer").disabled=true; $("okBtn").disabled=true;
+  if(DIA && DIA.s){ diaAntwort(); return; }
   const [a,b]=order[idx];
   const right=result(a,b);
   const given=parseInt($("answer").value,10);
@@ -689,9 +696,26 @@ function submit(timeout){
   }
   if(mode==="test") $("livescore").textContent=`Punkte: ${score}`;
   idx++;
+  // Diagnose: erst herausfinden, wo es hakt – danach kommt die anschauliche Hilfe
+  if(!isCorrect && !timeout && !isNaN(given) && mode!=="test" && window.Diagnose){
+    const P=Diagnose.plan({a, op:OP.key, b, w:right}, given), s=Diagnose.naechste(P);
+    if(s){ DIA={P, s, a, b}; fb.style.color="#fb923c"; fb.textContent="Das stimmt noch nicht. 🔍 Wir schauen genauer hin …"; setTimeout(nextQuestion, 1500); return; }
+  }
   // Im Trainingsraum nach einem Fehler: anschauliche Hilfe zeigen und auf „Weiter“ warten (hilfe.js)
   if(!isCorrect && mode!=="test" && window.Hilfe && Hilfe.zeige(OP.key, a, b, nextQuestion, nochmalFrage)) return;
   setTimeout(nextQuestion, mode==="test" ? 1100 : 900);
+}
+
+function diaAntwort(){
+  const D=DIA, s=D.s, x=parseInt($("answer").value,10), ok=x===s.soll, fb=$("feedback");
+  Diagnose.antwort(D.P, ok, x); const nx=Diagnose.naechste(D.P);
+  if(nx){ D.s=nx; fb.style.color=ok?"var(--good)":"#fb923c"; fb.textContent= ok ? "✓ Richtig!" : `Hier ist ${s.soll} richtig.`; setTimeout(nextQuestion, ok?850:1800); return; }
+  const u=Diagnose.urteil(D.P); DIA=null;
+  DIAGNOSEN.push({a:`${D.a} ${OP.sym} ${D.b}`, x:D.P.x, c:u.code, e:u.ergebnisse});
+  $("question").textContent=`${D.a} ${OP.sym} ${D.b} = ${D.P.A.w}`; $("progress").textContent="Deine Aufgabe";
+  fb.style.color="var(--text)"; fb.innerHTML="🔍 "+u.kind;
+  if(u.code==="fluechtig"){ setTimeout(nextQuestion, 3000); return; }
+  setTimeout(()=>{ if(window.Hilfe && Hilfe.zeige(OP.key, D.a, D.b, nextQuestion, nochmalFrage)) return; nextQuestion(); }, 2600);
 }
 
 //// ===== Ende =====
@@ -867,7 +891,7 @@ function saveEntry(extra){
     zeit:`${pad(now.getHours())}:${pad(now.getMinutes())}`,
     name:playerName, richtig:correct, falsch:wrong,
     gestellt:askedFacts.slice(), fehler:wrongFacts.slice(), antworten:(window.falschGegeben||[]).slice()
-  }, extra));
+  }, DIAGNOSEN.length ? {diagnose:DIAGNOSEN.slice(0,30)} : {}, extra));
   cloudPush(LOG[0]);
   persist();
   renderAll();

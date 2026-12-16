@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mein Wolkenkratzer">
 <title>Mein Wolkenkratzer</title>
-<script src="anmeldung.js?v=20261204a"></script>
+<script src="anmeldung.js?v=20261216a"></script>
 <script src="komfort.js?v=20261208b"></script>
 <script src="wiederholung.js"></script>
-<script src="sterne.js?v=20261203b"></script>
+<script src="sterne.js?v=20261216a"></script>
 <style>
   /* Warmes Bilderbuch-Design: Pergament, goldener Rahmen, grüne Bau-Knöpfe */
   :root{ --bg:#f6ead0; --card:#fffaf0; --card2:#e5cf9f; --text:#3f2a14; --muted:#8a6a45; --accent:#2f855a; --accent2:#276749;
@@ -237,11 +237,11 @@
 <script src="sicher.js?v=20261202a"></script>
 <script src="tank.js"></script>
 <script src="turm.js?v=20261215b"></script>
-<script src="post.js?v=20261204b"></script>
+<script src="post.js?v=20261216a"></script>
 <script src="turm-info.js"></script>
 <script src="hausaufgabe.js?v=20261210a"></script>
 <script>window.GROESSE_NUR=true;</script>
-<script src="groessen.js?v=20261215a"></script>
+<script src="groessen.js?v=20261216b"></script>
 <script>
 //// ===== Verbindung =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -434,8 +434,14 @@ function baueAufgaben(e){ const typen=typenFuer(e), alt=zuletztGefragt(), q=[], 
   while(q.length<ziel) q.push(mkTyp(aus(typen)));
   if(mitRechnen(e)){ const r=rechenAufgaben(Math.ceil(ziel/2));
     if(r.length>=3){ const w=mische(q).slice(0, ziel-r.length), l=[], vorn=Math.random()<0.5;      // abwechselnd Wissen und Rechnen
-      for(let i=0; l.length<ziel && (i<w.length || i<r.length); i++){ const p=vorn?[r[i],w[i]]:[w[i],r[i]]; p.forEach(x=>{ if(x) l.push(x); }); } return l; } }
-  return mische(q); }
+      for(let i=0; l.length<ziel && (i<w.length || i<r.length); i++){ const p=vorn?[r[i],w[i]]:[w[i],r[i]]; p.forEach(x=>{ if(x) l.push(x); }); } return mitExpedition(l); } }
+  return mitExpedition(mische(q)); }
+// 16.12.2026 (Wunsch der Lehrkraft): auf jeder Etage Aufgaben wie im Testheft (Mathe-Expedition) – etwa jede vierte Aufgabe
+function mitExpedition(l){ try{
+  if(!window.ZooKopf || !ZooKopf.expedition) return l;
+  ZooKopf.setze({name:playerName, zoo:ANDERE.filter(x=>x.app==="zoo"), alle:ANDERE.concat(MEINE), klasse:FREIGABE_KL&&FREIGABE_KL.klasse, klassenstufe:FREIGABE_KL&&FREIGABE_KL.klassenstufe});
+  const stellen=[1,5,8,12].filter(i=>i<l.length), k=ZooKopf.expedition(stellen.length);
+  k.forEach((a,j)=>{ l[stellen[j]]=a; }); }catch(e){} return l; }
 
 //// ===== Stand aus den gespeicherten Etagen =====
 function geschafft(){ return MEINE.filter(e=>e.bestanden==="Ja" && +e.etage>0); }
@@ -494,7 +500,7 @@ function etageSVG(e,y,z){ const st=stilVon(e), o=oeffnung(st), ox=TX+o[0]*TW, oy
   const drA = istReise(e) ? drachenEtagen()[e] : null;
   if(drA){
     const ziel=zielStadt(e), bw=Math.min(ow*0.3,64);
-    s+=`<image href="bilder/turm/drache_${drA}.webp" x="${ox}" y="${oy}" width="${ow}" height="${oh}" preserveAspectRatio="xMidYMid slice"/>`;
+    s+=`<image class="lz" data-src="bilder/turm/klein/drache_${drA}.webp" x="${ox}" y="${oy}" width="${ow}" height="${oh}" preserveAspectRatio="xMidYMid slice"/>`;
   }else if(istReise(e)){
     const ziel=zielStadt(e);
     s+=`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="${ziel.c}"/><rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="#0b1220" opacity=".55"/>`+
@@ -502,7 +508,7 @@ function etageSVG(e,y,z){ const st=stilVon(e), o=oeffnung(st), ox=TX+o[0]*TW, oy
        `<rect x="${ox+ow*0.33}" y="${oy+oh*0.33}" width="${ow*0.34}" height="${oh*0.34}" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>`+
        `<text x="${ox+ow/2}" y="${oy+oh*0.56}" font-size="${Math.min(15, ow*0.34/ziel.name.length*1.7)}" font-weight="800" text-anchor="middle" fill="#7c2d12" font-family="Georgia,serif">${esc(ziel.name)}</text>`;
   }else if(z && BILD.zimmer.includes(z)){
-    s+=`<image href="bilder/turm/zimmer_${z}.webp" x="${ox}" y="${oy}" width="${ow}" height="${oh}" preserveAspectRatio="xMidYMid slice"/>`;
+    s+=`<image class="lz" data-src="bilder/turm/klein/zimmer_${z}.webp" x="${ox}" y="${oy}" width="${ow}" height="${oh}" preserveAspectRatio="xMidYMid slice"/>`;
   }else{
     const zi=ZN[z];
     s+=`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="#fef3c7"/><rect x="${ox}" y="${oy+oh*0.72}" width="${ow}" height="${oh*0.28}" fill="#d6a565"/>`+
@@ -542,7 +548,7 @@ function dachSVG(id,y,c){ const m=TX+TW/2; c=c||"#334155";
 const BAND_W=2*(W-TX-TW)+TW-4;      // Band ragt links und rechts gleich weit über den Turm (Turmmitte = 156)
 function stadtBandBild(r, y, hb, z, box){ const w=BAND_W, x0=TX+TW/2-w/2, bx=x0+box[0]*w, by=y+box[1]*hb, bw=(box[2]-box[0])*w, bh=(box[3]-box[1])*hb, m=bx+bw/2;
   const fs=Math.min(bh*0.62, bw/(Math.max(5,z.name.length)*0.6)), ls=Math.min(bh*0.3, fs*0.62);
-  let s=`<g class="hellFest"><image href="bilder/turm/band_${z.id}.webp" x="${x0}" y="${y}" width="${w}" height="${hb}" preserveAspectRatio="xMidYMid slice"/>`+
+  let s=`<g class="hellFest"><image class="lz" data-src="bilder/turm/klein/band_${z.id}.webp" x="${x0}" y="${y}" width="${w}" height="${hb}" preserveAspectRatio="xMidYMid slice"/>`+
     `<rect x="${x0}" y="${y}" width="${w}" height="${hb}" fill="none" stroke="#e5a50a" stroke-width="1.5"/>`+
     `<text x="${m}" y="${by+bh*0.5}" font-size="${fs.toFixed(1)}" font-weight="700" font-style="italic" text-anchor="middle" fill="#6b2d0a" font-family="'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif" letter-spacing=".4">${esc(z.name)}</text>`+
     `<text x="${m}" y="${by+bh*0.5+ls*1.3}" font-size="${ls.toFixed(1)}" font-weight="700" text-anchor="middle" fill="#8a4b14" font-family="'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif" letter-spacing="1.2">${esc(z.land.toUpperCase())}</text>`+
@@ -612,7 +618,7 @@ function setzeZoom(z, punkt){ const box=$("turm"), svg=box.querySelector("svg");
   ZOOM=z; GANZ = z<=lo+0.001; svg.style.width=(z*100)+"%";
   box.scrollLeft=fx*svg.clientWidth+svg.offsetLeft-mx; box.scrollTop=fy*svg.clientHeight+svg.offsetTop-my;
   try{ localStorage.setItem("turm_zoom", String(z)); localStorage.setItem("turm_ganz", GANZ?"1":"0"); }catch(e){}
-  zoomKnoepfe(); }
+  zoomKnoepfe(); ladeSpaeter(box); }
 (function(){ const box=$("turm"); let pinch=null;
   const abst=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
   const mitte=e=>[(e.touches[0].clientX+e.touches[1].clientX)/2, (e.touches[0].clientY+e.touches[1].clientY)/2];
@@ -627,9 +633,22 @@ function setzeZoom(z, punkt){ const box=$("turm"), svg=box.querySelector("svg");
 })();
 function zoomAnwenden(box){ const svg=box.querySelector("svg"); if(!svg) return;
   const [lo,hi]=zoomGrenzen(box), z = GANZ ? lo : Math.max(lo, Math.min(hi, ZOOM));
-  svg.style.width=(z*100)+"%"; box.scrollTop=0; box.scrollLeft=(box.scrollWidth-box.clientWidth)/2; zoomKnoepfe(); }
+  svg.style.width=(z*100)+"%"; box.scrollTop=0; box.scrollLeft=(box.scrollWidth-box.clientWidth)/2; zoomKnoepfe(); ladeSpaeter(box); }
+// 14.12.2026 (schwache iPads): Zimmerbilder nur für die sichtbaren Etagen laden (kleine Bilder 400×200),
+// beim Scrollen/Zoomen nachladen, weit entfernte wieder freigeben – so muss das iPad nicht 80+ Bilder gleichzeitig halten.
+function ladeSichtbare(box){ const svg=box && box.querySelector("svg"); if(!svg) return;
+  const vb=svg.viewBox.baseVal, k=(svg.getBoundingClientRect().height||1)/vb.height, br=box.getBoundingClientRect(), sr=svg.getBoundingClientRect();
+  const sicht=Math.min(br.height, window.innerHeight||br.height)/k, oben=(Math.max(br.top,0)-sr.top)/k, unten=oben+sicht, rand=sicht;
+  svg.querySelectorAll("image.lz").forEach(im=>{ const y=+im.getAttribute("y"), hh=+im.getAttribute("height");
+    if(y+hh>=oben-rand && y<=unten+rand){ if(!im.getAttribute("href")) im.setAttribute("href", im.dataset.src); }
+    else if(y+hh<oben-4*rand || y>unten+4*rand){ if(im.getAttribute("href")) im.removeAttribute("href"); } }); }
+let LZ_RAF=0; function ladeSpaeter(box){ if(LZ_RAF) return; LZ_RAF=requestAnimationFrame(()=>{ LZ_RAF=0; ladeSichtbare(box); }); }
+["turm","turm2"].forEach(id=>{ const b=$(id); if(b) b.addEventListener("scroll", ()=>ladeSpaeter(b), {passive:true}); });
+window.addEventListener("scroll", ()=>{ ["turm","turm2"].forEach(id=>{ const b=$(id); if(b && b.offsetParent) ladeSpaeter(b); }); }, {passive:true});
+window.addEventListener("resize", ()=>{ const b=$("turm"); if(b) ladeSpaeter(b); });
 function zeichneTurm(box, h, neu){ box.innerHTML=turmSVG(h, zimmerVon(), aktDach(h), neu, !!box.closest(".buehne")); box.scrollTop=0;
   if(box.id==="turm"){ zoomAnwenden(box); requestAnimationFrame(()=>zoomAnwenden(box)); }
+  ladeSichtbare(box); requestAnimationFrame(()=>ladeSichtbare(box)); setTimeout(()=>ladeSichtbare(box), 400);
   if(neu){ const g=box.querySelector(".neuEtage"); if(g){ g.style.transformOrigin="center"; g.animate([{opacity:0,transform:"translateY(-30px)"},{opacity:1,transform:"none"}],{duration:700,easing:"cubic-bezier(.2,1.4,.4,1)"}); } } }
 
 //// ===== Kraft (Sprit) =====
@@ -650,6 +669,7 @@ addEventListener("pageshow", e=>{ if(e.persisted) ladeAndere(); });
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && $("spiel").classList.contains("hide")) ladeAndere(); });
 
 //// ===== Startseite des Turms =====
+let TURM_SIG="";
 function zeigeStart(){
   const h=hoechste(); etage=h+1; const st=stilVon(etage);
   $("etageGross").innerHTML=`${etage}. Stock<small>${esc(stufenText(etage))}</small>`;
@@ -657,7 +677,10 @@ function zeigeStart(){
   $("kopfRechts").innerHTML=`<div class="pill">${st.b} Du baust gerade in ${esc(st.name)}</div><div class="pill gold" style="margin-top:6px">🛂 ${staedte} von ${STAEDTE.length} Städten</div>`;
   zeigeTank(); zeigeSchluessel(); zeigeProfi();
   $("startBtn").textContent = tankLeer() ? "⚡ Erst Sprit tanken" : istReise(etage) ? `✈️ Reise-Etage ${etage}` : `🔨 Weiterbauen`;
-  zeichneTurm($("turm"), h);
+  // 14.12.2026: den Turm nur neu zeichnen, wenn sich wirklich etwas geändert hat (Daten kommen in mehreren Teilen an –
+  // früher wurde der ganze Turm bei jedem Teil neu gebaut, das kostet ein schwaches iPad jedes Mal viel Zeit)
+  const sig=[h, JSON.stringify(zimmerVon()), aktDach(h), JSON.stringify(drachenEtagen())].join("|"), box=$("turm");
+  if(sig!==TURM_SIG || !box.querySelector("svg")){ TURM_SIG=sig; zeichneTurm(box, h); }
   zeigeSeite(h);
   $("turmBox").classList.remove("hide");
 }
@@ -686,7 +709,15 @@ document.addEventListener("click", e=>{ const m=e.target.closest && e.target.clo
 function zeige(id){ ["start","spiel","ergebnis","extra"].forEach(s=>$(s).classList.toggle("hide", s!==id)); scrollTo(0,0); }
 
 //// ===== Spiel =====
+let START_WARTET=false, START_GEWARTET=false, ANDERE_START=null;
 $("startBtn").addEventListener("click", ()=>{
+  // 14.12.2026: die Übungsgeschichte kommt jetzt etwas später – vor der ersten Etage kurz auf sie warten (höchstens 5 s),
+  // damit Kraft und passende Rechenaufgaben stimmen
+  if(db && playerName && cloudOk && !tankBereit && !START_GEWARTET){ if(START_WARTET) return; START_WARTET=true;
+    if(ANDERE_START) ANDERE_START(); $("startBtn").textContent="⏳ Einen Moment …"; const t0=Date.now();
+    const iv=setInterval(()=>{ if(tankBereit || Date.now()-t0>5000){ clearInterval(iv); START_WARTET=false; START_GEWARTET=true;
+      if(tankLeer()){ zeigeStart(); return; } $("startBtn").click(); } }, 150); return; }
+  START_GEWARTET=false;
   if(tankLeer()){ zeige("start"); zeigeStart(); const b=$("tkBox"); if(b) b.scrollIntoView({behavior:"smooth", block:"center"}); return; }
   aufgaben=baueAufgaben(etage); idx=0; richtig=0; herzen=HERZEN; fehlerListe=[]; gestellt=[]; falsch=[]; rechenOk=0; rechenFalsch=0; startZeit=Date.now();
   $("spielEtage").textContent=`Etage ${etage} · ${stufenText(etage)}`;
@@ -799,7 +830,7 @@ $("ganzBtn").addEventListener("click", ()=>{
   $("extraTitel").innerHTML=`🏙️ Mein ganzer Turm`;
   $("extraInhalt").innerHTML=`<div class="info">${h} Etagen · ${Object.keys(besitz()).length} verschiedene Zimmer · 🛂 ${Math.min(STAEDTE.length, Math.floor(h/REISE)+1)} Städte</div>`+
     (h ? `<div id="ganzBild" style="height:min(76vh,1000px);margin-top:10px;border-radius:14px;overflow:hidden;display:flex;justify-content:center;background:#bfe6fb">${turmSVG(h, zimmerVon(), aktDach(h), null, false)}</div>` : "");
-  const sv=document.querySelector("#ganzBild svg"); if(sv){ sv.style.height="100%"; sv.style.width="auto"; sv.style.maxWidth="100%"; sv.style.display="block"; }
+  const sv=document.querySelector("#ganzBild svg"); if(sv){ sv.style.height="100%"; sv.style.width="auto"; sv.style.maxWidth="100%"; sv.style.display="block"; } if(sv) sv.querySelectorAll("image.lz").forEach(im=>im.setAttribute("href", im.dataset.src));
   zeige("extra");
 });
 // Reisepass: alle besuchten Städte als Briefmarken. Tippen → Postkarte und Spannendes über die Stadt, auf Wunsch vorgelesen.
@@ -1044,12 +1075,15 @@ $("name").addEventListener("input", ()=>{ playerName=capName($("name").value); }
 $("name").addEventListener("change", ()=>{ $("name").value=capName($("name").value); playerName=$("name").value; try{ if(playerName) localStorage.setItem("mathe_name",playerName); }catch(e){} verbindeKind(); });
 function verbindeKind(){
   if(!db || !playerName) return; if(unsub){ try{ unsub(); }catch(e){} unsub=null; }
-  ladeAndere(); hoereGeschenke(); ladeDrachen();
+  // 14.12.2026: zuerst nur die Turm-Etagen (klein), damit der Turm schnell steht; die ganze Übungsgeschichte (groß, für Kraft und
+  // Rechenaufgaben) erst danach – bei schwachem WLAN streiten sonst alle Abfragen gleichzeitig um die Leitung.
+  let andereLos=false; const andereStart=()=>{ if(andereLos) return; andereLos=true; ladeAndere(); hoereGeschenke(); }; ANDERE_START=andereStart;
+  setTimeout(andereStart, 2500); ladeDrachen();
   if(window.Post) setTimeout(()=>Post.pruefe(db, KEY, playerName), 900);   // 29.11.2026: Brief der Lehrkraft
   if(!FREIGABE_KL) db.collection("einstellungen").doc("freigabe").get().then(d=>{ FREIGABE_KL=(d.exists && d.data())||{};
       if(!$("start").classList.contains("hide") && !$("turmBox").classList.contains("hide")) zeigeStart(); }).catch(()=>{ FREIGABE_KL={}; });
   unsub=db.collection("ergebnisse").where("key","==",KEY).where("app","==",APP).where("name","==",playerName).onSnapshot(snap=>{
-    MEINE=[]; snap.forEach(d=>MEINE.push(d.data())); cloudOk=true;
+    MEINE=[]; snap.forEach(d=>MEINE.push(d.data())); cloudOk=true; setTimeout(andereStart, 300);
     $("status").textContent=`☁️ Verbunden · ${hoechste()} Etagen gebaut`;
     if(!$("spiel").classList.contains("hide") || !$("ergebnis").classList.contains("hide") || !$("extra").classList.contains("hide")) return;
     zeigeStart();

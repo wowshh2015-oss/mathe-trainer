@@ -77,11 +77,23 @@
   // also für eine Anmeldung – reicht, weil ein Kind in einer Sitzung viele Seiten öffnet und jede sonst die ganze Geschichte holte.
   // sessionStorage ist synchron und hängt nicht; ist er voll oder gesperrt, wird einfach wie früher geladen.
   let SITZUNG=false;
-  async function vLies(k){ if(SITZUNG){ try{ const v=sessionStorage.getItem("vorrat|"+k); return v?JSON.parse(v):null; }catch(e){ return null; } }
+  // 14.12.2026: auf iPads statt sessionStorage (weg, sobald Safari geschlossen wird) jetzt localStorage – bleibt auf dem Gerät,
+  // danach kommen auch an späteren Tagen nur neue Einträge. Höchstens ~2 MB für alle Kinder dieses iPads; die am längsten
+  // nicht benutzten fallen zuerst heraus. localStorage ist synchron und hängt nicht (anders als IndexedDB auf den Schul-iPads).
+  const LS_MAX=2e6, LS_PRE="vorrat|";
+  function lsAufraeumen(platz){ try{ const l=[]; let summe=0;
+      for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(LS_PRE)===0){ const v=localStorage.getItem(k)||""; let t=0; try{ t=JSON.parse(v).benutzt||0; }catch(e){} l.push({k, n:v.length, t}); summe+=v.length; } }
+      l.sort((a,b)=>a.t-b.t); while(l.length && summe+platz>LS_MAX){ const x=l.shift(); localStorage.removeItem(x.k); summe-=x.n; } }catch(e){} }
+  async function vLies(k){ if(SITZUNG){ try{ let v=localStorage.getItem(LS_PRE+k);
+        if(!v){ v=sessionStorage.getItem(LS_PRE+k); }        // alter Sitzungs-Vorrat (bis 13.12.) einmal übernehmen
+        return v?JSON.parse(v):null; }catch(e){ return null; } }
     const d=await idb(); if(!d) return null;
     return mitFrist(new Promise(res=>{ try{ const q=d.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }catch(e){ res(null); } }), 1500, null); }
   async function vSchreib(k,v){
-    if(SITZUNG){ try{ sessionStorage.setItem("vorrat|"+k, JSON.stringify(v)); }catch(e){ try{ sessionStorage.removeItem("vorrat|"+k); }catch(x){} } return; }
+    if(SITZUNG){ try{ v.benutzt=Date.now(); const s=JSON.stringify(v); if(s.length>LS_MAX/2) return;
+        try{ localStorage.removeItem(LS_PRE+k); }catch(e){} lsAufraeumen(s.length);
+        try{ localStorage.setItem(LS_PRE+k, s); }catch(e){ lsAufraeumen(LS_MAX); try{ localStorage.setItem(LS_PRE+k, s); }catch(x){ try{ localStorage.removeItem(LS_PRE+k); }catch(y){} } }
+        try{ sessionStorage.removeItem(LS_PRE+k); }catch(e){} }catch(e){} return; }
     const d=await idb(); if(!d) return;
     return new Promise(res=>{ try{ const t=d.transaction(IDB_STORE,"readwrite"); t.objectStore(IDB_STORE).put(v,k); t.oncomplete=()=>res(); t.onerror=()=>res(); t.onabort=()=>res(); }catch(e){ res(); } }); }
   // Zeitstempel (Firestore-Timestamp) in Millisekunden umwandeln, damit alles speicherbar ist
@@ -97,13 +109,16 @@
     lade(db, key, name){
       // Sicherheitsnetz: dauert der Weg über den Vorrat zu lange oder geht schief, wie früher direkt alles holen
       const direkt=()=>basis(db,key,name).get().then(s=>{ V.zaehler.voll+=s.size; return s.docs.map(d=>Object.assign({_id:d.id}, datenAus(d))); });
-      let fertig=false;
-      const weg=V._lade(db,key,name).then(l=>{ fertig=true; return l; });
-      return Promise.race([weg, new Promise(r=>setTimeout(r,5000))]).then(l=>fertig ? l : direkt()).catch(()=>direkt()); },
-    async _lade(db, key, name){
+      // 14.12.2026: Läuft der Download schon (langsames WLAN), NICHT nach 5 s ein zweites Mal alles holen – das verdoppelte
+      // genau dann die Datenmenge, wenn die Leitung am schwächsten ist. Die 5 s gelten nur für das Hängen des Gerätespeichers.
+      let fertig=false; const z={netz:false};
+      const weg=V._lade(db,key,name,z).then(l=>{ fertig=true; return l; });
+      return Promise.race([weg, new Promise(r=>setTimeout(r,5000))]).then(l=>fertig ? l : z.netz ? weg.catch(()=>direkt()) : direkt()).catch(()=>direkt()); },
+    async _lade(db, key, name, z){ z=z||{};
       const k="erg|"+key+"|"+(name==null?"*":name), jetzt=Date.now(), st=await mitFrist(stand(db), 3000, -1);
       let c=await vLies(k);
       if(c && (c.stand!==st || jetzt-c.voll>WOCHE)) c=null;
+      z.netz=true;
       if(c){ try{ const s=await ab(basis(db,key,name), c.max).get(); V.zaehler.neu+=s.size;
           s.forEach(d=>{ const x=datenAus(d); c.docs[d.id]=x; c.max=Math.max(c.max, zeitVon(x)); });
           vSchreib(k,c); return liste(c.docs); }catch(e){ /* z. B. Index fehlt -> unten alles laden */ } }

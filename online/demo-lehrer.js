@@ -32,7 +32,13 @@
           else if(wahl<0.75){ const [app,zrs,op]=aus(ALT), zr=aus(zrs), anz=10, ges=[], feh=[];
             const ant=[]; for(let i=0;i<anz;i++){ let a,b,w; if(op==="+"){ a=rnd(2,zr/2); b=rnd(2,zr/2); w=a+b; } else if(op==="−"){ a=rnd(zr/4,zr); b=rnd(1,a-1); w=a-b; } else if(op==="×"){ a=rnd(2,10); b=rnd(2,10); if(a>b) [a,b]=[b,a]; w=a*b; } else { b=rnd(2,10); w=rnd(2,10); a=w*b; }
               const k=`${op==="+"?Math.min(a,b):a}${op}${op==="+"?Math.max(a,b):b}`; ges.push(k); if(zz()>stark){ feh.push(k); ant.push(`${k}|${w}|${w+aus([-10,-1,1,10])}`); } }
-            const ri=anz-feh.length; e={app, zr, modus:zz()<0.2?"Test":"Training", stufe:"Mittel", richtig:ri, falsch:feh.length, prozent:ri*10, bestanden:ri>=9?"Ja":"Nein", gestellt:ges, fehler:feh, antworten:ant}; }
+            const ri=anz-feh.length; e={app, zr, modus:zz()<0.2?"Test":"Training", stufe:"Mittel", richtig:ri, falsch:feh.length, prozent:ri*10, bestanden:ri>=9?"Ja":"Nein", gestellt:ges, fehler:feh, antworten:ant};
+            // 15.12.2026: Diagnosen (erst seit Kurzem) – jedes Kind hat eine typische Ursache
+            if(e.modus==="Training" && t<10 && feh.length){
+              const mal=op==="×"||op==="÷", typisch=(mal?["einmaleins","stellen","umkehr","fluechtig"]:["uebergang","einspluseins","minusfehler","fluechtig"])[ki%4];
+              e.diagnose=ant.map(s=>{ const [k,w]=s.split("|"); let c=zz()<0.65?typisch:aus(mal?["fluechtig","einmaleins","unsicher"]:["fluechtig","uebergang","unsicher"]);
+                if(c==="umkehr" && op!=="÷") c="einmaleins"; if(c==="minusfehler" && op!=="−") c="uebergang";
+                return {a:k.replace("×"," · ").replace("÷"," : ").replace("+"," + ").replace("−"," − "), x:+w+aus([1,-1,10]), c, e:"01"}; }); } }
           else { const [app,max]=aus(NEU), zr=rnd(1,max), TT=(TYPEN[app]||{})[zr]||[], typ=TT.length?TT[(ki+t)%TT.length]:"a", ri=Math.round(10*Math.min(1,stark+zz()*0.25-0.12)), test=zz()<0.2;
             e={app, zr, modus:test?"Test":"Training", reihe:"s"+zr, stufe:test?"Mittel":"Stufe "+zr, stufeName:"Stufe "+zr, richtig:ri, falsch:10-ri, prozent:ri*10, bestanden:test?(ri>=9?"Ja":"Nein"):"–", dauer:rnd(90,400), gestellt:Array.from({length:10},()=>zr+"|"+typ), fehler:Array.from({length:10-ri},()=>zr+"|"+typ), antworten:[]}; }
           db["ergebnisse/"+id()]=Object.assign({key:KEY, name, datum:datum(d), zeit}, e); } }

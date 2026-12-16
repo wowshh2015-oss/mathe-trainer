@@ -269,6 +269,8 @@
     <h2>📄 Förderblatt · 🔎 Fehlerarten <small>wo „schwimmt“ ein Kind? · eigenes Arbeitsblatt zum Ausdrucken · Fehlerarten werden seit dem 12.11.2026 mitgeschrieben</small></h2>
     <div id="foerder" style="margin-bottom:12px"></div>
     <div class="scroll"><div id="arten"></div></div>
+    <h3 style="margin:18px 0 6px">🔍 Fehlerursachen <small style="font-weight:600;color:var(--muted)">neu seit 15.12.2026 · nach einem Fehler prüft MatheEule mit 2–3 kleinen Hilfsfragen, woran es lag</small></h3>
+    <div class="scroll"><div id="diagnose"></div></div>
   </div>
   <div class="card" id="druckCard">
     <h2>🖨️ Arbeitsblatt aus einem Trainer <small>für die ganze Klasse · gleiche Aufgabenarten wie im Trainer, immer neue Zahlen · mit Lösungsseite</small></h2>
@@ -444,20 +446,21 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script>if(/[?&]demo/.test(location.search)) document.write('<script src="demo-lehrer.js?v=20261208a"><\/script>');</script>
+<script>if(/[?&]demo/.test(location.search)) document.write('<script src="demo-lehrer.js?v=20261215a"><\/script>');</script>
 <script src="sicher.js?v=20261202a"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
-<script src="sterne.js?v=20261203b"></script>
-<script src="advent.js?v=20261204c"></script>
+<script src="sterne.js?v=20261216a"></script>
+<script src="advent.js?v=20261216a"></script>
 <script src="zoo.js?v=20261126a"></script>
 <script src="turm.js"></script>
 <script src="lob.js?v=20261129c"></script>
-<script src="post.js?v=20261204b"></script>
+<script src="post.js?v=20261216a"></script>
 <script src="suchindex.js?v=20261210a"></script>
 <script src="hausaufgabe.js?v=20261210a"></script>
 <script src="lernstand.js?v=20261129c"></script>
-<script src="foerder.js?v=20261215c"></script>
+<script src="foerder.js?v=20261216b"></script>
+<script src="diagnose.js?v=20261215b"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -492,6 +495,7 @@ const APPS={
   strahl100:    {label:"Zahlenstrahl bis 100", ic:"🐸"},
   stellen:      {label:"Stellenwerte",  ic:"🧱"},
   paeckchen:    {label:"Päckchen",      ic:"🕵️"},
+  expedition:   {label:"Mathe-Expedition", ic:"🗺️"},
   geo:          {label:"Geometrie",     ic:"📐"},
   daten:        {label:"Daten",         ic:"📊"},
   einstufung:   {label:"Einstufung",    ic:"🧪"},
@@ -518,7 +522,7 @@ function uebungLabel(e){
   if(e.modus==="Marathon" || e.modus==="Turm") return `Etage ${e.etage} · ${e.stufe||""}`.trim();
   if(e.app==="standort") return `${e.stufe||""} · ${e.richtig} von ${e.max} Punkten${e.note?" · Note "+e.note:""}`;
   if(e.app==="einstufung") return `${e.stufe||""}${(e.bestandenIn||[]).length?" · gefestigt: "+e.bestandenIn.map(a=>APPS[a]?APPS[a].label:a).join(", "):""}`;
-  if(e.app==="uhr" || e.app==="sach" || e.app==="geld" || e.app==="laengen" || e.app==="platz" || ["gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch","strahl100"].includes(e.app)) return `Stufe ${e.zr||"–"} · ${e.stufeName||""}`.trim();
+  if(e.app==="uhr" || e.app==="sach" || e.app==="geld" || e.app==="laengen" || e.app==="platz" || ["gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch","strahl100","expedition"].includes(e.app)) return `Stufe ${e.zr||"–"} · ${e.stufeName||""}`.trim();
   if(e.modus==="Test") return (e.stufe||"–") + (e.zr?` · bis ${e.zr}`:"");
   const r=String(e.reihe||"");
   if(r==="mine") return "Meine Aufgaben";
@@ -605,7 +609,7 @@ function render(){
   renderTank();
   renderSterne();
   renderHA();
-  renderArten(rows);
+  renderArten(rows); renderDiagnose(rows);
   renderFoerder();
   if($("druckBox") && !$("druckBox").innerHTML) renderDruck(); if($("kontrBox")) renderKontrolle();
   renderHochhaus(); renderTurmThemen();
@@ -787,6 +791,48 @@ function renderArten(rows){
     <div class="status">Lesehilfe: „±1 – verzählt“ deutet auf zählendes Rechnen · „Übertrag vergessen“ und „Zehner nicht entbündelt“ auf den Zehnerübergang ·
       „Nachbaraufgabe“ heißt: die richtige Reihe, aber eine Aufgabe daneben · „⏱ zu langsam“ kommt nur im Test vor.</div>`;
   $("arten").innerHTML=h;
+}
+
+//// ===== 🔍 Fehlerursachen (15.12.2026, diagnose.js) =====
+// Jede falsche Antwort im Üben wird mit 2–3 Hilfsfragen geprüft. Hier: was dabei herauskam – pro Kind die häufigste Ursache mit Empfehlung.
+const DIA_EMPF={
+  einmaleins:"Einmaleins-Reihen festigen – von den Kernaufgaben (·2, ·5, ·10) aus ableiten",
+  einmaleinsReihe:"Reihe neu aufbauen: Kernaufgaben, Punktefeld, Malkreuz",
+  stellen:"Stellenwert: 4 · 3 Zehner = 12 Zehner = 120 – mit Material (Zehnerstangen)",
+  nullen:"Stellenwert: erst ohne Nullen rechnen, dann Nullen anhängen – mit Material",
+  umkehr:"Geteilt über die Umkehraufgabe: ? · 8 = 56",
+  zerlegen:"Zerlegen in Zehner und Einer üben (Malkreuz, halbschriftlich)",
+  addieren:"Teilergebnisse sicher addieren",
+  uebergang:"Zehnerübergang: erst bis zum Zehner, dann den Rest",
+  einspluseins:"Plus/Minus bis 20 automatisieren (Blitzrechnen)",
+  zehner:"Zehner dazu/weg am Hunderterfeld",
+  minusfehler:"Minus mit Entbündeln am Material – nicht Ziffern tauschen",
+  rechenart:"Rechenzeichen beachten – gemischte Päckchen",
+  fluechtig:"Kein Wissensproblem – Konzentration, Tempo drosseln",
+  dreher:"Zahlen schreiben: Zehner vor Einer",
+  verzaehlt:"Zählendes Rechnen ablösen",
+  unsicher:"Beobachten",
+  sachRechenart:"Rechengeschichten: Signalwörter und Handlung besprechen, Geschichte nachspielen oder zeichnen",
+  sachAngabe:"Frage zuerst lesen und unterstreichen – welche Zahlen braucht man wirklich?",
+  sachRechnen:"Textverständnis ist da – das Rechnen selbst üben (siehe Rechenfehler)"
+};
+function renderDiagnose(rows){
+  const el=$("diagnose"); if(!el) return;
+  const L=(window.Diagnose && Diagnose.LEHRER)||{}, txt=c=>L[c]||c;
+  const alle=[]; rows.forEach(e=>(e.diagnose||[]).forEach(d=>alle.push(Object.assign({name:e.name, app:e.app}, d))));
+  if(!alle.length){ el.innerHTML=`<div class="empty">Im gewählten Zeitraum (${zeitLabel()}) gibt es noch keine Diagnosen. Sie entstehen, wenn ein Kind im Üben (nicht im Test) eine Rechenaufgabe falsch löst – in Plus, Minus, Einmaleins, Einsdurcheins, „Mal und Geteilt“, Rechenwegen und Sachaufgaben.</div>`; return; }
+  const zaehle=l=>{ const m={}; l.forEach(d=>{ (m[d.c]=m[d.c]||{c:d.c,n:0,bsp:[]}).n++; if(m[d.c].bsp.length<3) m[d.c].bsp.push(`${d.a} → ${d.x}`); }); return Object.values(m).sort((a,b)=>b.n-a.n); };
+  const klasse=zaehle(alle), summe=alle.length;
+  let h=`<div class="schwer" style="margin-bottom:12px">`+klasse.slice(0,6).map(x=>`<span><b>${esc(txt(x.c))}</b><small>${x.n}× in der Klasse · ${Math.round(x.n/summe*100)} %</small></span>`).join("")+`</div>`;
+  const namen=[...new Set(alle.map(d=>d.name))].sort((a,b)=>a.localeCompare(b,"de"));
+  h+=`<table><thead><tr><th>Kind</th><th>geprüft</th><th>häufigste Ursache</th><th>Empfehlung</th><th>außerdem</th><th>Beispiele (Aufgabe → Antwort)</th></tr></thead><tbody>`+
+    namen.map(n=>{ const l=zaehle(alle.filter(d=>d.name===n)), ges=l.reduce((s,x)=>s+x.n,0);
+      const haupt=l.find(x=>x.c!=="fluechtig" && x.c!=="unsicher") || l[0];
+      const rest=l.filter(x=>x!==haupt).slice(0,3).map(x=>`${esc(txt(x.c))} ${x.n}×`).join(" · ");
+      return `<tr><td class="nm">${esc(n)}</td><td>${ges}</td><td><b>${esc(txt(haupt.c))}</b> ${haupt.n}×</td><td style="white-space:normal">${esc(DIA_EMPF[haupt.c]||"")}</td>
+        <td style="white-space:normal;color:var(--muted)">${rest||"–"}</td><td style="white-space:normal;color:var(--muted)">${haupt.bsp.map(esc).join(" · ")}</td></tr>`; }).join("")+`</tbody></table>
+    <div class="status">Lesehilfe: „Flüchtigkeitsfehler“ = beim zweiten Hinsehen richtig, also kein Wissensproblem. Die Hilfsfragen zählen nicht zur Note und nicht zu den Fehlern.</div>`;
+  el.innerHTML=h;
 }
 
 //// ===== 📄 Förderblatt (08.12.2026): individuelles Arbeitsblatt aus den eigenen Fehlern (foerder.js) =====

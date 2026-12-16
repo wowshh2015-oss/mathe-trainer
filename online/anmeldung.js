@@ -3,6 +3,14 @@
 // Angemeldet wird nur auf der Startseite; die Trainer übernehmen den Namen und lassen ihn nicht mehr ändern.
 // Gespeichert wird das Tier in einstellungen/tier_<name>. Die Lehrkraft sieht es in der Klassenübersicht
 // und kann es dort zurücksetzen.
+// 14.12.2026 (Testversion): Zwischenspeicher für Bilder und Programmteile auf dem Gerät (sw.js). Notbremse: ?sw=0
+(function(){ try{ if(!("serviceWorker" in navigator)) return;
+  if(/[?&]sw=0/.test(location.search)){ navigator.serviceWorker.getRegistrations().then(l=>l.forEach(r=>r.unregister())).catch(()=>{});
+    if(window.caches) caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{}); return; }
+  const schick=()=>{ try{ const l=performance.getEntriesByType("resource").map(e=>e.name).concat([...document.querySelectorAll("img[src],image[href]")].map(i=>i.src||i.href.baseVal||""));
+      navigator.serviceWorker.ready.then(r=>{ if(r.active) r.active.postMessage({vorladen:[...new Set(l)].filter(Boolean)}); }); }catch(e){} };
+  addEventListener("load", ()=>{ setTimeout(()=>{ navigator.serviceWorker.register("sw.js").then(()=>setTimeout(schick, 2500)).catch(()=>{}); }, 1500); });
+}catch(e){} })();
 (function(){
   const KEY="HL-GH7G-3T7W-N5S5-BV3C";
   const TIERE=[["hund","🐶","Hund"],["katze","🐱","Katze"],["hase","🐰","Hase"],["fuchs","🦊","Fuchs"],
@@ -41,6 +49,15 @@
   // „Angemeldet" gilt für diesen Tab. Wo sessionStorage gesperrt ist (privater Modus), hilft window.name.
   // „geprüft" = das Geheimtier wurde wirklich abgefragt oder ausgesucht. Wer nur wegen einer langsamen Verbindung
   // hereingelassen wurde, ist angemeldet, aber nicht geprüft – die Startseite fragt dann beim nächsten Mal nach.
+  // 14.12.2026: Anmeldung für eine Unterrichtsstunde merken – auch wenn Safari geschlossen werden muss (schwache iPads).
+  // Gilt 45 Minuten nach der letzten Benutzung, nur für ein wirklich geprüftes Geheimtier, nie für Gäste.
+  // Nächstes Kind am selben iPad: „Nicht …? Namen wechseln" bzw. „Fertig" meldet ab; ein neues Geheimtier ersetzt die alte Anmeldung.
+  const SITZ_MIN=45;
+  function sitzLies(){ try{ const v=JSON.parse(localStorage.getItem("mathe_sitzung")||"null");
+      if(v && v.n && Date.now()-v.t < SITZ_MIN*60000) return v; if(v) localStorage.removeItem("mathe_sitzung"); }catch(e){} return null; }
+  function sitzMerke(n){ try{ if(window.MATHE_GAST) return; localStorage.setItem("mathe_sitzung", JSON.stringify({n:cap(n), t:Date.now()})); }catch(e){} }
+  (function(){ try{ if(window.MATHE_GAST || sessionStorage.getItem("mathe_ok")) return; const v=sitzLies(); if(!v) return;
+      sessionStorage.setItem("mathe_ok", v.n); sessionStorage.setItem("mathe_geprueft", v.n); }catch(e){} })();
   function okName(){
     try{ const v=sessionStorage.getItem("mathe_ok"); if(v) return v; }catch(e){}
     const m=String(window.name||"").match(/^mathe_okg?:(.*)$/); return m?m[1]:"";
@@ -49,8 +66,9 @@
     // 01.12.2026: neue Anmeldung = Hausaufgaben-Brief kommt wieder (post.js „immer“-Briefe merken sich „schon gezeigt“ nur bis zur nächsten Anmeldung)
     try{ Object.keys(sessionStorage).filter(k=>k.indexOf("post_immer_")===0).forEach(k=>sessionStorage.removeItem(k)); }catch(e){}
     try{ sessionStorage.setItem("mathe_ok",n); if(geprueft) sessionStorage.setItem("mathe_geprueft",n); else sessionStorage.removeItem("mathe_geprueft"); }catch(e){}
+    if(geprueft) sitzMerke(n); else { try{ localStorage.removeItem("mathe_sitzung"); }catch(e){} }
     window.name=(geprueft?"mathe_okg:":"mathe_ok:")+n; }
-  function abmelden(){ try{ sessionStorage.removeItem("mathe_ok"); sessionStorage.removeItem("mathe_geprueft"); }catch(e){} window.name=""; }
+  function abmelden(){ try{ sessionStorage.removeItem("mathe_ok"); sessionStorage.removeItem("mathe_geprueft"); localStorage.removeItem("mathe_sitzung"); }catch(e){} window.name=""; }
   function ok(n){ n=cap(n); return !!n && okName()===n; }
   function geprueft(n){ n=cap(n); if(!ok(n)) return false;
     try{ if(sessionStorage.getItem("mathe_geprueft")===n) return true; }catch(e){}
@@ -73,6 +91,7 @@
     // Nicht nur „angemeldet", sondern Tier wirklich geprüft – sonst zurück zur Startseite, die nach dem Tier fragt
     // (so kam ein Kind auf dem iPhone ohne Geheimtier in die Spiele, 21.11.2026)
     if(!darf(n)){ location.replace("index.html"+(n?"#name="+encodeURIComponent(cap(n)):"")); return; }
+    try{ const v=sitzLies(); if(v && v.n===cap(n)) sitzMerke(n); }catch(e){}      // Stunde läuft weiter, solange das Kind übt
     const css=document.createElement("style");
     css.textContent="#nameChips{display:none!important} #name[readonly]{opacity:.85;cursor:default}"+
       ".anmWechsel{display:inline-block;margin-top:8px;font-size:13.5px;color:#94a3b8;text-decoration:underline;cursor:pointer}";
@@ -114,7 +133,7 @@
       }, 120);
     })();
     const NAMEN={plus:"Plus-Trainer",minus:"Minus-Trainer",einmaleins:"Einmaleins-Trainer",einsdurcheins:"Einsdurcheins-Trainer",zerlegen:"Zerlegen-Trainer",
-                 halbschriftlich:"Rechenwege",maldurch:"Mal und Geteilt bis 1000",marathon:"Rechen-Marathon",turm:"Mein Wolkenkratzer",rallye:"Rechen-Rallye",sach:"Sachaufgaben",geld:"Geld",laengen:"Längen",einstufung:"Einstufung",eltern:"Elternseite",platz:"Fehlende Zahl",gewichte:"Gewichte",zahlen:"Zahlen bis 1000",geo:"Formen und Körper",daten:"Daten und Zufall",schrift:"Schriftlich rechnen",kalender:"Kalender und Zeit",mix:"Bunte Mischung",sach2:"Sachaufgaben in zwei Schritten",strahl:"Zahlenstrahl",stellen:"Stellenwerte",paeckchen:"Entdecker-Päckchen",zoo:"Mein Zoo",blitz:"Blitzrechnen"};
+                 halbschriftlich:"Rechenwege",maldurch:"Mal und Geteilt bis 1000",marathon:"Rechen-Marathon",turm:"Mein Wolkenkratzer",rallye:"Rechen-Rallye",sach:"Sachaufgaben",geld:"Geld",laengen:"Längen",einstufung:"Einstufung",eltern:"Elternseite",platz:"Fehlende Zahl",gewichte:"Gewichte",zahlen:"Zahlen bis 1000",geo:"Formen und Körper",daten:"Daten und Zufall",schrift:"Schriftlich rechnen",kalender:"Kalender und Zeit",mix:"Bunte Mischung",sach2:"Sachaufgaben in zwei Schritten",strahl:"Zahlenstrahl",stellen:"Stellenwerte",paeckchen:"Entdecker-Päckchen",expedition:"Mathe-Expedition",zoo:"Mein Zoo",blitz:"Blitzrechnen"};
     if(NAMEN[APP]){
       const lehrerGeraet=()=>{ try{ return localStorage.getItem("uhr_test_frei")==="1"; }catch(e){ return false; } };
       const zuListe=()=>{ try{ return JSON.parse(localStorage.getItem("mathe_zu")||"[]"); }catch(e){ return []; } };

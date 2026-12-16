@@ -7,7 +7,7 @@
 (function(){
   // Nur der Aufgaben-Motor (27.11.2026): der Wolkenkratzer holt sich ab Etage 51 Rechenaufgaben wie im Zoo – ohne Seite, ohne Datenbank
   const NUR = window.GROESSE_NUR===true;
-  const WAS=NUR ? "zoo" : ["laengen","gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch"].includes(window.GROESSE) ? window.GROESSE : "geld";
+  const WAS=NUR ? "zoo" : ["laengen","gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch","expedition"].includes(window.GROESSE) ? window.GROESSE : "geld";
   const KEY="HL-GH7G-3T7W-N5S5-BV3C";
   const CONF={ apiKey:"AIzaSyC8EzUrPYV3j6tsgFIR3LQBlF5YLLZgkQI", authDomain:"mathe-trainer-5ad4f.firebaseapp.com",
                projectId:"mathe-trainer-5ad4f", appId:"1:322708616948:web:cafd973192eb25a459d0a1" };
@@ -24,8 +24,9 @@
     blitz:["⚡","Blitzrechnen","Kopfrechnen, bis es blitzschnell geht – jeden Tag ein, zwei Minuten."],
     stellen:["🧱","Stellenwerte","Mit Hundertern, Zehnern und Einern legen – und sehen, wie die Zahl entsteht."],
     paeckchen:["🕵️","Entdecker-Päckchen","Päckchen fortsetzen, Muster entdecken, begründen – und Zahlenmauern erforschen."],
+    expedition:["🗺️","Mathe-Expedition","Aufgaben wie in einem richtigen Testheft – aus allen Bereichen der Mathematik: Zahlen, Muster, Größen, Formen und Daten."],
     maldurch:["✖️","Mal und Geteilt bis 1000","Mit Zehnern und Hundertern, Kettenaufgaben, Vielfache und Teiler, halbschriftlich teilen."], }[WAS];
-  const FARBE = { maldurch:["#f1cf23","#3f3400"], geld:["#facc15","#4a3a0c"], gewichte:["#2dd4bf","#0f3d3a"], laengen:["#60a5fa","#172554"], zahlen:["#a78bfa","#2e1065"], geo:["#38bdf8","#0c4a6e"], daten:["#fb923c","#431407"], schrift:["#f472b6","#500724"], kalender:["#4ade80","#14532d"], mix:["#f87171","#450a0a"], sach2:["#34d399","#064e3b"], strahl:["#22d3ee","#083344"], zoo:["#a3e635","#1a2e05"], blitz:["#fbbf24","#422006"], stellen:["#4ade80","#14532d"], paeckchen:["#c084fc","#3b0764"] }[WAS];
+  const FARBE = { expedition:["#34d399","#064e3b"], maldurch:["#f1cf23","#3f3400"], geld:["#facc15","#4a3a0c"], gewichte:["#2dd4bf","#0f3d3a"], laengen:["#60a5fa","#172554"], zahlen:["#a78bfa","#2e1065"], geo:["#38bdf8","#0c4a6e"], daten:["#fb923c","#431407"], schrift:["#f472b6","#500724"], kalender:["#4ade80","#14532d"], mix:["#f87171","#450a0a"], sach2:["#34d399","#064e3b"], strahl:["#22d3ee","#083344"], zoo:["#a3e635","#1a2e05"], blitz:["#fbbf24","#422006"], stellen:["#4ade80","#14532d"], paeckchen:["#c084fc","#3b0764"] }[WAS];
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const capName=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s\-])(\S)/g,(m,p,c)=>p+c.toUpperCase());
@@ -470,20 +471,20 @@
       typen:["z_ze","z_stelle2","z_vorNach","z_zehnerNachbar","z_strahl","z_vergleich","z_groesste","u_wortUhr","u_uhrPaar","f_form2","f_ecken","f_sym","g_cent","k_tag","k_monat","l_messen","l_messenVersetzt","d_strich","w_schwerer","ht_ausschnitt","q_frage"]},
     {id:2, nr:"2", kl:"2 · Profi", zooF:1.3, chance:"groß", mix:true, sek:75, uhr:[0,15,30,45], name:"Klasse 2 – Profi", kurz:"alles aus Klasse 2: Plus und Minus bis 100 · Einmaleins · Uhr mit Viertelstunden · Euro und Cent · Körper · Diagramme", kern:["rp_100","rm_100","rx_kern","rx_alle","rd_alle","rz_100","rf_plus","rp_einer"],
       typen:["z_strahl","s_schritt","s_pfeil","z_vergleich","z_groesste","z_doppelt","z_haelfte","z_gerade","z_zehnerNachbar","k_tageMonat","k_wochen","k_hMin","k_bruch","u_wortUhr","u_uhrPaar",
-             "f_ecken","f_koerper","f_alltag","f_sym","g_euro","g_inCent","g_ausCent","l_messenVersetzt","l_mInCm","l_cmAus","w_schwerer","d_diaLesen","d_diaMax","ug_plusMinus","gl_tausch","ht_wandern"]},
+             "f_ecken","f_koerper","f_alltag","f_sym","g_euro","g_inCent","g_ausCent","l_messenVersetzt","l_mInCm","l_cmAus","w_schwerer","d_diaLesen","d_diaMax","ug_plusMinus","gl_tausch","ht_wandern","kx_mitte","kx_reihen2","ky_waageT"]},
     // Klasse 3 Leicht: das Wichtigste aus Klasse 2 (Plus und Minus bis 100, Einmaleins, Uhr, Geld) und der Anfang von Klasse 3 (Zahlen bis 1000)
     {id:8, nr:"3", kl:"3 · Leicht", zooF:1.2, chance:"mittel", mix:true, sek:100, uhr:[0,15,30,45], name:"Klasse 3 – Leicht", kurz:"Plus und Minus bis 100 · Einmaleins · Zahlen bis 1000 · Uhr mit Viertelstunden · Euro und Cent",
       kern:["rp_100","rm_100","rx_kern","rx_alle","rd_alle","rp_einer","rz_100","rf_plus"],
-      typen:["z_strahl","z_vergleich","z_zehnerNachbar","z_doppelt","z_haelfte","z_hze","z_stelle3","z_vorNach1000","k_hMin","k_bruch","k_tageMonat","u_wortUhr","u_uhrPaar","f_ecken","f_koerper","f_sym","g_euro","g_ausCent","l_mInCm","l_cmAus","d_diaLesen","d_diaMax","q_bus","ht_ausschnitt"]},
+      typen:["z_strahl","z_vergleich","z_zehnerNachbar","z_doppelt","z_haelfte","z_hze","z_stelle3","z_vorNach1000","k_hMin","k_bruch","k_tageMonat","u_wortUhr","u_uhrPaar","f_ecken","f_koerper","f_sym","g_euro","g_ausCent","l_mInCm","l_cmAus","d_diaLesen","d_diaMax","q_bus","ht_ausschnitt","kx_mitte","ky_waageT","kx_reihen2"]},
     // Klasse 3 Mittel: Einmaleins, bis 1000, Rechnen mit Zehnerzahlen, Millimeter, Uhr bis zur Viertelstunde – noch ohne schriftliches Rechnen, Kommapreise, Gramm, Zeitspannen auf die Minute
     {id:6, nr:"3", kl:"3 · Mittel", zooF:1.5, chance:"groß", mix:true, sek:100, uhr:[0,15,30,45], name:"Klasse 3 – Mittel", kurz:"Einmaleins und Teilen · Zahlen bis 1000 · Plus und Minus mit Zehnerzahlen · Millimeter · Uhr mit Viertelstunden",
       kern:["rx_alle","rd_alle","rp_100","rm_100","rp_1000","rm_1000","rw_malZehner","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","k_bruchH","k_hMin","u_beide","u_wortUhr","f_eck","f_rund","f_flaeche","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus","md_malZ","md_durch10","er_ergaenzen","gr_hilf","l_kmIn","f_planFeld","q_ueberflRechnen"]},
+             "d_diaUnterschied","d_diaSumme","d_sicher","q_anfangPlus","q_anfangMinus","q_bus","q_malPlus","ug_plusMinus","ug_malGeteilt","gl_plus","md_malZ","md_durch10","er_ergaenzen","gr_hilf","l_kmIn","f_planFeld","q_ueberflRechnen","kx_plus3","kx_aufteilen","kx_reihen3","ky_waageG","ky_mischung"]},
     {id:3, nr:"3", kl:"3 · Profi", zooF:1.8, chance:"sehr groß", mix:true, sek:100, name:"Klasse 3 – Profi", kurz:"alles aus Klasse 3: schriftlich rechnen · Kommazahlen · Zeitspannen · Gewichte · Uhr auf 5 Minuten", kern:["rx_alle","rd_alle","rp_1000","rm_1000","rp_100","rm_100","rw_malZehner","rw_malZerlegen","rf_minus","rf_mal","rx_alle","rd_alle"],
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","z_rundeH","z_rest","sp_mit","sp_drei","sm_mit","sm_null","k_minAus2","k_hMinIn","k_bruchH","k_sekAus","zs_in","zs_vor","zs_dauer","zs_training","zs_los",
              "u_beide","u_digitalWort","f_eck","f_rund","f_flaeche","f_umfang","g_ctKomma","g_kPlus","g_kMinus","g_reicht","g_mal","g_teil","g_rueckgeld","gs_plus","gs_minus","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
-             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette","gr_veraendern","ue_stimmt","l_kommaIn","l_weg","f_ansicht","f_koerpernetz","q_fehlt","q_ueberflRechnen"]},
+             "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette","gr_veraendern","ue_stimmt","l_kommaIn","l_weg","f_ansicht","f_koerpernetz","q_fehlt","q_ueberflRechnen","kx_plus3","kx_minus3","kx_aufteilen","kx_reihen3","ky_waageG","ky_preis","ky_mischung"]},
     {id:4, zooF:2.2, chance:"riesig", mix:true, sek:120, name:"Vorschau auf Klasse 4", kurz:"Tonnen · Malnehmen schriftlich · Zeit in Stunden und Minuten · Dreisatz", kern:["rw_malZehner","rw_malZerlegen","rp_1000","rm_1000","rf_mal","rx_alle","rd_alle"],
       typen:["w_tInKg","w_kgAusT","w_lkw","sx_zwei","sx_drei","sp_gross","zs_dauerH","zs_inH","zs_woche","zs_fahrplan","g_dreisatz","g_gross","gs_plus3","f_flaeche","f_umfang","d_kombi","z_rundeH","l_seil","l_rechnePlus","w_mal","m_stelle","m_zerlegt","m_vorNach","m_runde","m_plus","m_mal","m_teil","q_teilMinus","q_malRueck","sd_ohne","sd_mit","sd_rest","sx_lang2","md_prim","f_kreis","l_massstab","z_roem","kl_rechnen","d_daten","md_quersumme"]}
   ];
@@ -541,7 +542,31 @@
   let BL=2; const BL_WAHL={}, LVN=["","Anfänger","Fortgeschritten","Profi"];
   function zielFuer(st, lv){ return lv===1 ? st.ziel+3 : lv===3 ? Math.max(6, st.ziel-3) : st.ziel; }
   let BLITZ_KL=0; try{ BLITZ_KL=+(localStorage.getItem("blitz_klasse") || localStorage.getItem("mathe_klasse") || 0) || 0; }catch(e){}
-  const STUFEN = {geld:GELD, gewichte:GEWICHTE, laengen:LAENGEN, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, mix:MIX, sach2:SACH2, strahl:STRAHL, zoo:ZOO, blitz:BLITZ, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH}[WAS];
+  // ===== Mathe-Expedition (16.12.2026): Vorbereitung auf die Vergleichsarbeit in Klasse 2 und 3 – alle fünf Bereiche, Aufgaben im Testheft-Format.
+  // Die Kinder sehen den Namen des Tests nicht. Stufen-ids nie ändern.
+  const EXPEDITION=[
+    {id:1, name:"Klasse 2 · Zahlen und Rechnen", kurz:"Zahlenstrahl · genau in der Mitte · fehlende Zahl · Zahlenmauern · Reihen mit Regel", sek:75,
+      typen:["z_strahl","kx_mitte","kx_mitte","rf_plus","rf_minus","z_vergleich","zm_deck","zm_unten","kx_reihen2","z_zehnerNachbar","s_setze"]},
+    {id:2, name:"Klasse 2 · Größen", kurz:"Geld mit Komma · Waage im Gleichgewicht · Längen schätzen · Uhr", sek:75,
+      typen:["g_euro","g_ausCent","ky_waageT","ky_waageT","l_einheit","l_messen","u_wortUhr","u_uhrPaar","w_schwerer"]},
+    {id:3, name:"Klasse 2 · Formen, Lage und Daten", kurz:"links, rechts, über, unter · Würfelgebäude · Säulendiagramme", sek:75,
+      typen:["f_lage","f_lageWo","f_lage","f_gebaeude","f_form2","f_sym","d_diaLesen","d_diaMax","d_strich"]},
+    {id:4, name:"Klasse 2 · Probeheft", kurz:"bunt gemischt wie im Testheft – alle Bereiche", sek:90,
+      typen:["kx_mitte","rf_minus","rf_plus","zm_deck","kx_reihen2","z_strahl","g_euro","g_ausCent","ky_waageT","l_einheit","u_uhrPaar","f_lage","f_gebaeude","d_diaLesen","d_diaMax","q_frage"]},
+    {id:5, name:"Klasse 3 · Zahlen und Rechnen", kurz:"Plus und Minus bis 1000 · Mitte · Zahlenstrahl · Aufteilen mit Rest", sek:90,
+      typen:["kx_plus3","kx_minus3","z3_mitte","t_setze","z_hze","z_stelle3","z_vorNach1000","kx_aufteilen","kx_aufteilen","rf_minus","rf_mal"]},
+    {id:6, name:"Klasse 3 · Muster und Strukturen", kurz:"Reihen mit derselben Regel · Zahlenfolgen · Tabellen · Zahlenmauern", sek:90,
+      typen:["kx_reihen3","kx_reihen3","zo_folge","zo_regel","zo_tab","zm_deck","zm_mitte"]},
+    {id:7, name:"Klasse 3 · Größen und Messen", kurz:"Waage in Gramm · günstigster Preis · Zeitspannen · Einheiten", sek:100,
+      typen:["ky_waageG","ky_waageG","ky_waageT","ky_preis","ky_preis","zs_dauer","zs_vor","l_einheit","w_kgInG","g_ctKomma","g_rueckgeld"]},
+    {id:8, name:"Klasse 3 · Raum und Form", kurz:"Ansichten von Würfelgebäuden · Lage · Pläne · Spiegeln · Körpernetze", sek:90,
+      typen:["f_ansicht","f_ansicht","f_gebaeude","f_bauplanWahl","f_planFeld","f_lage","f_spiegelWahl","f_koerpernetz"]},
+    {id:9, name:"Klasse 3 · Daten und Zufall", kurz:"Diagramme · Tabellen · sicher, möglich, unmöglich · die beste Mischung", sek:90,
+      typen:["d_diaLesen","d_diaUnterschied","d_diaSumme","d_tabLesen","d_sicher","d_wahrsch","ky_mischung","ky_mischung","d_kombi"]},
+    {id:10, name:"Klasse 3 · Probeheft", kurz:"bunt gemischt wie im Testheft – alle Bereiche", sek:100,
+      typen:["kx_plus3","kx_minus3","z3_mitte","kx_aufteilen","kx_reihen3","zo_regel","ky_waageG","ky_preis","zs_dauer","l_einheit","f_ansicht","f_lage","d_diaUnterschied","ky_mischung","d_sicher","q_bus"]}
+  ];
+  const STUFEN = {expedition:EXPEDITION, geld:GELD, gewichte:GEWICHTE, laengen:LAENGEN, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, mix:MIX, sach2:SACH2, strahl:STRAHL, zoo:ZOO, blitz:BLITZ, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH}[WAS];
   const stufe=id=>STUFEN.find(s=>s.id===id);
   // [wen/was kaufst du, Preis in Cent, wer/was kostet]
   const WAREN=[["ein Heft",120,"Ein Heft"],["einen Stift",80,"Ein Stift"],["einen Radiergummi",50,"Ein Radiergummi"],["ein Lineal",150,"Ein Lineal"],["einen Kleber",195,"Ein Kleber"],["eine Schere",260,"Eine Schere"],
@@ -790,7 +815,7 @@
       g:["geld","💶 Geld"],gs:["geld","💶 Geld"],f:["geo","📐 Formen und Körper"],w:["gewichte","⚖️ Gewichte und Liter"],l:["laengen","📏 Längen"],d:["daten","📊 Daten und Zufall"],
       sp:["schrift","✍️ Schriftlich rechnen"],sm:["schrift","✍️ Schriftlich rechnen"],sx:["schrift","✍️ Schriftlich rechnen"],sd:["schrift","✍️ Schriftlich rechnen"],
       rp:["plus","➕ Plus"],rm:["minus","➖ Minus"],rx:["einmaleins","✖️ Einmaleins"],rd:["einsdurcheins","➗ Einsdurcheins"],rz:["zerlegen","🧩 Zerlegen"],
-      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"],ug:["zahlen","🔢 Ungleichungen"],gl:["zahlen","🔢 Gleichungen"],pv:["zahlen","🔢 Punkt vor Strich"],ht:["zahlen","🔢 Hundertertafel"],md:["maldurch","✖️ Mal und Geteilt bis 1000"],gr:["zahlen","🔢 Geschickt rechnen"],er:["zahlen","🔢 Ergänzen"],ue:["schrift","✍️ Überschlagen"],ks:["schrift","✍️ Im Kopf oder schriftlich"],kl:["maldurch","✖️ Klammern"]})[p] || ["mix","🎲 Verschiedenes"]; }
+      rw:["halbschriftlich","🪜 Rechenwege"],rf:["platz","🔍 Fehlende Zahl"],b:["blitz","⚡ Blitzrechnen"],m:["zahlen","🔢 Zahlen"],q:["sach2","📚 Sachaufgaben in zwei Schritten"],zo:["paeckchen","🕵️ Tabellen und Regeln"],ug:["zahlen","🔢 Ungleichungen"],gl:["zahlen","🔢 Gleichungen"],pv:["zahlen","🔢 Punkt vor Strich"],ht:["zahlen","🔢 Hundertertafel"],md:["maldurch","✖️ Mal und Geteilt bis 1000"],gr:["zahlen","🔢 Geschickt rechnen"],er:["zahlen","🔢 Ergänzen"],ue:["schrift","✍️ Überschlagen"],ks:["schrift","✍️ Im Kopf oder schriftlich"],kl:["maldurch","✖️ Klammern"],kx:["expedition","🗺️ Mathe-Expedition"],ky:["expedition","🗺️ Mathe-Expedition"]})[p] || ["mix","🎲 Verschiedenes"]; }
   function eingabe(frage, felder, soll, o){ return Object.assign({art:"eingabe", frage, felder, soll}, o); }
   // ---------- Blitzrechnen: Bilder ----------
   // Zwanzigerfeld: zwei Reihen à 10, nach 5 eine Lücke (Kraft der Fünf)
@@ -847,7 +872,21 @@
   }
 
   // reine Rechenaufgabe: große Aufgabe, ein Zahlenfeld
-  function rechen(text, soll, probe, erkl){ return eingabe(`<span class="ziel" style="font-size:34px">${text}</span>`, [F.zahl], soll, {tag:"kopf", sollText:String(soll), erkl, probe}); }
+  function rechen(text, soll, probe, erkl){ return eingabe(`<span class="ziel" style="font-size:34px">${text}</span>`, [F.zahl], soll, {tag:"kopf", sollText:String(soll), erkl, probe, aus:text}); }
+  // ---------- 15.12.2026 (Testversion): Diagnose nach einem Fehler (diagnose.js) ----------
+  // Nur im Üben, nicht im Test und nicht im Blitzrechnen. Die Prüfaufgaben zählen nicht – gewertet ist die erste Antwort.
+  if(!window.Diagnose){ try{ const s=document.createElement("script"); s.src="diagnose.js?v=20261215b"; document.head.appendChild(s); }catch(e){} }
+  function probeAufgabe(s, D){
+    const n=D.P.erg.length, kopf = s.rolle==="nochmal" ? "🔍 Schau noch einmal ganz genau hin:" : `🔍 Kleine Hilfsfrage ${n}:`;
+    return {art:"eingabe", frage:`<div style="font-size:16px;font-weight:800;color:#b45309;margin-bottom:6px">${kopf}</div><span class="ziel" style="font-size:34px">${s.text}</span>`,
+            felder:[F.zahl], soll:s.soll, sollText:String(s.soll), erkl:"", diag:true, key:"dia", typ:"g_dia", tag:"dia"};
+  }
+  function diagStart(a, summe, zusatz){
+    if(!window.Diagnose || !a.aus || summe===null || summe===undefined || runde.modus==="Test" || runde.blitz || WAS==="blitz") return false;
+    const A=Diagnose.ausdruck(a.aus); if(!A || A.w!==a.soll) return false;
+    const P=Diagnose.plan(A, summe), s=Diagnose.naechste(P); if(!s) return false;
+    runde.dia={P, orig:a, zusatz}; runde.dia.schritt=probeAufgabe(s, runde.dia); return true;
+  }
   // ===== 28.11.2026: Tabellen und Zuordnungen, Spiegeln, „Was kann stimmen?", Fahrplan, Geld auf verschiedenen Wegen, Sparschweine =====
   const TD="border:1px solid rgba(128,128,128,.75);padding:6px 11px;text-align:center;min-width:30px", TH=TD+";background:rgba(250,204,21,.24);font-weight:800";
   const FRAG='<b style="color:#f59e0b;font-size:1.15em">?</b>';
@@ -1004,7 +1043,91 @@
     return `<svg width="220" height="160" viewBox="0 0 220 160">${t}</svg>`; }
   function roemisch(n){ const T=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]; let s=""; T.forEach(([v,z])=>{ while(n>=v){ s+=z; n-=v; } }); return s; }
   const ZEITLEISTE=[["Der Buchdruck wird in Mainz erfunden",1450],["Kolumbus kommt nach Amerika",1492],["Die erste Eisenbahn fährt in Deutschland",1835],["Das erste Auto fährt",1886],["Menschen landen auf dem Mond",1969],["Die Mauer in Berlin fällt",1989],["Der Euro wird als Bargeld eingeführt",2002],["Die Elbphilharmonie in Hamburg wird eröffnet",2017]];
+  // ===== Mathe-Expedition (16.12.2026): Balkenwaage im Gleichgewicht – links Gewichtsstücke, rechts Gegenstand und Gewichtsstücke =====
+  function waageRahmen(innenL, innenR){
+    const schale=c=>`<line x1="${c}" y1="46" x2="${c-46}" y2="120" stroke="#cbd5e1" stroke-width="1.5"/><line x1="${c}" y1="46" x2="${c+46}" y2="120" stroke="#cbd5e1" stroke-width="1.5"/>`+
+      `<path d="M${c-52} 120 Q${c} 138 ${c+52} 120 Z" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>`;
+    return `<svg viewBox="0 0 320 186" role="img" aria-label="Balkenwaage im Gleichgewicht" style="width:100%;max-width:360px">`+
+      `<rect x="128" y="172" width="64" height="9" rx="3" fill="#64748b"/><line x1="160" y1="40" x2="160" y2="174" stroke="#94a3b8" stroke-width="6"/>`+
+      `<line x1="70" y1="44" x2="250" y2="44" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/><circle cx="160" cy="44" r="7" fill="#fbbf24"/>`+
+      schale(70)+schale(250)+innenL+innenR+`</svg>`;
+  }
+  function gewichtStuecke(liste, mitte, unten){
+    const G={50:[24,18],100:[30,24],200:[34,30],500:[40,36]}, breit=liste.reduce((s,v)=>s+G[v][0]+4,-4); let x=mitte-breit/2, s="";
+    liste.forEach(v=>{ const [w,h]=G[v]; s+=`<rect x="${x}" y="${unten-h}" width="${w}" height="${h}" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/><rect x="${x+w/2-4}" y="${unten-h-5}" width="8" height="6" rx="2" fill="#94a3b8" stroke="#1e293b"/>`+
+      `<text x="${x+w/2}" y="${unten-h/2+4}" text-anchor="middle" font-size="${v>=100?10:9}" font-weight="800" fill="#0f172a">${v} g</text>`; x+=w+4; });
+    return {s, breit};
+  }
+  function waageBild(L, R, emo){
+    const l=gewichtStuecke(L,70,120), r=gewichtStuecke(R,0,120), ges=r.breit+36+4, x0=250-ges/2;
+    const rechts=`<text x="${x0+17}" y="117" text-anchor="middle" font-size="32">${emo}</text>`+gewichtStuecke(R, x0+40+r.breit/2, 120).s;
+    return waageRahmen(l.s, rechts);
+  }
+  function waageWuerfel(t, k, emo){
+    const W=13, gap=4, breit=t*W+(t-1)*gap; let s="";
+    for(let i=0;i<t;i++) for(let j=0;j<k;j++) s+=`<rect x="${70-breit/2+i*(W+gap)}" y="${120-(j+1)*W}" width="${W}" height="${W}" fill="#fbbf24" stroke="#78350f" stroke-width="1.3"/>`;
+    const proReihe=Math.min(3,t), zeilen=Math.ceil(t/proReihe); let e="";
+    for(let i=0;i<t;i++){ const z=Math.floor(i/proReihe), n=Math.min(proReihe, t-z*proReihe), p=i-z*proReihe; e+=`<text x="${250+(p-(n-1)/2)*28}" y="${117-z*26}" text-anchor="middle" font-size="25">${emo}</text>`; }
+    return waageRahmen(s, e);
+  }
   const BAU={
+    // ===== Mathe-Expedition (16.12.2026): Aufgaben im Format der Vergleichsarbeiten Klasse 2 und 3 – eigene Zahlen, eigene Bilder =====
+    // kx_ = Zahlen und Rechnen (darf auch in den Wolkenkratzer) · ky_ = Größen, Daten, Knobeln (nur Zoo, Mischung, Expedition)
+    kx_plus3(){ let a,b,s; do{ a=rnd(12,68)*10+rnd(1,9); b=rnd(10,40)*10+rnd(1,9); s=a+b; }while(s>999 || s-100<100 || (a%10)+(b%10)<10);
+      // Ablenker wie im Testheft: Übertrag vergessen (−10, −100) oder Hunderter verrutscht (+90)
+      const opts=[...new Set([s, s-10, s-100, s+90, s+10])].filter(x=>x>0 && x<1000).slice(0,4);
+      return {art:"wahl", frage:`Kreuze das richtige Ergebnis an.<br><span class="ziel">${a} + ${b} =</span>`, optionen:mische(opts.map(String)), ok:String(s), tag:"plus3", sollText:String(s), falle:s-10, falleArt:"uebertrag",
+        erkl:`Rechne Schritt für Schritt: ${a} + ${Math.floor(b/100)*100} = ${a+Math.floor(b/100)*100}, + ${Math.floor(b%100/10)*10} = ${a+Math.floor(b/10)*10}, + ${b%10} = <b>${s}</b>. Achtung: ${a%10} + ${b%10} ist mehr als 10 – da kommt ein Zehner dazu.`}; },
+    kx_minus3(){ let a,b,s; do{ a=rnd(30,98)*10+rnd(0,9); b=rnd(10,50)*10+rnd(1,9); s=a-b; }while(s<100 || (a%10)>=(b%10));
+      const opts=[...new Set([s, s+10, s+100, s-90, s-10])].filter(x=>x>0 && x<1000).slice(0,4);
+      return {art:"wahl", frage:`Kreuze das richtige Ergebnis an.<br><span class="ziel">${a} − ${b} =</span>`, optionen:mische(opts.map(String)), ok:String(s), tag:"minus3", sollText:String(s), falle:s+10, falleArt:"uebertrag",
+        erkl:`${a} − ${Math.floor(b/100)*100} = ${a-Math.floor(b/100)*100}, − ${Math.floor(b%100/10)*10} = ${a-Math.floor(b/10)*10}, − ${b%10} = <b>${s}</b>. Probe: ${s} + ${b} = ${a}.`}; },
+    // Mitte bis 100 (Klasse 2) – die schwache Stelle aus der Auswertung: erst den Abstand, dann die Hälfte
+    kx_mitte(){ const d=aus([10,20,20,30,40,40,60]), a=rnd(0,Math.floor((100-d)/2))*2, b=a+d, m=a+d/2;
+      return eingabe(`Welche Zahl liegt <span class="ziel">genau in der Mitte</span> zwischen <span class="ziel">${a}</span> und <span class="ziel">${b}</span>?`, [F.zahl], m,
+        {bild:feinStrahl(a,b,{marken:[a,b], pfeile:[{w:m,t:"?"}]}), tag:"mitte", sollText:String(m), falle:d/2, falleArt:"ablesen",
+         erkl:`Von ${a} bis ${b} sind es ${d}. Die Hälfte davon ist ${d/2}. ${a} + ${d/2} = <b>${m}</b>. Probe: ${m} + ${d/2} = ${b}.`}); },
+    // Für alle Reihen gilt dieselbe Regel – zwei Reihen ganz, in der dritten fehlt eine Zahl
+    kx_reihen2(){ return BAU._reihen(false); }, kx_reihen3(){ return BAU._reihen(true); },
+    _reihen(k3){ const d=k3?aus([3,4,6,7,8,9,11,12,15,25]):aus([2,3,4,5,10]), minus=Math.random()<0.3, s=minus?-d:d;
+      const reihe=st=>[0,1,2,3].map(i=>st+i*s), lo=minus?3*d+1:1, hi=k3?(minus?400:400):(minus?99:99-3*d);
+      const st=[0,1,2].map(()=>rnd(lo,Math.max(lo,hi))), R=st.map(reihe), luecke=rnd(1,3), soll=R[2][luecke];
+      const box=v=>`<span style="display:inline-block;min-width:46px;padding:6px 4px;margin:2px;border:2px solid #94a3b8;border-radius:6px;text-align:center;font-weight:800">${v}</span>`;
+      return {art:"luecken", frage:`Für alle 3 Reihen gilt <span class="ziel">dieselbe Regel</span>. Ergänze die fehlende Zahl.`,
+        bild:`<div style="font-size:19px;line-height:1.6">${R[0].map(box).join("")}<br>${R[1].map(box).join("")}</div>`,
+        teile:R[2].map((z,i)=>({z, frei:i===luecke})), tag:"reihen", sollText:String(soll),
+        erkl:`In den ersten Reihen kommt immer <b>${minus?"−":"+"} ${d}</b> dazu${minus?" (es wird kleiner)":""}. Also: ${R[2][luecke-1]} ${minus?"−":"+"} ${d} = <b>${soll}</b>.`}; },
+    // Aufteilen mit Rest: Wie viele Seiten / Autos / Kartons braucht man? (der Rest braucht noch einen Platz)
+    kx_aufteilen(){ const K=[["Fotos","ein Fotoalbum","Auf jede Seite passen","Seiten"],["Kinder","Autos","In jedes Auto passen","Autos"],["Eier","Eierkartons","In jeden Karton passen","Kartons"],
+        ["Bücher","ein Regal","Auf jedes Brett passen","Bretter"],["Kinder","Ruderboote","In jedes Boot passen","Boote"],["Muffins","Dosen","In jede Dose passen","Dosen"]];
+      const c=aus(K), k=aus([4,5,6,8,9,10]); let n; do{ n=rnd(2*k+1, Math.min(99,10*k)); }while(n%k===0); const q=Math.floor(n/k), voll=Math.random()<0.25, ok=voll?q:q+1;
+      const frage = voll ? `Es gibt <span class="ziel">${n} ${c[0]}</span>. ${c[2]} <span class="ziel">${k}</span>. Wie viele ${c[3]} werden <span class="ziel">ganz voll</span>?`
+        : `Es gibt <span class="ziel">${n} ${c[0]}</span>. ${c[2]} <span class="ziel">${k}</span>. Wie viele ${c[3]} braucht man <span class="ziel">mindestens</span>?`;
+      return {art:"wahl", frage, optionen:[q-1,q,q+1,q+2].map(String), ok:String(ok), tag:"aufteilen", sollText:String(ok),
+        erkl:`${n} : ${k} = ${q} Rest ${n-q*k}. ${voll ? `<b>${q}</b> ${c[3]} werden ganz voll, die übrigen ${n-q*k} reichen für keinen vollen mehr.` : `${q} ${c[3]} sind voll – aber ${n-q*k} ${c[0]} sind noch übrig. Die brauchen noch einen Platz: <b>${q+1}</b>.`}`}; },
+    ky_waageG(){ const D=[["Apfel","🍎","der"],["Birne","🍐","die"],["Tomate","🍅","die"],["Zwiebel","🧅","die"],["Kartoffel","🥔","die"],["Orange","🍊","die"]];
+      let L,R,x; do{ L=mische([50,100,100,200,200,500]).slice(0,rnd(2,3)); R=mische([50,100,200]).slice(0,rnd(1,2)); x=L.reduce((a,b)=>a+b,0)-R.reduce((a,b)=>a+b,0); }while(x<50 || x>400);
+      const d=aus(D), DE=d[2]==="der"?"Der":"Die";
+      return eingabe(`Die Waage ist im Gleichgewicht. <span class="ziel">Wie viel Gramm wiegt ${d[2]} ${d[0]}?</span>`, [F.g], x, {bild:waageBild(L, R, d[1]), tag:"waage", sollText:`${x} g`,
+        erkl:`Links liegen ${L.join(" g + ")} g = ${L.reduce((a,b)=>a+b,0)} g. Rechts liegen schon ${R.join(" g + ")} g. Es fehlen ${L.reduce((a,b)=>a+b,0)} g − ${R.reduce((a,b)=>a+b,0)} g = <b>${x} g</b>. ${DE} ${d[0]} wiegt ${x} g.`}); },
+    ky_waageT(){ const t=rnd(2,5), k=rnd(2,4), weg=t===2?1:rnd(1,Math.min(2,t-1)), D=aus([["Tassen","Tasse","☕","eine","jede"],["Dosen","Dose","🥫","eine","jede"],["Äpfel","Apfel","🍏","einen","jeden"]]);
+      return eingabe(`Die Waage ist im Gleichgewicht: ${t} gleiche ${D[0]} wiegen so viel wie ${t*k} Würfel. Jemand nimmt <span class="ziel">${weg===1?D[3]+" "+D[1]:weg+" "+D[0]}</span> weg. <span class="ziel">Wie viele Würfel</span> muss man wegnehmen, damit die Waage wieder im Gleichgewicht ist?`, [F.zahl], weg*k,
+        {bild:waageWuerfel(t, k, D[2]), tag:"waage", sollText:String(weg*k), falle:weg, falleArt:"eins",
+         erkl:`${t*k} Würfel : ${t} ${D[0]} = ${k} Würfel für ${D[4]} ${D[1]}. ${weg===1?D[3][0].toUpperCase()+D[3].slice(1)+" "+D[1]+" weg":weg+" "+D[0]+" weg"} → ${weg} · ${k} = <b>${weg*k}</b> Würfel weg.`}); },
+    ky_preis(){ const p=aus([1,1,2]), s=aus([5,10,10]), q=p*s-aus(p===1?[1,1,2]:[1,2,3]), D=aus([["Bleistift","Bleistifte"],["Radiergummi","Radiergummis"],["Heft","Hefte"],["Ball","Bälle"]]);
+      const best=n=>{ let m=Infinity; for(let k=0;k<=Math.ceil(n/s);k++) m=Math.min(m, k*q+Math.max(0,n-k*s)*p); return m; };
+      const ns=[...new Set([rnd(s-3,s-1), rnd(s+1,s+3), s*2+rnd(0,4)])].sort((a,b)=>a-b);
+      return {art:"luecken", frage:`${aus(["Ein","Ein","Ein"])} ${D[0]} kostet <span class="ziel">${p} €</span>. Ein <span class="ziel">${s}er-Päckchen</span> kostet <span class="ziel">${q} €</span>. Trage jeweils den <span class="ziel">günstigsten Preis</span> in Euro ein.`,
+        teile:ns.map(n=>({vor:`${n} ${D[1]}`, z:best(n), frei:true})), tag:"preis", sollText:ns.map(n=>`${n}: ${best(n)} €`).join(" · "),
+        erkl:ns.map(n=>{ const k=Math.floor(n/s), r=n-k*s, A=k*q+r*p, B=(k+1)*q;
+          return `<b>${n}</b>: ${k?`${k} Päckchen`:""}${k&&r?" + ":""}${r?`${r} einzeln`:""} = ${A} €${r?` · oder ${k+1} Päckchen = ${B} €`:""} → <b>${Math.min(A,B)} €</b>`; }).join("<br>")+`<br>Probiere immer beides: einzeln kaufen und ein Päckchen mehr – was ist billiger?`}; },
+    ky_mischung(){ const n=aus([6,8,10,12]), h=n/2, zwei=Math.random()<0.7;
+      const opts=[...new Set([[h,h],[n-1,1],[n,0],[h+1,h-1],[h+2,h-2]].map(([r,g])=>`${r} rote und ${g} gelbe`))].slice(0,4);
+      return {art:"wahl", frage: zwei ? `Du füllst <span class="ziel">${n} Kugeln</span> in einen Beutel. Sie können rot oder gelb sein. Jemand zieht mit geschlossenen Augen zwei Kugeln. Wie füllst du den Beutel, damit die Chance am größten ist, <span class="ziel">eine rote und eine gelbe</span> zu ziehen?`
+          : `Du füllst <span class="ziel">${n} Kugeln</span> in einen Beutel. Sie können rot oder gelb sein. Wie füllst du den Beutel, damit man <span class="ziel">ganz sicher zwei rote</span> zieht?`,
+        optionen:mische(opts), ok:zwei?opts[0]:opts[2], tag:"zufall", sollText:zwei?opts[0]:opts[2],
+        erkl: zwei ? `Wenn von beiden Farben <b>gleich viele</b> drin sind (${h} und ${h}), passt zu jeder gezogenen Kugel am öftesten eine Kugel der anderen Farbe. Bei ${n-1} roten und 1 gelben zieht man fast immer zwei rote.`
+          : `Nur wenn <b>alle ${n} Kugeln rot</b> sind, ist es sicher. Ist auch nur eine gelbe drin, könnte man sie ziehen.`}; },
     // ===== 29.11.2026: Klasse 4 =====
     kl_rechnen(){ const art=aus(["plusMal","malMinus","minusGeteilt","hundertMinus","malPlusKl"]); let text, w, f, weg;
       if(art==="plusMal"){ const a=rnd(3,15), b=rnd(2,9), c=rnd(3,9); text=`(${a} + ${b}) · ${c}`; w=(a+b)*c; f=a+b*c; weg=`${a} + ${b} = ${a+b}, dann ${a+b} · ${c} = <b>${w}</b>`; }
@@ -2676,7 +2799,7 @@
   function euroLaenge(c){ const m=Math.floor(c/100), r=c%100; return m&&r ? `${m} m ${r} cm` : m ? `${m} m` : `${r} cm`; }
   function baueAufgabe(st, typ){ typ=typ||aus(st.typen); UHR_MIN=st.uhr||null; const a=BAU[typ](); a.st=st; a.typ=typ; a.key=`${st.id}|${typ}`; return a; }
   // Aufgabenarten außerhalb von Rechnen und Zahlen: Formen, Geld, Längen, Gewichte, Zeit/Kalender, Uhr, Daten, Sachaufgaben
-  const istAndere=t=>/^(f|g|gs|l|w|k|u|zs|d|q)_/.test(String(t));
+  const istAndere=t=>/^(f|g|gs|l|w|k|u|zs|d|q|ky)_/.test(String(t));
   const bereichVon=t=>{ const p=String(t).split("_")[0]; return {gs:"g", zs:"k"}[p]||p; };
   const ZOO_ANDERE=l=>l.filter(istAndere).length;
   function baueRunde(st, typen){
@@ -2715,7 +2838,7 @@
     lauf++;
     if(WAS==="blitz") BL = modus==="mine" ? 2 : stufeWahl(st.id);
     const blitz = WAS==="blitz" && modus==="Test";
-    runde={st, modus, aufgaben:blitz ? blitzAufgaben(st) : baueRunde(st, typen), i:0, richtig:0, gestellt:[], fehler:[], antworten:[], verlauf:[], start:Date.now(), fehlerTexte:[], blitz, lv:BL, ziel:WAS==="blitz"?zielFuer(st,BL):0, sofort:0};
+    runde={st, modus, dia:null, diagnosen:[], aufgaben:blitz ? blitzAufgaben(st) : baueRunde(st, typen), i:0, richtig:0, gestellt:[], fehler:[], antworten:[], verlauf:[], start:Date.now(), fehlerTexte:[], blitz, lv:BL, ziel:WAS==="blitz"?zielFuer(st,BL):0, sofort:0};
     $("spielTitel").textContent=(blitz?"⚡ Blitz":modus==="Test"?"Test":modus==="mine"?"Meine Aufgaben":"Üben")+" · "+st.name+(WAS==="blitz" && modus!=="mine" ? " · "+LVN[BL] : "");
     zeige("spiel"); if(blitz) starteBlitz(); naechste();
   }
@@ -2734,10 +2857,11 @@
     }, 200);
   }
   function naechste(){
-    if(runde.i>=runde.aufgaben.length){ fertig(); return; }
+    const diaA = runde.dia && runde.dia.schritt;
+    if(!diaA && runde.i>=runde.aufgaben.length){ fertig(); return; }
     wartet=false;
-    const a=runde.aufgaben[runde.i];
-    if(!a.wiederholt) runde.gestellt.push(a.key);
+    const a=diaA || runde.aufgaben[runde.i];
+    if(!a.wiederholt && !a.diag) runde.gestellt.push(a.key);
     try{ if(localStorage.getItem("uhr_test_frei")==="1") window.__aufgabe=a; }catch(e){}      // nur für automatische Tests (Lehrer-Testschalter)
     $("rueck").textContent=""; $("erkl").innerHTML="";
     const luecke = WAS==="blitz" && a.art==="eingabe" && a.felder.length===1;
@@ -2940,6 +3064,20 @@
     stoppZeit(); wartet=true;
     const zu=document.querySelector("#buehne .bild.weg"); if(zu){ zu.classList.remove("weg"); const d=zu.querySelector(".blickDeckel"); if(d) d.remove(); }
     const lk=$("luecke");
+    // Diagnose läuft: Prüfaufgabe auswerten (zählt nicht), dann die nächste – oder das Urteil
+    if(a.diag && runde.dia){
+      const D=runde.dia, r=$("rueck"); Diagnose.antwort(D.P, ok, summe);
+      const nx=Diagnose.naechste(D.P);
+      if(nx){ D.schritt=probeAufgabe(nx, D); r.style.color=ok?"var(--good)":"#fb923c"; r.textContent= ok ? "✓ Richtig!" : `Hier ist ${a.sollText} richtig.`; wartet=false; spaeter(ok?850:1800); return; }
+      const u=Diagnose.urteil(D.P); runde.dia=null;
+      runde.diagnosen.push({a:`${D.P.A.a} ${{mal:"·",durch:":",plus:"+",minus:"−"}[D.P.A.op]} ${D.P.A.b}`, x:D.P.x, c:u.code, e:u.ergebnisse});
+      if(u.code==="fluechtig"){ r.style.color="var(--good)"; r.innerHTML=u.kind; wartet=false; spaeter(2800); return; }
+      // zurück zur eigentlichen Aufgabe: sie steht wieder oben, mit der richtigen Lösung
+      $("frage").innerHTML=`<div style="font-size:16px;font-weight:800;color:#b45309;margin-bottom:6px">Deine Aufgabe war:</div>`+D.orig.frage;
+      $("buehne").innerHTML=`<div style="font-size:26px;font-weight:900;margin:6px 0;width:100%;text-align:center">= <span style="color:var(--good)">${D.orig.sollText}</span></div>`;
+      r.style.color="var(--text)"; r.textContent=`${ok?"✓ Die letzte Hilfsfrage war richtig. ":""}Bei deiner Aufgabe ist ${D.orig.sollText} richtig.`;
+      erklZeigen(D.orig, `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,.14);font-weight:700">🔍 ${u.kind}</div>`+(D.zusatz||"")); return;
+    }
     // Blitzrechnen üben: Beim ersten Fehler darf man es noch einmal probieren – erst beim zweiten kommt die Erklärung
     if(!ok && WAS==="blitz" && runde.modus==="Training" && a.art==="eingabe" && !a.zweiter){
       a.zweiter=true; wartet=false;
@@ -2978,6 +3116,7 @@
     if(a.zusatz2) zusatz=a.zusatz2;
     if(a.zweiFalsch){ zusatz=`<br><b>Achtung:</b> Hinter dem Komma stehen immer <b>zwei</b> Ziffern – 5 ct schreibt man als „05“, 50 ct als „50“.`; art="groesse_komma"; }
     runde.antworten.push(`${a.typ.slice(2)}|${a.sollText}|${gegebenText}|${art}`);
+    if(diagStart(a, summe, zusatz)){ r.style.color="#fb923c"; r.textContent="Das stimmt noch nicht. 🔍 Wir schauen genauer hin …"; wartet=false; spaeter(1500); return; }
     r.style.color="var(--bad)"; r.textContent=`Das stimmt noch nicht. Richtig ist ${a.sollText}.`;
     if(runde.modus==="Test"){ wartet=false; spaeter(runde.blitz?1300:1700); return; }
     erklZeigen(a, zusatz);
@@ -3088,6 +3227,7 @@
       modus:r.modus==="Test"?"Test":"Training", reihe:mine?"mine":"s"+r.st.id, zr:r.st.id, stufe:r.modus==="Test"?(WAS==="blitz"?["Leicht","Mittel","Schwer"][r.lv-1]:"Mittel"):(mine?"eigene Fehler":r.st.name), stufeName:mine?"Meine Aufgaben":r.st.name,
       richtig:r.richtig, falsch:r.aufgaben.length-r.richtig, prozent:proz, bestanden:r.modus==="Test"?(bestanden?"Ja":"Nein"):"–", dauer:Math.round((Date.now()-r.start)/1000),
       gestellt:r.gestellt.slice(), fehler:r.fehler.slice(), antworten:r.antworten.slice() };
+    if(r.diagnosen && r.diagnosen.length) eintrag.diagnose=r.diagnosen.slice(0,30);   // 15.12.2026: Ergebnis der Fehler-Diagnose
     if(r.tiere) eintrag.tiere=r.tiere.slice();           // Mein Zoo: die in dieser Runde gewonnenen Tiere
     if(r.schluessel) eintrag.schluessel=true;            // Runde für den goldenen Schlüssel im Wolkenkratzer
     if(WAS==="blitz" && !mine){ eintrag.lv=r.lv; eintrag.sofort=r.sofort; eintrag.stufeName=`${r.st.name} · ${LVN[r.lv]}`; }
@@ -3150,7 +3290,7 @@
   const zooStufenName=id=>{ const s=stufe(id); return s ? s.name.replace(/^Zoo-Runde /,"") : ""; };
   // Zoo: Fehler aus den ANDEREN Trainern (Geld, Uhr-Aufgaben, Stellenwerte …) – pro Runde kommt eine davon wieder.
   // Schlüssel im Zoo: "<programm>:<alter Schlüssel>". Nach 3 richtigen Antworten (auch im Zoo) gilt der Fehler als behoben (Wdh).
-  const FEHLER_APPS=["maldurch","geld","gewichte","laengen","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","stellen","paeckchen","blitz","turm"];      // turm: Rechenaufgaben ab Etage 51
+  const FEHLER_APPS=["maldurch","geld","gewichte","laengen","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","stellen","paeckchen","blitz","turm","expedition"];      // turm: Rechenaufgaben ab Etage 51
   let ALLE=null;
   function ladeAlle(){
     if(WAS!=="zoo" || !db || !playerName) return; const wer=playerName;
@@ -3165,7 +3305,7 @@
   function zuHochFuersKind(app, typ){
     const kind=zooStartKlasse(); if(!(kind>=1 && kind<=4) || zooProfi()) return false;
     const L={geld:GELD, laengen:LAENGEN, gewichte:GEWICHTE, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, sach2:SACH2,
-      strahl:STRAHL, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH, mix:MIX, blitz:BLITZ}[app];
+      strahl:STRAHL, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH, mix:MIX, blitz:BLITZ, expedition:EXPEDITION}[app];
     const st=(L||[]).filter(s=>(s.typen||[]).includes(typ)); if(!st.length) return false;
     return st.every(s=>{ const m=String(s.name+" "+(s.kurz||"")).replace(/<[^>]+>/g,"").match(/Klasse (\d)/); return !!m && +m[1]>kind; });
   }
@@ -3621,7 +3761,7 @@
       return null; };
     // ===== Förderblatt (08.12.2026): dieselben Aufgaben-Bauer, aber als Papier-Aufgabe (lehrer.html, foerder.js) =====
     const LISTEN={geld:GELD, laengen:LAENGEN, gewichte:GEWICHTE, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, sach2:SACH2,
-      strahl:STRAHL, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH, mix:MIX, zoo:MIX, blitz:BLITZ};
+      strahl:STRAHL, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH, mix:MIX, zoo:MIX, blitz:BLITZ, expedition:EXPEDITION};
     const stufeMit=(app,typ)=>{ for(const l of [LISTEN[app]].concat(Object.values(LISTEN))){ const s=(l||[]).find(s=>(s.typen||[]).includes(typ)); if(s) return s; } return null; };
     const strich=(e,breit)=>`<span class="fbLinie${breit?" breit":""}"></span>${e?` ${e}`:""}`;
     function papier(a){
@@ -3649,6 +3789,7 @@
       return null;
     }
     window.ZooKopf={
+      probe:(app,typ)=>{ const st=stufeMit(app,typ); return st && BAU[typ] ? baueAufgabe(st,typ) : null; },   // 16.12.2026: für Tests der Aufgaben-Bauer
       uhrBild, uhrWort, uhrZeit,     // 09.12.2026: für Arbeitsblätter aus dem Uhr-Trainer
       // zoo = Zoo-Runden des Kindes, alle = alle Einträge des Kindes, klasse/klassenstufe aus einstellungen/freigabe
       setze(o){ o=o||{}; playerName=o.name||""; MEINE=(o.zoo||[]).slice().sort((a,b)=>tsKey(b).localeCompare(tsKey(a))); ALLE=o.alle||[];
@@ -3670,6 +3811,16 @@
         let i=0, versuch=0, seen=new Set(raus.map(a=>a.text));
         while(raus.length<n && versuch++<200 && pool.length){ const typ=pool[i++ % pool.length];
           try{ const a=fuerTurm(baueAufgabe(st,typ)); if(a && !seen.has(a.text)){ seen.add(a.text); raus.push(a); } }catch(e){} }
+        return raus; },
+      // 16.12.2026 (Wunsch der Lehrkraft): Aufgaben der Mathe-Expedition auf jeder Etage des Wolkenkratzers – passend zur Klasse des Kindes
+      // (Klasse 2: Stufen 1–3, ab Klasse 3: Stufen 5–9). Die neuen Testheft-Formate (kx_, ky_) kommen dreimal so oft wie die übrigen.
+      expedition(n){
+        const kl=zooStartKlasse()||KLASSEN_STUFE||3; if(kl<2) return [];
+        const ids=kl===2?[1,2,3]:[5,6,7,8,9], raus=[], seen=new Set(), pool=[];
+        EXPEDITION.filter(s=>ids.includes(s.id)).forEach(st=>[...new Set(st.typen)].filter(t=>BAU[t]).forEach(t=>{ for(let k=0;k<(/^k[xy]_/.test(t)?3:1);k++) pool.push([st,t]); }));
+        const l=mische(pool); let versuch=0;
+        while(raus.length<n && versuch<l.length*2){ const [st,typ]=l[versuch++ % l.length];
+          try{ const a=fuerTurm(baueAufgabe(st,typ)); if(a && !seen.has(a.text)){ seen.add(a.text); a.expedition=true; raus.push(a); } }catch(e){} }
         return raus; },
       istRechnen,
       hat:t=>!!BAU[t],
