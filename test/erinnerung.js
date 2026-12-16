@@ -75,7 +75,7 @@
   // Runde fertig = ein Durchgang wird gespeichert → kurz das Ergebnis zeigen lassen, dann erinnern
   function horche(){ try{
     const DR=firebase.firestore.DocumentReference, CR=firebase.firestore.CollectionReference;
-    const fertig=(ref,d)=>{ try{ if(!d || ["zeit","zoobau","heft","drache","post"].includes(d.app) || !faellig()) return;
+    const fertig=(ref,d)=>{ try{ if(!d || ["zeit","zoobau","hafen","heft","drache","post"].includes(d.app) || !faellig()) return;
         const pfad=String((ref&&ref.path)||(ref&&ref.parent&&ref.parent.path)||""); if(pfad.split("/")[0]!=="ergebnisse") return;
         setTimeout(versuche, 2500); }catch(e){} };
     const set=DR.prototype.set; DR.prototype.set=function(d,o){ fertig(this,d); return set.apply(this, arguments); };

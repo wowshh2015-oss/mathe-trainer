@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mathe-Expedition">
+<title>Mathe-Expedition</title>
+<!-- 16.12.2026: Expedition zu den 5 Inseln (Bilder von der Lehrkraft). Aufgaben aus groessen.js (ZooKopf.insel), gespeichert als app "expedition", modus "Insel"/"Fahrt";
+     gekaufte Schiffe als app "hafen" (eine Zeile je Kind und Gerät, kein Durchgang). -->
+<script src="anmeldung.js?v=20261216a"></script>
+<script src="komfort.js?v=20261216a"></script>
+<style>
+  :root{ --bg:#f6ead0; --card:#fffaf0; --card2:#e5cf9f; --text:#3f2a14; --muted:#8a6a45; --accent:#0e7490; --good:#2f9e44; --bad:#d9480f; --gold:#c9932b;
+    --rahmen:#d4a64a; --blau:#0c4a6e; --shadow:0 6px 20px rgba(120,80,20,.18); }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:linear-gradient(180deg,#bfe6f5 0%,#f6ead0 40%,#f1dfba 100%) fixed;
+    color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:14px}
+  .app{width:100%;max-width:780px}
+  .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  h1{font:900 clamp(24px,6vw,34px)/1.1 Georgia,"Times New Roman",serif;color:var(--blau);margin:2px 0 10px;text-align:center}
+  .card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow),inset 0 0 0 2px #fff6e0;border:3px solid var(--rahmen);margin-bottom:16px}
+  label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+  input[type=text]{width:100%;font-size:20px;padding:13px 16px;border-radius:12px;border:2px solid var(--card2);background:#fff;color:var(--text);outline:none}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-size:18px;font-weight:800;padding:14px 20px;color:#fff;
+    background:linear-gradient(180deg,#22a5c4,#0e7490);box-shadow:0 4px 0 #0b4f63;text-shadow:0 1px 0 rgba(0,0,0,.25);transition:.12s}
+  button:hover{filter:brightness(1.06)} button:active{transform:translateY(2px);box-shadow:0 2px 0 #0b4f63} button:disabled{opacity:.5;cursor:not-allowed}
+  button.ghost{background:#fff8e7;color:#6b4423;border:2px solid var(--card2);box-shadow:0 3px 0 #e5cf9f;text-shadow:none;font-weight:700}
+  button.gold{background:linear-gradient(180deg,#facc15,#d97706);color:#3b2603;box-shadow:0 4px 0 #92400e;text-shadow:none}
+  button.klein{font-size:15px;padding:10px 14px} button.full{width:100%}
+  .hide{display:none!important}
+  .backbtn{color:var(--muted);font-size:14px;font-weight:600;text-decoration:none;display:inline-block;margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .pill{display:inline-block;background:#e0f2fe;color:#075985;border:1px solid #bae6fd;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800}
+  .pill.gold{background:#fdf0d2;color:#8a5a12;border-color:#f0d49a}
+  .reihe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px} .reihe button{flex:1}
+  .info{background:#fdf2dc;border:1px solid #f0dcae;border-radius:12px;padding:12px 14px;font-size:14.5px;color:#6b4f2c;line-height:1.5}
+  .gross{font:900 25px/1.2 Georgia,serif;text-align:center;margin:4px 0 10px;color:var(--blau)}
+  .status{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+  .credit{text-align:center;color:var(--muted);font-size:13px;margin:22px 0 6px} .credit a{color:var(--muted)}
+  /* Karten */
+  .karte{position:relative;border-radius:16px;overflow:hidden;border:4px solid #e9d29a;box-shadow:0 4px 14px rgba(60,40,10,.25);background:#2a7ab0}
+  .karte>img.grund{display:block;width:100%;height:auto}
+  .hot{position:absolute;transform:translate(-50%,-50%);width:27%;aspect-ratio:1.5;border-radius:50%;cursor:pointer;background:transparent;border:0;box-shadow:none;padding:0}
+  .hot:hover,.hot:focus-visible{background:radial-gradient(closest-side,rgba(255,255,255,.28),transparent)}
+  .schild{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);white-space:nowrap;background:rgba(255,250,235,.94);color:#3f2a14;border:2px solid #d4a64a;border-radius:999px;
+    padding:3px 10px;font:800 clamp(11px,2.4vw,15px)/1.25 "Segoe UI",sans-serif;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .schild img{height:1.5em;vertical-align:-.45em;margin-left:3px}
+  .hot.kompass .schild{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.35),0 2px 6px rgba(0,0,0,.25)}
+  .meinSchiff .fl{position:absolute;left:52%;top:-14%;display:flex;gap:1px} .meinSchiff .fl img{width:34%;min-width:14px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+  .meinSchiff img.sch{width:100%;display:block}
+  .meinSchiff{position:absolute;width:13%;transform:translate(-50%,-70%);transition:left 1.6s ease-in-out,top 1.6s ease-in-out;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+  .kompassBox{position:absolute;left:51%;top:83.5%;width:14%;transform:translate(-50%,-50%);cursor:pointer;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+  .kompassBox img{width:100%;display:block} .kompassBox .nadel{position:absolute;left:0;top:0;transition:transform 1.4s cubic-bezier(.3,1.6,.5,1)}
+  .stopp{position:absolute;transform:translate(-50%,-50%);width:6.2%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font:900 clamp(11px,2.3vw,19px)/1 "Segoe UI",sans-serif;color:#fff;background:rgba(15,23,42,.55);border:3px solid rgba(255,255,255,.85);text-shadow:0 1px 2px #000;pointer-events:none}
+  .stopp.ok{background:linear-gradient(180deg,#facc15,#d97706);border-color:#fff7d6;color:#3b2603;text-shadow:none}
+  .stopp.jetzt{background:#0e7490;border-color:#fff;animation:puls 1.3s infinite}
+  @keyframes puls{0%{box-shadow:0 0 0 0 rgba(14,116,144,.8)}70%{box-shadow:0 0 0 14px rgba(14,116,144,0)}100%{box-shadow:0 0 0 0 rgba(14,116,144,0)}}
+  .schatz{position:absolute;transform:translate(-50%,-60%);width:11%;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+  .nebel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .leiste{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0 4px}
+  .leiste img{height:30px;vertical-align:middle}
+  /* Spiel */
+  .herzen{font-size:26px;letter-spacing:3px} .herzen .weg{opacity:.25;filter:grayscale(1)}
+  .fortschritt{display:flex;gap:5px;margin:8px 0 14px} .fortschritt i{flex:1;height:9px;border-radius:999px;background:#f1e4c6;border:1px solid var(--card2)}
+  .fortschritt i.ok{background:var(--good);border-color:var(--good)}
+  .frage{font-size:24px;font-weight:800;text-align:center;margin:8px 0 18px;color:var(--blau);line-height:1.35}
+  .frage .ziel{color:#b45309} .frage b{color:#b45309}
+  .zkBild{margin:10px auto 0;font-size:16px;letter-spacing:0} .zkBild svg{max-width:100%;height:auto}
+  html:not(.hell) .zkBild{background:#1e293b;border-radius:14px;padding:8px 10px}
+  .antwortzeile{display:flex;gap:12px;align-items:center} .felder{flex:1;display:flex;gap:6px;align-items:center;min-width:0}
+  .felder input{flex:1;min-width:0;width:100%;font-size:30px;text-align:center;padding:12px 6px} .felder span{font-weight:900;font-size:22px;color:var(--blau)}
+  .optionen button svg{max-width:100%;height:auto;display:block;margin:auto} .optionen button .emo{font-size:40px}
+  .optionen{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .optionen button{background:#fff8e7;color:var(--text);border:3px solid var(--card2);box-shadow:0 4px 0 #e5cf9f;text-shadow:none;font-size:19px;padding:14px 8px}
+  .optionen button.richtig{background:#d3f9d8;border-color:#2f9e44} .optionen button.falsch{background:#ffe3e3;border-color:#e03131}
+  .rueck{min-height:28px;text-align:center;font-size:18px;font-weight:800;margin-top:14px}
+  /* Funde, Logbuch, Hafen */
+  .wahl3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+  .fk{background:#fffaf0;border:3px solid #e3c98f;border-radius:16px;padding:8px 6px;text-align:center;cursor:pointer;font-weight:800;font-size:14px;color:var(--text);line-height:1.2;transition:.15s}
+  .fk:hover{transform:translateY(-3px);border-color:#0e7490} .fk img{width:100%;max-width:150px;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto 4px}
+  .fk.selten{border-color:#e5a50a;background:radial-gradient(circle at 50% 35%,#fff3c4,#fffaf0 70%);box-shadow:0 0 14px rgba(229,165,10,.45)}
+  .fk small{display:block;color:#b45309;font-size:12px;margin-top:2px}
+  .buch{position:relative;background:url(bilder/expedition/logbuch.webp) center/100% 100% no-repeat;padding:6% 7% 7%;border-radius:12px;min-height:300px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+  .tabs button{font-size:14px;padding:8px 10px;background:#fff8e7;color:#6b4423;border:2px solid var(--card2);box-shadow:0 2px 0 #e5cf9f;text-shadow:none}
+  .tabs button.an{background:#0e7490;color:#fff;border-color:#0e7490}
+  .sammlung{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sm{text-align:center;font-size:12.5px;font-weight:700;color:#4a3216;line-height:1.15}
+  .sm img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+  .sm.fehlt img{filter:brightness(0) opacity(.16)} .sm.fehlt{color:#a08868}
+  .sm.selten:not(.fehlt) img{filter:drop-shadow(0 0 6px rgba(234,179,8,.85))}
+  .balken{height:10px;background:#f1e4c6;border-radius:999px;overflow:hidden;margin:6px 0 10px} .balken i{display:block;height:100%;background:linear-gradient(90deg,#22a5c4,#0e7490)}
+  .flotte{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .sk{position:relative;background:#fffaf0;border:3px solid #e3c98f;border-radius:14px;padding:6px;text-align:center;font-weight:800;font-size:14px;color:var(--text)}
+  .sk img{width:100%;aspect-ratio:1.25;object-fit:contain;display:block}
+  .sk.aktiv{border-color:#0e7490;box-shadow:0 0 0 3px rgba(14,116,144,.3)} .sk.zu img{filter:grayscale(1) brightness(.85) opacity(.55)}
+  .sk small{display:block;font-weight:600;color:var(--muted);margin:2px 0 4px;min-height:2.4em}
+  .sk button{width:100%;font-size:14px;padding:8px 6px}
+  .gr{display:block;width:100%;max-width:360px;margin:6px auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+  .muenzen{font-weight:900;color:#8a5a12}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🗺️ Mathe-Expedition</h1>
+
+  <!-- ===== START / SEEKARTE ===== -->
+  <div id="start" class="card">
+    <a class="backbtn" id="menuLink" href="index.html">← Alle Trainer</a>
+    <div id="nameZeile"><label for="name">Name des Kindes</label><input type="text" id="name" placeholder="z. B. Anna" autocomplete="off"><div class="chips" id="nameChips"></div></div>
+    <div id="meer" class="hide">
+      <div class="kopf"><span class="pill" id="kapitaen">Kapitän</span><span class="pill gold" id="geld">🪙 0</span></div>
+      <div class="karte" id="seekarte" style="margin-top:10px"></div>
+      <div class="info" id="kompassText" style="margin-top:10px"></div>
+      <div class="reihe">
+        <button class="gold" id="fahrtBtn">⛵ Große Fahrt</button>
+        <button class="ghost" id="buchBtn">📖 Logbuch</button>
+        <button class="ghost" id="hafenBtn">⚓ Hafen</button>
+      </div>
+      <div style="text-align:center;margin-top:8px"><a class="backbtn" id="uebenLink" href="expedition-trainer.html">📝 Ohne Insel üben – Aufgaben nach Bereichen</a></div>
+      <div class="info" style="margin-top:12px">🏝️ Tippe auf eine Insel und segle hin. Auf jeder Insel gibt es <b>10 Stationen</b>. Für jede Station brauchst du <b>6 richtige Antworten</b> – du hast <b>3 Herzen</b>.<br>
+        🐚 Nach jeder Station suchst du dir <b>einen Fund aus</b>. Am Ende des Weges wartet die <b>Schatzkiste</b> und die <b>Flagge</b> der Insel.<br>
+        🧭 Der <b>Kompass</b> zeigt dir, wo du noch üben solltest – dort findest du öfter <b>seltene Schätze ⭐</b>.<br>
+        ⛵ Die <b>Große Fahrt</b> geht über alle Inseln, wie ein richtiges Testheft. Mit Münzen 🪙 kaufst du im <b>Hafen</b> neue Schiffe.</div>
+      <div class="status" id="status">Verbinde …</div>
+    </div>
+  </div>
+
+  <!-- ===== INSEL ===== -->
+  <div id="insel" class="card hide">
+    <div class="kopf"><button class="ghost klein" id="zurMeer">← Seekarte</button><span class="pill" id="inselName"></span><span class="pill gold" id="geld2">🪙 0</span></div>
+    <div class="karte" id="inselKarte" style="margin-top:10px"></div>
+    <div class="leiste" id="inselLeiste"></div>
+    <button class="full" id="losBtn" style="margin-top:8px">▶ Zur Station</button>
+    <div class="info" id="inselInfo" style="margin-top:10px"></div>
+  </div>
+
+  <!-- ===== SPIEL ===== -->
+  <div id="spiel" class="card hide">
+    <div class="kopf"><span class="pill" id="spielTitel"></span><div class="herzen" id="herzen"></div></div>
+    <div class="fortschritt" id="fortschritt"></div>
+    <div class="frage" id="frage"></div>
+    <div class="antwortzeile" id="zahlZeile"><div class="felder" id="felder"></div><button id="okBtn">OK</button></div>
+    <div class="optionen hide" id="optionen"></div>
+    <div class="rueck" id="rueck"></div>
+    <div style="text-align:center;margin-top:10px"><button class="ghost klein" id="abbruchBtn">⏹ Aufhören</button></div>
+  </div>
+
+  <!-- ===== ERGEBNIS / EXTRA ===== -->
+  <div id="ergebnis" class="card hide">
+    <div class="gross" id="ergTitel"></div>
+    <div id="ergOben"></div>
+    <div class="info" id="ergText" style="margin-top:12px"></div>
+    <div class="reihe"><button id="weiterBtn"></button><button class="ghost" id="endeBtn">🗺️ Seekarte</button></div>
+  </div>
+  <div id="extra" class="card hide">
+    <div class="gross" id="extraTitel"></div>
+    <div id="extraInhalt"></div>
+    <button class="ghost full" id="extraZu" style="margin-top:16px">← Zurück</button>
+  </div>
+
+  <footer class="credit">Entwickelt von <strong style="color:var(--accent)">@P.Svyetnyenko</strong> · <a href="index.html">MatheEule</a></footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="sicher.js?v=20261202a"></script>
+<script src="post.js?v=20261216a"></script>
+<script>window.GROESSE_NUR=true;</script>
+<script src="groessen.js?v=20261216d"></script>
+<script>
+const KEY="HL-GH7G-3T7W-N5S5-BV3C";
+const CONF={ apiKey:"AIzaSyC8EzUrPYV3j6tsgFIR3LQBlF5YLLZgkQI", authDomain:"mathe-trainer-5ad4f.firebaseapp.com",
+             projectId:"mathe-trainer-5ad4f", appId:"1:322708616948:web:cafd973192eb25a459d0a1" };
+const APP="expedition", PRO_STATION=6, HERZEN=3, STATIONEN=10, FAHRT_N=15, B="bilder/expedition/";
+const $=id=>document.getElementById(id);
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function capName(s){ return String(s||"").trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s\-])(\S)/g,(m,p,c)=>p+c.toUpperCase()); }
+function mische(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const W=1536, H=1024, P=(x,y)=>[x/W*100, y/H*100];
+
+//// ===== Inseln (Stationen in der Reihenfolge vom Steg zur Schatzhöhle; Bildpunkte aus den Inselkarten) =====
+const INSELN={
+  z:{name:"Zahleninsel", ic:"🔢", thema:"Zahlen und Rechnen", see:P(330,215), schatz:P(1330,178), steg:P(184,850),
+     st:[[291,566],[474,766],[840,776],[1187,720],[1258,440],[956,515],[633,499],[780,280],[995,240],[1227,261]]},
+  m:{name:"Musterinsel", ic:"🌀", thema:"Muster und Strukturen", see:P(1210,235), schatz:P(1312,186), steg:P(110,880),
+     st:[[346,769],[720,757],[1130,714],[1255,519],[926,466],[597,518],[275,475],[391,238],[709,208],[1022,189]]},
+  g:{name:"Größeninsel", ic:"⚖️", thema:"Größen und Messen", see:P(752,400), schatz:P(1312,148), steg:P(273,880),
+     st:[[460,818],[835,815],[1195,794],[1303,600],[913,662],[590,604],[325,513],[483,191],[800,166],[1096,189]]},
+  f:{name:"Formeninsel", ic:"🧊", thema:"Raum und Form", see:P(312,698), schatz:P(1328,226), steg:P(213,840),
+     st:[[435,771],[814,739],[1232,708],[1236,532],[824,515],[514,537],[275,472],[412,242],[738,256],[1109,282]]},
+  d:{name:"Dateninsel", ic:"🎲", thema:"Daten und Zufall", see:P(1240,695), schatz:P(1296,170), steg:P(150,880),
+     st:[[382,759],[742,698],[1113,674],[1238,528],[951,449],[686,435],[422,384],[460,220],[780,187],[1094,192]]}
+};
+const IDS=["z","m","g","f","d"], HAFEN_PUNKT=P(95,960);
+Object.values(INSELN).forEach(i=>{ i.st=i.st.map(p=>P(p[0],p[1])); });
+// 12 Funde je Insel: 1–9 normal, 10–12 selten ⭐
+const FUNDE={
+  z:["Muschelkette","Goldmünze","Perlenschnur","Kokosnussbecher","Papageienfeder","Bernstein","Steintafel","Bananenblatt-Fächer","Vulkanstein","Goldener Rechenrahmen","Tempelkrone","Smaragd-Ei"],
+  m:["Spiralmuschel","Steinseestern","Sanddollar","Mosaikstein","Korallenzweig","Kristallstab","Gestreifter Kiesel","Perlmutt-Knopf","Wellenmuschel","Regenbogen-Nautilus","Kaleidoskop","Kristallkugel"],
+  g:["Balkenwaage","Sanduhr","Taschenuhr","Maßband","Gewichtssatz","Geldbeutel","Schiffsglocke","Laterne","Honigtopf","Goldene Sanduhr","Kapitänsfernrohr","Juwelenwaage"],
+  f:["Kristallpyramide","Würfel-Puzzle","Glaskugel","Geode","Legeplättchen","Kreisel","Papierschiff","Prisma","Steinzylinder","Goldener Zwölfflächner","Diamant-Oktaeder","Rätselkästchen"],
+  d:["Holzwürfel","Glücksrad","Flaschenpost","Wetterhahn","Windsack","Drachen","Murmelbeutel","Würfelbecher","Kopf-oder-Zahl-Münze","Goldener Würfel","Leuchtturm-Laterne","Sternenglobus"]
+};
+const fundId=(k,i)=>`${k}${String(i+1).padStart(2,"0")}`, istSelten=id=>+id.slice(1)>=10, fundName=id=>FUNDE[id[0]][+id.slice(1)-1];
+// Schiffe: [id, Datei, Name, Preis, Bedingung]
+const SCHIFFE=[
+  ["boot","schiff_boot","Kleines Segelboot",0],["kutter","schiff_kutter","Fischkutter",15],["katamaran","schiff_katamaran","Katamaran",30],
+  ["yacht","schiff_07_segelyacht","Segelyacht",45],["schoner","schiff_08_schoner","Schoner",60],["dampfer","schiff_dampfer","Raddampfer",75],
+  ["dreimaster","schiff_dreimaster","Dreimaster",90],["brigantine","schiff_09_brigantine","Brigantine",110],["brigg","schiff_10_brigg","Brigg",130],
+  ["karavelle","schiff_11_karavelle","Karavelle",150],["dschunke","schiff_12_dschunke","Dschunke",170,{inseln:2}],["forscher","schiff_forscher","Forscherschiff",190],
+  ["fregatte","schiff_13_fregatte","Fregatte",215,{inseln:3}],["galeone","schiff_14_galeone","Galeone",240,{inseln:3}],["klipper","schiff_15_klipper","Klipper",270,{inseln:4}],
+  ["linienschiff","schiff_16_linienschiff","Großsegler",300,{siegel:"gold"}],["ozean","schiff_17_ozeandampfer","Ozeandampfer",340,{inseln:5}],
+  ["eisbrecher","schiff_18_eisbrecher","Expeditions-Eisbrecher",400,{inseln:5,siegel:"gold"}]
+];
+const SCHIFF=Object.fromEntries(SCHIFFE.map(s=>[s[0],s]));
+const SIEGEL_RANG={bronze:1,silber:2,gold:3}, SIEGEL_NAME={bronze:"Bronze",silber:"Silber",gold:"Gold"};
+
+//// ===== Zustand =====
+let db=null, playerName="", ROWS=[], HAFEN=[], FREIGABE_KL=null, geladen=false;
+let modus="", inselAkt="z", aufgaben=[], idx=0, richtig=0, herzen=HERZEN, gestellt=[], falsch=[], antworten=[], startZeit=0, letzteId=null;
+function spiele(){ return ROWS.filter(e=>e.app===APP && (e.modus==="Insel" || e.modus==="Fahrt")); }
+function stand(){
+  const s={inseln:{}, funde:new Set(), muenzen:0, siegel:null, flaggen:0, gekauft:new Set(["boot"]), aktiv:"boot"};
+  IDS.forEach(k=>s.inseln[k]={geschafft:0});
+  spiele().sort((a,b)=>(a._t||0)-(b._t||0)).forEach(e=>{
+    s.muenzen+=+e.muenzen||0;
+    if(e.modus==="Insel" && e.bestanden==="Ja" && s.inseln[e.insel]) s.inseln[e.insel].geschafft++;
+    if(e.fund) s.funde.add(e.fund);
+    if(e.siegel && (!s.siegel || SIEGEL_RANG[e.siegel]>SIEGEL_RANG[s.siegel])) s.siegel=e.siegel; });
+  IDS.forEach(k=>{ const g=s.inseln[k].geschafft; s.inseln[k].runde=Math.floor(g/STATIONEN)+1; s.inseln[k].naechste=g%STATIONEN; s.inseln[k].flagge=g>=STATIONEN; if(g>=STATIONEN) s.flaggen++; });
+  let neu=null; HAFEN.forEach(h=>{ (h.gekauft||[]).forEach(id=>SCHIFF[id] && s.gekauft.add(id)); if(!neu || (h._t||0)>(neu._t||0)) neu=h; });
+  if(neu && neu.aktiv && s.gekauft.has(neu.aktiv)) s.aktiv=neu.aktiv;
+  try{ const a=localStorage.getItem(aktivKey()); if(a && s.gekauft.has(a)) s.aktiv=a; }catch(e){}
+  s.ausgegeben=[...s.gekauft].reduce((n,id)=>n+(SCHIFF[id][3]||0),0); s.geld=Math.max(0,s.muenzen-s.ausgegeben);
+  return s; }
+function aktivKey(){ return "exp_schiff_"+String(playerName).toLowerCase(); }
+
+//// ===== Kompass: wo gab es zuletzt die meisten Fehler? =====
+function setzeKopf(){ try{ ZooKopf.setze({name:playerName, zoo:[], alle:ROWS, klasse:FREIGABE_KL&&FREIGABE_KL.klasse, klassenstufe:FREIGABE_KL&&FREIGABE_KL.klassenstufe}); }catch(e){} }
+function typVon(key){ return String(key||"").split("|").pop(); }
+function inselVonTyp(t){ const l=IDS.filter(k=>{ try{ return ZooKopf.inselTypen(k).typen.includes(t); }catch(e){ return false; } }); return l.length===1 ? l[0] : null; }
+function schwaechen(){
+  setzeKopf(); const f={}, n={}; IDS.forEach(k=>{ f[k]=0; n[k]=0; });
+  ROWS.filter(e=>e.app===APP).sort((a,b)=>(b._t||0)-(a._t||0)).slice(0,40).forEach(e=>{
+    (e.gestellt||[]).forEach(key=>{ const k=e.insel && e.modus==="Insel" ? e.insel : inselVonTyp(typVon(key)); if(k) n[k]++; });
+    (e.fehler||[]).forEach(key=>{ const k=e.insel && e.modus==="Insel" ? e.insel : inselVonTyp(typVon(key)); if(k) f[k]++; }); });
+  return {f, n}; }
+function kompassInsel(s){
+  const {f, n}=schwaechen(); let best=null, wert=-1;
+  IDS.forEach(k=>{ const w = n[k]>=4 ? f[k]/n[k] : -1; if(w>wert){ wert=w; best=k; } });
+  if(wert<=0.05){ best=IDS.slice().sort((a,b)=>s.inseln[a].geschafft-s.inseln[b].geschafft)[0]; return {k:best, grund:"neu"}; }
+  return {k:best, grund:"fehler"}; }
+function schwacheTypen(k){ const t={};
+  ROWS.filter(e=>e.app===APP).sort((a,b)=>(b._t||0)-(a._t||0)).slice(0,30).forEach(e=>(e.fehler||[]).forEach(key=>{ const ty=typVon(key); if(inselVonTyp(ty)===k || (e.insel===k)) t[ty]=(t[ty]||0)+1; }));
+  return Object.keys(t); }
+
+//// ===== Seekarte =====
+function zeige(id){ ["start","insel","spiel","ergebnis","extra"].forEach(s=>$(s).classList.toggle("hide", s!==id)); scrollTo(0,0); }
+function zeigeMeer(){
+  const s=stand(), ko=kompassInsel(s);
+  $("nameZeile").classList.add("hide"); $("meer").classList.remove("hide");
+  $("kapitaen").textContent=`⚓ Kapitän ${playerName}`; $("geld").textContent=`🪙 ${s.geld}`;
+  const hier = modus==="zurueck" && INSELN[inselAkt] ? INSELN[inselAkt].see : HAFEN_PUNKT;
+  // Richtung der Kompassnadel: vom Kompass (rechts unten) zur Insel
+  const kp=[51,83.5], zi=INSELN[ko.k].see, grad=Math.atan2(zi[0]-kp[0], -(zi[1]-kp[1])*H/W)*180/Math.PI;
+  $("seekarte").innerHTML=`<img class="grund" src="${B}seekarte.webp" alt="Seekarte mit fünf Inseln">`+
+    IDS.map(k=>{ const i=INSELN[k], st=s.inseln[k];
+      return `<button class="hot${k===ko.k?" kompass":""}" data-k="${k}" style="left:${i.see[0]}%;top:${i.see[1]}%" aria-label="${i.name}">
+        <span class="schild">${k===ko.k?"🧭 ":""}${i.ic} ${i.name} · ${st.runde>1?`${st.runde}. Reise `:""}${st.naechste}/${STATIONEN}${st.flagge?`<img src="${B}flagge_${k}.webp" alt="Flagge">`:""}</span></button>`; }).join("")+
+    `<div class="meinSchiff" id="meinSchiff" style="left:${hier[0]}%;top:${hier[1]}%"><div class="fl">${(s.flaggen===5?["gold"]:IDS.filter(k=>s.inseln[k].flagge)).map(k=>`<img src="${B}flagge_${k}.webp" alt="">`).join("")}</div><img class="sch" src="${B}${SCHIFF[s.aktiv][1]}.webp" alt=""></div>`+
+    `<div class="kompassBox" id="kompassBox" title="Kompass"><img src="${B}kompass.webp" alt="Kompass"><img class="nadel" id="nadel" src="${B}kompassnadel.webp" alt="" style="transform:rotate(0deg)"></div>`;
+  setTimeout(()=>{ const nd=$("nadel"); if(nd) nd.style.transform=`rotate(${grad}deg)`; }, 300);
+  $("kompassText").innerHTML = ko.grund==="fehler"
+    ? `🧭 Der Kompass zeigt zur <b>${INSELN[ko.k].name}</b> – dort gab es zuletzt die meisten Fehler. Wer dort übt, findet doppelt so oft <b>seltene Schätze ⭐</b>.`
+    : `🧭 Der Kompass zeigt zur <b>${INSELN[ko.k].name}</b> – dort warst du noch am wenigsten. Dort gibt es doppelt so oft <b>seltene Schätze ⭐</b>.`;
+  $("seekarte").querySelectorAll(".hot").forEach(b=>b.addEventListener("click", ()=>segleZu(b.dataset.k)));
+  $("kompassBox").addEventListener("click", ()=>segleZu(ko.k));
+  $("status").textContent = geladen ? `☁️ Verbunden · ${s.funde.size} von 60 Funden · ${s.flaggen} von 5 Flaggen` : "Verbinde …";
+  zeige("start"); }
+function segleZu(k){
+  const sh=$("meinSchiff"), z=INSELN[k].see; inselAkt=k;
+  if(sh){ sh.style.left=z[0]+"%"; sh.style.top=(z[1]+6)+"%"; setTimeout(()=>zeigeInsel(k), 1500); } else zeigeInsel(k); }
+
+//// ===== Insel =====
+function nebelSVG(i, offen){
+  // Nebel über dem Teil des Weges, der noch nicht erkundet ist – Löcher um Steg, erreichte Stationen und die nächste
+  const pkt=[i.steg].concat(i.st.slice(0, Math.min(STATIONEN, offen+1)));
+  return `<svg class="nebel" viewBox="0 0 100 66.67" preserveAspectRatio="none"><defs>
+    <radialGradient id="loch"><stop offset="45%" stop-color="#000"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <mask id="nm"><rect width="100" height="66.67" fill="#fff"/>${pkt.map(p=>`<ellipse cx="${p[0]}" cy="${p[1]*0.6667}" rx="17" ry="13" fill="url(#loch)"/>`).join("")}
+      ${offen>=STATIONEN?`<rect width="100" height="66.67" fill="#000"/>`:""}</mask>
+    <filter id="weich"><feGaussianBlur stdDeviation="1.2"/></filter></defs>
+    <rect width="100" height="66.67" fill="#eef6fb" opacity=".78" mask="url(#nm)" filter="url(#weich)"/></svg>`; }
+function zeigeInsel(k){
+  modus="insel"; inselAkt=k; const s=stand(), i=INSELN[k], st=s.inseln[k], n=st.naechste;
+  $("inselName").textContent=`${i.ic} ${i.name}${st.runde>1?` · ${st.runde}. Reise`:""}`; $("geld2").textContent=`🪙 ${s.geld}`;
+  $("inselKarte").innerHTML=`<img class="grund" src="${B}insel_${k}.webp" alt="${i.name}">`+nebelSVG(i, n)+
+    i.st.map((p,j)=>`<div class="stopp${j<n?" ok":j===n?" jetzt":""}" style="left:${p[0]}%;top:${p[1]}%">${j<n?"✓":j+1}</div>`).join("")+
+    `<img class="schatz" src="${B}kiste_zu.webp" alt="Schatzkiste" style="left:${i.schatz[0]}%;top:${i.schatz[1]}%">`;
+  const funde=FUNDE[k].map((x,j)=>fundId(k,j)).filter(id=>s.funde.has(id));
+  $("inselLeiste").innerHTML=`<span class="pill">🐚 ${funde.length} von 12 Funden</span>`+funde.slice(-6).map(id=>`<img src="${B}fund_${id}.webp" alt="${esc(fundName(id))}" title="${esc(fundName(id))}">`).join("")+
+    (st.flagge?`<span class="pill gold"><img src="${B}flagge_${k}.webp" alt="" style="height:20px"> Flagge</span>`:"");
+  $("losBtn").textContent = n===STATIONEN-1 ? `🗝️ Station 10 – zur Schatzkiste!` : `▶ Station ${n+1} von ${STATIONEN}`;
+  $("inselInfo").innerHTML=`<b>${i.thema}</b> · Für die Station brauchst du <b>${PRO_STATION} richtige Antworten</b>, du hast <b>${HERZEN} Herzen</b>.`+
+    (st.runde>1?`<br>🔁 Du hast diese Insel schon ${st.runde-1}× ganz erkundet – auf der neuen Reise gibt es weitere Funde und Münzen.`:"");
+  zeige("insel"); }
+$("zurMeer").addEventListener("click", ()=>{ modus="zurueck"; zeigeMeer(); });
+
+//// ===== Spiel =====
+$("losBtn").addEventListener("click", ()=>starte("Insel"));
+$("fahrtBtn").addEventListener("click", ()=>starte("Fahrt"));
+function starte(m){
+  modus=m; setzeKopf(); idx=0; richtig=0; herzen=HERZEN; gestellt=[]; falsch=[]; antworten=[]; startZeit=Date.now();
+  if(m==="Insel"){ aufgaben=ZooKopf.insel(inselAkt, 16, schwacheTypen(inselAkt)); const st=stand().inseln[inselAkt];
+    $("spielTitel").textContent=`${INSELN[inselAkt].ic} ${INSELN[inselAkt].name} · Station ${st.naechste+1}`; }
+  else { aufgaben=[]; IDS.forEach(k=>aufgaben.push(...ZooKopf.insel(k, 3))); aufgaben=mische(aufgaben).slice(0,FAHRT_N);
+    $("spielTitel").textContent=`⛵ Große Fahrt · ${FAHRT_N} Aufgaben`; }
+  if(!aufgaben.length){ alert("Die Aufgaben konnten nicht geladen werden. Bitte die Seite neu laden."); return; }
+  $("herzen").classList.toggle("hide", m==="Fahrt"); zeige("spiel"); naechste(); }
+function zeichneKopf(){
+  let h=""; for(let i=0;i<HERZEN;i++) h+=`<span class="${i<herzen?"":"weg"}">❤️</span>`; $("herzen").innerHTML=h;
+  const ziel = modus==="Fahrt" ? FAHRT_N : PRO_STATION, wert = modus==="Fahrt" ? idx : richtig;
+  let f=""; for(let i=0;i<ziel;i++) f+=`<i class="${i<wert?"ok":""}"></i>`; $("fortschritt").innerHTML=f; }
+function naechste(){
+  if(modus==="Insel"){ if(richtig>=PRO_STATION){ fertig(true); return; } if(herzen<=0){ fertig(false); return; } }
+  else if(idx>=aufgaben.length){ fertigFahrt(); return; }
+  const a=aufgaben[idx % aufgaben.length]; $("frage").innerHTML=a.html+(a.einheit?`<div style="font-size:15px;color:var(--muted);margin-top:6px">Antwort in ${esc(a.einheit)}</div>`:"");
+  zeichneKopf(); $("rueck").textContent="";
+  const mitWahl=!!a.optionen; $("zahlZeile").classList.toggle("hide", mitWahl); $("optionen").classList.toggle("hide", !mitWahl);
+  if(mitWahl){ $("optionen").innerHTML=a.optionen.map((o,i)=>`<button type="button" data-i="${i}">${zeigeOpt(o)}</button>`).join("");
+    $("optionen").querySelectorAll("button").forEach(b=>b.addEventListener("click", ()=>pruefe(a.optionen[+b.dataset.i], b))); }
+  else { const fl=a.felder || [{f:1, e:""}];
+    $("felder").innerHTML=fl.map((f,i)=>`<input type="text" inputmode="numeric" autocomplete="off" placeholder="?" data-f="${f.f}" aria-label="Antwort ${i+1}">${f.e?`<span>${esc(f.e)}</span>`:""}`).join("");
+    $("felder").querySelectorAll("input").forEach(x=>x.addEventListener("keydown", e=>{ if(e.key==="Enter") pruefe(); }));
+    $("okBtn").disabled=false; try{ $("felder").querySelector("input").focus({preventScroll:true}); }catch(e){} } }
+$("okBtn").addEventListener("click", ()=>pruefe());
+function zeigeOpt(o){ return /<[a-z!\/]/i.test(o) ? o : esc(o); }
+function pruefe(gewaehlt, knopf){
+  const a=aufgaben[idx % aufgaben.length]; let ok, eingabe;
+  if(a.optionen){
+    if(typeof gewaehlt!=="string" || $("optionen").dataset.zu==="1") return;
+    $("optionen").dataset.zu="1"; ok=gewaehlt===a.ok; eingabe=gewaehlt;
+    $("optionen").querySelectorAll("button").forEach(b=>{ b.disabled=true; if(a.optionen[+b.dataset.i]===a.ok) b.classList.add("richtig"); });
+    if(!ok && knopf) knopf.classList.add("falsch"); setTimeout(()=>{ $("optionen").dataset.zu=""; }, ok?650:1900);
+  } else {
+    const ins=[...$("felder").querySelectorAll("input")]; if($("okBtn").disabled || ins.every(x=>x.value.trim()==="")) return;
+    let summe=0, gut=true; ins.forEach(x=>{ const t=x.value.replace(/[\s. ]/g,""); if(t===""){ return; } const v=parseInt(t,10); if(!Number.isFinite(v)) gut=false; else summe+=v*(+x.dataset.f); });
+    eingabe=ins.map(x=>x.value.trim()).join(" "); ok=gut && summe===a.antwort; ins.forEach(x=>x.disabled=true); $("okBtn").disabled=true; }
+  gestellt.push(a.key); const r=$("rueck"), loesung=a.optionen ? (a.roh ? "Lösung grün markiert" : a.ok) : a.antwort;
+  if(a.roh) eingabe="Bild "+(a.optionen.indexOf(eingabe)+1);
+  if(ok){ richtig++; r.style.color="var(--good)"; r.textContent="Richtig! 👍"; }
+  else { if(modus==="Insel") herzen--; falsch.push(a.key); antworten.push(`${a.text.slice(0,80)}|${loesung}|${eingabe}`);
+    r.style.color="var(--bad)"; r.innerHTML=`Nicht ganz: ${esc(a.erkl || String(loesung))}`; }
+  idx++; zeichneKopf(); setTimeout(naechste, ok?800:3000); }
+$("abbruchBtn").addEventListener("click", ()=>{ if(modus==="Insel") zeigeInsel(inselAkt); else zeigeMeer(); });
+
+//// ===== Speichern =====
+function geraet(){ try{ let g=localStorage.getItem("hafen_geraet"); if(!g){ g=Math.random().toString(36).slice(2,10); localStorage.setItem("hafen_geraet",g); } return g; }catch(e){ return "x"; } }
+function speichere(extra){
+  const n=new Date(), p=x=>String(x).padStart(2,"0"), proz=gestellt.length?Math.round(richtig/gestellt.length*100):0;
+  const e=Object.assign({ key:KEY, app:APP, name:playerName, datum:`${p(n.getDate())}.${p(n.getMonth()+1)}.${n.getFullYear()}`, zeit:`${p(n.getHours())}:${p(n.getMinutes())}`,
+    richtig, falsch:falsch.length, prozent:proz, dauer:Math.round((Date.now()-startZeit)/1000), gestellt:gestellt.slice(), fehler:falsch.slice(), antworten:antworten.slice(0,20), _t:Date.now() }, extra);
+  ROWS.push(e);
+  letzteId=`${APP}_${e.modus}_${e.datum}_${e.zeit}_${playerName}_${Date.now()%100000}`.replace(/[\/\s.#\[\]]/g,"_");
+  if(db) db.collection("ergebnisse").doc(letzteId).set(e).catch(err=>{ $("status").textContent="⚠️ Nicht gespeichert: "+(err.code||err); });
+  return e; }
+function nachtragen(e, felder){ Object.assign(e, felder); if(db && letzteId) db.collection("ergebnisse").doc(letzteId).update(felder).catch(()=>{}); }
+function speichereHafen(gekauft, aktiv){
+  const n=new Date(), p=x=>String(x).padStart(2,"0");
+  const h={key:KEY, app:"hafen", name:playerName, datum:`${p(n.getDate())}.${p(n.getMonth()+1)}.${n.getFullYear()}`, zeit:`${p(n.getHours())}:${p(n.getMinutes())}`, sek:p(n.getSeconds()),
+    gekauft:[...gekauft], aktiv, _t:Date.now()};
+  const id=("hafen_"+playerName+"_"+geraet()).replace(/[\/\s.#\[\]]/g,"_");
+  HAFEN=HAFEN.filter(x=>x._id!==id); h._id=id; HAFEN.push(h);
+  if(db){ const d=Object.assign({},h); delete d._id; db.collection("ergebnisse").doc(id).set(d).catch(err=>{ if(err && err.code==="permission-denied"){ try{ localStorage.removeItem("hafen_geraet"); }catch(x){} } }); } }
+
+//// ===== Station geschafft / nicht geschafft =====
+function dreiFunde(k, s, selten2){
+  const offen=FUNDE[k].map((x,j)=>fundId(k,j)).filter(id=>!s.funde.has(id)); if(!offen.length) return [];
+  const norm=mische(offen.filter(id=>!istSelten(id))), rar=mische(offen.filter(id=>istSelten(id))), l=[];
+  for(let i=0;i<3;i++){ const willRar = rar.length && (Math.random() < (selten2?0.3:0.15) || !norm.length); const x = willRar ? rar.shift() : norm.shift(); if(x) l.push(x); }
+  return l; }
+function fertig(ok){
+  const s0=stand(), k=inselAkt, st=s0.inseln[k], station=st.naechste+1, ko=kompassInsel(s0);
+  const voll = ok && station===STATIONEN, muenzen = ok ? 10+(herzen===HERZEN?5:0)+(voll?30:0) : 0;
+  const angebot = ok ? dreiFunde(k, s0, ko.k===k) : [];
+  const e=speichere({ modus:"Insel", insel:k, station, reise:st.runde, reihe:"insel_"+k, stufe:INSELN[k].name, stufeName:`${INSELN[k].name} · Station ${station}`,
+    bestanden: ok?"Ja":"Nein", muenzen, fund: angebot[0]||null });
+  zeige("ergebnis"); $("ergOben").innerHTML=""; $("weiterBtn").classList.remove("hide"); $("endeBtn").classList.remove("hide");
+  if(!ok){
+    $("ergTitel").innerHTML=`💪 Fast geschafft – ${richtig} von ${PRO_STATION}`;
+    $("ergText").innerHTML=`Alle Herzen weg – Station <b>${station}</b> versuchst du gleich noch einmal. Alles, was du gefunden hast, bleibt dir!`;
+    $("weiterBtn").textContent=`Station ${station} nochmal ▶`; $("weiterBtn").onclick=()=>starte("Insel"); return; }
+  const danach=()=>{
+    if(voll){ const s=stand(), gold = s.flaggen===5 && s0.flaggen===4;
+      $("ergTitel").innerHTML=`🗝️ Der Schatz der ${INSELN[k].name}!`;
+      $("ergOben").innerHTML=`<img class="gr" src="${B}kiste_${k}.webp" alt="Schatzkiste">`+(st.runde===1?`<img class="gr" style="max-width:180px" src="${B}flagge_${k}.webp" alt="Flagge">`:"")+
+        (gold?`<img class="gr" style="max-width:200px" src="${B}flagge_gold.webp" alt="Goldene Flagge">`:"");
+      $("ergText").innerHTML=`Du hast die ganze Insel erkundet! <b>+${muenzen} 🪙</b>`+(st.runde===1?`<br>🚩 Die <b>Flagge der ${INSELN[k].name}</b> weht jetzt an deinem Schiff.`:"")+
+        (gold?`<br>🌟 <b>Alle fünf Inseln!</b> Du bekommst die <b>goldene Flagge</b>!`:"")+`<br>Die Insel kannst du nochmal bereisen – es gibt dort noch mehr zu finden.`;
+      konfetti(); }
+    $("endeBtn").classList.remove("hide"); if(voll) $("weiterBtn").classList.add("hide");
+    $("weiterBtn").textContent = `▶ Station ${station+1}`;
+    $("weiterBtn").onclick = voll ? ()=>{ modus="zurueck"; zeigeMeer(); } : ()=>starte("Insel"); };
+  if(!angebot.length){ $("ergTitel").innerHTML=`🎉 Station ${station} geschafft!`; $("ergText").innerHTML=`<b>+${muenzen} 🪙</b> – auf dieser Insel hast du schon alles gefunden!`; danach(); return; }
+  $("ergTitel").innerHTML=`🎉 Station ${station} geschafft! Was nimmst du mit?`;
+  $("ergText").innerHTML=`<b>+${muenzen} 🪙</b>${herzen===HERZEN?" (mit allen Herzen: +5 extra)":""} · Such dir <b>einen Fund</b> für dein Logbuch aus.`;
+  $("weiterBtn").classList.add("hide"); $("endeBtn").classList.add("hide");
+  $("ergOben").innerHTML=`<div class="wahl3">${angebot.map(id=>`<div class="fk${istSelten(id)?" selten":""}" data-f="${id}"><img src="${B}fund_${id}.webp" alt="">${esc(fundName(id))}${istSelten(id)?"<small>⭐ selten</small>":""}</div>`).join("")}</div>`;
+  $("ergOben").querySelectorAll(".fk").forEach(el=>el.addEventListener("click", ()=>{
+    const id=el.dataset.f; nachtragen(e, {fund:id});
+    $("ergOben").innerHTML=`<img class="gr" style="max-width:220px" src="${B}fund_${id}.webp" alt="">`;
+    $("ergTitel").innerHTML=`${istSelten(id)?"⭐ Ein seltener Schatz: ":"🐚 "}${esc(fundName(id))}!`;
+    $("ergText").innerHTML=`Steht jetzt in deinem Logbuch. <b>+${muenzen} 🪙</b>`; $("weiterBtn").classList.remove("hide"); if(istSelten(id)) konfetti(); danach(); }));
+}
+function fertigFahrt(){
+  const proz=Math.round(richtig/aufgaben.length*100), siegel = proz>=90?"gold":proz>=75?"silber":proz>=60?"bronze":null, muenzen=richtig*2, s0=stand();
+  speichere({ modus:"Fahrt", reihe:"fahrt", stufe:"Große Fahrt", stufeName:`Große Fahrt · ${richtig} von ${aufgaben.length}`, bestanden: siegel?"Ja":"Nein", muenzen, siegel });
+  zeige("ergebnis"); $("weiterBtn").classList.remove("hide"); $("endeBtn").classList.remove("hide");
+  $("ergTitel").innerHTML = siegel ? `⛵ Große Fahrt: ${SIEGEL_NAME[siegel]}-Siegel!` : `⛵ Große Fahrt: ${richtig} von ${aufgaben.length}`;
+  $("ergOben").innerHTML = siegel ? `<img class="gr" style="max-width:220px" src="${B}siegel_${siegel}.webp" alt="Siegel">` : "";
+  const fehlerInsel={}; falsch.forEach(key=>{ const k=inselVonTyp(typVon(key)); if(k) fehlerInsel[k]=(fehlerInsel[k]||0)+1; });
+  const schwach=Object.keys(fehlerInsel).sort((a,b)=>fehlerInsel[b]-fehlerInsel[a])[0];
+  $("ergText").innerHTML=`<b>${richtig} von ${aufgaben.length}</b> richtig (${proz} %) · <b>+${muenzen} 🪙</b><br>`+
+    (siegel ? (s0.siegel && SIEGEL_RANG[s0.siegel]>=SIEGEL_RANG[siegel] ? "Das Siegel steht schon in deinem Logbuch." : "Das Siegel kommt in dein Logbuch!") : "Ab 60 % gibt es ein Siegel – versuch es bald nochmal!")+
+    (schwach?`<br>🧭 Die meisten Fehler gab es auf der <b>${INSELN[schwach].name}</b> – dort lohnt sich Üben.`:"");
+  if(siegel) konfetti();
+  $("weiterBtn").textContent="⛵ Nochmal fahren"; $("weiterBtn").onclick=()=>starte("Fahrt"); }
+$("endeBtn").addEventListener("click", ()=>{ modus="zurueck"; zeigeMeer(); });
+
+//// ===== Logbuch =====
+let buchTab="z";
+$("buchBtn").addEventListener("click", ()=>{ buchTab="z"; zeigeBuch(); });
+function zeigeBuch(){
+  const s=stand();
+  $("extraTitel").innerHTML=`📖 Logbuch von Kapitän ${esc(playerName)}`;
+  const tabs=IDS.map(k=>`<button class="${buchTab===k?"an":""}" data-t="${k}">${INSELN[k].ic} ${INSELN[k].name.replace("insel","")}</button>`).join("")+`<button class="${buchTab==="x"?"an":""}" data-t="x">🏆 Schätze</button>`;
+  let inhalt;
+  if(buchTab!=="x"){ const k=buchTab, ids=FUNDE[k].map((x,j)=>fundId(k,j)), hat=ids.filter(id=>s.funde.has(id)).length;
+    inhalt=`<div style="text-align:center;font-weight:800">${INSELN[k].name}: ${hat} von 12</div><div class="balken"><i style="width:${hat/12*100}%"></i></div>
+      <div class="sammlung">${ids.map(id=>`<div class="sm${s.funde.has(id)?"":" fehlt"}${istSelten(id)?" selten":""}"><img src="${B}fund_${id}.webp" alt="" loading="lazy">${s.funde.has(id)?esc(fundName(id))+(istSelten(id)?" ⭐":""):"???"}</div>`).join("")}</div>`; }
+  else { inhalt=`<div class="sammlung">`+IDS.map(k=>{ const f=s.inseln[k].flagge; return `<div class="sm${f?"":" fehlt"}"><img src="${B}kiste_${k}.webp" alt="" loading="lazy">${f?"Schatz der "+INSELN[k].name:"???"}</div>`; }).join("")+
+      IDS.map(k=>{ const f=s.inseln[k].flagge; return `<div class="sm${f?"":" fehlt"}"><img src="${B}flagge_${k}.webp" alt="" loading="lazy">${f?"Flagge":"???"}</div>`; }).join("")+
+      `<div class="sm${s.flaggen===5?"":" fehlt"}"><img src="${B}flagge_gold.webp" alt="">${s.flaggen===5?"Goldene Flagge":"???"}</div>`+
+      ["bronze","silber","gold"].map(x=>{ const h=s.siegel && SIEGEL_RANG[s.siegel]>=SIEGEL_RANG[x]; return `<div class="sm${h?"":" fehlt"}"><img src="${B}siegel_${x}.webp" alt="">${h?SIEGEL_NAME[x]+"-Siegel":"???"}</div>`; }).join("")+`</div>`; }
+  $("extraInhalt").innerHTML=`<div class="tabs">${tabs}</div><div class="buch">${inhalt}</div><div class="status">🐚 ${s.funde.size} von 60 Funden · 🚩 ${s.flaggen} von 5 Flaggen</div>`;
+  $("extraInhalt").querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click", ()=>{ buchTab=b.dataset.t; zeigeBuch(); }));
+  zeige("extra"); }
+$("extraZu").addEventListener("click", ()=>{ modus="zurueck"; zeigeMeer(); });
+
+//// ===== Hafen =====
+function bedingung(sch, s){ const b=sch[4]; if(!b) return ""; const l=[];
+  if(b.inseln && s.flaggen<b.inseln) l.push(`erst ${b.inseln} Inseln ganz erkunden`);
+  if(b.siegel && !(s.siegel && SIEGEL_RANG[s.siegel]>=SIEGEL_RANG[b.siegel])) l.push(`erst Gold-Siegel der Großen Fahrt`);
+  return l.join(" und "); }
+$("hafenBtn").addEventListener("click", zeigeHafen);
+function zeigeHafen(){
+  const s=stand();
+  $("extraTitel").innerHTML=`⚓ Hafen · <span class="muenzen">🪙 ${s.geld}</span>`;
+  $("extraInhalt").innerHTML=`<div class="info" style="margin-bottom:10px">Münzen 🪙 bekommst du für jede geschaffte Station, für ganze Inseln und für die Große Fahrt. Gekaufte Schiffe bleiben dir – du kannst jederzeit wechseln.</div>
+    <div class="flotte">${SCHIFFE.map(sch=>{ const hat=s.gekauft.has(sch[0]), b=bedingung(sch,s), aktiv=s.aktiv===sch[0];
+      const knopf = hat ? (aktiv ? `<button disabled>⛵ Dein Schiff</button>` : `<button class="ghost" data-w="${sch[0]}">Damit segeln</button>`)
+        : b ? `<button disabled>🔒 ${sch[3]} 🪙</button>` : `<button class="gold" data-k="${sch[0]}" ${s.geld<sch[3]?"disabled":""}>Kaufen · ${sch[3]} 🪙</button>`;
+      return `<div class="sk${aktiv?" aktiv":""}${hat?"":" zu"}"><img src="${B}${sch[1]}.webp" alt="" loading="lazy">${esc(sch[2])}<small>${hat?"gehört dir":b?esc(b):s.geld<sch[3]?`noch ${sch[3]-s.geld} 🪙`:"kannst du kaufen"}</small>${knopf}</div>`; }).join("")}</div>`;
+  $("extraInhalt").querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click", ()=>{ const s2=stand(), sch=SCHIFF[b.dataset.k];
+    if(s2.geld<sch[3] || bedingung(sch,s2)) return; s2.gekauft.add(sch[0]); try{ localStorage.setItem(aktivKey(), sch[0]); }catch(e){}
+    speichereHafen(s2.gekauft, sch[0]); konfetti(); zeigeHafen(); }));
+  $("extraInhalt").querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click", ()=>{ const s2=stand(); try{ localStorage.setItem(aktivKey(), b.dataset.w); }catch(e){}
+    speichereHafen(s2.gekauft, b.dataset.w); zeigeHafen(); }));
+  zeige("extra"); }
+
+//// ===== Laden und Verbindung =====
+function ladeAlles(){
+  if(!db || !playerName) { geladen=true; zeigeMeer(); return; }
+  const wer=playerName;
+  const q = window.Vorrat ? Vorrat.snap(db, KEY, wer, null) : db.collection("ergebnisse").where("key","==",KEY).where("name","==",wer).get();
+  q.then(snap=>{ if(wer!==playerName) return; const r=[], h=[];
+    snap.forEach(d=>{ const x=d.data(); if(x.app==="hafen"){ x._id=d.id; if(!x._t){ x._t=0; } h.push(x); } else r.push(x); });
+    ROWS=r; HAFEN=h; geladen=true; if(!$("start").classList.contains("hide")) zeigeMeer(); })
+   .catch(err=>{ geladen=true; $("status").textContent="⚠️ Keine Verbindung: "+(err.code||err); zeigeMeer(); });
+  if(!FREIGABE_KL) db.collection("einstellungen").doc("freigabe").get().then(d=>{ FREIGABE_KL=(d.exists && d.data())||{}; }).catch(()=>{ FREIGABE_KL={}; });
+  if(window.Post) setTimeout(()=>Post.pruefe(db, KEY, playerName), 900); }
+$("name").addEventListener("change", ()=>{ $("name").value=capName($("name").value); playerName=$("name").value; try{ if(playerName) localStorage.setItem("mathe_name",playerName); }catch(e){} ladeAlles(); });
+(function init(){
+  try{ firebase.initializeApp(CONF); db=firebase.firestore(); }catch(e){ $("status").textContent="⚠️ Fehler: "+e; }
+  const m=location.hash.match(/name=([^&]+)/); let n = m ? decodeURIComponent(m[1]) : "";
+  if(!n){ try{ n=localStorage.getItem("mathe_name")||""; }catch(e){} }
+  if(n){ $("name").value=capName(n); playerName=capName(n); $("menuLink").href="index.html#name="+encodeURIComponent(playerName); $("uebenLink").href="expedition-trainer.html#name="+encodeURIComponent(playerName); zeigeMeer(); setTimeout(ladeAlles, 300); } else $("name").focus();
+})();
+function konfetti(){
+  const c=document.createElement("canvas"); c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999"; document.body.appendChild(c);
+  const x=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight; const col=["#38bdf8","#22c55e","#fbbf24","#ef4444","#0e7490","#f59e0b"], ps=[];
+  for(let i=0;i<130;i++) ps.push({x:Math.random()*c.width,y:-20-Math.random()*c.height,r:6+Math.random()*8,c:col[(Math.random()*col.length)|0],vy:2+Math.random()*4,vx:-2+Math.random()*4,rot:Math.random()*Math.PI,vr:-.2+Math.random()*.4});
+  const end=Date.now()+2800; (function f(){ x.clearRect(0,0,c.width,c.height); ps.forEach(p=>{ p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr; x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore(); });
+    if(Date.now()<end) requestAnimationFrame(f); else c.remove(); })(); }
+// für die automatischen Tests
+window.Exp={ stand, INSELN, FUNDE, SCHIFFE, starte, fertig, fertigFahrt, zeigeInsel, zeigeMeer, zeigeBuch, zeigeHafen, dreiFunde, kompassInsel,
+  get ROWS(){ return ROWS; }, set ROWS(v){ ROWS=v; }, set HAFEN(v){ HAFEN=v; }, ohneDb(){ db=null; }, get aufgaben(){ return aufgaben; }, get akt(){ return aufgaben[idx % aufgaben.length]; }, setRichtig(r,h){ richtig=r; herzen=h; } };
+</script>
+</body>
+</html>
