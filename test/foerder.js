@@ -4,10 +4,10 @@
 // – gebaut von denselben Aufgaben-Bauern wie in den Trainern (groessen.js im Nur-Motor-Modus). Dazu eine Lösungsseite für die Lehrkraft.
 // Alles wird im Browser der Lehrkraft berechnet – es werden keine Daten verschickt.
 window.Foerder=(function(){
-  const GR=["geld","laengen","gewichte","zahlen","geo","daten","schrift","kalender","sach2","strahl","stellen","paeckchen","maldurch","mix","zoo","blitz","turm"];
+  const GR=["geld","laengen","gewichte","zahlen","geo","daten","schrift","kalender","sach2","strahl","stellen","paeckchen","maldurch","mix","zoo","blitz","turm","expedition"];
   const BASIS={einmaleins:"Einmaleins", einsdurcheins:"Geteilt-Aufgaben", plus:"Plus", minus:"Minus", zerlegen:"Zahlen zerlegen"};
   const APPNAME={geld:"Geld", laengen:"Längen", gewichte:"Gewichte", zahlen:"Zahlen", geo:"Formen und Körper", daten:"Daten und Zufall", schrift:"Schriftlich rechnen",
-    kalender:"Kalender und Zeit", sach2:"Sachaufgaben", strahl:"Zahlenstrahl", stellen:"Stellenwerte", paeckchen:"Entdecker-Päckchen", maldurch:"Mal und Geteilt",
+    kalender:"Kalender und Zeit", sach2:"Sachaufgaben", strahl:"Zahlenstrahl", stellen:"Stellenwerte", paeckchen:"Entdecker-Päckchen", maldurch:"Mal und Geteilt", expedition:"Mathe-Expedition",
     mix:"Bunte Mischung", zoo:"Mein Zoo", blitz:"Blitzrechnen", turm:"Wolkenkratzer"};
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const zeitKey=e=>{ const [d,m,y]=String(e.datum||"").split("."); return `${y||""}-${m||""}-${d||""} ${e.zeit||""}`; };
@@ -132,7 +132,7 @@ window.Foerder=(function(){
     laden=(async()=>{
       if(!window.Stellen) await datei("stellen.js?v=20261125b");
       if(!window.Hilfe) await datei("hilfe.js?v=20261208b");
-      if(!window.ZooKopf) await datei("groessen.js?v=20261211a");
+      if(!window.ZooKopf) await datei("groessen.js?v=20261216a");
       try{ Hilfe.kasten("2+2"); }catch(e){}          // legt die Bild-Stile der Hilfe an
       await ladeLern();
     })();

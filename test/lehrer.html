@@ -450,16 +450,16 @@
 <script src="sicher.js?v=20261202a"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
-<script src="sterne.js?v=20261203b"></script>
-<script src="advent.js?v=20261204c"></script>
+<script src="sterne.js?v=20261216a"></script>
+<script src="advent.js?v=20261216a"></script>
 <script src="zoo.js?v=20261126a"></script>
 <script src="turm.js"></script>
 <script src="lob.js?v=20261129c"></script>
-<script src="post.js?v=20261204b"></script>
+<script src="post.js?v=20261216a"></script>
 <script src="suchindex.js?v=20261210a"></script>
 <script src="hausaufgabe.js?v=20261210a"></script>
 <script src="lernstand.js?v=20261129c"></script>
-<script src="foerder.js?v=20261215c"></script>
+<script src="foerder.js?v=20261216a"></script>
 <script src="diagnose.js?v=20261215b"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
@@ -495,6 +495,7 @@ const APPS={
   strahl100:    {label:"Zahlenstrahl bis 100", ic:"🐸"},
   stellen:      {label:"Stellenwerte",  ic:"🧱"},
   paeckchen:    {label:"Päckchen",      ic:"🕵️"},
+  expedition:   {label:"Mathe-Expedition", ic:"🗺️"},
   geo:          {label:"Geometrie",     ic:"📐"},
   daten:        {label:"Daten",         ic:"📊"},
   einstufung:   {label:"Einstufung",    ic:"🧪"},
@@ -521,7 +522,7 @@ function uebungLabel(e){
   if(e.modus==="Marathon" || e.modus==="Turm") return `Etage ${e.etage} · ${e.stufe||""}`.trim();
   if(e.app==="standort") return `${e.stufe||""} · ${e.richtig} von ${e.max} Punkten${e.note?" · Note "+e.note:""}`;
   if(e.app==="einstufung") return `${e.stufe||""}${(e.bestandenIn||[]).length?" · gefestigt: "+e.bestandenIn.map(a=>APPS[a]?APPS[a].label:a).join(", "):""}`;
-  if(e.app==="uhr" || e.app==="sach" || e.app==="geld" || e.app==="laengen" || e.app==="platz" || ["gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch","strahl100"].includes(e.app)) return `Stufe ${e.zr||"–"} · ${e.stufeName||""}`.trim();
+  if(e.app==="uhr" || e.app==="sach" || e.app==="geld" || e.app==="laengen" || e.app==="platz" || ["gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch","strahl100","expedition"].includes(e.app)) return `Stufe ${e.zr||"–"} · ${e.stufeName||""}`.trim();
   if(e.modus==="Test") return (e.stufe||"–") + (e.zr?` · bis ${e.zr}`:"");
   const r=String(e.reihe||"");
   if(r==="mine") return "Meine Aufgaben";

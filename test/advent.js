@@ -5,7 +5,7 @@
 // Bis zum 6. Januar darf man noch nachholen, danach verschwindet der Kalender von selbst.
 // Wie beim Tank und bei den Sternen wird alles aus den gespeicherten Runden berechnet. Nur „schon aufgemacht“ merkt sich das Gerät.
 window.Advent=(function(){
-  const LERN=["zerlegen","halbschriftlich","plus","minus","einmaleins","einsdurcheins","uhr","sach","geld","laengen","platz","gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch","einstufung"];
+  const LERN=["zerlegen","halbschriftlich","plus","minus","einmaleins","einsdurcheins","uhr","sach","geld","laengen","platz","gewichte","zahlen","geo","daten","schrift","kalender","mix","sach2","strahl","zoo","blitz","stellen","paeckchen","maldurch","expedition","einstufung"];
   const PRO_TUER=3;
   // Schmuck: k = Kugelfarbe (SVG), e = Emoji. 23 = Lichterkette, 24 = Stern auf der Spitze.
   const SCHMUCK=[null,
