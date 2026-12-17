@@ -57,7 +57,30 @@ window.TurmDaten=(function(){
   {id:"sydney",   name:"Sydney",        land:"Australien",  b:"🦘",  c:"#0284c7", fakt:"Das Opernhaus in Sydney sieht aus wie große weiße Segel.",
    wand:"#f8fafc", kante:"#0284c7", fenster:"glas", rahmen:"#0369a1", deko:"segel"},
   {id:"nordpol",  name:"Nordpol",       land:"Arktis",      b:"🐻‍❄️", c:"#0ea5e9", fakt:"Am Nordpol gibt es kein Land – nur dickes Eis auf dem Meer. In der Arktis leben Eisbären.",
-   wand:"#e0f2fe", kante:"#38bdf8", fenster:"glas", rahmen:"#0284c7", deko:"zacken"}
+   wand:"#e0f2fe", kante:"#38bdf8", fenster:"glas", rahmen:"#0284c7", deko:"zacken"},
+  // 17.12.2026: 11 neue Städte (Bella war mit Etage 270 als Erste einmal um die Welt)
+  {id:"lappland", name:"Lappland",      land:"Finnland",    b:"🦌",  c:"#dc2626", fakt:"In Lappland, ganz im Norden von Finnland, gibt es mehr Rentiere als Menschen.",
+   wand:"#7f1d1d", kante:"#f8fafc", fenster:"klein", rahmen:"#fef3c7", deko:"zacken"},
+  {id:"amsterdam",name:"Amsterdam",     land:"Niederlande", b:"🌷",  c:"#f97316", fakt:"In Amsterdam gibt es über 100 Kanäle, die Grachten, und über 1000 Brücken.",
+   wand:"#7c2d12", kante:"#fef3c7", fenster:"hoch", rahmen:"#fef3c7", deko:"ziegel"},
+  {id:"marrakesch",name:"Marrakesch",   land:"Marokko",     b:"🐪",  c:"#c2410c", fakt:"Marrakesch heißt auch „die rote Stadt“, weil viele Mauern und Häuser rot sind.",
+   wand:"#c2410c", kante:"#fde68a", fenster:"spitz", rahmen:"#0f766e", deko:"kacheln"},
+  {id:"dubai",    name:"Dubai",         land:"Vereinigte Arabische Emirate", b:"🏙️", c:"#0891b2", fakt:"In Dubai steht der Burj Khalifa: über 800 Meter hoch und das höchste Gebäude der Welt.",
+   wand:"#cbd5e1", kante:"#0e7490", fenster:"glas", rahmen:"#155e75", deko:"artdeco"},
+  {id:"bangkok",  name:"Bangkok",       land:"Thailand",    b:"🛕",  c:"#d97706", fakt:"In Bangkok gibt es schwimmende Märkte: Dort wird direkt aus Booten verkauft.",
+   wand:"#fef3c7", kante:"#b45309", fenster:"spitz", rahmen:"#9a3412", deko:"pagode"},
+  {id:"seoul",    name:"Seoul",         land:"Südkorea",    b:"🏯",  c:"#be123c", fakt:"Seoul ist die Hauptstadt von Südkorea. Mitten in der Stadt stehen alte Königspaläste.",
+   wand:"#fff7ed", kante:"#166534", fenster:"papier", rahmen:"#7f1d1d", deko:"pagode"},
+  {id:"kapstadt", name:"Kapstadt",      land:"Südafrika",   b:"🐧",  c:"#0d9488", fakt:"Über Kapstadt erhebt sich der Tafelberg. Er ist oben so flach wie ein Tisch.",
+   wand:"#fde68a", kante:"#0f766e", fenster:"rect", rahmen:"#134e4a", deko:"streifen"},
+  {id:"mexiko",   name:"Mexiko-Stadt",  land:"Mexiko",      b:"🌵",  c:"#16a34a", fakt:"Mexiko-Stadt wurde auf einem See gebaut. Früher war hier die Stadt der Azteken.",
+   wand:"#f472b6", kante:"#15803d", fenster:"bogen", rahmen:"#facc15", deko:"streifen"},
+  {id:"venedig",  name:"Venedig",       land:"Italien",     b:"🛶",  c:"#0369a1", fakt:"In Venedig gibt es keine Autos. Man fährt mit Booten durch die Kanäle.",
+   wand:"#fca5a5", kante:"#f8fafc", fenster:"bogen", rahmen:"#f8fafc", deko:"balkon"},
+  {id:"reykjavik",name:"Reykjavík",     land:"Island",      b:"🌋",  c:"#7c3aed", fakt:"Reykjavík ist die nördlichste Hauptstadt der Welt. Viele Häuser werden mit heißem Wasser aus der Erde geheizt.",
+   wand:"#e2e8f0", kante:"#dc2626", fenster:"rect", rahmen:"#1e293b", deko:"zacken"},
+  {id:"suedpol",  name:"Südpol",        land:"Antarktis",   b:"🐧",  c:"#38bdf8", fakt:"Der Südpol liegt mitten in der Antarktis – auf Land, unter fast 3 Kilometer dickem Eis.",
+   wand:"#f0f9ff", kante:"#7dd3fc", fenster:"glas", rahmen:"#0369a1", deko:"zacken"}
 ];
   // 124 Zimmer (seit 15.12.2026; davor 80): häufige (1), seltene (2), einzigartige (3) – ein einzigartiges Zimmer gibt es in jedem Turm nur einmal
   const ZIMMER=[
