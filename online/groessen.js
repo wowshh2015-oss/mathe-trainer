@@ -491,8 +491,9 @@
       typen:["z_hze","z_stelle3","z_vorNach1000","t_schritt","t_pfeil","z_rundeZ","z_rundeH","z_rest","sp_mit","sp_drei","sm_mit","sm_null","k_minAus2","k_hMinIn","k_bruchH","k_sekAus","zs_in","zs_vor","zs_dauer","zs_training","zs_los",
              "u_beide","u_digitalWort","f_eck","f_rund","f_flaeche","f_umfang","g_ctKomma","g_kPlus","g_kMinus","g_reicht","g_mal","g_teil","g_rueckgeld","gs_plus","gs_minus","l_cmInMm","l_mmAus","l_rechneMinus","l_einheit",
              "w_stueckeKg","w_kgInG","w_gAus","w_bruch","w_rechneMinus","w_lInMl","w_lBruch","d_diaUnterschied","d_diaSumme","d_sicher","d_wahrsch","d_kombi","k_datum","q_anfangPlus","q_anfangMinus","q_plusMinus","q_bus","q_malPlus","q_malRueck","q_summeTeil","ug_gemischt","gl_mal","pv_rechnen","md_durchZ","md_halbD","md_teilbar","md_kette","gr_veraendern","ue_stimmt","l_kommaIn","l_weg","f_ansicht","f_koerpernetz","q_fehlt","q_ueberflRechnen","kx_plus3","kx_minus3","kx_aufteilen","kx_reihen3","ky_waageG","ky_preis","ky_mischung"]},
+    // 18.12.2026 (Wunsch der Lehrkraft): m_runde (Runden bis 1 Million) aus der Mischung genommen – die Klasse rundet bisher nur auf Zehner. Im Zahlen-Trainer (Stufe 12) bleibt es.
     {id:4, zooF:2.2, chance:"riesig", mix:true, sek:120, name:"Vorschau auf Klasse 4", kurz:"Tonnen · Malnehmen schriftlich · Zeit in Stunden und Minuten · Dreisatz", kern:["rw_malZehner","rw_malZerlegen","rp_1000","rm_1000","rf_mal","rx_alle","rd_alle"],
-      typen:["w_tInKg","w_kgAusT","w_lkw","sx_zwei","sx_drei","sp_gross","zs_dauerH","zs_inH","zs_woche","zs_fahrplan","g_dreisatz","g_gross","gs_plus3","f_flaeche","f_umfang","d_kombi","z_rundeH","l_seil","l_rechnePlus","w_mal","m_stelle","m_zerlegt","m_vorNach","m_runde","m_plus","m_mal","m_teil","q_teilMinus","q_malRueck","sd_ohne","sd_mit","sd_rest","sx_lang2","md_prim","f_kreis","l_massstab","z_roem","kl_rechnen","d_daten","md_quersumme"]}
+      typen:["w_tInKg","w_kgAusT","w_lkw","sx_zwei","sx_drei","sp_gross","zs_dauerH","zs_inH","zs_woche","zs_fahrplan","g_dreisatz","g_gross","gs_plus3","f_flaeche","f_umfang","d_kombi","z_rundeH","l_seil","l_rechnePlus","w_mal","m_stelle","m_zerlegt","m_vorNach","m_plus","m_mal","m_teil","q_teilMinus","q_malRueck","sd_ohne","sd_mit","sd_rest","sx_lang2","md_prim","f_kreis","l_massstab","z_roem","kl_rechnen","d_daten","md_quersumme"]}
   ];
   // Mein Zoo: dieselben Aufgaben wie die Bunte Mischung, aber als Spiel – 10 Aufgaben, für je 5 richtige zieht ein Tier ein (zoo.js)
   const ZOO=MIX.map(s=>Object.assign({}, s, {name:"Zoo-Runde Klasse "+(s.kl||s.id), kurz:"10 Aufgaben · ab 5 richtigen ein Tier · 10 von 10 = zwei Tiere · Chance auf seltene Tiere: "+(s.chance||"mittel")}));
@@ -3326,6 +3327,8 @@
     const st=(L||[]).filter(s=>(s.typen||[]).includes(typ)); if(!st.length) return false;
     return st.every(s=>{ const m=String(s.name+" "+(s.kurz||"")).replace(/<[^>]+>/g,"").match(/Klasse (\d)/); return !!m && +m[1]>kind; });
   }
+  // 18.12.2026: Aufgabenarten, die gerade Pause haben (noch nicht im Unterricht) – kommen auch nicht als Wiederholung
+  const PAUSE=new Set(["m_runde"]);
   function fremdeFehler(){
     if(!ALLE) return [];
     const zooRows=MEINE.filter(e=>Array.isArray(e.gestellt)), raus=[];
@@ -3334,7 +3337,7 @@
       const keys=new Set(); eig.forEach(e=>(e.fehler||[]).forEach(k=>keys.add(k))); if(!keys.size) return;
       const p=app+":", nur=l=>(l||[]).filter(k=>String(k).startsWith(p)).map(k=>String(k).slice(p.length));
       const rows=eig.concat(zooRows.map(e=>({datum:e.datum, zeit:e.zeit, gestellt:nur(e.gestellt), fehler:nur(e.fehler)})));
-      keys.forEach(k=>{ const typ=String(k).split("|")[1]; if(!BAU[typ] || zuHochFuersKind(app,typ)) return; const s=Wdh.status(rows,k); if(s.offen || s.faellig) raus.push({key:p+k, typ, offen:s.offen}); });
+      keys.forEach(k=>{ const typ=String(k).split("|")[1]; if(!BAU[typ] || PAUSE.has(typ) || zuHochFuersKind(app,typ)) return; const s=Wdh.status(rows,k); if(s.offen || s.faellig) raus.push({key:p+k, typ, offen:s.offen}); });
     });
     return raus;
   }
@@ -3367,7 +3370,7 @@
   function lvKnoepfe(s){ const w=stufeWahl(s.id);
     return `<span class="lvW">${[1,2,3].map(l=>{ const n=sterneLv(s.id,l); return `<button type="button" class="lvC${l===w?" an":""}" data-lvst="${s.id}" data-lv="${l}" title="${LVN[l]}">${LVN[l]} <i>${"★".repeat(n)}${"☆".repeat(3-n)}</i></button>`; }).join("")}</span>`; }
   function meineTypen(){
-    const facts=new Set(); MEINE.forEach(e=>(e.fehler||[]).forEach(f=>facts.add(f)));
+    const facts=new Set(); MEINE.forEach(e=>(e.fehler||[]).forEach(f=>{ if(!PAUSE.has(String(f).split("|")[1])) facts.add(f); }));
     const offen=[], faellig=[];
     facts.forEach(k=>{ const s=Wdh.status(MEINE,k); if(s.offen) offen.push(k); else if(s.faellig) faellig.push(k); });
     return {offen, faellig};
@@ -3821,7 +3824,7 @@
         // Wiederholungen: offene Fehler bei Rechenaufgaben aus Turm und Zoo, dann aus den anderen Trainern
         const rows=(eigene||[]).concat(MEINE).filter(e=>Array.isArray(e.gestellt)), facts=new Set();
         rows.forEach(e=>(e.fehler||[]).forEach(k=>{ if(String(k).includes("|")) facts.add(String(k)); }));
-        const wdh=[]; facts.forEach(k=>{ const typ=k.split("|")[1]; if(!istRechnen(typ)) return; const s=Wdh.status(rows,k); if(s.offen || s.faellig) wdh.push({key:k, typ, offen:s.offen}); });
+        const wdh=[]; facts.forEach(k=>{ const typ=k.split("|")[1]; if(!istRechnen(typ) || PAUSE.has(typ)) return; const s=Wdh.status(rows,k); if(s.offen || s.faellig) wdh.push({key:k, typ, offen:s.offen}); });
         let fremd=[]; try{ fremd=fremdeFehler().filter(x=>istRechnen(x.typ)); }catch(e){}
         const reihe=mische(wdh.filter(x=>x.offen)).concat(mische(fremd.filter(x=>x.offen)), mische(wdh.filter(x=>!x.offen)), mische(fremd.filter(x=>!x.offen)));
         for(const w of reihe){ if(raus.length>=Math.min(2,n)) break; try{ const a=fuerTurm(Object.assign(baueAufgabe(st,w.typ),{key:w.key})); if(a){ a.wdh=true; raus.push(a); } }catch(e){} }
