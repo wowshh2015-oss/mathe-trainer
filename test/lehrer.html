@@ -1707,7 +1707,7 @@ async function schenke(name, menge){
 //// ===== Geheimtiere =====
 const TIERBILD={hund:"🐶",katze:"🐱",hase:"🐰",fuchs:"🦊",baer:"🐻",panda:"🐼",loewe:"🦁",frosch:"🐸",affe:"🐵",pinguin:"🐧",einhorn:"🦄",schildkroete:"🐢",
   tiger:"🐯",koala:"🐨",elefant:"🐘",eule:"🦉",delfin:"🐬",pferd:"🐴",maus:"🐭",schwein:"🐷",schlange:"🐍",fisch:"🐠",tintenfisch:"🐙",marienkaefer:"🐞"};
-let KONTEN=[], RUF="", RUFWEG="", GEHEIM={}, GERAET={};
+let KONTEN=[], RUF="", RUFWEG="https://script.google.com/macros/s/AKfycbzLS3ThGH_H4UH8FO4ElitNFllIoGub-ytDif3k0hQtbEQ3omZbANxVyOCdzrPnzYTcyQ/exec", GEHEIM={}, GERAET={};
 // Ab 24.11.2026 liegt das Tier geschützt in geheim/<id> (nur die Lehrkraft liest es). Alte Konten haben es noch offen im Feld „tier".
 const hatTier=k=>!!(k && (k.tier || k.hatTier));
 const tierVon=k=>k.tier || GEHEIM[k._id] || "";
@@ -2324,7 +2324,7 @@ function datenStart(){
   try{
     db.collection("einstellungen").where("key","==",KEY).onSnapshot(snap=>{
       KONTEN=[]; SCHUL=null; snap.forEach(d=>{ if(d.id==="schulzeit") SCHUL=d.data(); if(d.id.indexOf("tier_")===0){ const x=d.data(); x._id=d.id; if(!x.geloescht) KONTEN.push(x); }
-                                    if(d.id==="freigabe"){ UHR_FREI=(d.data()||{}).uhr===true; RUF=String((d.data()||{}).ruf||""); RUFWEG=String((d.data()||{}).rufWeg||""); ZU=(d.data()||{}).zu||{}; KLASSE=Array.isArray((d.data()||{}).klasse) && (d.data()||{}).klasse.length ? (d.data()||{}).klasse : null; zeigeFreigabe(); if(entsperrt){ try{ renderSterne(); renderTank(); }catch(e){} }
+                                    if(d.id==="freigabe"){ UHR_FREI=(d.data()||{}).uhr===true; RUF=String((d.data()||{}).ruf||""); RUFWEG=String((d.data()||{}).rufWeg||"https://script.google.com/macros/s/AKfycbzLS3ThGH_H4UH8FO4ElitNFllIoGub-ytDif3k0hQtbEQ3omZbANxVyOCdzrPnzYTcyQ/exec"); ZU=(d.data()||{}).zu||{}; KLASSE=Array.isArray((d.data()||{}).klasse) && (d.data()||{}).klasse.length ? (d.data()||{}).klasse : null; zeigeFreigabe(); if(entsperrt){ try{ renderSterne(); renderTank(); }catch(e){} }
                                       AUFGABEN=Array.isArray((d.data()||{}).aufgaben) ? d.data().aufgaben : []; if(entsperrt) renderHA();
                                       MELD=(d.data()||{}).meldung||null; zeigeMeld();
                                       LOB=Array.isArray((d.data()||{}).lob) ? d.data().lob : []; MED_EIN=(d.data()||{}).medEin||{}; renderLob(); POST=Array.isArray((d.data()||{}).post) ? d.data().post : []; renderPost();
