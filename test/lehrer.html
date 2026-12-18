@@ -1790,10 +1790,13 @@ function renderRuf(){
   box.innerHTML=`<ol style="margin:0 0 10px;padding-left:20px;line-height:1.7">
       <li>App <b>ntfy</b> installieren (kostenlos: App Store / Google Play).</li>
       <li>In der App auf <b>+</b> tippen und dieses Thema abonnieren:<br><code style="font-size:17px;user-select:all;background:#0b1220;padding:3px 8px;border-radius:6px">${esc(RUF)}</code> <button class="ghost" id="rufKopie">kopieren</button></li>
+      <li>Beim Abonnieren <b>„Sofortige Zustellung“ / „Instant delivery“</b> einschalten (Android).</li>
+      <li>Handy-Einstellungen → Apps → <b>ntfy</b>: Benachrichtigungen <b>erlauben</b>, Akku-Optimierung für ntfy <b>ausschalten</b> („Nicht eingeschränkt“).</li>
+      <li>In ntfy → Einstellungen → Benachrichtigungen: Kanal <b>„Dringend“ / „Urgent“</b> mit Ton und Pop-up (die Nachricht kommt mit höchster Stufe).</li>
       <li><button class="ghost" id="rufTest">Test-Nachricht senden</button> <span id="rufMeld" class="status"></span></li></ol>
     <div class="status">Das Thema ist wie ein geheimer Kanalname – bitte nicht weitergeben. <a href="#" id="rufNeu">Neues Thema erzeugen</a> · <a href="#" id="rufAus">ausschalten</a></div>`;
   $("rufKopie").onclick=()=>{ try{ navigator.clipboard.writeText(RUF); $("rufKopie").textContent="✓ kopiert"; }catch(e){} };
-  $("rufTest").onclick=()=>{ fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:RUF,title:"🐾 Test",message:"So sieht die Nachricht aus, wenn ein Kind sein Geheimtier vergessen hat.",click:location.href.replace(/[#?].*$/,"")+"#tiere",tags:["raising_hand"]})})
+  $("rufTest").onclick=()=>{ fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:RUF,title:"🐾 Test",message:"So sieht die Nachricht aus, wenn ein Kind sein Geheimtier vergessen hat.",click:location.href.replace(/[#?].*$/,"")+"#tiere",tags:["raising_hand","rotating_light"],priority:5})})
       .then(r=>$("rufMeld").textContent=r.ok?"✓ gesendet – kommt sie auf dem Handy an?":"⚠️ nicht gesendet ("+r.status+")").catch(()=>$("rufMeld").textContent="⚠️ keine Verbindung"); };
   const setz=async v=>{ try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, ruf:v}, {merge:true}); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); } };
   $("rufNeu").onclick=e=>{ e.preventDefault(); if(confirm("Neues Thema erzeugen? Danach müssen Sie es in der ntfy-App neu abonnieren.")) neuesThema(); };
