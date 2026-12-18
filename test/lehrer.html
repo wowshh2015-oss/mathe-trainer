@@ -1707,7 +1707,7 @@ async function schenke(name, menge){
 //// ===== Geheimtiere =====
 const TIERBILD={hund:"🐶",katze:"🐱",hase:"🐰",fuchs:"🦊",baer:"🐻",panda:"🐼",loewe:"🦁",frosch:"🐸",affe:"🐵",pinguin:"🐧",einhorn:"🦄",schildkroete:"🐢",
   tiger:"🐯",koala:"🐨",elefant:"🐘",eule:"🦉",delfin:"🐬",pferd:"🐴",maus:"🐭",schwein:"🐷",schlange:"🐍",fisch:"🐠",tintenfisch:"🐙",marienkaefer:"🐞"};
-let KONTEN=[], RUF="", GEHEIM={}, GERAET={};
+let KONTEN=[], RUF="", RUFWEG="", GEHEIM={}, GERAET={};
 // Ab 24.11.2026 liegt das Tier geschützt in geheim/<id> (nur die Lehrkraft liest es). Alte Konten haben es noch offen im Feld „tier".
 const hatTier=k=>!!(k && (k.tier || k.hatTier));
 const tierVon=k=>k.tier || GEHEIM[k._id] || "";
@@ -1793,11 +1793,51 @@ function renderRuf(){
       <li>Beim Abonnieren <b>„Sofortige Zustellung“ / „Instant delivery“</b> einschalten (Android).</li>
       <li>Handy-Einstellungen → Apps → <b>ntfy</b>: Benachrichtigungen <b>erlauben</b>, Akku-Optimierung für ntfy <b>ausschalten</b> („Nicht eingeschränkt“).</li>
       <li>In ntfy → Einstellungen → Benachrichtigungen: Kanal <b>„Dringend“ / „Urgent“</b> mit Ton und Pop-up (die Nachricht kommt mit höchster Stufe).</li>
-      <li><button class="ghost" id="rufTest">Test-Nachricht senden</button> <span id="rufMeld" class="status"></span></li></ol>
+      <li><b>Weiterleitung einrichten</b> (einmalig, 3 Minuten) – seit Dezember 2026 nimmt ntfy keine Nachrichten mehr direkt von Webseiten an. Ihr eigenes Google-Konto leitet sie weiter:
+        <ol type="a" style="padding-left:18px">
+          <li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> öffnen (mit Ihrem Google-Konto) → neues Projekt.</li>
+          <li>Den ganzen Text dort löschen und diesen Code einfügen: <button class="ghost" id="rufCodeKopie">Code kopieren</button>
+            <pre id="rufCode" style="white-space:pre-wrap;max-height:160px;overflow:auto;background:#0b1220;padding:8px;border-radius:6px;font-size:11px"></pre></li>
+          <li>Speichern 💾 → oben rechts <b>Bereitstellen → Neue Bereitstellung</b> → Zahnrad: <b>Web-App</b> → „Ausführen als: <b>Ich</b>“, „Zugriff: <b>Jeder</b>“ → Bereitstellen → Zugriff erlauben (Google fragt einmal nach).</li>
+          <li>Die <b>Web-App-URL</b> (…/exec) kopieren und hier einfügen:<br>
+            <input id="rufWegIn" style="width:100%;margin-top:4px" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(RUFWEG)}"> <button class="ghost" id="rufWegOk">speichern</button> <span id="rufWegMeld" class="status">${RUFWEG?"✓ eingerichtet":""}</span></li>
+        </ol></li>
+      <li><button class="ghost" id="rufTest">Test-Nachricht senden</button> <span id="rufMeld" class="status"></span><br><span class="status">Es öffnet sich kurz ein Fenster: „ntfy 200“ = angekommen. Zusätzlich kommt eine E-Mail an Ihr Google-Konto.</span></li></ol>
     <div class="status">Das Thema ist wie ein geheimer Kanalname – bitte nicht weitergeben. <a href="#" id="rufNeu">Neues Thema erzeugen</a> · <a href="#" id="rufAus">ausschalten</a></div>`;
   $("rufKopie").onclick=()=>{ try{ navigator.clipboard.writeText(RUF); $("rufKopie").textContent="✓ kopiert"; }catch(e){} };
-  $("rufTest").onclick=()=>{ fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:RUF,title:"🐾 Test",message:"So sieht die Nachricht aus, wenn ein Kind sein Geheimtier vergessen hat.",click:location.href.replace(/[#?].*$/,"")+"#tiere",tags:["raising_hand","rotating_light"],priority:5})})
-      .then(r=>$("rufMeld").textContent=r.ok?"✓ gesendet – kommt sie auf dem Handy an?":"⚠️ nicht gesendet ("+r.status+")").catch(()=>$("rufMeld").textContent="⚠️ keine Verbindung"); };
+  const ZIEL=location.href.replace(/[#?].*$/,"")+"#tiere";
+  $("rufCode").textContent=`// Weiterleitung: MatheEule → ntfy (+ E-Mail an Sie). Nichts ändern außer MAIL_AUCH.
+const THEMA = "${RUF}";
+const ZIEL  = "${ZIEL}";
+const MAIL_AUCH = true;   // false = keine E-Mail, nur ntfy
+
+function doGet(e) {
+  const a = (e && e.parameter && e.parameter.a) || "";
+  if (a !== "test" && a !== "hilfe") return ContentService.createTextOutput("?");
+  const c = CacheService.getScriptCache();
+  if (c.get("z_" + a)) return ContentService.createTextOutput("schon gesendet – bitte kurz warten");
+  c.put("z_" + a, "1", 15);
+  const test = a === "test";
+  const titel = test ? "🐾 Test" : "🐾 Geheimtier vergessen";
+  const text = test ? "So sieht die Nachricht aus, wenn ein Kind sein Geheimtier vergessen hat."
+                    : "Ein Kind wartet darauf, dass Sie sein Geheimtier zurücksetzen. Tippen öffnet die Klassenübersicht.";
+  let antwort = "";
+  try {
+    const r = UrlFetchApp.fetch("https://ntfy.sh/", { method: "post", contentType: "application/json", muteHttpExceptions: true,
+      payload: JSON.stringify({ topic: THEMA, title: titel, message: text, click: ZIEL, tags: ["raising_hand", "rotating_light"], priority: 5 }) });
+    antwort = "ntfy " + r.getResponseCode();
+  } catch (x) { antwort = "ntfy Fehler: " + x; }
+  if (MAIL_AUCH) { try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), titel, text + "\\n\\n" + ZIEL); antwort += " · E-Mail ok"; } catch (x) { antwort += " · E-Mail Fehler"; } }
+  return ContentService.createTextOutput(antwort);
+}`;
+  $("rufCodeKopie").onclick=()=>{ try{ navigator.clipboard.writeText($("rufCode").textContent); $("rufCodeKopie").textContent="✓ kopiert"; }catch(e){} };
+  const WEG=/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
+  $("rufWegOk").onclick=async()=>{ const v=$("rufWegIn").value.trim();
+    if(v && !WEG.test(v)){ $("rufWegMeld").textContent="⚠️ Das ist keine Web-App-URL (sie endet auf /exec)."; return; }
+    try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, rufWeg:v}, {merge:true}); RUFWEG=v; $("rufWegMeld").textContent=v?"✓ gespeichert":"entfernt"; }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); } };
+  $("rufTest").onclick=()=>{
+    if(WEG.test(RUFWEG)){ window.open(RUFWEG+"?a=test","_blank"); $("rufMeld").textContent="✓ abgeschickt – kommt sie auf dem Handy an?"; return; }
+    $("rufMeld").textContent="⚠️ Erst Schritt 6 (Weiterleitung) einrichten – direkt nimmt ntfy nichts mehr an."; };
   const setz=async v=>{ try{ await db.collection("einstellungen").doc("freigabe").set({key:KEY, ruf:v}, {merge:true}); }catch(err){ alert("⚠️ Fehler: "+(err.code||err)); } };
   $("rufNeu").onclick=e=>{ e.preventDefault(); if(confirm("Neues Thema erzeugen? Danach müssen Sie es in der ntfy-App neu abonnieren.")) neuesThema(); };
   $("rufAus").onclick=e=>{ e.preventDefault(); if(confirm("Handy-Nachrichten ausschalten?")) setz(""); };
@@ -2284,7 +2324,7 @@ function datenStart(){
   try{
     db.collection("einstellungen").where("key","==",KEY).onSnapshot(snap=>{
       KONTEN=[]; SCHUL=null; snap.forEach(d=>{ if(d.id==="schulzeit") SCHUL=d.data(); if(d.id.indexOf("tier_")===0){ const x=d.data(); x._id=d.id; if(!x.geloescht) KONTEN.push(x); }
-                                    if(d.id==="freigabe"){ UHR_FREI=(d.data()||{}).uhr===true; RUF=String((d.data()||{}).ruf||""); ZU=(d.data()||{}).zu||{}; KLASSE=Array.isArray((d.data()||{}).klasse) && (d.data()||{}).klasse.length ? (d.data()||{}).klasse : null; zeigeFreigabe(); if(entsperrt){ try{ renderSterne(); renderTank(); }catch(e){} }
+                                    if(d.id==="freigabe"){ UHR_FREI=(d.data()||{}).uhr===true; RUF=String((d.data()||{}).ruf||""); RUFWEG=String((d.data()||{}).rufWeg||""); ZU=(d.data()||{}).zu||{}; KLASSE=Array.isArray((d.data()||{}).klasse) && (d.data()||{}).klasse.length ? (d.data()||{}).klasse : null; zeigeFreigabe(); if(entsperrt){ try{ renderSterne(); renderTank(); }catch(e){} }
                                       AUFGABEN=Array.isArray((d.data()||{}).aufgaben) ? d.data().aufgaben : []; if(entsperrt) renderHA();
                                       MELD=(d.data()||{}).meldung||null; zeigeMeld();
                                       LOB=Array.isArray((d.data()||{}).lob) ? d.data().lob : []; MED_EIN=(d.data()||{}).medEin||{}; renderLob(); POST=Array.isArray((d.data()||{}).post) ? d.data().post : []; renderPost();
