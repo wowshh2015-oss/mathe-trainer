@@ -377,7 +377,7 @@
         const ruf=f.exists && (f.data()||{}).ruf; if(!ruf || !/^[A-Za-z0-9_-]{8,64}$/.test(ruf)) return;
         const ziel=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"")+"lehrer.html#tiere";
         fetch("https://ntfy.sh/", {method:"POST", body:JSON.stringify({topic:ruf, title:"🐾 Geheimtier vergessen",
-          message:"Ein Kind wartet darauf, dass Sie sein Geheimtier zurücksetzen. Tippen öffnet die Klassenübersicht.", click:ziel, tags:["raising_hand"], priority:4})}).catch(()=>{});
+          message:"Ein Kind wartet darauf, dass Sie sein Geheimtier zurücksetzen. Tippen öffnet die Klassenübersicht.", click:ziel, tags:["raising_hand","rotating_light"], priority:5})}).catch(()=>{});
       }
       function warten(){
         setze(`<h3>✅ Bescheid gesagt!</h3><div class="anmGross">📨</div>
