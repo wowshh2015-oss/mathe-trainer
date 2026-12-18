@@ -375,6 +375,9 @@
         // Nachricht über ntfy – ohne Namen des Kindes, nur der Hinweis, dass jemand wartet
         const db=firebase.firestore(); const f=await mitZeit(db.collection("einstellungen").doc("freigabe").get(), 7000);
         const ruf=f.exists && (f.data()||{}).ruf; if(!ruf || !/^[A-Za-z0-9_-]{8,64}$/.test(ruf)) return;
+        // 18.12.2026: ntfy.sh blockiert Nachrichten direkt aus Browsern (403 „blocked“) → über die Google-Weiterleitung der Lehrkraft
+        const weg=String((f.data()||{}).rufWeg||"");
+        if(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(weg)){ fetch(weg+"?a=hilfe",{mode:"no-cors"}).catch(()=>{}); return; }
         const ziel=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"")+"lehrer.html#tiere";
         fetch("https://ntfy.sh/", {method:"POST", body:JSON.stringify({topic:ruf, title:"🐾 Geheimtier vergessen",
           message:"Ein Kind wartet darauf, dass Sie sein Geheimtier zurücksetzen. Tippen öffnet die Klassenübersicht.", click:ziel, tags:["raising_hand","rotating_light"], priority:5})}).catch(()=>{});
