@@ -102,7 +102,7 @@
     color:#bbf7d0;border-radius:999px;padding:3px 10px 3px 4px;font-size:13px;font-weight:700}
   .kind svg{width:16px;height:19px;flex:none}
   .hhLeer{color:var(--muted);font-size:13px}
-  body.beamer .card:not(#hochhausCard):not(#rallyeCard), body.beamer h1, body.beamer .sub, body.beamer .credit{display:none!important}
+  body.beamer .card:not(#hochhausCard):not(#rallyeCard), body.beamer h1, body.beamer .sub, body.beamer .credit, body.beamer #reiter, body.beamer #reiterInhalt, body.beamer #status{display:none!important}
   body.beamer{padding:10px}
   body.beamer .app{max-width:1600px}
   body.beamer .hhEtage{min-height:58px;font-size:18px}
@@ -111,6 +111,17 @@
   body.beamer .hhEtage .nr{font-size:20px;width:40px}
   body.beamer .hhEtage{padding-left:58px}
   body.beamer h2{font-size:26px}
+  /* Reiter (23.12.2026) */
+  .card.rAus{display:none!important}
+  .card{scroll-margin-top:86px}
+  #reiter{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;background:#0f1c33;border:1px solid var(--card2);border-radius:16px;padding:6px;margin-bottom:12px;box-shadow:var(--shadow)}
+  #reiter button{background:transparent;color:#cbd5e1;padding:7px 4px;min-height:54px;font-size:14px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+  #reiter button i{font-style:normal;font-size:20px;line-height:1.1}
+  #reiter button[aria-current]{background:linear-gradient(180deg,var(--accent),#0ea5e9);color:#04141f}
+  #reiter button:focus-visible,#reiterInhalt button:focus-visible{outline:3px solid #fde047;outline-offset:2px}
+  #reiterInhalt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  #reiterInhalt button{background:rgba(148,163,184,.12);color:#cbd5e1;border:1px solid var(--card2);border-radius:999px;font-size:13.5px;font-weight:600;padding:8px 13px;min-height:38px}
+  @media (max-width:700px){ #reiter{grid-template-columns:repeat(4,1fr);gap:4px;padding:4px} #reiter button{font-size:12px;min-height:46px;padding:4px 2px} #reiter button i{font-size:17px} .card{scroll-margin-top:116px} }
   /* PIN */
   .overlay{position:fixed;inset:0;background:rgba(2,6,23,.85);display:flex;align-items:flex-start;justify-content:center;z-index:99;padding:20px;overflow-y:auto;overscroll-behavior:contain}
   .modal{margin:auto;background:var(--card);border-radius:18px;padding:26px;max-width:380px;width:100%;text-align:center;box-shadow:var(--shadow)}
@@ -194,40 +205,39 @@
 
   <div class="card noprint hide" id="hilfeOben" style="border:2px solid #f59e0b"></div>
 
-  <div class="card noprint">
-    <h2>🗓️ Zeitraum</h2>
+  <div class="status noprint" id="status" style="margin:0 0 10px">Verbinde …</div>
+  <nav id="reiter" class="noprint" aria-label="Bereiche"></nav>
+  <div id="reiterInhalt" class="noprint"></div>
+
+  <div class="card noprint" id="zeitCard" data-reiter="heute unterricht kinder verwaltung">
     <div class="row" id="zeitraum">
+      <b style="margin-right:4px">🗓️ Zeitraum</b>
       <button class="ghost sel" data-tage="0">Heute</button>
       <button class="ghost" data-tage="1">Gestern</button>
       <button class="ghost" data-tage="7">Letzte 7 Tage</button>
       <button class="ghost" data-tage="30">Letzte 30 Tage</button>
       <button class="ghost" data-tage="-1">Alles</button>
-      <span style="flex:1"></span>
-      <button id="zooBtn" class="ghost" title="Alle Tiere, die die Klasse gemeinsam gesammelt hat – für den Beamer">🦁 Klassen-Zoo</button>
-      <button id="adventBtn" class="ghost" title="Der Weihnachtsbaum der Klasse: jedes geöffnete Türchen im Adventskalender ist ein Licht – für den Beamer">🎄 Klassen-Baum</button>
-      <button id="projBtn" title="Große Übersicht für den Beamer: wer hat diese Woche geübt, wer steht wo?">📽️ Projektor</button>
-      <button class="ghost" id="wocheBtn" title="Die letzten 7 Tage auf einer Seite zum Ausdrucken">🗓️ Wochenblatt</button>
-      <button class="ghost" id="monatBtn" title="Die letzten 30 Tage auf einer Seite – mit Tabelle für jedes Kind">📆 Monatsblatt</button>
-      <button class="ghost" id="druckBtn">🖨️ Drucken</button>
-      <button class="ghost" id="csvBtn">CSV</button>
-      <button class="ghost" id="sicherBtn" title="Alle Daten als Datei auf diesem Gerät speichern">💾 Sicherung</button>
-      <button class="ghost" id="ladeBtn" title="Fehlende Durchgänge aus einer Sicherungsdatei zurückholen">↩️ Wiederherstellen</button>
-      <input type="file" id="ladeDatei" accept=".json,application/json" class="hide">
     </div>
-    <div class="status" id="status">Verbinde …</div>
   </div>
 
-  <div class="card">
+  <!-- ☀️ Heute -->
+
+  <div class="card" data-reiter="heute" id="ueberCard">
+    <h2>📊 Überblick <small id="zeitLabel"></small></h2>
+    <div class="tiles" id="tiles"></div>
+  </div>
+
+  <div class="card" data-reiter="heute" id="aktivCard">
     <h2>✅ Wer hat geübt?</h2>
     <div class="scroll"><div id="aktiv"></div></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-reiter="heute" id="inaktivCard">
     <h2>❌ Noch nicht geübt <small>im gewählten Zeitraum</small></h2>
     <div id="inaktiv"></div>
   </div>
 
-  <div class="card noprint" id="schulCard">
+  <div class="card noprint" data-reiter="heute" id="schulCard">
     <h2>🏫 Schulmodus · Zeit-Gutscheine <small>1 Sticker = 5 Minuten MatheEule · nicht verbrauchte Minuten bleiben erhalten und werden in die neue Woche mitgenommen</small></h2>
     <div id="schulKopf"></div>
     <div id="schulAuftrag"></div>
@@ -236,37 +246,90 @@
       Der Schulmodus gilt nur für heute und ist morgen von selbst wieder aus. Zu Hause läuft alles wie immer.</div>
   </div>
 
-  <div class="card noprint" id="postCard">
-    <h2>✉️ Brief an Kinder <small>beim nächsten Start fliegt ein Briefumschlag über den Bildschirm – das Kind muss ihn antippen und lesen</small></h2>
-    <label class="kl">An wen? (antippen – eins oder mehrere)</label>
-    <div class="chips" id="postKinder" style="margin:4px 0 6px"></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="ghost klein" id="postAlle">Alle</button><button class="ghost klein" id="postKeine">Keins</button><button class="ghost klein" id="postNicht" title="wer im gewählten Zeitraum nicht geübt hat">❌ nicht geübt</button><button class="ghost klein" id="postOhneTest" title="wer „Wo stehe ich?“ in diesem Monat noch nicht gemacht hat">🧪 Test diesen Monat fehlt</button></div>
-    <label class="kl">Text (sieht das Kind)</label>
-    <textarea id="postText" maxlength="300" rows="3" placeholder="z. B. Du baust toll an deinem Wolkenkratzer! Bitte übe heute auch einmal die Zahlen bis 1000." style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:9px 11px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></textarea>
-    <div class="row" id="postWerte" style="gap:6px;flex-wrap:wrap;margin:6px 0 0;align-items:center"></div>
-    <label class="kl" style="margin-top:8px;display:block">Vorlagen – auch mehrere zusammen antippen (der Text lässt sich danach noch ändern)</label>
-    <div class="row" id="postVorlagen" style="gap:6px;flex-wrap:wrap;margin:4px 0 8px"></div>
-    <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="postLob"> 🌟 zusätzlich einen Goldstern verleihen (erscheint auch in der Goldstern-Liste)</label>
-    <label style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="postMin"> <span id="postMinText">⏱️ Minuten gleich im Schulmodus gutschreiben</span></label>
-    <label class="kl">Aufgabe dazu (freiwillig): Übung suchen</label>
-    <input type="search" id="postSuche" placeholder="z. B. 1000, Komma, Uhr, Spiegeln …" autocomplete="off" style="width:100%">
-    <div id="postTreffer" style="display:grid;gap:4px;margin-top:4px;max-height:260px;overflow:auto"></div>
-    <div id="postWahl" style="margin-top:6px"></div>
-    <div class="row" style="margin-top:10px;gap:10px;align-items:center"><button id="postSenden">✉️ Abschicken</button><span class="status" id="postStand" style="margin:0"></span></div>
-    <div id="postListe" style="margin-top:12px"></div>
+  <div class="card noprint" id="zeigenCard" data-reiter="heute">
+    <h2>📽️ Zeigen und drucken</h2>
+    <div class="row">
+      <button id="projBtn" title="Große Übersicht für den Beamer: wer hat diese Woche geübt, wer steht wo?">📽️ Projektor</button>
+      <button class="ghost" id="wocheBtn" title="Die letzten 7 Tage auf einer Seite zum Ausdrucken">🗓️ Wochenblatt</button>
+      <button class="ghost" id="monatBtn" title="Die letzten 30 Tage auf einer Seite – mit Tabelle für jedes Kind">📆 Monatsblatt</button>
+      <button class="ghost" id="druckBtn" title="Druckt den Bereich, der gerade offen ist">🖨️ Diese Seite drucken</button>
+    </div>
   </div>
 
+  <!-- 🌅 Unterricht -->
+
   <!-- 23.12.2026: Schritte 2 und 3 des Ausbau-Plans – profil.js -->
-  <div class="card" id="morgenCard">
+  <div class="card" data-reiter="unterricht" id="morgenCard">
     <h2>🌅 Unterricht für morgen <small>womit haben gerade die meisten Kinder Mühe? · Vorschlag für die nächste Mathestunde</small></h2>
     <div id="morgen"></div>
   </div>
-  <div class="card" id="profilCard">
+
+  <div class="card" data-reiter="unterricht" id="schwerCard">
+    <h2>🧨 Schwierige Aufgaben der Klasse <small id="schwerLabel"></small></h2>
+    <div id="schwer"></div>
+  </div>
+
+  <div class="card" data-reiter="unterricht" id="druckCard">
+    <h2>🖨️ Arbeitsblatt aus einem Trainer <small>für die ganze Klasse · gleiche Aufgabenarten wie im Trainer, immer neue Zahlen · mit Lösungsseite</small></h2>
+    <div id="druckBox"></div>
+  </div>
+
+  <!-- 🧒 Kinder -->
+
+  <div class="card" data-reiter="kinder" id="profilCard">
     <h2>🧭 Kompetenzprofil <small>ein Kind, alle Themen · letzte 6 Wochen, alle Trainer und Spiele zusammen</small></h2>
     <div id="profil"></div>
   </div>
 
-  <div class="card noprint" id="haCard">
+  <!-- 08.12.2026 (Wunsch der Lehrkraft): Fehler und Förderblatt sind wichtiger als die Sterne – deshalb weiter oben -->
+  <div class="card" data-reiter="kinder" id="artenCard">
+    <h2>📄 Förderblatt · 🔎 Fehlerarten <small>wo „schwimmt“ ein Kind? · eigenes Arbeitsblatt zum Ausdrucken · Fehlerarten werden seit dem 12.11.2026 mitgeschrieben</small></h2>
+    <div id="foerder" style="margin-bottom:12px"></div>
+    <div class="scroll"><div id="arten"></div></div>
+    <h3 style="margin:18px 0 6px">🔍 Fehlerursachen <small style="font-weight:600;color:var(--muted)">neu seit 15.12.2026 · nach einem Fehler prüft MatheEule mit 2–3 kleinen Hilfsfragen, woran es lag</small></h3>
+    <div class="scroll"><div id="diagnose"></div></div>
+  </div>
+
+  <div class="card" data-reiter="kinder" id="lernstandCard">
+    <h2>🧭 Lernstand der Klasse <small>wer steht wo auf dem Lernweg? · Name anklicken = Elternblatt</small></h2>
+    <div class="scroll"><div id="lernstand"></div></div>
+    <div class="legende noprint">
+      <b style="color:#86efac">grün</b> = Test bestanden (ab 90 %) oder 🧪 in der Einstufung gezeigt · <b style="color:#fde047">gelb</b> = geübt, noch nicht gefestigt · <b style="color:#64748b">grau</b> = noch nicht begonnen ·
+      blauer Rahmen = hier steht das Kind gerade · 🔁 = Aufgaben, die noch nicht dreimal hintereinander richtig waren ·
+      <span class="warn">⚠️</span> = seit 14 Tagen nicht geübt oder an einer Stufe festgefahren
+    </div>
+  </div>
+
+  <div class="card" data-reiter="kinder" id="wegeCard">
+    <h2>🪜 Rechenwege <small>halbschriftlich – an welchem Schritt hakt es?</small></h2>
+    <div id="wege"></div>
+  </div>
+
+  <!-- 🧪 Tests -->
+
+  <div class="card" data-reiter="tests" id="testsCard">
+    <h2>🧪 Lernstandstests <small>„Wo stehe ich?" · nach Monaten · Druckblätter für die Mappe · Noten nur hier sichtbar</small></h2>
+    <div class="row noprint" style="margin-bottom:10px">
+      <label class="kl" style="margin:0">Monat</label><select id="tMonat"></select>
+      <button id="tAlleDruck">🖨️ Alle drucken</button>
+      <button class="ghost" id="tNotenAlle">📝 Noten nach Schlüssel eintragen</button>
+      <button class="ghost" id="tZu">🔒 Monat abschließen</button>
+      <button class="ghost" id="tSchlBtn">⚙️ Notenschlüssel</button>
+      <button class="ghost" id="tVerlaufKlasse">📈 Verlauf der Klasse</button>
+    </div>
+    <div id="tSchl" class="haEin hide noprint"></div>
+    <div id="tInfo" class="legende" style="margin:0 0 10px"></div>
+    <div class="scroll"><div id="tListe"></div></div>
+  </div>
+
+  <div class="card" data-reiter="tests" id="kontrCard">
+    <h2>📝 Lernkontrolle <small>Was sollte jetzt sitzen? · 2 Seiten = 1 Blatt beidseitig · etwa 25 Minuten · auf Wunsch für jedes Kind mit seinen Schwachstellen (⭐) · mit Lösungen und Auswertungsbogen</small></h2>
+    <div id="kontrBox"></div>
+  </div>
+
+  <!-- 📌 Aufgaben und Post -->
+
+  <div class="card noprint" data-reiter="post" id="haCard">
     <h2>📌 Hausaufgabe <small>erscheint bei den Kindern ganz oben auf der Startseite · erledigt wird automatisch erkannt</small></h2>
     <div class="row" style="align-items:flex-end;gap:10px">
       <div><label class="kl">Bereich</label><select id="haApp"></select></div>
@@ -287,25 +350,39 @@
     <div id="haListe" style="margin-top:16px"></div>
   </div>
 
-  <!-- 08.12.2026 (Wunsch der Lehrkraft): Fehler und Förderblatt sind wichtiger als die Sterne – deshalb weiter oben -->
-  <div class="card" id="artenCard">
-    <h2>📄 Förderblatt · 🔎 Fehlerarten <small>wo „schwimmt“ ein Kind? · eigenes Arbeitsblatt zum Ausdrucken · Fehlerarten werden seit dem 12.11.2026 mitgeschrieben</small></h2>
-    <div id="foerder" style="margin-bottom:12px"></div>
-    <div class="scroll"><div id="arten"></div></div>
-    <h3 style="margin:18px 0 6px">🔍 Fehlerursachen <small style="font-weight:600;color:var(--muted)">neu seit 15.12.2026 · nach einem Fehler prüft MatheEule mit 2–3 kleinen Hilfsfragen, woran es lag</small></h3>
-    <div class="scroll"><div id="diagnose"></div></div>
-  </div>
-  <div class="card" id="druckCard">
-    <h2>🖨️ Arbeitsblatt aus einem Trainer <small>für die ganze Klasse · gleiche Aufgabenarten wie im Trainer, immer neue Zahlen · mit Lösungsseite</small></h2>
-    <div id="druckBox"></div>
+  <div class="card noprint" data-reiter="post" id="postCard">
+    <h2>✉️ Brief an Kinder <small>beim nächsten Start fliegt ein Briefumschlag über den Bildschirm – das Kind muss ihn antippen und lesen</small></h2>
+    <label class="kl">An wen? (antippen – eins oder mehrere)</label>
+    <div class="chips" id="postKinder" style="margin:4px 0 6px"></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="ghost klein" id="postAlle">Alle</button><button class="ghost klein" id="postKeine">Keins</button><button class="ghost klein" id="postNicht" title="wer im gewählten Zeitraum nicht geübt hat">❌ nicht geübt</button><button class="ghost klein" id="postOhneTest" title="wer „Wo stehe ich?“ in diesem Monat noch nicht gemacht hat">🧪 Test diesen Monat fehlt</button></div>
+    <label class="kl">Text (sieht das Kind)</label>
+    <textarea id="postText" maxlength="300" rows="3" placeholder="z. B. Du baust toll an deinem Wolkenkratzer! Bitte übe heute auch einmal die Zahlen bis 1000." style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:9px 11px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></textarea>
+    <div class="row" id="postWerte" style="gap:6px;flex-wrap:wrap;margin:6px 0 0;align-items:center"></div>
+    <label class="kl" style="margin-top:8px;display:block">Vorlagen – auch mehrere zusammen antippen (der Text lässt sich danach noch ändern)</label>
+    <div class="row" id="postVorlagen" style="gap:6px;flex-wrap:wrap;margin:4px 0 8px"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="postLob"> 🌟 zusätzlich einen Goldstern verleihen (erscheint auch in der Goldstern-Liste)</label>
+    <label style="display:flex;gap:8px;align-items:center;margin:-4px 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="postMin"> <span id="postMinText">⏱️ Minuten gleich im Schulmodus gutschreiben</span></label>
+    <label class="kl">Aufgabe dazu (freiwillig): Übung suchen</label>
+    <input type="search" id="postSuche" placeholder="z. B. 1000, Komma, Uhr, Spiegeln …" autocomplete="off" style="width:100%">
+    <div id="postTreffer" style="display:grid;gap:4px;margin-top:4px;max-height:260px;overflow:auto"></div>
+    <div id="postWahl" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:10px;gap:10px;align-items:center"><button id="postSenden">✉️ Abschicken</button><span class="status" id="postStand" style="margin:0"></span></div>
+    <div id="postListe" style="margin-top:12px"></div>
   </div>
 
-  <div class="card" id="kontrCard">
-    <h2>📝 Lernkontrolle <small>Was sollte jetzt sitzen? · 2 Seiten = 1 Blatt beidseitig · etwa 25 Minuten · auf Wunsch für jedes Kind mit seinen Schwachstellen (⭐) · mit Lösungen und Auswertungsbogen</small></h2>
-    <div id="kontrBox"></div>
+  <div class="card noprint" data-reiter="post" id="meldCard">
+    <h2>📣 Nachricht an die Klasse <small>steht bei jedem Kind ganz oben auf der Startseite</small></h2>
+    <div class="row" style="align-items:flex-end;gap:10px">
+      <div style="flex:1;min-width:240px"><label class="kl">Text</label><input type="text" id="meldText" placeholder="z. B. Am Freitag schreiben wir den Einmaleins-Test – übt die 7er-Reihe!" autocomplete="off" style="width:100%" maxlength="160"></div>
+      <div><label class="kl">sichtbar bis</label><input type="date" id="meldBis" aria-label="Meldung sichtbar bis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
+      <button id="meldSenden">📣 Zeigen</button><button class="ghost" id="meldWeg">Entfernen</button>
+    </div>
+    <div class="status" id="meldStand"></div>
   </div>
 
-  <div class="card noprint" id="lobCard">
+  <!-- 🌟 Sterne und Spiele -->
+
+  <div class="card noprint" data-reiter="spiele" id="lobCard">
     <h2>🌟 Goldstern verleihen <small>das Kind sieht ihn beim nächsten Start groß auf dem Bildschirm – und kann ihn in der Klasse gegen Punkte eintauschen · unten auch die Medaillen-Sterne für Lernflammen (kommen automatisch)</small></h2>
     <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
       <div style="min-width:200px"><label class="kl">Kind</label><input type="text" id="lobName" list="lobNamen" placeholder="Name" autocomplete="off" style="width:100%"><datalist id="lobNamen"></datalist></div>
@@ -316,7 +393,7 @@
     <div id="lobListe" style="margin-top:10px"></div>
   </div>
 
-  <div class="card noprint" id="sterneCard">
+  <div class="card noprint" data-reiter="spiele" id="sterneCard">
     <h2>⭐ Sterne der Klasse <small>nur hier sichtbar – die Kinder sehen keine Rangliste · ⭐ Fleiß · 🌟 Können</small></h2>
     <div class="row" style="margin-bottom:12px">
       <label style="color:var(--muted);font-size:14px">Wofür? (sieht das Kind)</label>
@@ -326,7 +403,7 @@
     <div id="sternGaben" style="margin-top:14px"></div>
   </div>
 
-  <div class="card noprint" id="tankCard">
+  <div class="card noprint" data-reiter="spiele" id="tankCard">
     <h2>⛽ Tank auffüllen <small>Sprit für Rallye und Wolkenkratzer verschenken – z. B. für gute Arbeit im Heft</small></h2>
     <div class="row" style="margin-bottom:12px">
       <label style="color:var(--muted);font-size:14px">Wofür? (sieht das Kind)</label>
@@ -337,59 +414,15 @@
     <div id="gabenListe" style="margin-top:14px"></div>
   </div>
 
-  <div class="card noprint" id="meldCard">
-    <h2>📣 Nachricht an die Klasse <small>steht bei jedem Kind ganz oben auf der Startseite</small></h2>
-    <div class="row" style="align-items:flex-end;gap:10px">
-      <div style="flex:1;min-width:240px"><label class="kl">Text</label><input type="text" id="meldText" placeholder="z. B. Am Freitag schreiben wir den Einmaleins-Test – übt die 7er-Reihe!" autocomplete="off" style="width:100%" maxlength="160"></div>
-      <div><label class="kl">sichtbar bis</label><input type="date" id="meldBis" aria-label="Meldung sichtbar bis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
-      <button id="meldSenden">📣 Zeigen</button><button class="ghost" id="meldWeg">Entfernen</button>
-    </div>
-    <div class="status" id="meldStand"></div>
-  </div>
-
-  <div class="card noprint" id="freigabeCard">
-    <h2>🚧 Programme öffnen und sperren <small>gesperrt = die Kinder sehen die Kachel mit „öffnet bald“</small></h2>
-    <div id="sperrListe"></div>
-    <div class="status">So kannst du Neues erst im Unterricht erklären und dann freigeben. Nach dem Öffnen sehen die Kinder beim nächsten Anmelden einmal „Jetzt offen: …“.
-      Zum Zeigen am Beamer: das gesperrte Programm öffnen und unten deine PIN eingeben – das schaltet nur dieses Gerät frei, dann aber alle Programme.</div>
-  </div>
-
-  <div class="card">
-    <h2>📊 Überblick <small id="zeitLabel"></small></h2>
-    <div class="tiles" id="tiles"></div>
-  </div>
-
-  <div class="card" id="lernstandCard">
-    <h2>🧭 Lernstand der Klasse <small>wer steht wo auf dem Lernweg? · Name anklicken = Elternblatt</small></h2>
-    <div class="scroll"><div id="lernstand"></div></div>
-    <div class="legende noprint">
-      <b style="color:#86efac">grün</b> = Test bestanden (ab 90 %) oder 🧪 in der Einstufung gezeigt · <b style="color:#fde047">gelb</b> = geübt, noch nicht gefestigt · <b style="color:#64748b">grau</b> = noch nicht begonnen ·
-      blauer Rahmen = hier steht das Kind gerade · 🔁 = Aufgaben, die noch nicht dreimal hintereinander richtig waren ·
-      <span class="warn">⚠️</span> = seit 14 Tagen nicht geübt oder an einer Stufe festgefahren
+  <div class="card noprint" id="gemeinsamCard" data-reiter="spiele">
+    <h2>🦁 Gemeinsam ansehen <small>für den Beamer · ohne Namen</small></h2>
+    <div class="row">
+      <button id="zooBtn" class="ghost" title="Alle Tiere, die die Klasse gemeinsam gesammelt hat – für den Beamer">🦁 Klassen-Zoo</button>
+      <button id="adventBtn" class="ghost" title="Der Weihnachtsbaum der Klasse: jedes geöffnete Türchen im Adventskalender ist ein Licht – für den Beamer">🎄 Klassen-Baum</button>
     </div>
   </div>
 
-  <div class="card" id="testsCard">
-    <h2>🧪 Lernstandstests <small>„Wo stehe ich?" · nach Monaten · Druckblätter für die Mappe · Noten nur hier sichtbar</small></h2>
-    <div class="row noprint" style="margin-bottom:10px">
-      <label class="kl" style="margin:0">Monat</label><select id="tMonat"></select>
-      <button id="tAlleDruck">🖨️ Alle drucken</button>
-      <button class="ghost" id="tNotenAlle">📝 Noten nach Schlüssel eintragen</button>
-      <button class="ghost" id="tZu">🔒 Monat abschließen</button>
-      <button class="ghost" id="tSchlBtn">⚙️ Notenschlüssel</button>
-      <button class="ghost" id="tVerlaufKlasse">📈 Verlauf der Klasse</button>
-    </div>
-    <div id="tSchl" class="haEin hide noprint"></div>
-    <div id="tInfo" class="legende" style="margin:0 0 10px"></div>
-    <div class="scroll"><div id="tListe"></div></div>
-  </div>
-
-  <div class="card">
-    <h2>🧨 Schwierige Aufgaben der Klasse <small id="schwerLabel"></small></h2>
-    <div id="schwer"></div>
-  </div>
-
-  <div class="card" id="hochhausCard">
+  <div class="card" data-reiter="spiele" id="hochhausCard">
     <h2>🏙️ Skyline der Klasse <small>Mein Wolkenkratzer · wer hat wie hoch gebaut?</small>
       <span style="flex:1"></span>
       <button class="ghost noprint" id="beamerBtn">🔍 Vollbild für den Beamer</button>
@@ -398,24 +431,39 @@
     <div id="turmThemen" class="noprint" style="margin-top:14px"></div>
   </div>
 
-  <div class="card" id="wegeCard">
-    <h2>🪜 Rechenwege <small>halbschriftlich – an welchem Schritt hakt es?</small></h2>
-    <div id="wege"></div>
-  </div>
-
-  <div class="card" id="rallyeCard">
+  <div class="card" data-reiter="spiele" id="rallyeCard">
     <h2>🏎️ Rechen-Rallye <small>gemeinsames Rundenkonto – ohne Rangliste</small></h2>
     <div id="rallye"></div>
   </div>
 
-  <div class="card noprint" id="tiereCard">
+  <!-- ⚙️ Verwaltung -->
+
+  <div class="card noprint" data-reiter="verwaltung" id="freigabeCard">
+    <h2>🚧 Programme öffnen und sperren <small>gesperrt = die Kinder sehen die Kachel mit „öffnet bald“</small></h2>
+    <div id="sperrListe"></div>
+    <div class="status">So kannst du Neues erst im Unterricht erklären und dann freigeben. Nach dem Öffnen sehen die Kinder beim nächsten Anmelden einmal „Jetzt offen: …“.
+      Zum Zeigen am Beamer: das gesperrte Programm öffnen und unten deine PIN eingeben – das schaltet nur dieses Gerät frei, dann aber alle Programme.</div>
+  </div>
+
+  <div class="card noprint" data-reiter="verwaltung" id="tiereCard">
     <h2>🐾 Geheimtiere <small>damit meldet sich jedes Kind an · vergessen? → zurücksetzen, dann wählt das Kind beim nächsten Mal neu</small></h2>
     <div id="hilfeListe"></div>
     <div id="tiere"></div>
     <details id="rufBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">📱 Nachricht aufs Handy, wenn ein Kind sein Tier vergessen hat</summary><div id="rufInhalt" style="margin-top:10px"></div></details>
   </div>
 
-  <div class="card noprint">
+  <div class="card" data-reiter="verwaltung" id="listeCard">
+    <h2>📋 Alle Durchgänge</h2>
+    <div class="row noprint" style="margin-bottom:12px">
+      <label style="color:var(--muted);font-size:14px">Kind:</label>
+      <select id="fKind"><option value="">alle</option></select>
+      <label style="color:var(--muted);font-size:14px">Programm:</label>
+      <select id="fApp"><option value="">alle</option></select>
+    </div>
+    <div class="scroll"><div id="liste"></div></div>
+  </div>
+
+  <div class="card noprint" data-reiter="verwaltung" id="namenCard">
     <h2>✏️ Namen zusammenführen <small>wenn dasselbe Kind verschieden geschrieben wurde</small></h2>
     <div class="chips" id="vorschlaege" style="margin-bottom:12px"></div>
     <div class="row">
@@ -432,7 +480,7 @@
     <div class="status" id="mStatus">Alle Durchgänge des ausgewählten Namens werden übernommen – Statistik und Fehler-Analyse rechnen danach zusammen.</div>
   </div>
 
-  <div class="card noprint">
+  <div class="card noprint" data-reiter="verwaltung" id="loeschCard">
     <h2>🗑️ Namen löschen <small>Tippfehler, Test-Namen, Kinder aus anderen Klassen</small></h2>
     <div class="row" style="margin-bottom:10px;gap:8px">
       <button class="ghost klein" id="dSortAlt">Am längsten nicht da zuerst</button>
@@ -448,15 +496,14 @@
     <div class="status" id="dStatus">Tippen Sie die Namen an, die weg sollen. Vor dem Löschen speichert der Browser eine Sicherungsdatei – damit lässt sich alles wieder zurückholen.</div>
   </div>
 
-  <div class="card">
-    <h2>📋 Alle Durchgänge</h2>
-    <div class="row noprint" style="margin-bottom:12px">
-      <label style="color:var(--muted);font-size:14px">Kind:</label>
-      <select id="fKind"><option value="">alle</option></select>
-      <label style="color:var(--muted);font-size:14px">Programm:</label>
-      <select id="fApp"><option value="">alle</option></select>
+  <div class="card noprint" id="datenCard" data-reiter="verwaltung">
+    <h2>💾 Daten sichern <small>alles bleibt auf diesem Gerät</small></h2>
+    <div class="row">
+      <button class="ghost" id="sicherBtn" title="Alle Daten als Datei auf diesem Gerät speichern">💾 Sicherung</button>
+      <button class="ghost" id="ladeBtn" title="Fehlende Durchgänge aus einer Sicherungsdatei zurückholen">↩️ Wiederherstellen</button>
+      <button class="ghost" id="csvBtn" title="Durchgänge im gewählten Zeitraum als Tabelle">📊 Tabelle (CSV)</button>
+      <input type="file" id="ladeDatei" accept=".json,application/json" class="hide">
     </div>
-    <div class="scroll"><div id="liste"></div></div>
   </div>
 
   <footer class="credit noprint">Entwickelt von <strong>@P.Svyetnyenko</strong> · <a href="index.html">← zu MatheEule</a></footer>
@@ -469,7 +516,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script>if(/[?&]demo/.test(location.search)) document.write('<script src="demo-lehrer.js?v=20261215a"><\/script>');</script>
+<script>if(/[?&]demo/.test(location.search)) document.write('<script src="demo-lehrer.js?v=20261223b"><\/script>');</script>
 <script src="sicher.js?v=20261223a"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
@@ -575,9 +622,34 @@ function imZeitraum(e){
 }
 function zeitLabel(){ return {"0":"heute","1":"gestern","7":"letzte 7 Tage","30":"letzte 30 Tage","-1":"gesamter Zeitraum"}[String(tage)]; }
 
+//// ===== Reiter =====
+// Jede Karte trägt data-reiter="…". Neue Karte: nur dieses Attribut setzen, sie erscheint dann von selbst auch in der Inhaltszeile.
+const REITER=[["heute","☀️","Heute"],["unterricht","🌅","Unterricht"],["kinder","🧒","Kinder"],["tests","🧪","Tests"],["post","📌","Aufgaben, Post"],["spiele","🌟","Sterne, Spiele"],["verwaltung","⚙️","Verwaltung"]];
+let REITER_JETZT="";
+function zeigeReiter(id, nachOben){
+  if(!REITER.some(r=>r[0]===id)) id="heute";
+  REITER_JETZT=id; try{ sessionStorage.setItem("lehrer_reiter",id); }catch(e){}
+  const karten=[...document.querySelectorAll(".app .card[data-reiter]")];
+  karten.forEach(k=>k.classList.toggle("rAus", !k.dataset.reiter.split(" ").includes(id)));
+  document.querySelectorAll("#reiter button").forEach(b=>{ if(b.dataset.r===id) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  const da=karten.filter(k=>!k.classList.contains("rAus") && k.querySelector("h2"));
+  $("reiterInhalt").innerHTML = da.map(k=>`<button data-karte="${k.id}">${esc(k.querySelector("h2").firstChild.textContent.trim())}</button>`).join("");
+  if(nachOben) window.scrollTo(0,0);
+}
+// zu einer Karte springen – öffnet vorher ihren Reiter
+function zeigeKarte(id){
+  const k=$(id); if(!k) return;
+  const r=(k.dataset.reiter||"").split(" "); if(r[0] && !r.includes(REITER_JETZT)) zeigeReiter(r[0]);
+  requestAnimationFrame(()=>k.scrollIntoView({behavior:"smooth",block:"start"}));
+}
+$("reiter").innerHTML=REITER.map(([id,ic,t])=>`<button data-r="${id}"><i>${ic}</i>${t}</button>`).join("");
+$("reiter").addEventListener("click",e=>{ const b=e.target.closest("button[data-r]"); if(b) zeigeReiter(b.dataset.r,true); });
+$("reiterInhalt").addEventListener("click",e=>{ const b=e.target.closest("button[data-karte]"); if(b) zeigeKarte(b.dataset.karte); });
+{ let r="heute"; try{ r=sessionStorage.getItem("lehrer_reiter")||"heute"; }catch(e){} zeigeReiter(r); }
+
 //// ===== Anzeige =====
 // aus der Handy-Nachricht (…lehrer.html#tiere) gleich zu den Geheimtieren springen
-function zuTieren(){ if(location.hash==="#tiere") setTimeout(()=>{ try{ $("tiereCard").scrollIntoView({behavior:"smooth"}); }catch(e){} }, 400); }
+function zuTieren(){ if(location.hash==="#tiere") setTimeout(()=>zeigeKarte("tiereCard"), 400); }
 function render(){
   $("zeitLabel").textContent = "· " + zeitLabel();
   const rows = ALLE.filter(imZeitraum).sort((a,b)=>ts(b).localeCompare(ts(a)));
@@ -870,7 +942,7 @@ function kpArt(k){ const i=k.indexOf("|"), app=k.slice(0,i), t=k.slice(i+1), F=L
 function kpHausaufgabe(app, namen){
   if(![...$("haApp").options].some(o=>o.value===app)) return; $("haApp").value=app; $("haApp").dispatchEvent(new Event("change"));
   haGewaehlt.clear(); (namen||[]).forEach(n=>haGewaehlt.add(n)); $("haFuer").value=namen?"wahl":"alle"; $("haFuer").dispatchEvent(new Event("change"));
-  $("haCard").scrollIntoView({behavior:"smooth"}); }
+  zeigeKarte("haCard"); }
 function kpHTML(name, druck){
   const p=Profil.kind(ALLE.filter(e=>e.name===name), KLASSEN_ST), TH=Lernstand.THEMEN, LI=Lernstand.LEITIDEEN, D=(window.Diagnose&&Diagnose.LEHRER)||{};
   if(!p.aufgaben) return `<div class="empty">${esc(name)} hat in den letzten 6 Wochen noch nichts gerechnet.</div>`;
@@ -1209,7 +1281,7 @@ let NICHT_GEUEBT=[];
 function postMinuten(){ return postWahl.filter(x=>POST_VORLAGEN[x.i].e==="Minuten").reduce((s,x)=>s+(+x.n||0),0); }
 // Kinder auswählen und zur Brief-Karte springen
 function postWaehle(namen, hinweis){ postKinder.clear(); (namen||[]).forEach(n=>postKinder.add(n)); renderPostKinder();
-  $("postStand").textContent=hinweis||`${postKinder.size} ${postKinder.size===1?"Kind":"Kinder"} ausgewählt.`; try{ $("postCard").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} }
+  $("postStand").textContent=hinweis||`${postKinder.size} ${postKinder.size===1?"Kind":"Kinder"} ausgewählt.`; zeigeKarte("postCard"); }
 function ohneTestDiesenMonat(){ const d=new Date(), m=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
   const mit=new Set(ALLE.filter(e=>e.app==="standort" && monatVon(e)===m).map(e=>e.name)); return postNamen().filter(n=>!mit.has(n)); }
 $("postNicht").addEventListener("click",()=>postWaehle(NICHT_GEUEBT.filter(n=>postNamen().includes(n)), `❌ ${NICHT_GEUEBT.length} Kinder ohne Übung im gewählten Zeitraum ausgewählt.`));
