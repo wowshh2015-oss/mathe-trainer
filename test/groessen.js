@@ -891,9 +891,11 @@
 
   // reine Rechenaufgabe: große Aufgabe, ein Zahlenfeld
   function rechen(text, soll, probe, erkl){ return eingabe(`<span class="ziel" style="font-size:34px">${text}</span>`, [F.zahl], soll, {tag:"kopf", sollText:String(soll), erkl, probe, aus:text}); }
+  // kleiner Rechenschritt mit Lücke oder mit einem Hinweis davor (zw_…)
+  function schrittchen(text, soll, erkl, vor){ return eingabe((vor?`<div style="font-size:18px;font-weight:700;margin-bottom:6px">${vor}</div>`:"")+`<span class="ziel" style="font-size:${text.length>18?26:32}px;white-space:nowrap">${text}</span>`, [F.zahl], soll, {tag:"kopf", sollText:String(soll), erkl}); }
   // ---------- 15.12.2026 (Testversion): Diagnose nach einem Fehler (diagnose.js) ----------
   // Nur im Üben, nicht im Test und nicht im Blitzrechnen. Die Prüfaufgaben zählen nicht – gewertet ist die erste Antwort.
-  if(!window.Diagnose){ try{ const s=document.createElement("script"); s.src="diagnose.js?v=20261215b"; document.head.appendChild(s); }catch(e){} }
+  if(!window.Diagnose){ try{ const s=document.createElement("script"); s.src="diagnose.js?v=20261223a"; document.head.appendChild(s); }catch(e){} }
   function probeAufgabe(s, D){
     const n=D.P.erg.length, kopf = s.rolle==="nochmal" ? "🔍 Schau noch einmal ganz genau hin:" : `🔍 Kleine Hilfsfrage ${n}:`;
     return {art:"eingabe", frage:`<div style="font-size:16px;font-weight:800;color:#b45309;margin-bottom:6px">${kopf}</div><span class="ziel" style="font-size:34px">${s.text}</span>`,
@@ -2158,6 +2160,26 @@
       return rechen(`${a} × ${b}`, a*b, [a,"*",b,a*b], `Erst die kleine Aufgabe: ${a} × ${b/10} = ${a*b/10}. Dann die Null wieder dazu: <b>${a*b}</b>.`); },
     rw_malZerlegen(){ const a=rnd(3,8), b=rnd(11,19);
       return rechen(`${a} × ${b}`, a*b, [a,"*",b,a*b], `Zerlege die ${b} in 10 und ${b-10}: ${a} × 10 = ${a*10} und ${a} × ${b-10} = ${a*(b-10)}. Zusammen <b>${a*b}</b>.`); },
+    // ----- 23.12.2026: Rechenwege und Zerlegen in kleinen Schritten – kommen im Wolkenkratzer, wenn das Kind genau hier Fehler macht -----
+    zw_plus20(){ const a=rnd(6,9), b=rnd(11-a+(a<9?1:0),9), bis=10-a;
+      return schrittchen(`${a} + ${b} = ${a} + ${bis} + ☐`, b-bis, `Zerlege die ${b}: Erst ${bis} bis zur 10, dann bleiben noch <b>${b-bis}</b>. ${a} + ${b} = ${a+b}.`); },
+    zw_minus20(){ const a=rnd(11,17), e=a-10, b=rnd(e+1,9);
+      return schrittchen(`${a} − ${b} = ${a} − ${e} − ☐`, b-e, `Zerlege die ${b}: Erst ${e} weg bis zur 10, dann noch <b>${b-e}</b> weg. ${a} − ${b} = ${a-b}.`); },
+    zw_plus100(){ let a,b; do{ a=rnd(16,68); b=rnd(13,29); }while(a%10+b%10<10 || a+b>99 || b%10===0); const z=b-b%10;
+      return Math.random()<0.5 ? schrittchen(`${a} + ${b} = ${a} + ${z} + ☐`, b%10, `Zerlege die ${b} in ${z} und <b>${b%10}</b>. ${a} + ${z} = ${a+z}, dann + ${b%10} = ${a+b}.`)
+        : schrittchen(`${a} + ${b}`, a+b, `${a} + ${z} = ${a+z}, dann ${a+z} + ${b%10} = <b>${a+b}</b>.`, `Rechne in Schritten: ${a} + ${z} = ${a+z}. Dann ist …`); },
+    zw_minus100(){ let a,b; do{ a=rnd(41,95); b=rnd(13,38); }while(a%10>=b%10 || b%10===0); const z=b-b%10;
+      return Math.random()<0.5 ? schrittchen(`${a} − ${b} = ${a} − ${z} − ☐`, b%10, `Zerlege die ${b} in ${z} und <b>${b%10}</b>. ${a} − ${z} = ${a-z}, dann − ${b%10} = ${a-b}.`)
+        : schrittchen(`${a} − ${b}`, a-b, `${a} − ${z} = ${a-z}, dann ${a-z} − ${b%10} = <b>${a-b}</b>.`, `Rechne in Schritten: ${a} − ${z} = ${a-z}. Dann ist …`); },
+    zw_zerlegen(){ if(Math.random()<0.5){ const n=rnd(11,18), a=rnd(n-9,9); return schrittchen(`${n} = ${a} + ☐`, n-a, `${n} zerlegt in zwei Teile: ${a} und <b>${n-a}</b>, denn ${a} + ${n-a} = ${n}.`); }
+      let n; do{ n=rnd(21,99); }while(n%10===0); const z=n-n%10; return Math.random()<0.5 ? schrittchen(`${n} = ${z} + ☐`, n%10, `${n} sind ${z/10} Zehner und <b>${n%10}</b> Einer.`) : schrittchen(`${n} = ☐ + ${n%10}`, z, `${n} sind ${z/10} Zehner und ${n%10} Einer – ${z/10} Zehner sind <b>${z}</b>.`); },
+    zw_mal(){ const a=rnd(3,8), b=rnd(11,19)+(Math.random()<0.4?10:0), z=b-b%10, e=b%10||3, n=z+e;
+      return Math.random()<0.5 ? schrittchen(`${a} · ${n} = ${a} · ${z} + ${a} · ☐`, e, `Zerlege die ${n} in ${z} und <b>${e}</b>: ${a} · ${z} = ${a*z} und ${a} · ${e} = ${a*e}, zusammen ${a*n}.`)
+        : schrittchen(`${a} · ${n}`, a*n, `${a*z} + ${a*e} = <b>${a*n}</b>.`, `${a} · ${z} = ${a*z} und ${a} · ${e} = ${a*e}. Dann ist …`); },
+    zw_reihe(){ const a=rnd(3,9), k=aus([[5,6],[5,4],[10,9],[2,3],[5,6],[10,9]]), auf=k[1]>k[0];
+      return schrittchen(`${a} · ${k[1]}`, a*k[1], `Einmal ${a} ${auf?"dazu":"weg"}: ${a*k[0]} ${auf?"+":"−"} ${a} = <b>${a*k[1]}</b>.`, `Du weißt: ${a} · ${k[0]} = ${a*k[0]}. Dann ist …`); },
+    zw_umkehr(){ const b=rnd(3,9), q=rnd(3,9); return schrittchen(`☐ · ${b} = ${b*q}`, q, `<b>${q}</b> · ${b} = ${b*q}. Also ist auch ${b*q} : ${b} = ${q}.`, `${b*q} : ${b} – denk an die Malaufgabe:`); },
+    zw_nullen(){ const a=rnd(2,9), b=rnd(2,9), h=Math.random()<0.25; return schrittchen(`${a} · ${b*(h?100:10)}`, a*b*(h?100:10), `${a} · ${b} ${h?"Hunderter":"Zehner"} = ${a*b} ${h?"Hunderter":"Zehner"} = <b>${a*b*(h?100:10)}</b>.`, `Du weißt: ${a} · ${b} = ${a*b}. Dann ist …`); },
     rf_plus(){ const b=rnd(3,9), c=rnd(b+3,20), vorn=Math.random()<0.5;
       return rechen(vorn?`☐ + ${b} = ${c}`:`${b} + ☐ = ${c}`, c-b, [c-b,"+",b,c], `Bei Plus fehlt ein Teil: <b>Summe minus die Zahl, die du kennst</b>. ${c} − ${b} = <b>${c-b}</b>.`); },
     rf_minus(){ const b=rnd(3,9), c=rnd(4,12), vorn=Math.random()<0.5, a=b+c;
@@ -3782,7 +3804,7 @@
     // ===== Förderblatt (08.12.2026): dieselben Aufgaben-Bauer, aber als Papier-Aufgabe (lehrer.html, foerder.js) =====
     const LISTEN={geld:GELD, laengen:LAENGEN, gewichte:GEWICHTE, zahlen:ZAHLEN, geo:GEO, daten:DATEN, schrift:SCHRIFT, kalender:KALENDER, sach2:SACH2,
       strahl:STRAHL, stellen:STELLENWERTE, paeckchen:PAECKCHEN, maldurch:MALDURCH, mix:MIX, zoo:MIX, blitz:BLITZ, expedition:EXPEDITION};
-    const stufeMit=(app,typ)=>{ for(const l of [LISTEN[app]].concat(Object.values(LISTEN))){ const s=(l||[]).find(s=>(s.typen||[]).includes(typ)); if(s) return s; } return null; };
+    const stufeMit=(app,typ)=>{ if(/^(zw_|r[pm]_zehner$)/.test(typ)) return {id:0, name:"Rechenwege in kleinen Schritten", typen:[typ]}; for(const l of [LISTEN[app]].concat(Object.values(LISTEN))){ const s=(l||[]).find(s=>(s.typen||[]).includes(typ)); if(s) return s; } return null; };
     const strich=(e,breit)=>`<span class="fbLinie${breit?" breit":""}"></span>${e?` ${e}`:""}`;
     function papier(a){
       const bild = a.bild ? `<div class="fbBild">${a.bild}</div>` : "";
@@ -3831,6 +3853,34 @@
         let i=0, versuch=0, seen=new Set(raus.map(a=>a.text));
         while(raus.length<n && versuch++<200 && pool.length){ const typ=pool[i++ % pool.length];
           try{ const a=fuerTurm(baueAufgabe(st,typ)); if(a && !seen.has(a.text)){ seen.add(a.text); raus.push(a); } }catch(e){} }
+        return raus; },
+      // 23.12.2026 (Wunsch der Lehrkraft): Kaum ein Kind öffnet von selbst Zerlegen und Rechenwege – also kommen diese Aufgaben in den Turm,
+      // aber nur bei Kindern, die genau dort Fehler machen. Grundlage: Diagnosen (diagnose.js) und Fehler in Plus/Minus/Zerlegen/Einmaleins, letzte 28 Tage.
+      // Nach 4 richtigen Antworten in Folge gilt die Stelle als geübt und kommt nicht mehr, bis dort ein neuer Fehler passiert.
+      schwachstellen(rows){
+        const kl=zooStartKlasse()||KLASSEN_STUFE||3, grenze=Date.now()-28*864e5, S={};
+        const zeit=e=>{ const [d,m,y]=String(e.datum||"").split(".").map(Number); return y ? new Date(y,m-1,d).getTime() : 0; };
+        const plusTyp=(a,b)=>a+b<=20 ? "zw_plus20" : "zw_plus100", minusTyp=a=>a<=20 ? "zw_minus20" : "zw_minus100";
+        const typVon=(c,a,op,b)=>{ const mal=op==="·"||op===":";
+          if(c==="uebergang"||c==="einspluseins"||c==="minusfehler") return op==="−" ? (c==="minusfehler"?"zw_minus100":minusTyp(a)) : c==="einspluseins" ? "zw_plus20" : plusTyp(a,b);
+          if(c==="zehner") return op==="−" ? "rm_zehner" : "rp_zehner";
+          if(c==="zerlegen"||c==="addieren") return mal ? "zw_mal" : c==="zerlegen" && a<=20 ? "zw_zerlegen" : op==="−" ? "zw_minus100" : "zw_plus100";
+          if(c==="einmaleins"||c==="einmaleinsReihe") return op===":" ? "zw_umkehr" : "zw_reihe";
+          return {umkehr:"zw_umkehr", stellen:"zw_nullen", nullen:"zw_nullen"}[c]||null; };
+        const plus=(t,w)=>{ if(!t || (/^zw_(mal|nullen)$/.test(t) && kl<3) || kl<2 && !/20$|zerlegen/.test(t)) return; const s=S[t]=S[t]||{typ:t, w:0, ok:0}; s.w+=w; s.ok=0; };
+        (rows||[]).filter(e=>zeit(e)>=grenze).sort((a,b)=>tsKey(a).localeCompare(tsKey(b))).forEach(e=>{
+          const dia=new Set();
+          (e.diagnose||[]).forEach(d=>{ const m=String(d.a||"").match(/^(\d+)\s*([·:+−])\s*(\d+)$/); if(!m) return; dia.add(m[1]+m[2]+m[3]); plus(typVon(d.c,+m[1],m[2],+m[3]), 2); });
+          (e.fehler||[]).forEach(k=>{ k=String(k); let m;
+            if(e.app==="zerlegen"){ if(/^\d+=\d+$/.test(k)) plus("zw_zerlegen",1); return; }
+            if(!["plus","minus","einmaleins","einsdurcheins"].includes(e.app) || !(m=k.match(/^(\d+)\D+(\d+)$/))) return;
+            const a=+m[1], b=+m[2], op={plus:"+",minus:"−",einmaleins:"·",einsdurcheins:":"}[e.app]; if(dia.has(a+op+b)) return;
+            if(op==="+"){ if(a%10+b%10>=10) plus(plusTyp(a,b),1); } else if(op==="−"){ if(a%10<b%10) plus(minusTyp(a),1); } else plus(op==="·"?"zw_reihe":"zw_umkehr",1); });
+          (e.gestellt||[]).forEach(k=>{ const t=String(k).split("|")[1]; if(!t || !S[t]) return; if((e.fehler||[]).includes(k)){ S[t].ok=0; S[t].w+=1; } else S[t].ok++; }); });
+        return Object.values(S).filter(s=>s.w>=2 && s.ok<4).sort((a,b)=>b.w-a.w); },
+      ziel(n, rows){
+        const l=this.schwachstellen(rows).slice(0,3), raus=[], seen=new Set(), st=stufe(zooStufeId())||STUFEN[0]; let v=0;
+        while(l.length && raus.length<n && v++<30){ try{ const a=fuerTurm(baueAufgabe(st, l[raus.length % l.length].typ)); if(a && !seen.has(a.text)){ seen.add(a.text); a.ziel=true; raus.push(a); } }catch(e){} }
         return raus; },
       // 16.12.2026 (Wunsch der Lehrkraft): Aufgaben der Mathe-Expedition auf jeder Etage des Wolkenkratzers – passend zur Klasse des Kindes
       // (Klasse 2: Stufen 1–3, ab Klasse 3: Stufen 5–9). Die neuen Testheft-Formate (kx_, ky_) kommen dreimal so oft wie die übrigen.

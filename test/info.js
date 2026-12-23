@@ -471,8 +471,8 @@
     if(document.getElementById("fqStil")) return;
     const s=document.createElement("style"); s.id="fqStil";
     s.textContent=`
-    button.fq{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:50%;
-      border:1.5px solid #7dd3fc;color:#7dd3fc;background:rgba(11,18,32,.9);font:800 13px/1 "Segoe UI",system-ui,Arial,sans-serif;margin-left:7px;vertical-align:middle;
+    button.fq{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-width:28px;border-radius:50%;
+      border:1.5px solid #7dd3fc;color:#7dd3fc;background:rgba(11,18,32,.9);font:800 16px/1 "Segoe UI",system-ui,Arial,sans-serif;margin-left:7px;vertical-align:middle;
       cursor:pointer;pointer-events:auto;position:relative;flex:none;text-transform:none;letter-spacing:0;-webkit-tap-highlight-color:transparent}
     button.fq::after{content:"";position:absolute;inset:-9px}                      /* größere Tippfläche für kleine Finger */
     button.fq:hover,button.fq.an{background:#7dd3fc;color:#082f49}

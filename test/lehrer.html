@@ -55,7 +55,20 @@
   .apps{display:inline-flex;gap:4px}
   .empty{color:var(--muted);font-size:14px;padding:8px 0}
   .scroll{overflow-x:auto}
-  @media (max-width:760px){ .card{overflow-x:auto} }   /* Handy: breite Tabellen in der Karte seitlich wischen, die Seite bleibt bildschirmbreit */
+  @media (max-width:1100px){ .card{overflow-x:auto} #lobCard td{white-space:normal} }   /* Handy und iPad hochkant: breite Tabellen in der Karte seitlich wischen, die Seite bleibt bildschirmbreit */
+  /* 23.12.2026: Kompetenzprofil und Unterricht für morgen */
+  .kpLi{font-size:13px;font-weight:800;color:var(--muted);margin:14px 0 4px}
+  .kpZ{display:grid;grid-template-columns:minmax(170px,1.3fr) minmax(90px,1.4fr) 52px 26px minmax(130px,2fr);gap:4px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--card2);font-size:14.5px}
+  .kpZ .bk{height:12px;border-radius:6px;background:rgba(148,163,184,.25);overflow:hidden} .kpZ .bk i{display:block;height:100%;border-radius:6px}
+  .kpZ .q{font-weight:800;text-align:right} .kpZ small{color:var(--muted);font-size:13px;line-height:1.35}
+  .kpgruen{background:#16a34a}.kpgelb{background:#d97706}.kprot{background:#dc2626}.kpgrau{background:#94a3b8}
+  @media (max-width:620px){ .kpZ{grid-template-columns:1fr 52px 26px} .kpZ .bk{grid-column:1/-1;order:5} .kpZ small{grid-column:1/-1;order:6} }
+  button.chip.wahl{color:var(--text)} button.chip.wahl.an{color:#7dd3fc}
+  #blatt .kpZ small,#blatt .status,#blatt .kpLi{color:#444} #blatt .kpZ{border-color:#ddd;break-inside:avoid} #blatt .kpZ .bk{background:#e5e7eb} #blatt .kpZ .bk,#blatt .kpZ .bk i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kpSatz{font-size:15.5px;line-height:1.55;margin:10px 0}
+  .umSchritt{display:grid;grid-template-columns:92px 1fr;gap:4px 14px;padding:9px 0;border-bottom:1px solid var(--card2);font-size:15px;line-height:1.5} .umSchritt b.z{color:var(--muted);font-size:13.5px;padding-top:2px}
+  .umTafel{display:flex;flex-wrap:wrap;gap:8px 22px} .umTafel span{font-weight:700} .umTafel i{font-style:normal;color:var(--muted);font-weight:600}
+  @media (max-width:620px){ .umSchritt{grid-template-columns:1fr} }
   .hide{display:none!important}
   .hilfeZeile{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:rgba(245,158,11,.14);font-size:17px}
   .hilfeZeile small{opacity:.75}
@@ -243,6 +256,16 @@
     <div id="postListe" style="margin-top:12px"></div>
   </div>
 
+  <!-- 23.12.2026: Schritte 2 und 3 des Ausbau-Plans – profil.js -->
+  <div class="card" id="morgenCard">
+    <h2>🌅 Unterricht für morgen <small>womit haben gerade die meisten Kinder Mühe? · Vorschlag für die nächste Mathestunde</small></h2>
+    <div id="morgen"></div>
+  </div>
+  <div class="card" id="profilCard">
+    <h2>🧭 Kompetenzprofil <small>ein Kind, alle Themen · letzte 6 Wochen, alle Trainer und Spiele zusammen</small></h2>
+    <div id="profil"></div>
+  </div>
+
   <div class="card noprint" id="haCard">
     <h2>📌 Hausaufgabe <small>erscheint bei den Kindern ganz oben auf der Startseite · erledigt wird automatisch erkannt</small></h2>
     <div class="row" style="align-items:flex-end;gap:10px">
@@ -251,7 +274,7 @@
       <div><label class="kl">Was?</label><select id="haArt">
         <option value="ueben">Runden üben</option><option value="mine">„Meine Aufgaben“</option><option value="test">einen Test bestehen</option></select></div>
       <div><label class="kl">Wie oft?</label><select id="haAnzahl"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
-      <div><label class="kl">bis</label><input type="date" id="haBis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
+      <div><label class="kl">bis</label><input type="date" id="haBis" aria-label="Hausaufgabe bis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
       <div style="flex:1;min-width:180px"><label class="kl">Hinweis (sieht das Kind)</label><input type="text" id="haText" placeholder="z. B. bitte in Ruhe zu Hause" autocomplete="off" style="width:100%" maxlength="60"></div>
     </div>
     <div class="row" style="margin-top:10px">
@@ -318,7 +341,7 @@
     <h2>📣 Nachricht an die Klasse <small>steht bei jedem Kind ganz oben auf der Startseite</small></h2>
     <div class="row" style="align-items:flex-end;gap:10px">
       <div style="flex:1;min-width:240px"><label class="kl">Text</label><input type="text" id="meldText" placeholder="z. B. Am Freitag schreiben wir den Einmaleins-Test – übt die 7er-Reihe!" autocomplete="off" style="width:100%" maxlength="160"></div>
-      <div><label class="kl">sichtbar bis</label><input type="date" id="meldBis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
+      <div><label class="kl">sichtbar bis</label><input type="date" id="meldBis" aria-label="Meldung sichtbar bis" style="font-family:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--card2);background:#0b1220;color:var(--text)"></div>
       <button id="meldSenden">📣 Zeigen</button><button class="ghost" id="meldWeg">Entfernen</button>
     </div>
     <div class="status" id="meldStand"></div>
@@ -447,7 +470,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>if(/[?&]demo/.test(location.search)) document.write('<script src="demo-lehrer.js?v=20261215a"><\/script>');</script>
-<script src="sicher.js?v=20261202a"></script>
+<script src="sicher.js?v=20261223a"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
 <script src="sterne.js?v=20261216b"></script>
@@ -459,8 +482,9 @@
 <script src="suchindex.js?v=20261210a"></script>
 <script src="hausaufgabe.js?v=20261210a"></script>
 <script src="lernstand.js?v=20261129c"></script>
-<script src="foerder.js?v=20261216b"></script>
-<script src="diagnose.js?v=20261215b"></script>
+<script src="foerder.js?v=20261223a"></script>
+<script src="diagnose.js?v=20261223a"></script>
+<script src="profil.js?v=20261223a"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -610,7 +634,7 @@ function render(){
   renderSterne();
   renderHA();
   renderArten(rows); renderDiagnose(rows);
-  renderFoerder();
+  renderFoerder(); renderMorgen(); renderProfil();
   if($("druckBox") && !$("druckBox").innerHTML) renderDruck(); if($("kontrBox")) renderKontrolle();
   renderHochhaus(); renderTurmThemen();
   renderRallye();
@@ -820,7 +844,7 @@ function renderDiagnose(rows){
   const el=$("diagnose"); if(!el) return;
   const L=(window.Diagnose && Diagnose.LEHRER)||{}, txt=c=>L[c]||c;
   const alle=[]; rows.forEach(e=>(e.diagnose||[]).forEach(d=>alle.push(Object.assign({name:e.name, app:e.app}, d))));
-  if(!alle.length){ el.innerHTML=`<div class="empty">Im gewählten Zeitraum (${zeitLabel()}) gibt es noch keine Diagnosen. Sie entstehen, wenn ein Kind im Üben (nicht im Test) eine Rechenaufgabe falsch löst – in Plus, Minus, Einmaleins, Einsdurcheins, „Mal und Geteilt“, Rechenwegen und Sachaufgaben.</div>`; return; }
+  if(!alle.length){ el.innerHTML=`<div class="empty">Im gewählten Zeitraum (${zeitLabel()}) gibt es noch keine Diagnosen. Sie entstehen, wenn ein Kind im Üben (nicht im Test) eine Rechenaufgabe falsch löst – in Plus, Minus, Einmaleins, Einsdurcheins, „Mal und Geteilt“, Rechenwegen, Sachaufgaben, im Wolkenkratzer und in der Expedition.</div>`; return; }
   const zaehle=l=>{ const m={}; l.forEach(d=>{ (m[d.c]=m[d.c]||{c:d.c,n:0,bsp:[]}).n++; if(m[d.c].bsp.length<3) m[d.c].bsp.push(`${d.a} → ${d.x}`); }); return Object.values(m).sort((a,b)=>b.n-a.n); };
   const klasse=zaehle(alle), summe=alle.length;
   let h=`<div class="schwer" style="margin-bottom:12px">`+klasse.slice(0,6).map(x=>`<span><b>${esc(txt(x.c))}</b><small>${x.n}× in der Klasse · ${Math.round(x.n/summe*100)} %</small></span>`).join("")+`</div>`;
@@ -833,6 +857,70 @@ function renderDiagnose(rows){
         <td style="white-space:normal;color:var(--muted)">${rest||"–"}</td><td style="white-space:normal;color:var(--muted)">${haupt.bsp.map(esc).join(" · ")}</td></tr>`; }).join("")+`</tbody></table>
     <div class="status">Lesehilfe: „Flüchtigkeitsfehler“ = beim zweiten Hinsehen richtig, also kein Wissensproblem. Die Hilfsfragen zählen nicht zur Note und nicht zu den Fehlern.</div>`;
   el.innerHTML=h;
+}
+
+//// ===== 23.12.2026: 🧭 Kompetenzprofil und 🌅 Unterricht für morgen (profil.js) =====
+let KP_KIND="", UM_NR=0, UM_TAFEL={}, KLASSEN_ST=3;
+const kpNamen=()=>[...new Set((KLASSE&&KLASSE.length?KLASSE:ALLE.map(e=>e.name)).map(capName).filter(n=>n && !/^zz/i.test(n) && !/^gast-\d+$/i.test(n)))].sort((a,b)=>a.localeCompare(b,"de"));
+const kpApp=t=>(Lernstand.THEMEN[t].link||"").replace("-trainer.html","");
+function kpArt(k){ const i=k.indexOf("|"), app=k.slice(0,i), t=k.slice(i+1), F=Lernstand.FERTIGKEITEN||{};
+  if(app==="standort") return F[t]?F[t][1]:"";
+  const n=window.ZooKopf&&ZooKopf.stufenName?ZooKopf.stufenName(app,t):""; return n || (/\d/.test(t)&&t.length<12 ? t.replace(/x/g," · ") : APPS[app]?APPS[app].label:""); }
+// Hausaufgabe nur vorbereiten – aufgegeben wird sie erst mit dem Knopf „📌 Aufgeben“
+function kpHausaufgabe(app, namen){
+  if(![...$("haApp").options].some(o=>o.value===app)) return; $("haApp").value=app; $("haApp").dispatchEvent(new Event("change"));
+  haGewaehlt.clear(); (namen||[]).forEach(n=>haGewaehlt.add(n)); $("haFuer").value=namen?"wahl":"alle"; $("haFuer").dispatchEvent(new Event("change"));
+  $("haCard").scrollIntoView({behavior:"smooth"}); }
+function kpHTML(name, druck){
+  const p=Profil.kind(ALLE.filter(e=>e.name===name), KLASSEN_ST), TH=Lernstand.THEMEN, LI=Lernstand.LEITIDEEN, D=(window.Diagnose&&Diagnose.LEHRER)||{};
+  if(!p.aufgaben) return `<div class="empty">${esc(name)} hat in den letzten 6 Wochen noch nichts gerechnet.</div>`;
+  const pf={auf:`<b style="color:#16a34a" title="besser als vor zwei Wochen">▲</b>`,ab:`<b style="color:#dc2626" title="schwächer als vor zwei Wochen">▼</b>`,gleich:`<span title="gleich geblieben">●</span>`,"":""};
+  const namen=l=>l.map(x=>TH[x.t].n).join(", "), h1=p.schwach[0];
+  let h=`<div class="kpSatz">${p.sicher.length?`<b>Kann schon sicher:</b> ${esc(namen(p.sicher))}.<br>`:""}${h1?`<b>Als Nächstes üben:</b> ${esc(TH[h1.t].n)} (${h1.q} % richtig)${h1.ursache?` – ${esc(D[h1.ursache[0]]||"")}. <b>Tipp:</b> ${esc(DIA_EMPF[h1.ursache[0]]||"")}`:""}.`:p.sicher.length?"Keine Lücke sichtbar – gern schwerere Aufgaben anbieten.":"Noch zu wenig Aufgaben für ein sicheres Urteil."}
+    ${p.geprueft>=3?`<br>Von ${p.geprueft} untersuchten Fehlern ${p.fluechtig===0?"war keiner":p.fluechtig===1?"war 1":"waren "+p.fluechtig} nur Flüchtigkeit.`:""}</div>`;
+  Object.keys(LI).forEach(li=>{ const l=p.themen.filter(x=>TH[x.t].li===li); if(!l.length) return;
+    h+=`<div class="kpLi">${esc(LI[li])}</div>`+l.map(x=>{ const arten=x.farbe==="gruen"?[]:[...new Set(x.arten.map(a=>kpArt(a.k)).filter(Boolean))].slice(0,3);
+      return `<div class="kpZ"><span><b>${TH[x.t].ic} ${esc(TH[x.t].n)}</b></span><span class="bk"><i class="kp${x.farbe}" style="width:${x.q}%"></i></span><span class="q">${x.farbe==="grau"?"–":x.q+" %"}</span><span>${pf[x.trend]}</span>
+        <small>${Profil.WORT[x.farbe]} · ${x.n} ${x.n===1?"Aufgabe":"Aufgaben"}${x.ursache?` · ${esc(D[x.ursache[0]]||"")}`:""}${arten.length?`<br>Fehler bei: ${arten.map(esc).join(", ")}`:""}</small></div>`; }).join(""); });
+  if(p.fehlt.length) h+=`<div class="status">Noch nicht geübt: ${p.fehlt.map(t=>esc(TH[t].n)).join(", ")}.</div>`;
+  return h+`<div class="status">Grün ab 85 % richtig, gelb ab 65 %, darunter rot; Urteil ab 10 Aufgaben. ▲▼ = letzte 14 Tage verglichen mit den vier Wochen davor.</div>`; }
+function renderProfil(){
+  const el=$("profil"); if(!el || !window.Profil) return; const namen=kpNamen();
+  if(!namen.length){ el.innerHTML='<div class="empty">Noch keine Daten.</div>'; return; }
+  if(!namen.includes(KP_KIND)) KP_KIND=namen[0]; const i=namen.indexOf(KP_KIND);
+  el.innerHTML=`<div class="row noprint"><button class="ghost" id="kpVor" aria-label="voriges Kind" ${i?"":"disabled"}>◀</button><select id="kpKind" aria-label="Kind">${namen.map(n=>`<option${n===KP_KIND?" selected":""}>${esc(n)}</option>`).join("")}</select><button class="ghost" id="kpNach" aria-label="nächstes Kind" ${i<namen.length-1?"":"disabled"}>▶</button>
+      <span style="flex:1"></span><button class="ghost" id="kpDruck">🖨️ Drucken</button><button class="ghost" id="kpFoerder">📄 Förderblatt</button><button class="ghost" id="kpHa">📌 Hausaufgabe</button></div>${kpHTML(KP_KIND)}`;
+  const zu=n=>{ KP_KIND=n; renderProfil(); };
+  $("kpKind").addEventListener("change", e=>zu(e.target.value)); $("kpVor").addEventListener("click",()=>zu(namen[i-1])); $("kpNach").addEventListener("click",()=>zu(namen[i+1]));
+  $("kpFoerder").addEventListener("click",()=>zeigeFoerder([KP_KIND]));
+  $("kpHa").addEventListener("click",()=>{ const s=Profil.kind(ALLE.filter(e=>e.name===KP_KIND), KLASSEN_ST).schwach[0]; kpHausaufgabe(s?kpApp(s.t):"mix", [KP_KIND]); });
+  $("kpDruck").addEventListener("click",()=>{ $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken / als PDF</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div><div class="seite"><h3>Kompetenzprofil Mathematik</h3><div class="klein">${esc(KP_KIND)} · Stand ${new Date().toLocaleDateString("de-DE")} · letzte 6 Wochen</div>${kpHTML(KP_KIND)}</div>`;
+    $("blatt").classList.remove("hide"); document.body.classList.add("blattOffen"); $("blatt").scrollTop=0;
+    $("blattDruck").addEventListener("click",()=>window.print()); $("blattZu").addEventListener("click",()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); }); });
+}
+function renderMorgen(){
+  const el=$("morgen"); if(!el || !window.Profil) return;
+  const m=Profil.morgen(ALLE, kpNamen(), KLASSEN_ST), D=(window.Diagnose&&Diagnose.LEHRER)||{};
+  if(!m || !m.punkte.length){ el.innerHTML=`<div class="empty">${m?"Zurzeit hat bei keinem Thema mehr als ein Kind größere Mühe – ein guter Tag für Knobelaufgaben. 🎉":"Noch zu wenig Aufgaben in den letzten 4 Wochen für einen Vorschlag."}</div>`; return; }
+  if(UM_NR>=m.punkte.length) UM_NR=0; const p=m.punkte[UM_NR], [titel,ein,erarb,mat,typ]=p.plan, TH=Lernstand.THEMEN;
+  // Tafelaufgaben aus demselben Aufgaben-Bauer wie in den Trainern; bleiben stehen, bis „andere Zahlen“ gedrückt wird
+  const rein=s=>{ const d=document.createElement("div"); d.innerHTML=String(s); d.querySelectorAll(".fbAntw,.fbWahl,svg").forEach(x=>x.remove()); d.querySelectorAll("div").forEach(x=>x.append(" ")); return d.textContent.replace(/\s+/g," ").trim(); };
+  if(!UM_TAFEL[typ] && window.ZooKopf && ZooKopf.blatt){ try{ const b=ZooKopf.blatt("mix",typ,5); if(b) UM_TAFEL[typ]=b.aufgaben.map(a=>[rein(a.html), rein(a.loes)]); }catch(e){} }
+  const tafel=UM_TAFEL[typ], bsp=[...new Map(p.bsp.map(x=>[x.a+"="+x.x,x])).values()].slice(-4);
+  el.innerHTML=`${m.punkte.length>1?`<div class="chips noprint">${m.punkte.map((x,i)=>`<button type="button" class="chip wahl${i===UM_NR?" an":""}" data-um="${i}">${TH[x.t].ic} ${esc(x.plan[0])} · ${x.kinder.length} Kinder</button>`).join("")}</div>`:""}
+    <div class="kpSatz"><b style="font-size:19px">${esc(titel)}</b><br>${p.kinder.length} von ${m.aktiv} übenden Kindern haben hier Mühe${p.code?` – häufigste Ursache: ${esc(D[p.code]||"")}`:""}.</div>
+    <div class="umSchritt"><b class="z">Einstieg<br>5 Min</b><span>${esc(ein)}</span></div>
+    ${bsp.length?`<div class="umSchritt"><b class="z">Fehler des Tages<br>5 Min</b><span>Ohne Namen an die Tafel – „Was hat das Kind gedacht?“<br><span class="umTafel">${bsp.map(x=>`<span>${esc(x.a)} = <s>${esc(x.x)}</s></span>`).join("")}</span></span></div>`:""}
+    <div class="umSchritt"><b class="z">Erarbeitung<br>15 Min</b><span>${esc(erarb)}<br><small style="color:var(--muted)">Material: ${esc(mat)}</small></span></div>
+    <div class="umSchritt"><b class="z">Üben<br>15 Min</b><span>${tafel?`<span class="umTafel">${tafel.map(a=>`<span>${esc(a[0])} <i>→ ${esc(a[1])}</i></span>`).join("")}</span>`:"Aufgaben werden geladen …"}</span></div>
+    <div class="umSchritt"><b class="z">Kurz hingehen</b><span>${p.kinder.slice(0,8).map(k=>`<b>${esc(k.name)}</b>${k.q!==null&&k.n>=6?` ${k.q} %`:""}${k.ursache?` <small style="color:var(--muted)">(${esc(D[k.ursache]||"")})</small>`:""}`).join(" · ")}${p.kinder.length>8?` · und ${p.kinder.length-8} weitere`:""}</span></div>
+    ${m.besser.length?`<div class="umSchritt"><b class="z">Loben</b><span>${m.besser.map(x=>`<b>${esc(x.name)}</b>`).join(", ")} – in den letzten 7 Tagen deutlich besser als davor.</span></div>`:""}
+    <div class="row noprint" style="margin-top:12px"><button class="ghost" id="umZahlen">🔄 Andere Zahlen</button><button class="ghost" id="umHa">📌 Als Hausaufgabe vorbereiten</button><button class="ghost" id="umFb">📄 Förderblätter für diese Kinder</button></div>
+    <div class="status">Grundlage: ${m.aufgaben} Aufgaben der letzten ${m.tage} Tage. Ein Vorschlag – Sie kennen Ihre Klasse am besten.</div>`;
+  el.querySelectorAll("[data-um]").forEach(b=>b.addEventListener("click",()=>{ UM_NR=+b.dataset.um; renderMorgen(); }));
+  $("umZahlen").addEventListener("click",()=>{ delete UM_TAFEL[typ]; renderMorgen(); });
+  $("umHa").addEventListener("click",()=>kpHausaufgabe(kpApp(p.t), p.kinder.map(k=>k.name))); $("umFb").addEventListener("click",()=>zeigeFoerder(p.kinder.map(k=>k.name)));
+  if(!tafel && !(window.ZooKopf&&ZooKopf.blatt) && window.Foerder && Foerder.lade) Foerder.lade().then(()=>{ if(window.ZooKopf&&!UM_TAFEL[typ]){ renderMorgen(); renderProfil(); } }).catch(()=>{});
 }
 
 //// ===== 📄 Förderblatt (08.12.2026): individuelles Arbeitsblatt aus den eigenen Fehlern (foerder.js) =====
@@ -2324,7 +2412,7 @@ function datenStart(){
   try{
     db.collection("einstellungen").where("key","==",KEY).onSnapshot(snap=>{
       KONTEN=[]; SCHUL=null; snap.forEach(d=>{ if(d.id==="schulzeit") SCHUL=d.data(); if(d.id.indexOf("tier_")===0){ const x=d.data(); x._id=d.id; if(!x.geloescht) KONTEN.push(x); }
-                                    if(d.id==="freigabe"){ UHR_FREI=(d.data()||{}).uhr===true; RUF=String((d.data()||{}).ruf||""); RUFWEG=String((d.data()||{}).rufWeg||"https://script.google.com/macros/s/AKfycbzLS3ThGH_H4UH8FO4ElitNFllIoGub-ytDif3k0hQtbEQ3omZbANxVyOCdzrPnzYTcyQ/exec"); ZU=(d.data()||{}).zu||{}; KLASSE=Array.isArray((d.data()||{}).klasse) && (d.data()||{}).klasse.length ? (d.data()||{}).klasse : null; zeigeFreigabe(); if(entsperrt){ try{ renderSterne(); renderTank(); }catch(e){} }
+                                    if(d.id==="freigabe"){ UHR_FREI=(d.data()||{}).uhr===true; RUF=String((d.data()||{}).ruf||""); RUFWEG=String((d.data()||{}).rufWeg||"https://script.google.com/macros/s/AKfycbzLS3ThGH_H4UH8FO4ElitNFllIoGub-ytDif3k0hQtbEQ3omZbANxVyOCdzrPnzYTcyQ/exec"); ZU=(d.data()||{}).zu||{}; KLASSEN_ST=+(d.data()||{}).klassenstufe||3; KLASSE=Array.isArray((d.data()||{}).klasse) && (d.data()||{}).klasse.length ? (d.data()||{}).klasse : null; zeigeFreigabe(); if(entsperrt){ try{ renderSterne(); renderTank(); }catch(e){} }
                                       AUFGABEN=Array.isArray((d.data()||{}).aufgaben) ? d.data().aufgaben : []; if(entsperrt) renderHA();
                                       MELD=(d.data()||{}).meldung||null; zeigeMeld();
                                       LOB=Array.isArray((d.data()||{}).lob) ? d.data().lob : []; MED_EIN=(d.data()||{}).medEin||{}; renderLob(); POST=Array.isArray((d.data()||{}).post) ? d.data().post : []; renderPost();
