@@ -1097,11 +1097,11 @@
       // Ablenker wie im Testheft: Übertrag vergessen (−10, −100) oder Hunderter verrutscht (+90)
       const opts=[...new Set([s, s-10, s-100, s+90, s+10])].filter(x=>x>0 && x<1000).slice(0,4);
       return {art:"wahl", frage:`Kreuze das richtige Ergebnis an.<br><span class="ziel">${a} + ${b} =</span>`, optionen:mische(opts.map(String)), ok:String(s), tag:"plus3", sollText:String(s), falle:s-10, falleArt:"uebertrag",
-        erkl:`Rechne Schritt für Schritt: ${a} + ${Math.floor(b/100)*100} = ${a+Math.floor(b/100)*100}, + ${Math.floor(b%100/10)*10} = ${a+Math.floor(b/10)*10}, + ${b%10} = <b>${s}</b>. Achtung: ${a%10} + ${b%10} ist mehr als 10 – da kommt ein Zehner dazu.`}; },
+        erkl:`Rechne Schritt für Schritt: ${a} + ${Math.floor(b/100)*100} = ${a+Math.floor(b/100)*100}${b%100>=10?`, + ${Math.floor(b%100/10)*10} = ${a+Math.floor(b/10)*10}`:""}, + ${b%10} = <b>${s}</b>. Achtung: ${a%10} + ${b%10} = ${a%10+b%10} – da kommt ein Zehner dazu.`}; },
     kx_minus3(){ let a,b,s; do{ a=rnd(30,98)*10+rnd(0,9); b=rnd(10,50)*10+rnd(1,9); s=a-b; }while(s<100 || (a%10)>=(b%10));
       const opts=[...new Set([s, s+10, s+100, s-90, s-10])].filter(x=>x>0 && x<1000).slice(0,4);
       return {art:"wahl", frage:`Kreuze das richtige Ergebnis an.<br><span class="ziel">${a} − ${b} =</span>`, optionen:mische(opts.map(String)), ok:String(s), tag:"minus3", sollText:String(s), falle:s+10, falleArt:"uebertrag",
-        erkl:`${a} − ${Math.floor(b/100)*100} = ${a-Math.floor(b/100)*100}, − ${Math.floor(b%100/10)*10} = ${a-Math.floor(b/10)*10}, − ${b%10} = <b>${s}</b>. Probe: ${s} + ${b} = ${a}.`}; },
+        erkl:`${a} − ${Math.floor(b/100)*100} = ${a-Math.floor(b/100)*100}${b%100>=10?`, − ${Math.floor(b%100/10)*10} = ${a-Math.floor(b/10)*10}`:""}, − ${b%10} = <b>${s}</b>. Probe: ${s} + ${b} = ${a}.`}; },
     // Mitte bis 100 (Klasse 2) – die schwache Stelle aus der Auswertung: erst den Abstand, dann die Hälfte
     kx_mitte(){ const d=aus([10,20,20,30,40,40,60]), a=rnd(0,Math.floor((100-d)/2))*2, b=a+d, m=a+d/2;
       return eingabe(`Welche Zahl liegt <span class="ziel">genau in der Mitte</span> zwischen <span class="ziel">${a}</span> und <span class="ziel">${b}</span>?`, [F.zahl], m,
@@ -1666,7 +1666,7 @@
     b_ergZehner(){ let n; do{ n=rnd(11,98); }while(n%10===0); const z=Math.ceil(n/10)*10;
       return blitzA(BL===3 && Math.random()<0.5 ? `☐ + ${n} = ${z}` : `${n} + ☐ = ${z}`, z-n, `Von ${n} bis zum nächsten Zehner ${z} fehlen <b>${z-n}</b>.`); },
     b_erg100(){ let n = BL===1 ? rnd(1,9)*10 : rnd(3,97); if(BL===3) while(n%10===0) n=rnd(3,97); const z=Math.ceil(n/10)*10;
-      return blitzA(BL===3 && Math.random()<0.4 ? `☐ + ${n} = 100` : `${n} + ☐ = 100`, 100-n, z===n ? `${n} + <b>${100-n}</b> = 100.` : `Erst bis ${z}: ${z-n}. Dann bis 100: ${100-z}. Zusammen <b>${100-n}</b>.`); },
+      return blitzA(BL===3 && Math.random()<0.4 ? `☐ + ${n} = 100` : `${n} + ☐ = 100`, 100-n, z===n ? `${n} + <b>${100-n}</b> = 100.` : z===100 ? `Bis 100 fehlen nur noch Einer: ${n} + <b>${100-n}</b> = 100.` : `Erst bis ${z}: ${z-n}. Dann bis 100: ${100-z}. Zusammen <b>${100-n}</b>.`); },
     b_dh100(){ const d=Math.random()<0.5;
       if(BL===1){ if(d){ const n=rnd(1,5)*10; return blitzA(`Das Doppelte von ${n}`, 2*n, `${n} + ${n} = <b>${2*n}</b>.`, false, 28); } const n=rnd(1,5)*20; return blitzA(`Die Hälfte von ${n}`, n/2, `${n/2} + ${n/2} = ${n}. Die Hälfte ist <b>${n/2}</b>.`, false, 28); }
       if(BL===2){ if(d){ const n=rnd(1,10)*5; return blitzA(`Das Doppelte von ${n}`, 2*n, `${n} + ${n} = <b>${2*n}</b>.`, false, 28); } const n=rnd(1,10)*10; return blitzA(`Die Hälfte von ${n}`, n/2, `${n/2} + ${n/2} = ${n}. Die Hälfte ist <b>${n/2}</b>.`, false, 28); }
@@ -1769,7 +1769,7 @@
     b_ergMio(){ let n;
       if(BL===1) n=rnd(1,9)*100000; else if(BL===2){ do{ n=(rnd(1,9)*10+rnd(0,9))*10000; }while(n%100000===0 && Math.random()<0.7); } else { do{ n=rnd(101,999)*1000; }while(n%10000===0); }
       const h=Math.ceil(n/100000)*100000;
-      return blitzA(`${fmt(n)} + ☐ = 1 000 000`, 1000000-n, h===n ? `${fmt(n)} + <b>${fmt(1000000-n)}</b> = 1 000 000.` : `Erst bis ${fmt(h)}: ${fmt(h-n)}. Dann bis 1 000 000: ${fmt(1000000-h)}. Zusammen <b>${fmt(1000000-n)}</b>.`, true, 26); },
+      return blitzA(`${fmt(n)} + ☐ = 1 000 000`, 1000000-n, h===n ? `${fmt(n)} + <b>${fmt(1000000-n)}</b> = 1 000 000.` : `Erst bis ${fmt(h)}: ${fmt(h-n)}. Dann bis 1 000 000: ${fmt(1000000-h)}. Zusammen <b>${fmt(1000000-n)}</b>.`.replace(/^.*Dann bis 1 000 000: 0\. Zusammen/,`Bis 1 000 000 fehlen`), true, 26); },
     b_pmMio(){ let a,b,plus,s,e;
       do{ if(BL===3){ e=1000; a=rnd(100,999)*1000; b=rnd(11,99)*1000; } else { e = BL===1 ? 10000 : aus([1000,10000,10000]); a=rnd(10,99)*e; b=rnd(1,9)*e; }
         plus=Math.random()<0.5; s=plus?a+b:a-b; }while(s<=0 || s>1000000);
@@ -3924,7 +3924,7 @@
         while(raus.length<n && versuch++<n*8){ let a=null; try{ a=baueAufgabe(st,typ); }catch(e){ continue; }
           const k=klar(a.frage)+"|"+klar(a.sollText||a.soll)+"|"+(a.bild||"").length; if(seen.has(k)) continue; seen.add(k);
           let pa=null; try{ pa=papier(a); }catch(e){} if(!pa) continue;
-          if(!tipp && a.erkl) tipp=a.erkl; raus.push(pa); }
+          if(!tipp && a.erkl) tipp=a.erkl; pa.erkl=a.erkl||""; raus.push(pa); }
         return raus.length ? {name:st.name, tipp, aufgaben:raus} : null; },
       stufenName:(app,typ)=>{ const s=stufeMit(app,typ); return s?s.name:""; },
       // 09.12.2026: Arbeitsblatt für die ganze Klasse aus einer Übung (lehrer.html „🖨️ Arbeitsblatt aus einem Trainer“)

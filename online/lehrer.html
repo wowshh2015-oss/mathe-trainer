@@ -122,6 +122,8 @@
   #reiterInhalt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
   #reiterInhalt button{background:rgba(148,163,184,.12);color:#cbd5e1;border:1px solid var(--card2);border-radius:999px;font-size:13.5px;font-weight:600;padding:8px 13px;min-height:38px}
   @media (max-width:700px){ #reiter{grid-template-columns:repeat(4,1fr);gap:4px;padding:4px} #reiter button{font-size:12px;min-height:46px;padding:4px 2px} #reiter button i{font-size:17px} .card{scroll-margin-top:116px} }
+  .fuListe{margin:0;padding-left:26px} .fuListe li{padding:5px 0} .fuListe li::marker{font-weight:800;color:var(--accent)}
+  .fuListe .fuText{display:inline-block;width:calc(100% - 60px);vertical-align:middle;line-height:1.45} .fuListe button{padding:7px 10px;vertical-align:middle}
   /* PIN */
   .overlay{position:fixed;inset:0;background:rgba(2,6,23,.85);display:flex;align-items:flex-start;justify-content:center;z-index:99;padding:20px;overflow-y:auto;overscroll-behavior:contain}
   .modal{margin:auto;background:var(--card);border-radius:18px;padding:26px;max-width:380px;width:100%;text-align:center;box-shadow:var(--shadow)}
@@ -259,6 +261,11 @@
   <!-- 🌅 Unterricht -->
 
   <!-- 23.12.2026: Schritte 2 und 3 des Ausbau-Plans – profil.js -->
+  <div class="card noprint" data-reiter="unterricht" id="fuenfCard">
+    <h2>⏱️ 5 Minuten zu Beginn <small>5 Aufgaben für den Beamer · die Kinder schreiben auf die Tafel oder ins Heft · ohne Namen</small></h2>
+    <div id="fuenfBox"></div>
+  </div>
+
   <div class="card" data-reiter="unterricht" id="morgenCard">
     <h2>🌅 Unterricht für morgen <small>womit haben gerade die meisten Kinder Mühe? · Vorschlag für die nächste Mathestunde</small></h2>
     <div id="morgen"></div>
@@ -529,9 +536,10 @@
 <script src="suchindex.js?v=20261210a"></script>
 <script src="hausaufgabe.js?v=20261210a"></script>
 <script src="lernstand.js?v=20261129c"></script>
-<script src="foerder.js?v=20261223a"></script>
+<script src="foerder.js?v=20261223d"></script>
 <script src="diagnose.js?v=20261223a"></script>
 <script src="profil.js?v=20261223a"></script>
+<script src="fuenf.js?v=20261223d"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -706,7 +714,7 @@ function render(){
   renderSterne();
   renderHA();
   renderArten(rows); renderDiagnose(rows);
-  renderFoerder(); renderMorgen(); renderProfil();
+  renderFoerder(); renderFuenf(); renderMorgen(); renderProfil();
   if($("druckBox") && !$("druckBox").innerHTML) renderDruck(); if($("kontrBox")) renderKontrolle();
   renderHochhaus(); renderTurmThemen();
   renderRallye();
@@ -969,6 +977,32 @@ function renderProfil(){
   $("kpDruck").addEventListener("click",()=>{ $("blatt").innerHTML=`<div class="knoepfe noprint"><button id="blattDruck">🖨️ Drucken / als PDF</button><button class="ghost" id="blattZu" style="color:#fff">Schließen</button></div><div class="seite"><h3>Kompetenzprofil Mathematik</h3><div class="klein">${esc(KP_KIND)} · Stand ${new Date().toLocaleDateString("de-DE")} · letzte 6 Wochen</div>${kpHTML(KP_KIND)}</div>`;
     $("blatt").classList.remove("hide"); document.body.classList.add("blattOffen"); $("blatt").scrollTop=0;
     $("blattDruck").addEventListener("click",()=>window.print()); $("blattZu").addEventListener("click",()=>{ $("blatt").classList.add("hide"); document.body.classList.remove("blattOffen"); }); });
+}
+// ===== 23.12.2026: 5 Minuten zu Beginn (fuenf.js) =====
+let FU=null, FU_WAHL=null, FU_LOES=false;      // FU = die fünf Aufgaben (bleiben stehen, bis neue gewünscht sind), FU_WAHL = gewählte Themen (null = Vorschlag)
+function renderFuenf(){
+  const el=$("fuenfBox"); if(!el || !window.Fuenf || !window.Profil) return;
+  if(!ALLE.length && !FU){ el.innerHTML='<div class="empty">Noch keine Daten.</div>'; return; }
+  if(!Fuenf.bereit()){ el.innerHTML='<div class="klein">Aufgaben werden geladen …</div>'; if(window.Foerder && Foerder.lade) Foerder.lade().then(()=>{ if(Fuenf.bereit()) renderFuenf(); }).catch(()=>{}); return; }
+  const m=Profil.morgen(ALLE, kpNamen(), KLASSEN_ST), TH=Lernstand.THEMEN, moeglich=Fuenf.themen(KLASSEN_ST);
+  const schwach=((m&&m.punkte)||[]).filter(p=>moeglich.includes(p.t)).slice(0,3).map(p=>({t:p.t, n:p.kinder.length, typ:p.code?p.plan[4]:null}));
+  const vorschlag=schwach.length ? schwach : ["plusminus","malgeteilt","zahlraum"].filter(t=>moeglich.includes(t)).map(t=>({t}));
+  const wahl=FU_WAHL || vorschlag.map(p=>p.t), punkt=t=>vorschlag.find(p=>p.t===t)||{t};
+  const bau=()=>{ FU=Fuenf.plane(wahl.map(punkt), KLASSEN_ST); };
+  if(!FU || !FU.length) bau();
+  const chips=[...new Set(vorschlag.map(p=>p.t).concat(wahl))];
+  el.innerHTML=`<div class="chips">${chips.map(t=>{ const p=punkt(t); return `<button type="button" class="chip wahl${wahl.includes(t)?" an":""}" data-ft="${t}" aria-pressed="${wahl.includes(t)}">${TH[t].ic} ${esc(TH[t].n)}${p.n?` · ${p.n} Kinder`:""}</button>`; }).join("")}
+      <select id="fuDazu" aria-label="Thema dazunehmen"><option value="">➕ Thema dazu …</option>${moeglich.filter(t=>!chips.includes(t)).map(t=>`<option value="${t}">${TH[t].ic} ${esc(TH[t].n)}</option>`).join("")}</select></div>
+    <div class="status" style="margin:6px 0 8px">${schwach.length?"Vorschlag: Hier haben gerade die meisten Kinder Mühe.":"Zurzeit fällt kein Thema besonders auf – darum gemischte Grundaufgaben."} Themen antippen = dazu oder weg.</div>
+    <ol class="fuListe">${FU.map((a,i)=>`<li><span class="fuText">${esc(Fuenf.text(a.html.replace(/<span class="fuOpt"[^>]*><b>(.)<\/b>/g," · $1: ").replace(/<span class="fuKasten"><\/span>/g," ▢ ").replace(/<br>|<\/div>|<\/span>/g,"$& ")))}${/<svg/.test(a.html)?" <small>🖼️ mit Bild</small>":""}${FU_LOES?` <b class="ok">→ ${esc(a.loes)}</b>`:""}</span><button class="ghost klein" data-fn="${i}" title="Diese Aufgabe austauschen" aria-label="Aufgabe ${i+1} austauschen">🔄</button></li>`).join("")}</ol>
+    <div class="row" style="margin-top:12px"><button id="fuStart">📽️ Am Beamer zeigen</button><button class="ghost" id="fuNeu">🔄 Andere Aufgaben</button><button class="ghost" id="fuLoes">${FU_LOES?"🙈 Lösungen verdecken":"👁️ Lösungen ansehen"}</button></div>`;
+  const setze=w=>{ if(!w.length || w.length>5) return; FU_WAHL=w; FU=null; renderFuenf(); };
+  el.querySelectorAll("[data-ft]").forEach(b=>b.addEventListener("click",()=>{ const t=b.dataset.ft; setze(wahl.includes(t)?wahl.filter(x=>x!==t):wahl.concat(t)); }));
+  $("fuDazu").addEventListener("change",e=>{ if(e.target.value) setze(wahl.concat(e.target.value)); });
+  el.querySelectorAll("[data-fn]").forEach(b=>b.addEventListener("click",()=>{ const i=+b.dataset.fn; FU[i]=Fuenf.neue(FU[i], punkt(FU[i].thema), KLASSEN_ST); renderFuenf(); }));
+  $("fuNeu").addEventListener("click",()=>{ FU=null; renderFuenf(); });
+  $("fuLoes").addEventListener("click",()=>{ FU_LOES=!FU_LOES; renderFuenf(); });
+  $("fuStart").addEventListener("click",()=>Fuenf.zeige(FU));
 }
 function renderMorgen(){
   const el=$("morgen"); if(!el || !window.Profil) return;
