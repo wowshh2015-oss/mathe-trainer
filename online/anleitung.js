@@ -91,7 +91,7 @@ window.Anleitung=(function(){
      <li><b>📒 Sticker-Album:</b> Alle 10 Sterne öffnet sich ein neuer Sticker, für Gold gibt es Glitzer-Sticker.</li></ul>
      <p>Es gibt <b>keine Rangliste</b>: Jedes Kind sieht nur seine eigenen Sterne. Die Lehrkraft kann Sterne verschenken, etwa für gute Arbeit im Heft.</p>`],
    ["flammen","🔥","Lernflammen und die Farbe des Namens",`
-     <p>Jeder Tag, an dem geübt wird, bringt <b>eine Flamme</b>. Ein verpasster Schultag nimmt <b>eine</b> Flamme weg – mehr nicht. Samstag und Sonntag kosten nichts.</p>
+     <p>Jeder Tag, an dem geübt wird, bringt <b>eine Flamme</b>. Ein verpasster Schultag nimmt <b>eine</b> Flamme weg – mehr nicht. Samstag und Sonntag kosten nichts. In den Ferien erlischt erst dann eine Flamme, wenn drei Tage hintereinander (Montag bis Freitag) nicht geübt wurde.</p>
      <p>10 Flammen = 🥉 Bronze · 20 = 🥈 Silber · 30 = 🥇 Gold · 40 = 💎 Diamant · 50 = 👑 Krone. Mit jeder Stufe leuchtet der Name auf der Startseite in einer neuen Farbe.</p>
      <p class="anlTipp">Die Flammen belohnen Regelmäßigkeit, nicht die Dauer: Eine kurze Runde am Tag genügt.</p>`],
    ["tank","⛽","Der Tank: Sprit für die Spiele",`

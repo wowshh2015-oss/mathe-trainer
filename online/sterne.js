@@ -117,6 +117,14 @@ window.Sterne=(function(){
   // ===== Serie: Tage in Folge =====
   // Jeder Tag mit mindestens einem Durchgang zählt. Samstag und Sonntag sind frei: Sie unterbrechen die Serie nicht,
   // zählen aber mit, wenn das Kind trotzdem übt. Der heutige Tag unterbricht erst, wenn er vorbei ist.
+  // Schulferien und Feiertage in Hamburg (von, bis). Regel der Lehrkraft (23.12.2026): In den Ferien erlischt erst nach DREI
+  // Werktagen hintereinander ohne Üben eine Flamme (dann wieder nach drei); jeder Übungstag startet die Zählung neu.
+  // Gilt ab den Weihnachtsferien 2026. Nach den Sommerferien 2028 neue Termine ergänzen!
+  const FERIEN=[["20261221","20270101"],["20270129","20270129"],["20270301","20270312"],["20270326","20270329"],["20270506","20270514"],["20270517","20270517"],
+    ["20270701","20270811"],["20271011","20271022"],["20271220","20271231"],["20280128","20280128"],["20280306","20280317"],["20280414","20280417"],
+    ["20280501","20280501"],["20280522","20280526"],["20280605","20280605"],["20280703","20280811"]];
+  const FERIEN_PAUSE=3;
+  const istFerien=t=>FERIEN.some(f=>t>=f[0] && t<=f[1]);
   function serie(rows){
     // Lernflammen: Jeder Tag mit mindestens einem Durchgang bringt eine Flamme dazu. Ein Schultag (Mo–Fr) ohne Üben
     // nimmt eine Flamme weg – aber eben nur eine. Wer einen Monat geübt hat und eine Woche krank ist, behält den Großteil.
@@ -125,19 +133,29 @@ window.Sterne=(function(){
     const iso=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
     const heute=new Date(); heute.setHours(12,0,0,0);
     const heuteIso=iso(heute), heuteDa=tage.has(heuteIso);
-    let n=0, max=0; const stufen={};   // stufen: {10:"JJJJMMTT", 20:…} – Tag, an dem 10, 20, … Flammen ZUM ERSTEN MAL erreicht wurden (30.11.2026: Medaillen-Briefe)
+    let n=0, max=0, pause=0; const stufen={};   // stufen: {10:"JJJJMMTT", 20:…} – Tag, an dem 10, 20, … Flammen ZUM ERSTEN MAL erreicht wurden (30.11.2026: Medaillen-Briefe)
     if(tage.size){
       const erster=[...tage].sort()[0];
       const d=new Date(+erster.slice(0,4), +erster.slice(4,6)-1, +erster.slice(6,8), 12);
       for(let i=0;i<1500 && iso(d)<=heuteIso;i++){
         const t=iso(d), wt=d.getDay();
-        if(tage.has(t)){ n++; if(n>max){ max=n; if(max%10===0) stufen[max]=t; } }
-        else if(t!==heuteIso && wt!==0 && wt!==6) n=Math.max(0,n-1);      // der heutige Tag kostet erst morgen
+        if(tage.has(t)){ pause=0; n++; if(n>max){ max=n; if(max%10===0) stufen[max]=t; } }
+        else if(t!==heuteIso && wt!==0 && wt!==6){                         // der heutige Tag kostet erst morgen
+          if(istFerien(t)){ if(++pause>=FERIEN_PAUSE){ pause=0; n=Math.max(0,n-1); } }
+          else { pause=0; n=Math.max(0,n-1); }
+        }
         d.setDate(d.getDate()+1);
       }
     }
     const schultag=heute.getDay()!==0 && heute.getDay()!==6;
-    return {tage:n, heuteDa, lerntage:tage.size, verlustMorgen: !heuteDa && schultag && n>0, max, stufen};
+    // In den Ferien: bis zu welchem Tag muss wieder geübt werden, damit keine Flamme erlischt? (leer, wenn die Ferien vorher enden)
+    const ferien=istFerien(heuteIso); let frist="";
+    if(ferien && n>0){
+      const d=new Date(heute); let p=pause; if(heuteDa) d.setDate(d.getDate()+1);
+      while(istFerien(iso(d))){ const w=d.getDay(); if(w!==0 && w!==6 && ++p>=FERIEN_PAUSE){ frist=iso(d); break; } d.setDate(d.getDate()+1); }
+    }
+    const verlustMorgen = !heuteDa && n>0 && (ferien ? frist===heuteIso : schultag);
+    return {tage:n, heuteDa, lerntage:tage.size, verlustMorgen, max, stufen, ferien, frist};
   }
   // 1 Flamme = 🔥 · 10 = 🥉 · 20 = 🥈 · 30 = 🥇 · 40 = 💎 · 50 = 👑 (darüber: Krone und wieder von vorn)
   const ZEHNER=["","🥉","🥈","🥇","💎"];
@@ -216,11 +234,15 @@ window.Sterne=(function(){
       (voll ? "Dein Album ist voll – stark!" : `Noch <b>${s.bisNaechster} ⭐</b> bis zum nächsten Sticker.`);
     const se=serie(rows);
     const kommt=naechstesZeichen(se.tage);
+    const fristTag=f=>{ const d=new Date(+f.slice(0,4),+f.slice(4,6)-1,+f.slice(6,8),12); return ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][d.getDay()]+", "+d.getDate()+"."+(d.getMonth()+1)+"."; };
+    const ferienText = !se.ferien ? "" : `<br>🎄 <b>Ferien:</b> `.replace("🎄", new Date().getMonth()%11===0 ? "🎄" : "🌴")+
+      (se.frist && !se.verlustMorgen ? `Übe spätestens am <b>${fristTag(se.frist)}</b> wieder, dann bleiben alle Flammen an.` : `Eine Flamme erlischt erst nach 3 Tagen Pause.`);
     const serieText = se.tage===0 ? `<span class="stSerieBild">🔥</span> Übe heute eine Runde – dann brennt deine erste <b>Lernflamme</b>!`
       : `<span class="stSerieBild an">${serieBild(se)}</span> <b>${se.tage} ${se.tage===1?"Lernflamme":"Lernflammen"}</b>`+
         (se.heuteDa ? ` – heute ist eine dazugekommen ✅${kommt?` Beim nächsten Mal gibt es ${kommt}!`:""}`
                     : se.verlustMorgen ? ` – <b style="color:#fca5a5">übe heute, sonst erlischt morgen eine Flamme!</b>` : ` – übe heute und es kommt eine dazu.`)+
-        `<span class="stSerieHilfe">Jeder Übungstag bringt eine Flamme, ein verpasster Schultag nimmt eine weg. 10 = 🥉 · 20 = 🥈 · 30 = 🥇 · 40 = 💎 · 50 = 👑</span>`;
+        ferienText+
+        `<span class="stSerieHilfe">Jeder Übungstag bringt eine Flamme, ein verpasster Schultag nimmt eine weg, in den Ferien erst 3 Tage Pause. 10 = 🥉 · 20 = 🥈 · 30 = 🥇 · 40 = 💎 · 50 = 👑</span>`;
     const gabe = s.neuestes ? `<div class="stGabe">🎁 <b>${(+s.neuestes.silber||0)>0?"+"+s.neuestes.silber+" ⭐ ":""}${(+s.neuestes.gold||0)>0?"+"+s.neuestes.gold+" 🌟 ":""}</b>von deiner Lehrkraft${s.neuestes.grund?` – ${esc(s.neuestes.grund)}`:""}</div>` : "";
     return `<div class="stBand">
       <span class="stZahl"><span class="ic">⭐</span>${s.silber}<small>Sterne</small></span>
