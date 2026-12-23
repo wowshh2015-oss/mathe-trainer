@@ -116,17 +116,20 @@
     <div id="meer" class="hide">
       <div class="kopf"><span class="pill" id="kapitaen">Kapitän</span><span class="pill gold" id="geld">🪙 0</span></div>
       <div class="karte" id="seekarte" style="margin-top:10px"></div>
+      <button class="kapBand hide" id="kapBand"></button>
       <div class="info" id="kompassText" style="margin-top:10px"></div>
       <div class="reihe">
         <button class="gold" id="fahrtBtn">⛵ Große Fahrt</button>
         <button class="ghost" id="buchBtn">📖 Logbuch</button>
         <button class="ghost" id="hafenBtn">⚓ Hafen</button>
+        <button class="ghost" id="kajuetenBtn">👕 Kajüte</button>
       </div>
       <div style="text-align:center;margin-top:8px"><a class="backbtn" id="uebenLink" href="expedition-trainer.html">📝 Ohne Insel üben – Aufgaben nach Bereichen</a></div>
       <div class="info" style="margin-top:12px">🏝️ Tippe auf eine Insel und segle hin. Auf jeder Insel gibt es <b>10 Stationen</b>. Für jede Station brauchst du <b>6 richtige Antworten</b> – du hast <b>3 Herzen</b>.<br>
         🐚 Nach jeder Station suchst du dir <b>einen Fund aus</b>. Am Ende des Weges wartet die <b>Schatzkiste</b> und die <b>Flagge</b> der Insel.<br>
         🧭 Der <b>Kompass</b> zeigt dir, wo du noch üben solltest – dort findest du öfter <b>seltene Schätze ⭐</b>.<br>
-        ⛵ Die <b>Große Fahrt</b> geht über alle Inseln, wie ein richtiges Testheft. Mit Münzen 🪙 kaufst du im <b>Hafen</b> neue Schiffe.</div>
+        ⛵ Die <b>Große Fahrt</b> geht über alle Inseln, wie ein richtiges Testheft. Mit Münzen 🪙 kaufst du im <b>Hafen</b> neue Schiffe und in der <b>Kajüte</b> Sachen zum Anziehen.<br>
+        🎖️ Dein <b>Rang</b> steigt nur durchs Rechnen: vom Schiffsjungen oder Schiffsmädchen bis zum Admiral.</div>
       <div class="status" id="status">Verbinde …</div>
     </div>
   </div>
@@ -174,6 +177,7 @@
 <script src="post.js?v=20261216a"></script>
 <script>window.GROESSE_NUR=true;</script>
 <script src="groessen.js?v=20261223d"></script>
+<script src="kapitaen.js?v=20261224b"></script>
 <script>
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
 const CONF={ apiKey:"AIzaSyC8EzUrPYV3j6tsgFIR3LQBlF5YLLZgkQI", authDomain:"mathe-trainer-5ad4f.firebaseapp.com",
@@ -227,19 +231,33 @@ let db=null, playerName="", ROWS=[], HAFEN=[], FREIGABE_KL=null, geladen=false;
 let modus="", inselAkt="z", aufgaben=[], idx=0, richtig=0, herzen=HERZEN, gestellt=[], falsch=[], antworten=[], startZeit=0, letzteId=null, diagnosen=[];
 function spiele(){ return ROWS.filter(e=>e.app===APP && (e.modus==="Insel" || e.modus==="Fahrt")); }
 function stand(){
-  const s={inseln:{}, funde:new Set(), muenzen:0, siegel:null, flaggen:0, gekauft:new Set(["boot"]), aktiv:"boot"};
+  const s={inseln:{}, funde:new Set(), muenzen:0, siegel:null, flaggen:0, gekauft:new Set(["boot"]), aktiv:"boot", gold:0, kapKauf:new Set(kapExtra), kap:null};
   IDS.forEach(k=>s.inseln[k]={geschafft:0});
   spiele().sort((a,b)=>(a._t||0)-(b._t||0)).forEach(e=>{
     s.muenzen+=+e.muenzen||0;
     if(e.modus==="Insel" && e.bestanden==="Ja" && s.inseln[e.insel]) s.inseln[e.insel].geschafft++;
     if(e.fund) s.funde.add(e.fund);
+    if(e.siegel==="gold") s.gold++;
     if(e.siegel && (!s.siegel || SIEGEL_RANG[e.siegel]>SIEGEL_RANG[s.siegel])) s.siegel=e.siegel; });
   IDS.forEach(k=>{ const g=s.inseln[k].geschafft; s.inseln[k].runde=Math.floor(g/STATIONEN)+1; s.inseln[k].naechste=g%STATIONEN; s.inseln[k].flagge=g>=STATIONEN; if(g>=STATIONEN) s.flaggen++; });
-  let neu=null; HAFEN.forEach(h=>{ (h.gekauft||[]).forEach(id=>SCHIFF[id] && s.gekauft.add(id)); if(!neu || (h._t||0)>(neu._t||0)) neu=h; });
+  let neu=null; HAFEN.forEach(h=>{ (h.kapKauf||[]).forEach(id=>Kap.DINGE[id] && s.kapKauf.add(id)); (h.gekauft||[]).forEach(id=>SCHIFF[id] && s.gekauft.add(id)); if(!neu || (h._t||0)>(neu._t||0)) neu=h; });
   if(neu && neu.aktiv && s.gekauft.has(neu.aktiv)) s.aktiv=neu.aktiv;
   try{ const a=localStorage.getItem(aktivKey()); if(a && s.gekauft.has(a)) s.aktiv=a; }catch(e){}
-  s.ausgegeben=[...s.gekauft].reduce((n,id)=>n+(SCHIFF[id][3]||0),0); s.geld=Math.max(0,s.muenzen-s.ausgegeben);
+  s.ausgegeben=[...s.gekauft].reduce((n,id)=>n+(SCHIFF[id][3]||0),0)+[...s.kapKauf].reduce((n,id)=>n+(Kap.DINGE[id].preis||0),0); s.geld=Math.max(0,s.muenzen-s.ausgegeben);
+  const g=IDS.map(k=>s.inseln[k].geschafft), mind=n=>g.filter(x=>x>=n*STATIONEN).length;
+  s.lern={stationen:g.reduce((a,b)=>a+b,0), inseln:s.flaggen, inselBest:Math.min(STATIONEN,Math.max(...g)), runden:Math.floor(Math.min(...g)/STATIONEN), gold:s.gold, zweite:mind(2), dritte:mind(3)};
+  s.rang=Kap.rang(s.lern); s.kap=kapStand(s);
   return s; }
+//// ===== Kapitän: Figur, Kleidung, Rang (kapitaen.js) =====
+let kapExtra=new Set(), kapLokal=null, kapUhr=0, kapProbe=null, kapFarbe=null, kapGefragt=false, ladenOk=false;      // kapExtra = eben gekauft; kapProbe = Sache zum Anprobieren
+const kapKey=()=>"exp_kapitaen_"+String(playerName).toLowerCase();
+const kapHat=(id,s)=>{ const d=Kap.DINGE[id]; return !!d && (d.rang ? s.rang>=d.rang : s.kapKauf.has(id)); };
+function kapStand(s){ let k=null; if(!kapLokal){ try{ kapLokal=JSON.parse(localStorage.getItem(kapKey())||"null"); }catch(e){} }
+  HAFEN.map(h=>h.kapitaen).concat(kapLokal).forEach(x=>{ if(x && Kap.FIGUREN.includes(x.f) && (!k || (x._t||0)>(k._t||0))) k=x; });
+  return k ? {f:k.f, an:(k.an||[]).filter(id=>kapHat(id,s)), farbe:k.farbe||{}, _t:k._t||0} : null; }
+function kapSetze(k){ kapLokal=Object.assign({},k,{_t:Date.now()}); try{ localStorage.setItem(kapKey(), JSON.stringify(kapLokal)); }catch(e){} clearTimeout(kapUhr); kapUhr=setTimeout(kapSichern,1500); }
+function kapSichern(){ if(!kapUhr) return; clearTimeout(kapUhr); kapUhr=0; const s=stand(); speichereHafen(s.gekauft, s.aktiv); }
+window.addEventListener("pagehide", kapSichern);
 function aktivKey(){ return "exp_schiff_"+String(playerName).toLowerCase(); }
 
 //// ===== Kompass: wo gab es zuletzt die meisten Fehler? =====
@@ -266,7 +284,8 @@ function zeige(id){ ["start","insel","spiel","ergebnis","extra"].forEach(s=>$(s)
 function zeigeMeer(){
   const s=stand(), ko=kompassInsel(s);
   $("nameZeile").classList.add("hide"); $("meer").classList.remove("hide");
-  $("kapitaen").textContent=`⚓ Kapitän ${playerName}`; $("geld").textContent=`🪙 ${s.geld}`;
+  if(ladenOk && !s.kap && !kapGefragt){ kapGefragt=true; zeigeFiguren(); return; }
+  $("kapitaen").textContent=`⚓ ${s.kap?Kap.name(s.rang,s.kap.f)+" ":""}${playerName}`; zeigeBand(s); $("geld").textContent=`🪙 ${s.geld}`;
   const hier = modus==="zurueck" && INSELN[inselAkt] ? INSELN[inselAkt].see : HAFEN_PUNKT;
   // Richtung der Kompassnadel: vom Kompass (rechts unten) zur Insel
   const kp=[51,83.5], zi=INSELN[ko.k].see, grad=Math.atan2(zi[0]-kp[0], -(zi[1]-kp[1])*H/W)*180/Math.PI;
@@ -274,7 +293,7 @@ function zeigeMeer(){
     IDS.map(k=>{ const i=INSELN[k], st=s.inseln[k];
       return `<button class="hot${k===ko.k?" kompass":""}" data-k="${k}" style="left:${i.see[0]}%;top:${i.see[1]}%" aria-label="${i.name}">
         <span class="schild">${k===ko.k?"🧭 ":""}${i.ic} ${i.name} · ${st.runde>1?`${st.runde}. Reise `:""}${st.naechste}/${STATIONEN}${st.flagge?`<img src="${B}flagge_${k}.webp" alt="Flagge">`:""}</span></button>`; }).join("")+
-    `<div class="meinSchiff" id="meinSchiff" style="left:${hier[0]}%;top:${hier[1]}%"><div class="fl">${(s.flaggen===5?["gold"]:IDS.filter(k=>s.inseln[k].flagge)).map(k=>`<img src="${B}flagge_${k}.webp" alt="">`).join("")}</div><img class="sch" src="${B}${SCHIFF[s.aktiv][1]}.webp" alt=""></div>`+
+    `<div class="meinSchiff" id="meinSchiff" style="left:${hier[0]}%;top:${hier[1]}%"><div class="fl">${(s.flaggen===5?["gold"]:IDS.filter(k=>s.inseln[k].flagge)).map(k=>`<img src="${B}flagge_${k}.webp" alt="">`).join("")}</div><img class="sch" src="${B}${SCHIFF[s.aktiv][1]}.webp" alt="">${s.kap?Kap.kopf(s.kap):""}</div>`+
     `<div class="kompassBox" id="kompassBox" title="Kompass"><img src="${B}kompass.webp" alt="Kompass"><img class="nadel" id="nadel" src="${B}kompassnadel.webp" alt="" style="transform:rotate(0deg)"></div>`;
   setTimeout(()=>{ const nd=$("nadel"); if(nd) nd.style.transform=`rotate(${grad}deg)`; }, 300);
   $("kompassText").innerHTML = ko.grund==="fehler"
@@ -380,7 +399,7 @@ function nachtragen(e, felder){ Object.assign(e, felder); if(db && letzteId) db.
 function speichereHafen(gekauft, aktiv){
   const n=new Date(), p=x=>String(x).padStart(2,"0");
   const h={key:KEY, app:"hafen", name:playerName, datum:`${p(n.getDate())}.${p(n.getMonth()+1)}.${n.getFullYear()}`, zeit:`${p(n.getHours())}:${p(n.getMinutes())}`, sek:p(n.getSeconds()),
-    gekauft:[...gekauft], aktiv, _t:Date.now()};
+    gekauft:[...gekauft], aktiv, _t:Date.now()}, s=stand(); h.kapKauf=[...s.kapKauf]; if(s.kap) h.kapitaen=s.kap;
   const id=("hafen_"+playerName+"_"+geraet()).replace(/[\/\s.#\[\]]/g,"_");
   HAFEN=HAFEN.filter(x=>x._id!==id); h._id=id; HAFEN.push(h);
   if(db){ const d=Object.assign({},h); delete d._id; db.collection("ergebnisse").doc(id).set(d).catch(err=>{ if(err && err.code==="permission-denied"){ try{ localStorage.removeItem("hafen_geraet"); }catch(x){} } }); } }
@@ -394,6 +413,7 @@ function dreiFunde(k, s, selten2){
 function fertig(ok){
   const s0=stand(), k=inselAkt, st=s0.inseln[k], station=st.naechste+1, ko=kompassInsel(s0);
   const voll = ok && station===STATIONEN, muenzen = ok ? 10+(herzen===HERZEN?5:0)+(voll?30:0) : 0;
+  setTimeout(()=>feiereRang(s0.rang), 0);
   const angebot = ok ? dreiFunde(k, s0, ko.k===k) : [];
   const e=speichere({ modus:"Insel", insel:k, station, reise:st.runde, reihe:"insel_"+k, stufe:INSELN[k].name, stufeName:`${INSELN[k].name} · Station ${station}`,
     bestanden: ok?"Ja":"Nein", muenzen, fund: angebot[0]||null });
@@ -427,6 +447,7 @@ function fertig(ok){
 function fertigFahrt(){
   const proz=Math.round(richtig/aufgaben.length*100), siegel = proz>=90?"gold":proz>=75?"silber":proz>=60?"bronze":null, s0=stand(), neuSiegel = siegel && !(s0.siegel && SIEGEL_RANG[s0.siegel]>=SIEGEL_RANG[siegel]), muenzen = richtig*2;
   speichere({ modus:"Fahrt", reihe:"fahrt", stufe:"Große Fahrt", stufeName:`Große Fahrt · ${richtig} von ${aufgaben.length}`, bestanden: siegel?"Ja":"Nein", muenzen, siegel });
+  feiereRang(s0.rang);
   zeige("ergebnis"); $("weiterBtn").classList.remove("hide"); $("endeBtn").classList.remove("hide");
   $("ergTitel").innerHTML = siegel ? `⛵ Große Fahrt: ${SIEGEL_NAME[siegel]}-Siegel!` : `⛵ Große Fahrt: ${richtig} von ${aufgaben.length}`;
   $("ergOben").innerHTML = siegel ? `<img class="gr" style="max-width:220px" src="${B}siegel_${siegel}.webp" alt="Siegel">` : "";
@@ -444,7 +465,7 @@ let buchTab="z";
 $("buchBtn").addEventListener("click", ()=>{ buchTab="z"; zeigeBuch(); });
 function zeigeBuch(){
   const s=stand();
-  $("extraTitel").innerHTML=`📖 Logbuch von Kapitän ${esc(playerName)}`;
+  $("extraTitel").innerHTML=`📖 Logbuch von ${esc(playerName)}`;
   const tabs=IDS.map(k=>`<button class="${buchTab===k?"an":""}" data-t="${k}">${INSELN[k].ic} ${INSELN[k].name.replace("insel","")}</button>`).join("")+`<button class="${buchTab==="x"?"an":""}" data-t="x">🏆 Schätze</button>`;
   let inhalt;
   if(buchTab!=="x"){ const k=buchTab, ids=FUNDE[k].map((x,j)=>fundId(k,j)), hat=ids.filter(id=>s.funde.has(id)).length;
@@ -480,6 +501,50 @@ function zeigeHafen(){
     speichereHafen(s2.gekauft, b.dataset.w); zeigeHafen(); }));
   zeige("extra"); }
 
+//// ===== Kajüte: Figur wählen, anziehen, Rang =====
+function zeigeBand(s){ const el=$("kapBand"); el.classList.toggle("hide", !geladen); if(!s.kap){ el.innerHTML=`<span class="t"><b>🧑‍✈️ Wer fährt dein Schiff?</b><br>Tippe hier und such dir eine Figur aus.</span>`; return; }
+  const w=Kap.weg(s.rang,s.lern), n=s.rang<9?Kap.RAENGE[s.rang+1][2]:"";
+  el.innerHTML=`${Kap.kopf(s.kap)}<span class="t"><b>${Kap.name(s.rang,s.kap.f)} ${esc(playerName)}</b><br>${w?`Nächster Rang: <b style="font-size:inherit">${Kap.name(s.rang+1,s.kap.f)}</b> – ${n}<span class="balken" style="display:block"><i style="width:${Math.min(100,w[0]/w[1]*100)}%"></i></span>`:"🌟 Höher geht es nicht – du bist ganz oben!"}</span><img src="${Kap.B}rang_${s.rang}.webp" alt="">`; }
+$("kapBand").addEventListener("click", ()=>{ stand().kap ? zeigeKajuete() : zeigeFiguren(); });
+$("kajuetenBtn").addEventListener("click", ()=>{ stand().kap ? zeigeKajuete() : zeigeFiguren(); });
+function zeigeFiguren(){ const s=stand();
+  $("extraTitel").innerHTML="🧑‍✈️ Wer fährt dein Schiff?";
+  $("extraInhalt").innerHTML=`<div class="info" style="margin-bottom:12px">Such dir eine Figur aus. Du kannst sie später jederzeit wechseln.</div><div class="kapReihe">${Kap.FIGUREN.map((f,i)=>`<button data-f="${f}" aria-label="Figur ${i+1}">${Kap.bild({f})}</button>`).join("")}</div>`;
+  $("extraInhalt").querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click", ()=>{ const k=s.kap||{an:[],farbe:{}}; kapSetze(Object.assign({},k,{f:b.dataset.f})); kapProbe=null; konfetti(); zeigeKajuete(); }));
+  zeige("extra"); }
+function zeigeKajuete(bleib){
+  const s=stand(), k=s.kap, D=Kap.DINGE, y=scrollY; if(!k){ zeigeFiguren(); return; }
+  if(kapProbe && kapHat(kapProbe,s)) kapProbe=null; if(kapFarbe && !k.an.includes(kapFarbe)) kapFarbe=null;
+  const zeig = kapProbe ? Kap.wechsle(Object.assign({},k,{an:k.an.filter(x=>x!==kapProbe)}), kapProbe) : k, pd=kapProbe&&D[kapProbe], w=Kap.weg(s.rang,s.lern);
+  const ding=id=>{ const d=D[id], hat=kapHat(id,s), an=k.an.includes(id);
+    return `<button class="kapDing${an?" an":""}${hat?"":d.rang?" rz":" zu"}${kapProbe===id?" probe":""}" data-d="${id}" aria-pressed="${an}">${d.rang?`<img class="rgk" src="${Kap.B}rang_${d.rang}.webp" alt="">`:""}<img class="d" src="${Kap.B}${id}.webp" alt=""${k.farbe[id]&&hat?` style="filter:hue-rotate(${+k.farbe[id]}deg)"`:""}>${Kap.trenn(esc(d.n))}<small>${an?"✓ angezogen":hat?"gehört dir":d.rang?`🔒 ${Kap.name(d.rang,k.f)}`:`${d.preis} 🪙`}</small></button>`; };
+  const ids=Object.keys(D);
+  $("extraTitel").innerHTML=`👕 Kajüte · <span class="muenzen">🪙 ${s.geld}</span>`;
+  $("extraInhalt").innerHTML=`<div class="kajuete"><div class="links"><div class="kapDeck"><img class="sch" src="${B}${SCHIFF[s.aktiv][1]}.webp" alt="">${Kap.bild(zeig)}<img class="rg" src="${Kap.B}rang_${s.rang}.webp" alt=""></div>
+      ${pd ? `<div class="info" style="margin-top:8px;text-align:center"><b>${esc(pd.n)}</b> anprobiert${pd.rang?`<br>🔒 Bekommst du als <b>${Kap.name(pd.rang,k.f)}</b>: ${Kap.RAENGE[pd.rang][2]}.`:`<button class="gold full" id="kapKauf" style="margin-top:8px" ${s.geld<pd.preis?"disabled":""}>${s.geld<pd.preis?`noch ${pd.preis-s.geld} 🪙 sammeln`:`Kaufen · ${pd.preis} 🪙`}</button>`}</div>`
+        : kapFarbe ? `<div class="kapFarben" aria-label="Farbe">${[0,45,90,135,180,225,270,315].map(h=>`<button data-h="${h}" class="${(+k.farbe[kapFarbe]||0)===h?"an":""}" aria-label="Farbe ${h/45+1}"><img src="${Kap.B}${kapFarbe}.webp" alt="" style="filter:hue-rotate(${h}deg)"></button>`).join("")}</div>` : ""}
+      <button class="ghost full klein" id="kapFigur" style="margin-top:8px">🔄 Andere Figur</button></div>
+    <div><h3>🪙 Für Münzen</h3><div class="kapDinge">${ids.filter(x=>!D[x].rang).map(ding).join("")}</div>
+      <h3>🎖️ Nur durch deinen Rang</h3><div class="kapDinge">${ids.filter(x=>D[x].rang).map(ding).join("")}</div></div></div>
+    <div class="kajuete" style="display:block;margin-top:20px"><h3>Dein Rang: ${Kap.name(s.rang,k.f)}</h3><div class="kapRaenge">${Kap.RAENGE.slice(1).map((r,i)=>`<div class="${s.rang>i?"":"zu"}" title="${esc(r[2])}"><img src="${Kap.B}rang_${i+1}.webp" alt="">${Kap.trenn(Kap.name(i+1,k.f))}</div>`).join("")}</div>
+      <div class="info" style="margin-top:10px">${w?`Nächster Rang: <b>${Kap.name(s.rang+1,k.f)}</b> – ${Kap.RAENGE[s.rang+1][2]}. Du hast <b>${w[0]} von ${w[1]}</b> ${w[2]}.`:"🌟 Du hast den höchsten Rang erreicht!"} Einen Rang kann man nicht kaufen, nur errechnen.</div></div>`;
+  const neu=x=>{ kapSetze(x); zeigeKajuete(true); };
+  $("extraInhalt").querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click", ()=>{ const id=b.dataset.d; if(!kapHat(id,s)){ kapProbe = kapProbe===id ? null : id; zeigeKajuete(true); return; }
+    kapProbe=null; const n=Kap.wechsle(k,id); kapFarbe = n.an.includes(id) && D[id].bunt ? id : null; neu(n); }));
+  $("extraInhalt").querySelectorAll("[data-h]").forEach(b=>b.addEventListener("click", ()=>neu(Object.assign({},k,{farbe:Object.assign({},k.farbe,{[kapFarbe]:+b.dataset.h})}))));
+  $("kapFigur").addEventListener("click", zeigeFiguren);
+  if($("kapKauf")) $("kapKauf").addEventListener("click", ()=>{ const s2=stand(), id=kapProbe, d=D[id]; if(!id || d.rang || s2.kapKauf.has(id) || s2.geld<d.preis) return;
+    kapExtra.add(id); kapProbe=null; kapFarbe=d.bunt?id:null; kapSetze(Kap.wechsle(k,id)); kapSichern(); konfetti(); zeigeKajuete(true); });
+  zeige("extra"); if(bleib) scrollTo(0,y); }
+function feiereRang(vorher){ const s=stand(); if(s.rang<=vorher || $("kapFest")) return;
+  const k=s.kap, f=k?k.f:"k1", neu=Object.keys(Kap.DINGE).filter(id=>Kap.DINGE[id].rang>vorher && Kap.DINGE[id].rang<=s.rang), box=document.createElement("div"); box.id="kapFest"; box.setAttribute("role","dialog");
+  const an = k ? neu.reduce((x,id)=>x.an.includes(id)?x:Kap.wechsle(x,id), k) : null;
+  box.innerHTML=`<div><div class="gross">🎖️ Neuer Rang!</div>${an?`<div class="kapDeck">${Kap.bild(an)}<img class="rg" src="${Kap.B}rang_${s.rang}.webp" alt=""></div>`:`<img src="${Kap.B}rang_${s.rang}.webp" alt="" style="width:150px">`}
+    <div style="font-size:20px;font-weight:800">Du bist jetzt ${Kap.name(s.rang,f)}!</div>${neu.length?`<div class="info" style="margin-top:10px">⭐ Neu für dich: <b>${neu.map(id=>esc(Kap.DINGE[id].n)).join(", ")}</b></div>`:""}
+    <div class="reihe">${an&&neu.length?'<button class="gold" data-x="an">👕 Gleich anziehen</button>':""}<button class="ghost" data-x="zu">Weiter ▶</button></div></div>`;
+  document.body.appendChild(box); konfetti();
+  box.addEventListener("click", e=>{ const b=e.target.closest("[data-x]"); if(!b) return; if(b.dataset.x==="an") kapSetze(an); box.remove(); }); }
+
 //// ===== Laden und Verbindung =====
 function ladeAlles(){
   if(!db || !playerName) { geladen=true; zeigeMeer(); return; }
@@ -487,11 +552,11 @@ function ladeAlles(){
   const q = window.Vorrat ? Vorrat.snap(db, KEY, wer, null) : db.collection("ergebnisse").where("key","==",KEY).where("name","==",wer).get();
   q.then(snap=>{ if(wer!==playerName) return; const r=[], h=[];
     snap.forEach(d=>{ const x=d.data(); if(x.app==="hafen"){ x._id=d.id; if(!x._t){ x._t=0; } h.push(x); } else r.push(x); });
-    ROWS=r; HAFEN=h; geladen=true; if(!$("start").classList.contains("hide")) zeigeMeer(); })
+    ROWS=r; HAFEN=h; geladen=true; ladenOk=true; if(!$("start").classList.contains("hide")) zeigeMeer(); })
    .catch(err=>{ geladen=true; $("status").textContent="⚠️ Keine Verbindung: "+(err.code||err); zeigeMeer(); });
   if(!FREIGABE_KL) db.collection("einstellungen").doc("freigabe").get().then(d=>{ FREIGABE_KL=(d.exists && d.data())||{}; }).catch(()=>{ FREIGABE_KL={}; });
   if(window.Post) setTimeout(()=>Post.pruefe(db, KEY, playerName), 900); }
-$("name").addEventListener("change", ()=>{ $("name").value=capName($("name").value); playerName=$("name").value; try{ if(playerName) localStorage.setItem("mathe_name",playerName); }catch(e){} ladeAlles(); });
+$("name").addEventListener("change", ()=>{ kapSichern(); $("name").value=capName($("name").value); playerName=$("name").value; kapExtra=new Set(); kapLokal=null; kapGefragt=false; ladenOk=false; HAFEN=[]; ROWS=[]; try{ if(playerName) localStorage.setItem("mathe_name",playerName); }catch(e){} ladeAlles(); });
 (function init(){
   try{ firebase.initializeApp(CONF); db=firebase.firestore(); }catch(e){ $("status").textContent="⚠️ Fehler: "+e; }
   const m=location.hash.match(/name=([^&]+)/); let n = m ? decodeURIComponent(m[1]) : "";
@@ -505,7 +570,7 @@ function konfetti(){
   const end=Date.now()+2800; (function f(){ x.clearRect(0,0,c.width,c.height); ps.forEach(p=>{ p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr; x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore(); });
     if(Date.now()<end) requestAnimationFrame(f); else c.remove(); })(); }
 // für die automatischen Tests
-window.Exp={ stand, INSELN, FUNDE, SCHIFFE, starte, fertig, fertigFahrt, zeigeInsel, zeigeMeer, zeigeBuch, zeigeHafen, dreiFunde, kompassInsel,
+window.Exp={ stand, INSELN, FUNDE, SCHIFFE, starte, fertig, fertigFahrt, zeigeInsel, zeigeMeer, zeigeBuch, zeigeHafen, dreiFunde, kompassInsel, zeigeKajuete, zeigeFiguren, feiereRang, kapSetze, get HAFEN(){ return HAFEN; }, set ladenOk(v){ ladenOk=v; geladen=v; },
   get ROWS(){ return ROWS; }, set ROWS(v){ ROWS=v; }, set HAFEN(v){ HAFEN=v; }, ohneDb(){ db=null; }, get aufgaben(){ return aufgaben; }, get akt(){ return aufgaben[idx % aufgaben.length]; }, setRichtig(r,h){ richtig=r; herzen=h; } };
 </script>
 </body>
