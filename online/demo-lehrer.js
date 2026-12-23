@@ -125,7 +125,7 @@
 })();
 // Hinweis oben auf der Seite: ausgedachte Klasse, nichts wird gespeichert
 document.addEventListener("DOMContentLoaded",()=>{ try{ const b=document.createElement("div"); b.className="bleibDunkel";
-  b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:4000;box-shadow:0 2px 8px rgba(0,0,0,.3);background:#7c3aed;color:#fff;font:700 15px/1.4 'Segoe UI',system-ui,Arial,sans-serif;padding:10px 14px;text-align:center";
+  b.style.cssText="position:absolute;left:0;right:0;top:0;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.3);background:#7c3aed;color:#fff;font:700 15px/1.4 'Segoe UI',system-ui,Arial,sans-serif;padding:10px 14px;text-align:center";
   b.classList.add("noprint");
   b.innerHTML="👀 Demo der Klassenübersicht von MatheEule – eine <u>ausgedachte</u> Klasse mit 18 Kindern. Sie können alles ausprobieren; nichts wird gespeichert.";
   document.body.appendChild(b); document.body.style.paddingTop=(b.offsetHeight+6)+"px"; }catch(e){} });
