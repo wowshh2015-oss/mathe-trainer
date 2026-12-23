@@ -210,5 +210,30 @@
     else if(/Teilsummen|Zusammen/.test(n)) c="addieren";
     return {code:c, lehrer:LEHRER[c], kind:kindText(c,{A, schritte:[]})};
   }
-  window.Diagnose={ ausdruck, plan, naechste, antwort, urteil, vermutung, ausSchritt, LEHRER };
+  // ---------- 4. Diagnose mitten im Spiel (23.12.2026: Wolkenkratzer, Expedition) ----------
+  // o = {feld: Element der Frage, text: Aufgabe, w: richtige Lösung, x: falsche Antwort des Kindes, erkl, max: Hilfsfragen, fertig(eintrag)}
+  // Liefert false, wenn die Aufgabe keine einfache Rechnung ist – dann geht das Spiel weiter wie bisher.
+  // Die Lösung bleibt verdeckt, bis die Hilfsfragen fertig sind; gewertet ist nur die erste Antwort.
+  function imSpiel(o){
+    const A=ausdruck(o.text); if(!A || A.w!==+o.w || o.x==null || isNaN(o.x)) return false;
+    const P=plan(A, +o.x); P.schritte=P.schritte.slice(0, o.max||3); if(!P.schritte.length) return false;
+    const F=o.feld, kopf=t=>`<div style="font-size:16px;font-weight:800;color:#b45309;margin-bottom:6px;line-height:1.35">${t}</div>`;
+    const weiter=()=>{ const s=naechste(P); if(!s){ ende(); return; }
+      F.innerHTML=kopf(s.rolle==="nochmal" ? "🔍 Noch nicht richtig. Schau noch einmal ganz genau hin:" : `🔍 Kleine Hilfsfrage ${P.erg.length} – kostet kein Herz:`)+
+        `<div style="font-size:34px;font-weight:900;margin:4px 0 10px">${s.text}</div><div class="antwortzeile"><input type="text" class="diaEin" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="?" aria-label="Antwort" style="width:130px;font-size:28px;text-align:center"><button type="button" class="diaOk">OK</button></div><div class="diaR" role="status" style="min-height:26px;font-size:17px;font-weight:800;margin-top:8px"></div>`;
+      const ein=F.querySelector(".diaEin"), ok=F.querySelector(".diaOk"), R=F.querySelector(".diaR");
+      const pruef=()=>{ const t=ein.value.replace(/\D/g,""); if(!t || ein.disabled) return; ein.disabled=ok.disabled=true;
+        const gut=+t===s.soll; antwort(P, gut, +t); const nochmal=s.rolle==="nochmal";
+        R.style.color=gut?"#15803d":"#c2410c"; R.textContent = gut ? "✓ Richtig!" : nochmal ? "Das klären wir mit kleinen Fragen." : `Hier ist ${s.soll} richtig.`;
+        setTimeout(weiter, gut?750:1600); };
+      ok.addEventListener("click", pruef); ein.addEventListener("keydown", e=>{ if(e.key==="Enter") pruef(); });
+      try{ ein.focus({preventScroll:true}); }catch(e){} };
+    const ende=()=>{ const u=urteil(P), ist=`${txt(A.a,A.op,A.b)} = <b style="color:#15803d">${A.w}</b>`;
+      F.innerHTML=`<div style="font-size:28px;font-weight:900;margin-bottom:8px">${ist}</div><div style="font-size:17px;font-weight:700;line-height:1.45;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.14);text-align:left">🔍 ${u.kind}</div>`+
+        (u.code!=="fluechtig" && o.erkl ? `<div style="font-size:15px;font-weight:600;line-height:1.45;margin-top:8px;text-align:left">${o.erkl}</div>` : "")+`<button type="button" id="hilfeWeiter" style="margin-top:12px">Weiter ▶</button>`;
+      const b=F.querySelector("#hilfeWeiter"); b.addEventListener("click", ()=>{ b.disabled=true; o.fertig({a:txt(A.a,A.op,A.b), x:P.x, c:u.code, e:u.ergebnisse}); }, {once:true});
+      setTimeout(()=>{ try{ b.focus({preventScroll:true}); }catch(e){} }, 350); };
+    weiter(); return true;
+  }
+  window.Diagnose={ imSpiel, ausdruck, plan, naechste, antwort, urteil, vermutung, ausSchritt, LEHRER };
 })();

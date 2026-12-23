@@ -10,7 +10,7 @@
 <!-- 16.12.2026: Expedition zu den 5 Inseln (Bilder von der Lehrkraft). Aufgaben aus groessen.js (ZooKopf.insel), gespeichert als app "expedition", modus "Insel"/"Fahrt";
      gekaufte Schiffe als app "hafen" (eine Zeile je Kind und Gerät, kein Durchgang). -->
 <script src="anmeldung.js?v=20261218d"></script>
-<script src="komfort.js?v=20261216a"></script>
+<script src="komfort.js?v=20261223a"></script>
 <style>
   :root{ --bg:#f6ead0; --card:#fffaf0; --card2:#e5cf9f; --text:#3f2a14; --muted:#8a6a45; --accent:#0e7490; --good:#2f9e44; --bad:#d9480f; --gold:#c9932b;
     --rahmen:#d4a64a; --blau:#0c4a6e; --shadow:0 6px 20px rgba(120,80,20,.18); }
@@ -21,6 +21,7 @@
   .app{width:100%;max-width:780px}
   .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   h1{font:900 clamp(24px,6vw,34px)/1.1 Georgia,"Times New Roman",serif;color:var(--blau);margin:2px 0 10px;text-align:center}
+  @media (max-width:700px){ h1{margin-top:52px} }      /* Platz für die Leiste oben rechts */
   .card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow),inset 0 0 0 2px #fff6e0;border:3px solid var(--rahmen);margin-bottom:16px}
   label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
   input[type=text]{width:100%;font-size:20px;padding:13px 16px;border-radius:12px;border:2px solid var(--card2);background:#fff;color:var(--text);outline:none}
@@ -169,10 +170,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="sicher.js?v=20261202a"></script>
+<script src="sicher.js?v=20261223a"></script>
 <script src="post.js?v=20261216a"></script>
 <script>window.GROESSE_NUR=true;</script>
-<script src="groessen.js?v=20261218a"></script>
+<script src="groessen.js?v=20261223a"></script>
 <script>
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
 const CONF={ apiKey:"AIzaSyC8EzUrPYV3j6tsgFIR3LQBlF5YLLZgkQI", authDomain:"mathe-trainer-5ad4f.firebaseapp.com",
@@ -223,7 +224,7 @@ const SIEGEL_RANG={bronze:1,silber:2,gold:3}, SIEGEL_NAME={bronze:"Bronze",silbe
 
 //// ===== Zustand =====
 let db=null, playerName="", ROWS=[], HAFEN=[], FREIGABE_KL=null, geladen=false;
-let modus="", inselAkt="z", aufgaben=[], idx=0, richtig=0, herzen=HERZEN, gestellt=[], falsch=[], antworten=[], startZeit=0, letzteId=null;
+let modus="", inselAkt="z", aufgaben=[], idx=0, richtig=0, herzen=HERZEN, gestellt=[], falsch=[], antworten=[], startZeit=0, letzteId=null, diagnosen=[];
 function spiele(){ return ROWS.filter(e=>e.app===APP && (e.modus==="Insel" || e.modus==="Fahrt")); }
 function stand(){
   const s={inseln:{}, funde:new Set(), muenzen:0, siegel:null, flaggen:0, gekauft:new Set(["boot"]), aktiv:"boot"};
@@ -316,7 +317,7 @@ $("zurMeer").addEventListener("click", ()=>{ modus="zurueck"; zeigeMeer(); });
 $("losBtn").addEventListener("click", ()=>starte("Insel"));
 $("fahrtBtn").addEventListener("click", ()=>starte("Fahrt"));
 function starte(m){
-  modus=m; setzeKopf(); idx=0; richtig=0; herzen=HERZEN; gestellt=[]; falsch=[]; antworten=[]; startZeit=Date.now();
+  modus=m; setzeKopf(); idx=0; richtig=0; herzen=HERZEN; gestellt=[]; falsch=[]; antworten=[]; diagnosen=[]; startZeit=Date.now();
   if(m==="Insel"){ aufgaben=ZooKopf.insel(inselAkt, 16, schwacheTypen(inselAkt)); const st=stand().inseln[inselAkt];
     $("spielTitel").textContent=`${INSELN[inselAkt].ic} ${INSELN[inselAkt].name} · Station ${st.naechste+1}`; }
   else { aufgaben=[]; IDS.forEach(k=>aufgaben.push(...ZooKopf.insel(k, 3))); aufgaben=mische(aufgaben).slice(0,FAHRT_N);
@@ -357,7 +358,12 @@ function pruefe(gewaehlt, knopf){
   if(ok){ richtig++; r.style.color="var(--good)"; r.textContent="Richtig! 👍"; }
   else { if(modus==="Insel") herzen--; falsch.push(a.key); antworten.push(`${a.text.slice(0,80)}|${loesung}|${eingabe}`);
     r.style.color="var(--bad)"; r.innerHTML=`Nicht ganz: ${esc(a.erkl || String(loesung))}`; }
-  idx++; zeichneKopf(); setTimeout(naechste, ok?800:3000); }
+  idx++; zeichneKopf();
+  // 23.12.2026: kleine Hilfsfragen nach einem Rechenfehler (diagnose.js) – höchstens 2× je Station, nicht nach dem letzten Herz, nicht bei der Großen Fahrt (Test)
+  if(!ok && modus==="Insel" && herzen>0 && diagnosen.length<2 && window.Diagnose && Diagnose.imSpiel){ const t0=startZeit, zahl=v=>parseInt(String(v).replace(/[\s. ]/g,""),10);
+    if(!a.roh && Diagnose.imSpiel({feld:$("frage"), text:a.text, w:a.optionen?zahl(a.ok):a.antwort, x:zahl(eingabe), erkl:esc(a.erkl||""), max:3, fertig:d=>{ if(t0!==startZeit || modus!=="Insel") return; diagnosen.push(d); naechste(); }})){
+      $("zahlZeile").classList.add("hide"); $("optionen").classList.add("hide"); $("optionen").dataset.zu=""; r.textContent=""; return; } }
+  setTimeout(naechste, ok?800:3000); }
 $("abbruchBtn").addEventListener("click", ()=>{ if(modus==="Insel") zeigeInsel(inselAkt); else zeigeMeer(); });
 
 //// ===== Speichern =====
@@ -365,7 +371,7 @@ function geraet(){ try{ let g=localStorage.getItem("hafen_geraet"); if(!g){ g=Ma
 function speichere(extra){
   const n=new Date(), p=x=>String(x).padStart(2,"0"), proz=gestellt.length?Math.round(richtig/gestellt.length*100):0;
   const e=Object.assign({ key:KEY, app:APP, name:playerName, datum:`${p(n.getDate())}.${p(n.getMonth()+1)}.${n.getFullYear()}`, zeit:`${p(n.getHours())}:${p(n.getMinutes())}`,
-    richtig, falsch:falsch.length, prozent:proz, dauer:Math.round((Date.now()-startZeit)/1000), gestellt:gestellt.slice(), fehler:falsch.slice(), antworten:antworten.slice(0,20), _t:Date.now() }, extra);
+    richtig, falsch:falsch.length, prozent:proz, dauer:Math.round((Date.now()-startZeit)/1000), gestellt:gestellt.slice(), fehler:falsch.slice(), antworten:antworten.slice(0,20), _t:Date.now() }, diagnosen.length?{diagnose:diagnosen.slice(0,30)}:{}, extra);
   ROWS.push(e);
   letzteId=`${APP}_${e.modus}_${e.datum}_${e.zeit}_${playerName}_${Date.now()%100000}`.replace(/[\/\s.#\[\]]/g,"_");
   if(db) db.collection("ergebnisse").doc(letzteId).set(e).catch(err=>{ $("status").textContent="⚠️ Nicht gespeichert: "+(err.code||err); });

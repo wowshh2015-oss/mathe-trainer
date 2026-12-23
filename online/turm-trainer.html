@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Mein Wolkenkratzer">
 <title>Mein Wolkenkratzer</title>
 <script src="anmeldung.js?v=20261218d"></script>
-<script src="komfort.js?v=20261216a"></script>
+<script src="komfort.js?v=20261223a"></script>
 <script src="wiederholung.js"></script>
 <script src="sterne.js?v=20261216b"></script>
 <style>
@@ -234,14 +234,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="sicher.js?v=20261202a"></script>
+<script src="sicher.js?v=20261223a"></script>
 <script src="tank.js"></script>
 <script src="turm.js?v=20261217a"></script>
 <script src="post.js?v=20261216a"></script>
 <script src="turm-info.js?v=20261217a"></script>
 <script src="hausaufgabe.js?v=20261210a"></script>
 <script>window.GROESSE_NUR=true;</script>
-<script src="groessen.js?v=20261218a"></script>
+<script src="groessen.js?v=20261223a"></script>
 <script>
 //// ===== Verbindung =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -252,7 +252,7 @@ const $=id=>document.getElementById(id);
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function capName(s){ return String(s||"").trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s\-])(\S)/g,(m,p,c)=>p+c.toUpperCase()); }
 let db=null, unsub=null, MEINE=[], playerName="", cloudOk=false, ANDERE=[], tankBereit=false;
-let etage=1, aufgaben=[], idx=0, richtig=0, herzen=HERZEN, fehlerListe=[], gestellt=[], falsch=[], rechenOk=0, rechenFalsch=0, startZeit=0, letzteId=null;
+let etage=1, aufgaben=[], idx=0, richtig=0, herzen=HERZEN, fehlerListe=[], gestellt=[], falsch=[], rechenOk=0, rechenFalsch=0, startZeit=0, letzteId=null, diagnosen=[];
 
 //// ===== Die Weltreise =====
 // Jede 10. Etage fliegt man weiter. Die nächsten Etagen werden im Stil der neuen Stadt gebaut.
@@ -441,7 +441,9 @@ function mitExpedition(l){ try{
   if(!window.ZooKopf || !ZooKopf.expedition) return l;
   ZooKopf.setze({name:playerName, zoo:ANDERE.filter(x=>x.app==="zoo"), alle:ANDERE.concat(MEINE), klasse:FREIGABE_KL&&FREIGABE_KL.klasse, klassenstufe:FREIGABE_KL&&FREIGABE_KL.klassenstufe});
   const stellen=[1,5,8,12].filter(i=>i<l.length), k=ZooKopf.expedition(stellen.length);
-  k.forEach((a,j)=>{ l[stellen[j]]=a; }); }catch(e){} return l; }
+  k.forEach((a,j)=>{ l[stellen[j]]=a; });
+  // 23.12.2026 (Wunsch der Lehrkraft): 2 Aufgaben je Etage genau an den Schwachstellen des Kindes – Zerlegen und Rechenwege in kleinen Schritten
+  if(ZooKopf.ziel) ZooKopf.ziel(2, ANDERE.concat(MEINE)).forEach((a,j)=>{ const i=[3,6][j]; if(i<l.length){ a.html=`<div style="font-size:14px;font-weight:800;color:#b45309;margin-bottom:4px">🎯 Dein Training</div>`+a.html; l[i]=a; } }); }catch(e){} return l; }
 
 //// ===== Stand aus den gespeicherten Etagen =====
 function geschafft(){ return MEINE.filter(e=>e.bestanden==="Ja" && +e.etage>0); }
@@ -719,7 +721,7 @@ $("startBtn").addEventListener("click", ()=>{
       if(tankLeer()){ zeigeStart(); return; } $("startBtn").click(); } }, 150); return; }
   START_GEWARTET=false;
   if(tankLeer()){ zeige("start"); zeigeStart(); const b=$("tkBox"); if(b) b.scrollIntoView({behavior:"smooth", block:"center"}); return; }
-  aufgaben=baueAufgaben(etage); idx=0; richtig=0; herzen=HERZEN; fehlerListe=[]; gestellt=[]; falsch=[]; rechenOk=0; rechenFalsch=0; startZeit=Date.now();
+  aufgaben=baueAufgaben(etage); idx=0; richtig=0; herzen=HERZEN; fehlerListe=[]; gestellt=[]; falsch=[]; rechenOk=0; rechenFalsch=0; diagnosen=[]; startZeit=Date.now();
   $("spielEtage").textContent=`Etage ${etage} · ${stufenText(etage)}`;
   zeige("spiel"); naechsteAufgabe();
 });
@@ -737,6 +739,14 @@ function naechsteAufgabe(){
 }
 $("okBtn").addEventListener("click", ()=>pruefe());
 $("antwort").addEventListener("keydown", e=>{ if(e.key==="Enter") pruefe(); });
+// 23.12.2026: Warum war die Antwort falsch? Bei Rechenaufgaben fragt MatheEule mit bis zu 3 kleinen Hilfsfragen nach (diagnose.js).
+// Höchstens 2× je Etage und nie nach dem letzten Herz, damit das Spiel im Fluss bleibt. Die Hilfsfragen kosten kein Herz und zählen nicht.
+function warumFalsch(a, x){
+  if(!window.Diagnose || !Diagnose.imSpiel || diagnosen.length>=2 || herzen<=0) return false;
+  const w=a.optionen ? parseInt(String(a.ok).replace(/[\s. ]/g,""),10) : a.antwort, runde0=startZeit;
+  const da=Diagnose.imSpiel({feld:$("frage"), text:a.text, w, x, erkl:esc(a.erkl||""), max:3, fertig:d=>{ if(runde0!==startZeit) return; diagnosen.push(d); $("frage").style.fontSize=""; naechsteAufgabe(); }});
+  if(da){ $("frage").classList.add("lang"); $("zahlZeile").classList.add("hide"); $("optionen").classList.add("hide"); $("rueck").textContent=""; }
+  return da; }
 function pruefe(gewaehlt, knopf){
   const a=aufgaben[idx % aufgaben.length]; let ok;
   if(a.optionen){
@@ -752,7 +762,9 @@ function pruefe(gewaehlt, knopf){
   gestellt.push(a.key); if(a.rechnen){ if(ok) rechenOk++; else rechenFalsch++; } const r=$("rueck"), loesung = a.optionen ? a.ok : a.antwort;
   if(ok){ richtig++; r.style.color="var(--good)"; r.textContent="Richtig! 👍"; }
   else { herzen--; falsch.push(a.key); fehlerListe.push(a.erkl || `${a.text} → ${loesung}`); r.style.color="var(--bad)"; r.innerHTML=`Nicht ganz: ${esc(a.erkl || String(loesung))}`; }
-  zeichneHerzen(); zeichneFortschritt(); idx++; setTimeout(naechsteAufgabe, ok?700:2600);
+  zeichneHerzen(); zeichneFortschritt(); idx++;
+  if(!ok){ const x=parseInt(String(a.optionen ? gewaehlt : $("antwort").value).replace(/[\s. ]/g,""),10); $("optionen").dataset.zu=""; if(warumFalsch(a, x)) return; $("optionen").dataset.zu = a.optionen ? "1" : ""; }
+  setTimeout(naechsteAufgabe, ok?700:2600);
 }
 
 //// ===== Etage fertig =====
@@ -811,6 +823,7 @@ function speichere(ok, dauer, zimmer){
     modus:"Turm", etage:etage, stufe: istReise(etage) ? "Reise-Etage" : STUFE_NAME[stufeVon(etage)], richtig, falsch:falsch.length,
     prozent: gestellt.length ? Math.round(richtig/gestellt.length*100) : 0, bestanden: ok?"Ja":"Nein", dauer, gestellt:gestellt.slice(), fehler:falsch.slice(), _t:Date.now() };
   if(rechenOk+rechenFalsch){ eintrag.rechnen={richtig:rechenOk, falsch:rechenFalsch}; try{ eintrag.rechnen.zr=ZooKopf.stufe().id; }catch(x){} }
+  if(diagnosen.length) eintrag.diagnose=diagnosen.slice(0,30);
   if(ok && zimmer) eintrag.zimmer=zimmer;
   if(ok && istReise(etage)) eintrag.stadt=zielStadt(etage).id;
   MEINE.push(eintrag);

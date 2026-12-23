@@ -33,17 +33,74 @@
   function stempel(ref, d){ try{
       if(!istErg(ref) || !d || typeof d!=="object" || Array.isArray(d)) return d;
       return Object.assign({}, d, {geaendert:firebase.firestore.FieldValue.serverTimestamp()}); }catch(e){ return d; } }
+  // ===== Nachsenden (23.12.2026): Bei schlechtem WLAN geht kein Ergebnis mehr verloren =====
+  // Vorher hing das Speichern ohne Netz still – wechselte das Kind die Seite, war das Ergebnis weg.
+  // Jetzt liegt jeder neue Eintrag zuerst auf dem Gerät (localStorage, ein Schlüssel je Eintrag) und wird erst gelöscht,
+  // wenn der Server ihn bestätigt hat. Beim nächsten Öffnen einer Seite oder sobald das Netz wieder da ist, wird nachgesendet –
+  // unter derselben Dokument-Nummer, also nie doppelt. Kein enablePersistence (blockiert Safari)!
+  const NS_PRE="nachsenden|", NS_MAX=300, NS_TAGE=30, SEITE=Math.random().toString(36).slice(2,9);
+  const istPlan=v=>{ if(v===null || ["string","number","boolean"].includes(typeof v)) return true; if(Array.isArray(v)) return v.every(istPlan);
+    if(typeof v!=="object") return false; const p=Object.getPrototypeOf(v); return (p===Object.prototype || p===null) && Object.values(v).every(istPlan); };
+  const nsLies=k=>{ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } };
+  function nsKeys(){ const l=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf(NS_PRE)===0) l.push(k); } }catch(e){} return l; }
+  function nsLege(k,v){ const t=JSON.stringify(v); try{ localStorage.setItem(k,t); return true; }catch(e){}
+    try{ lsAufraeumen(LS_MAX); localStorage.setItem(k,t); return true; }catch(e){ return false; } }      // Speicher voll: lieber den Lese-Vorrat opfern als ein Ergebnis
+  const nsErlaubt=(ref,d)=>!W.__DEMO && istErg(ref) && ref.id && !S.lehrer() && d && d.app!=="zeit" && !/^gast-\d+$/i.test(d.name||"");   // zeit.js führt selbst Buch
+  let nsNr=0;
+  // merkt den Eintrag; liefert den Schlüssel oder null. art "s" = ganzer Eintrag, "u" = Ergänzung (z. B. gewähltes Zimmer)
+  function nsMerke(ref, d, art){ try{
+      const k=NS_PRE+ref.id; let alt=nsLies(k);
+      if(art==="s"){ if(!nsErlaubt(ref,d) || !istPlan(d)) return null; if(nsKeys().length>=NS_MAX && !alt) return null; }
+      else { if(W.__DEMO || !istErg(ref) || S.lehrer() || !istPlan(d)) return null; if(!alt) alt={art:"u", d:{}}; d=Object.assign({}, alt.d, d); art=alt.art; }
+      const nr=SEITE+(++nsNr); return nsLege(k,{art, d, nr, seite:SEITE, t:(alt&&alt.t)||Date.now()}) ? {k,nr} : null; }catch(e){ return null; } }
+  const nsEndgueltig=e=>!!e && ["permission-denied","invalid-argument","not-found","already-exists"].includes(String(e.code||"").replace("firestore/",""));
+  function nsFolge(m, p){ if(!m || !p || !p.then) return p;
+    const weg=()=>{ const x=nsLies(m.k); if(x && x.nr===m.nr) try{ localStorage.removeItem(m.k); }catch(e){} nsMelde(); };
+    p.then(weg, e=>{ if(nsEndgueltig(e)) weg(); else nsMelde(); }); setTimeout(nsMelde, 5000); return p; }
+  // Anzeige: klein oben links, verdeckt keine Knöpfe; danach steht es ehrlich in der Statuszeile
+  let nsBox=null, nsWar=0, nsUhr=null, nsText="";
+  function nsMelde(){ try{
+      const offen=nsKeys().filter(k=>{ const x=nsLies(k); return x && Date.now()-x.t>4500; }).length, st=document.getElementById("status");
+      if(!offen && !nsWar) return;
+      const text = offen ? `📴 Kein Netz – ${offen===1?"1 Ergebnis ist":offen+" Ergebnisse sind"} auf diesem Gerät gespeichert und ${offen===1?"wird":"werden"} später gesendet.` : "✅ Alles nachgesendet.";
+      if(st && (offen || st.textContent.indexOf("📴")===0)) st.textContent = offen ? text : "☁️ Verbunden · alles nachgesendet";
+      if(offen!==nsWar || text!==nsText){ nsWar=offen; nsText=text;
+        if(!nsBox){ nsBox=document.createElement("div"); nsBox.id="nsBox"; nsBox.setAttribute("role","status");
+          nsBox.style.cssText="position:fixed;left:10px;top:10px;z-index:4000;max-width:min(300px,56vw);padding:7px 12px;border-radius:12px;background:#fff7ed;color:#7c2d12;border:1px solid #fdba74;font:700 13px/1.35 system-ui,sans-serif;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.18);transition:opacity .4s"; document.body.appendChild(nsBox); }
+        nsBox.textContent=text; nsBox.style.opacity="1"; clearTimeout(nsUhr); nsUhr=setTimeout(()=>{ nsBox.style.opacity="0"; }, 6000); } }catch(e){} }
+  // Einträge von früheren Seiten noch einmal senden (die der offenen Seite sendet Firestore selbst, sobald das Netz da ist)
+  let nsLaeuft=false;
+  async function nsSende(){ if(nsLaeuft || W.__DEMO || !auth || S.lehrer()) return; nsLaeuft=true;
+    try{ if(!auth.currentUser){ try{ await auth.signInAnonymously(); }catch(e){ return; } }
+      const db=firebase.firestore();
+      for(const k of nsKeys()){ const x=nsLies(k); if(!x || !x.d || Date.now()-x.t>NS_TAGE*864e5){ try{ localStorage.removeItem(k); }catch(e){} continue; }
+        if(x.seite===SEITE) continue;
+        x.seite=SEITE; nsLege(k,x);
+        const ref=db.collection("ergebnisse").doc(k.slice(NS_PRE.length)), m={k, nr:x.nr};
+        try{ nsFolge(m, x.art==="u" ? nsRoh.update.call(ref, stempel(ref,x.d)) : nsRoh.set.call(ref, stempel(ref,mitUid(ref,x.d)))); }catch(e){} }
+    }finally{ nsLaeuft=false; } }
+  const nsRoh={};
+  S.nachsenden=nsSende; S.offen=()=>nsKeys().length;
+  bereit.then(()=>setTimeout(nsSende, 1200)); addEventListener("online", ()=>setTimeout(nsSende, 1500));
+  // noch nicht gesendete Einträge eines Kindes – damit z. B. die gebaute Etage nicht vom Turm verschwindet
+  function nsDazu(l, key, name){ try{ const m={}; l.forEach((x,i)=>m[x._id]=i);
+      nsKeys().forEach(k=>{ const x=nsLies(k), id=k.slice(NS_PRE.length); if(!x) return;
+        if(x.art==="u"){ if(id in m) l[m[id]]=Object.assign({}, l[m[id]], x.d); return; }
+        if(x.d.key!==key || (name!=null && x.d.name!==name)) return;
+        if(id in m) l[m[id]]=Object.assign({}, l[m[id]], x.d); else l.push(Object.assign({_id:id}, x.d)); }); }catch(e){} return l; }
+
   // Löscht oder benennt die Lehrkraft Einträge um, merken sich alle Geräte das über „datenStand" und laden einmal neu.
   let standZeit=null;
   function standHoch(){ if(standZeit) return; standZeit=setTimeout(()=>{ standZeit=null; try{
       firebase.firestore().collection("einstellungen").doc("freigabe").set({datenStand:Date.now()}, {merge:true}).catch(()=>{}); }catch(e){} }, 1500); }
   try{
     const DR=firebase.firestore && firebase.firestore.DocumentReference;
-    if(DR && DR.prototype && DR.prototype.set){ const set=DR.prototype.set;
-      DR.prototype.set=function(d,o){ return (o && (o.merge||o.mergeFields)) ? set.call(this,stempel(this,d),o) : set.call(this, stempel(this,mitUid(this,d)), o); }; }
-    if(DR && DR.prototype && DR.prototype.update){ const upd=DR.prototype.update;
+    if(DR && DR.prototype && DR.prototype.set){ const set=DR.prototype.set; nsRoh.set=set;
+      DR.prototype.set=function(d,o){ if(o && (o.merge||o.mergeFields)) return set.call(this,stempel(this,d),o);
+        const m=nsMerke(this,d,"s"); try{ return nsFolge(m, set.call(this, stempel(this,mitUid(this,d)), o)); }catch(e){ if(m) try{ localStorage.removeItem(m.k); }catch(x){} throw e; } }; }
+    if(DR && DR.prototype && DR.prototype.update){ const upd=DR.prototype.update; nsRoh.update=upd;
       DR.prototype.update=function(d){ if(arguments.length!==1 || !istErg(this)) return upd.apply(this, arguments);
-        const p=upd.call(this, stempel(this,d)); if(d && "name" in d) p.then(standHoch, ()=>{}); return p; }; }
+        const m=nsMerke(this,d,"u"), p=nsFolge(m, upd.call(this, stempel(this,d))); if(d && "name" in d) p.then(standHoch, ()=>{}); return p; }; }
     if(DR && DR.prototype && DR.prototype.delete){ const del=DR.prototype.delete;
       DR.prototype.delete=function(){ const p=del.apply(this, arguments); if(istErg(this)) p.then(standHoch, ()=>{}); return p; }; }
     const CR=firebase.firestore && firebase.firestore.CollectionReference;
@@ -100,7 +157,7 @@
   function flach(x){ const o={}; for(const k in x){ const v=x[k]; o[k]=(v && typeof v.toMillis==="function") ? v.toMillis() : v; } return o; }
   const zeitVon=d=>typeof d.geaendert==="number" ? d.geaendert : 0;
   function datenAus(doc){ try{ return flach(doc.data({serverTimestamps:"estimate"})); }catch(e){ return flach(doc.data()); } }
-  async function stand(db){ try{ const s=await db.collection("einstellungen").doc("freigabe").get(); return (s.exists && (s.data()||{}).datenStand) || 0; }catch(e){ return 0; } }
+  async function stand(db){ try{ const s=await db.collection("einstellungen").doc("freigabe").get(); return (s.exists && (s.data()||{}).datenStand) || 0; }catch(e){ return -1; } }      // -1 = nicht erreichbar
   function basis(db, key, name){ let q=db.collection("ergebnisse").where("key","==",key); if(name!=null) q=q.where("name","==",name); return q; }
   function ab(q, max){ return q.where("geaendert",">",firebase.firestore.Timestamp.fromMillis(Math.max(0,max-UEBERLAPP))).orderBy("geaendert"); }
   function liste(docs){ return Object.keys(docs).map(id=>Object.assign({_id:id}, docs[id])); }
@@ -113,18 +170,19 @@
       // genau dann die Datenmenge, wenn die Leitung am schwächsten ist. Die 5 s gelten nur für das Hängen des Gerätespeichers.
       let fertig=false; const z={netz:false};
       const weg=V._lade(db,key,name,z).then(l=>{ fertig=true; return l; });
-      return Promise.race([weg, new Promise(r=>setTimeout(r,5000))]).then(l=>fertig ? l : z.netz ? weg.catch(()=>direkt()) : direkt()).catch(()=>direkt()); },
+      return Promise.race([weg, new Promise(r=>setTimeout(r,5000))]).then(l=>fertig ? l : z.netz ? weg.catch(()=>direkt()) : direkt()).catch(()=>direkt()).then(l=>nsDazu(l,key,name)); },
     async _lade(db, key, name, z){ z=z||{};
       const k="erg|"+key+"|"+(name==null?"*":name), jetzt=Date.now(), st=await mitFrist(stand(db), 3000, -1);
       let c=await vLies(k);
-      if(c && (c.stand!==st || jetzt-c.voll>WOCHE)) c=null;
+      if(c && st!==-1 && (c.stand!==st || jetzt-c.voll>WOCHE)) c=null;      // ohne Netz den Vorrat behalten (23.12.2026) – sonst sah das Kind einen leeren Turm
       z.netz=true;
       if(c){ try{ const s=await ab(basis(db,key,name), c.max).get(); V.zaehler.neu+=s.size;
           s.forEach(d=>{ const x=datenAus(d); c.docs[d.id]=x; c.max=Math.max(c.max, zeitVon(x)); });
           vSchreib(k,c); return liste(c.docs); }catch(e){ /* z. B. Index fehlt -> unten alles laden */ } }
       const s=await basis(db,key,name).get(); V.zaehler.voll+=s.size;
       const docs={}; let max=0; s.forEach(d=>{ const x=datenAus(d); docs[d.id]=x; max=Math.max(max, zeitVon(x)); });
-      vSchreib(k,{docs, max, voll:jetzt, stand:st}); return liste(docs); },
+      if(!(s.metadata && s.metadata.fromCache)) vSchreib(k,{docs, max, voll:jetzt, stand:st});      // ohne Netz kommt eine leere Liste – nicht merken
+      return liste(docs); },
     // Laufend beobachten (Lehrerseite). cb(liste) bei jeder Änderung, fehler(err) wie bei onSnapshot. Liefert eine Stopp-Funktion.
     beobachte(db, key, cb, fehler){
       const k="erg|"+key+"|*"; let aus=false, stopp=()=>{}, stopStand=()=>{}, c=null, letzterStand=null, speicherZeit=null;
