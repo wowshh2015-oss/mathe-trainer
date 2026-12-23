@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Für Eltern</title>
 <script src="anmeldung.js?v=20261218d"></script>
-<script src="sterne.js?v=20261216b"></script>
+<script src="sterne.js?v=20261223b"></script>
 <style>
   *{box-sizing:border-box} html,body{margin:0}
   body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:#0f172a;color:#111;padding:18px 14px 30px;min-height:100vh}
@@ -127,7 +127,7 @@ function zeige(name, alle){
       <div class="kachel"><b>${sterne?`⭐ ${sterne.silber}`:"–"}</b><span>Sterne${sterne&&sterne.gold?` · 🌟 ${sterne.gold} Gold`:""}</span></div>
     </div>
     <div class="klein" style="margin-top:8px">Zuletzt geübt: <b>${zuletzt}</b> (${r[0].datum}) · insgesamt ${r.length} ${r.length===1?"Durchgang":"Durchgänge"}.
-      Eine Lernflamme gibt es für jeden Übungstag; ein verpasster Schultag nimmt eine weg. Sterne gibt es für Fleiß, Gold für sicheres Können.</div>
+      Eine Lernflamme gibt es für jeden Übungstag; ein verpasster Schultag nimmt eine weg, in den Ferien erst drei Tage Pause. Sterne gibt es für Fleiß, Gold für sicheres Können.</div>
 
     <h2>Der Lernweg – vom Leichten zum Schweren</h2>
     <div class="tw"><table><thead><tr><th>Stufe</th><th>Stand</th><th>Einzelheiten</th></tr></thead><tbody>${zeilen}</tbody></table></div>

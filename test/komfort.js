@@ -224,7 +224,7 @@ if(!window.Erinnerung){ try{ const s=document.createElement("script"); s.src="er
       if(k==="lesen") vorlesen(b);
       if(k==="hilfe"){                                   // Anleitung für Eltern (anleitung.js wird erst bei Bedarf geladen)
         if(window.Anleitung) Anleitung.zeige();
-        else{ const sc=document.createElement("script"); sc.src="anleitung.js"; sc.onload=()=>{ if(window.Anleitung) Anleitung.zeige(); }; document.head.appendChild(sc); }
+        else{ const sc=document.createElement("script"); sc.src="anleitung.js?v=20261223b"; sc.onload=()=>{ if(window.Anleitung) Anleitung.zeige(); }; document.head.appendChild(sc); }
       }
       if(k==="thema" && window.Thema){ Thema.setze(Thema.hell ? "dunkel" : "hell"); return; }
       if(k==="ton"){ ton=!ton; merke("mathe_ton",ton?"an":"aus"); if(ton) klang("gut"); sage(ton?"Ton ist an":"Ton ist aus"); }
@@ -237,7 +237,7 @@ if(!window.Erinnerung){ try{ const s=document.createElement("script"); s.src="er
   document.addEventListener("DOMContentLoaded", ()=>{
     baueLeiste(); horche();
     // kleine Fragezeichen mit Erklärungen (info.js) – auf jeder Seite, ohne dass die Seite selbst etwas einbinden muss
-    try{ const sc=document.createElement("script"); sc.src="info.js?v=20261223a"; document.head.appendChild(sc); }catch(e){}
+    try{ const sc=document.createElement("script"); sc.src="info.js?v=20261223b"; document.head.appendChild(sc); }catch(e){}
     if(TOUCH){ pflegePad(); setInterval(pflegePad, 350); }
     waechter();
   });

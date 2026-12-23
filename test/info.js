@@ -347,7 +347,7 @@
          ? "<b>Gold-Sterne</b> gibt es für sicheres Können: für jeden Test, den du zum ersten Mal bestehst, und für jede gefestigte Stufe im Lernweg. Für Gold gibt es Glitzer-Sticker."
          : "<b>Sterne</b> gibt es für Fleiß: 3 für eine Übungsrunde, 5 für „Meine Aufgaben“ oder ein neues Thema, 2 extra für die erste Runde des Tages. Alle 10 Sterne öffnet sich ein neuer Sticker."],
       [".stBand .stKnopf", "<b>Mein Album:</b> Hier klebst du deine Sticker ein. Es gibt fünf Alben und ein Glitzer-Album für Gold-Sterne. Nur du siehst dein Album.", "nach"],
-      [".stSerie", "<b>Lernflammen:</b> Jeder Tag, an dem du übst, bringt eine Flamme 🔥. Ein verpasster Schultag nimmt eine weg, das Wochenende kostet nichts. 10 Flammen = 🥉, 20 = 🥈, 30 = 🥇, 40 = 💎, 50 = 👑."],
+      [".stSerie", "<b>Lernflammen:</b> Jeder Tag, an dem du übst, bringt eine Flamme 🔥. Ein verpasster Schultag nimmt eine weg, das Wochenende kostet nichts. In den Ferien geht erst nach 3 Tagen Pause eine aus. 10 Flammen = 🥉, 20 = 🥈, 30 = 🥇, 40 = 💎, 50 = 👑."],
       ["#schild", "<b>Dein Namensschild:</b> Die Farbe deines Namens zeigt, wie viele Lernflammen du hast: weiß am Anfang, dann Bronze, Silber, Gold, Diamantblau und Königslila.", "ecke"],
       [".haBox .haT", "<b>Hausaufgabe:</b> Das hat dir deine Lehrkraft aufgegeben. Tippe auf die Zeile, dann öffnet sich die Liste. Tippst du dort auf eine Aufgabe, kommst du zum richtigen Trainer. Sie ist erledigt, sobald du die Runden gemacht hast – abhaken musst du nichts."],
       [".meldung b", "<b>Nachricht:</b> Das hat deine Lehrkraft an die ganze Klasse geschrieben."],
