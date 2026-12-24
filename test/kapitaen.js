@@ -34,6 +34,9 @@ window.Kap=(function(){
   function rang(l){ const ok=[0,1,l.stationen>=5,l.stationen>=15,l.inseln>=1,l.inseln>=3,l.inseln>=5,l.inseln>=5&&l.gold>=1,l.runden>=2,l.runden>=3&&l.gold>=3]; let r=1; for(let i=2;i<=9;i++) if(ok[i]) r=i; return r; }
   // Weg zum nächsten Rang: [geschafft, nötig, Text]
   function weg(r,l){ return [null,[l.stationen,5,"Stationen"],[l.stationen,15,"Stationen"],[l.inselBest,10,"Stationen auf einer Insel"],[l.inseln,3,"Inseln"],[l.inseln,5,"Inseln"],[l.gold,1,"Gold-Siegel"],[l.zweite,5,"Inseln in der 2. Reise"],[l.dritte+Math.min(3,l.gold),8,"Inseln in der 3. Reise und Gold-Siegel"],null][r]; }
+  // g = geschaffte Stationen je Insel, gold = Zahl der Gold-Siegel → Lernzahlen für rang() und weg() (Expedition und Klassenübersicht rechnen damit gleich)
+  function lern(g,gold,je=10){ const mind=n=>g.filter(x=>x>=n*je).length;
+    return {stationen:g.reduce((a,b)=>a+b,0), inseln:mind(1), inselBest:Math.min(je,Math.max(...g)), runden:Math.floor(Math.min(...g)/je), gold, zweite:mind(2), dritte:mind(3)}; }
   const name=(r,f)=>RAENGE[r][MAEDCHEN.includes(f)?1:0];
   // weiche Trennstellen für schmale Felder
   const trenn=s=>s.replace(/(Schiffs|Leicht|Boots|Steuer|Navi|Sonnen|Augen|Bommel|Schiffer|Kapitäns|Admirals|Epau|Matrosen|manns)(?=[a-zäöü])/g,"$1\u00ad");
@@ -65,5 +68,5 @@ window.Kap=(function(){
   #kapFest{position:fixed;inset:0;z-index:3000;background:rgba(25,45,65,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto} #kapFest>div{background:var(--card);border:4px solid var(--rahmen);border-radius:22px;padding:16px;max-width:400px;width:100%;text-align:center;margin:auto} #kapFest .kapDeck{max-width:210px;margin:0 auto 10px}
   @media (max-width:620px){ .kajuete{grid-template-columns:1fr} .kajuete .links{position:static} .kajuete .kapDeck{max-width:230px;margin:0 auto} .kapRaenge{grid-template-columns:repeat(5,1fr)} .kapBand>img{width:40px} .kapBand .kapK{width:66px} }`;
   document.head.appendChild(st);
-  return {B, FIGUREN, DINGE, RAENGE, rang, weg, name, bild, kopf, wechsle, trenn};
+  return {B, FIGUREN, DINGE, RAENGE, lern, rang, weg, name, bild, kopf, wechsle, trenn};
 })();

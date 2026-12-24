@@ -177,7 +177,7 @@
 <script src="post.js?v=20261216a"></script>
 <script>window.GROESSE_NUR=true;</script>
 <script src="groessen.js?v=20261223d"></script>
-<script src="kapitaen.js?v=20261224b"></script>
+<script src="kapitaen.js?v=20261224c"></script>
 <script>
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
 const CONF={ apiKey:"AIzaSyC8EzUrPYV3j6tsgFIR3LQBlF5YLLZgkQI", authDomain:"mathe-trainer-5ad4f.firebaseapp.com",
@@ -244,8 +244,7 @@ function stand(){
   if(neu && neu.aktiv && s.gekauft.has(neu.aktiv)) s.aktiv=neu.aktiv;
   try{ const a=localStorage.getItem(aktivKey()); if(a && s.gekauft.has(a)) s.aktiv=a; }catch(e){}
   s.ausgegeben=[...s.gekauft].reduce((n,id)=>n+(SCHIFF[id][3]||0),0)+[...s.kapKauf].reduce((n,id)=>n+(Kap.DINGE[id].preis||0),0); s.geld=Math.max(0,s.muenzen-s.ausgegeben);
-  const g=IDS.map(k=>s.inseln[k].geschafft), mind=n=>g.filter(x=>x>=n*STATIONEN).length;
-  s.lern={stationen:g.reduce((a,b)=>a+b,0), inseln:s.flaggen, inselBest:Math.min(STATIONEN,Math.max(...g)), runden:Math.floor(Math.min(...g)/STATIONEN), gold:s.gold, zweite:mind(2), dritte:mind(3)};
+  s.lern=Kap.lern(IDS.map(k=>s.inseln[k].geschafft), s.gold, STATIONEN);
   s.rang=Kap.rang(s.lern); s.kap=kapStand(s);
   return s; }
 //// ===== Kapitän: Figur, Kleidung, Rang (kapitaen.js) =====

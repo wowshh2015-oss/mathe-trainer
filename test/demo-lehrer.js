@@ -43,6 +43,12 @@
             e={app, zr, modus:test?"Test":"Training", reihe:"s"+zr, stufe:test?"Mittel":"Stufe "+zr, stufeName:"Stufe "+zr, richtig:ri, falsch:10-ri, prozent:ri*10, bestanden:test?(ri>=9?"Ja":"Nein"):"–", dauer:rnd(90,400), gestellt:Array.from({length:10},()=>zr+"|"+typ), fehler:Array.from({length:10-ri},()=>zr+"|"+typ), antworten:[]}; }
           db["ergebnisse/"+id()]=Object.assign({key:KEY, name, datum:datum(d), zeit}, e); } }
     });
+    // 24.12.2026: Mathe-Expedition – geschaffte Stationen je Insel [z,m,g,f,d], Gold-Siegel, Kapitän (eigene Rechnung, damit die übrige Demo gleich bleibt)
+    [[2,1,0,0,0],[4,2,1,0,0],[10,3,2,0,1],,[6,4,3,2,1],[10,10,10,2,4],[3,0,0,0,0],[10,10,10,10,10,1],[5,3,0,1,0],,[10,4,0,3,0],[2,2,2,2,1],[10,10,10,10,10],[7,0,0,0,0],,[1,0,0,0,0],[10,6,10,4,1],[5,5,3,3,0]].forEach((st,ki)=>{
+      const name=NAMEN[ki], reihe=[]; ["z","m","g","f","d"].forEach((k,i)=>{ for(let a=0;a<st[i];a++) reihe.push({insel:k, modus:"Insel"}); }); if(st[5]) reihe.push({modus:"Fahrt", siegel:"gold"});
+      reihe.forEach((x,i)=>{ const d=new Date(heute-(26-Math.floor(i*24/reihe.length))*864e5), ri=5+(i+ki)%2;
+        db["ergebnisse/"+id()]=Object.assign({key:KEY, app:"expedition", name, datum:datum(d), zeit:`16:${p(i%60)}`, richtig:ri, falsch:6-ri, prozent:Math.round(ri/6*100), bestanden:"Ja", muenzen:4, gestellt:[], fehler:[], _t:+d+i}, x); });
+      if(ki!==6) db["ergebnisse/hafen_"+name+"_demo"]={key:KEY, app:"hafen", name, datum:datum(heute), zeit:"16:00", gekauft:["boot"], aktiv:"boot", kapKauf:[], kapitaen:{f:"k"+[1,2,3,4,5,6,7,8,1,2,3,4,5,6,7,8,1,2][ki], an:[["strohhut"],["bandana"],[],["schiffer"],["schal"]][ki%5], farbe:{}, _t:+heute}, _t:+heute}; });
     db["einstellungen/pin"]={key:KEY, pin:"1234"};
     db["einstellungen/freigabe"]={key:KEY, uhr:true, zu:{}, klasse:NAMEN.slice(), aufgaben:[],
       meldung:{text:"Am Freitag schreiben wir den Einmaleins-Test – übt die 7er-Reihe!", bis:iso(new Date(+heute+5*864e5)), von:iso(heute)},

@@ -56,6 +56,13 @@
   .empty{color:var(--muted);font-size:14px;padding:8px 0}
   .scroll{overflow-x:auto}
   @media (max-width:1100px){ .card{overflow-x:auto} #lobCard td{white-space:normal} }   /* Handy und iPad hochkant: breite Tabellen in der Karte seitlich wischen, die Seite bleibt bildschirmbreit */
+  /* 24.12.2026: Kapitäne der Expedition */
+  .kapListe{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:10px}
+  .kapKind{display:flex;align-items:center;gap:12px;background:#0b1220;border:1px solid var(--card2);border-radius:14px;padding:10px 12px;break-inside:avoid;min-width:0} .kapKind>img{width:46px;flex:none} .kapKind .kapK{flex:none}
+  .kapKind .t{flex:1;min-width:0} .kapKind .r{font-size:14px;font-weight:700;color:#fbbf24} .kapKind small{display:block;color:var(--muted);font-size:12.5px;line-height:1.3}
+  .kapKind .kapLeer{display:inline-flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#0e7490}
+  .kapBalken{height:8px;border-radius:999px;background:rgba(148,163,184,.3);overflow:hidden;margin:5px 0 4px} .kapBalken i{display:block;height:100%;background:#22c55e;border-radius:999px}
+  .kapIns{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12.5px;margin-top:5px}
   /* 23.12.2026: Kompetenzprofil und Unterricht für morgen */
   .kpLi{font-size:13px;font-weight:800;color:var(--muted);margin:14px 0 4px}
   .kpZ{display:grid;grid-template-columns:minmax(170px,1.3fr) minmax(90px,1.4fr) 52px 26px minmax(130px,2fr);gap:4px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--card2);font-size:14.5px}
@@ -438,6 +445,11 @@
     <div id="turmThemen" class="noprint" style="margin-top:14px"></div>
   </div>
 
+  <div class="card" data-reiter="spiele" id="kapCard">
+    <h2>⚓ Kapitäne der Expedition <small>Rang und Weg zum nächsten · nach dem Alphabet, keine Rangliste · nur für Sie</small></h2>
+    <div id="kapitaene"></div>
+  </div>
+
   <div class="card" data-reiter="spiele" id="rallyeCard">
     <h2>🏎️ Rechen-Rallye <small>gemeinsames Rundenkonto – ohne Rangliste</small></h2>
     <div id="rallye"></div>
@@ -523,7 +535,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script>if(/[?&]demo/.test(location.search)) document.write('<script src="demo-lehrer.js?v=20261223b"><\/script>');</script>
+<script>if(/[?&]demo/.test(location.search)) document.write('<script src="demo-lehrer.js?v=20261224a"><\/script>');</script>
 <script src="sicher.js?v=20261223a"></script>
 <script src="wiederholung.js"></script>
 <script src="tank.js"></script>
@@ -540,6 +552,7 @@
 <script src="diagnose.js?v=20261223a"></script>
 <script src="profil.js?v=20261223a"></script>
 <script src="fuenf.js?v=20261223d"></script>
+<script src="kapitaen.js?v=20261224c"></script>
 <script>
 //// ===== Verbindung (dieselbe Datenbank wie die Trainer) =====
 const KEY="HL-GH7G-3T7W-N5S5-BV3C";
@@ -717,7 +730,7 @@ function render(){
   renderFoerder(); renderFuenf(); renderMorgen(); renderProfil();
   if($("druckBox") && !$("druckBox").innerHTML) renderDruck(); if($("kontrBox")) renderKontrolle();
   renderHochhaus(); renderTurmThemen();
-  renderRallye();
+  renderKapitaene(); renderRallye();
   renderWege();
   fuelleNamen(); fuelleLoeschen();
 
@@ -2156,6 +2169,28 @@ function renderWege(){
   html+=`</table>`;
   if(topKlasse) html+=`<div class="status">In der ganzen Klasse scheitert am häufigsten der Schritt <b>${topKlasse[0]}</b> (${topKlasse[1]}× insgesamt) – lohnt sich als gemeinsame Übung.</div>`;
   box.innerHTML=html;
+}
+
+//// ===== 24.12.2026: Kapitäne der Mathe-Expedition (kapitaen.js) =====
+const KAP_INSELN=[["z","🔢","Zahleninsel"],["m","🌀","Musterinsel"],["g","⚖️","Größeninsel"],["f","🧊","Formeninsel"],["d","🎲","Dateninsel"]];
+function renderKapitaene(){
+  const box=$("kapitaene"); if(!box || !window.Kap) return;
+  const da=[], ohne=[];
+  kpNamen().forEach(n=>{
+    const r=ALLE.filter(e=>e.app==="expedition" && (e.modus==="Insel"||e.modus==="Fahrt") && capName(e.name)===n);
+    if(!r.length){ ohne.push(n); return; }
+    const g=KAP_INSELN.map(([k])=>r.filter(e=>e.modus==="Insel" && e.insel===k && e.bestanden==="Ja").length), l=Kap.lern(g, r.filter(e=>e.siegel==="gold").length);
+    // Figur: der neueste Stand von allen Geräten des Kindes
+    const k=GESCHENKE.filter(e=>e.app==="hafen" && capName(e.name)===n && e.kapitaen && Kap.FIGUREN.includes(e.kapitaen.f)).map(e=>e.kapitaen).sort((a,b)=>(b._t||0)-(a._t||0))[0]||null;
+    da.push({n, g, l, k, rang:Kap.rang(l)}); });
+  if(!da.length){ box.innerHTML='<div class="hhLeer">Noch ist kein Kind auf der Mathe-Expedition unterwegs.</div>'; return; }
+  box.innerHTML=`<div class="kapListe">${da.map(x=>{ const w=Kap.weg(x.rang,x.l), titel=x.k?Kap.name(x.rang,x.k.f):Kap.RAENGE[x.rang].slice(0,2).join(" / ");
+      return `<div class="kapKind">${x.k?Kap.kopf(x.k):'<span class="kapK kapLeer" title="hat noch keine Figur gewählt">?</span>'}<div class="t"><b>${esc(x.n)}</b><div class="r">${titel}</div>
+        ${w?`<div class="kapBalken"><i style="width:${Math.min(100,w[0]/w[1]*100)}%"></i></div><small>${w[0]} von ${w[1]} ${w[2]} bis „${x.k?Kap.name(x.rang+1,x.k.f):Kap.RAENGE[x.rang+1].slice(0,2).join(" / ")}“</small>`:"<small>🏅 höchster Rang erreicht</small>"}
+        <div class="kapIns">${KAP_INSELN.map(([,ic,nm],i)=>`<span title="${nm}: ${x.g[i]} Stationen geschafft">${ic} ${x.g[i]}</span>`).join("")}${x.l.gold?`<span title="Gold-Siegel der Großen Fahrt">🥇 ${x.l.gold}</span>`:""}</div></div>
+        <img src="${Kap.B}rang_${x.rang}.webp" alt="" loading="lazy"></div>`; }).join("")}</div>
+    ${ohne.length?`<div class="status" style="margin-top:12px">Noch nicht auf Expedition: ${ohne.map(esc).join(", ")}</div>`:""}
+    <div class="status">Einen Rang gibt es nur fürs Rechnen, nie für Münzen. Die kleinen Zahlen zeigen die geschafften Stationen je Insel (10 = Insel einmal ganz erkundet): ${KAP_INSELN.map(([,ic,nm])=>`${ic} ${nm}`).join(" · ")}.</div>`;
 }
 
 //// ===== Rechen-Rallye: gemeinsames Rundenkonto =====
